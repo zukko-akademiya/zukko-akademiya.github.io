@@ -128,7 +128,9 @@
     // Faqat sinov rejimi: testlar tarmoq xatosini taqlid qiladi (localStorage zk_mock_fail = {"progress:get":true})
     const fail = (c, op) => { let f = {}; try { f = JSON.parse(localStorage.getItem('zk_mock_fail') || '{}'); } catch (e) { } if (f[c + ':' + op]) throw err('unavailable'); };
     return {
-      async init() { const u = sessionStorage.getItem(SK) || localStorage.getItem(SK); const d = db(); return wait(u && d.auth[u] ? { uid: u, email: d.auth[u].email } : null); },
+      async init() { const u = sessionStorage.getItem(SK) || localStorage.getItem(SK); const d = db(); return wait(u && d.auth[u] ? { uid: u, email: d.auth[u].email, google: !!d.auth[u].google, name: d.auth[u].name || '' } : null); },
+      // Sinov rejimi: Google hisobi localStorage zk_mock_google = {"email","name"} dan olinadi
+      async signInGoogle() { let g = {}; try { g = JSON.parse(localStorage.getItem('zk_mock_google') || '{}'); } catch (e) { } if (!g.email) throw err('auth/popup-closed-by-user'); const d = db(); let u = uidOf(d, g.email); if (!u) { u = 'g' + Math.random().toString(36).slice(2, 10); d.auth[u] = { email: g.email, google: true, name: g.name || '' }; put(d); } localStorage.setItem(SK, u); return wait({ uid: u, email: g.email, google: true, name: d.auth[u].name || g.name || '' }); },
       async signIn(email, pw, remember) { const d = db(); const u = uidOf(d, email); if (!u || d.auth[u].pw !== pw) throw err('auth/invalid-credential'); (remember ? localStorage : sessionStorage).setItem(SK, u); return wait({ uid: u, email }); },
       async signOut() { localStorage.removeItem(SK); sessionStorage.removeItem(SK); },
       async createSelf(email, pw) { const d = db(); if (uidOf(d, email)) throw err('auth/email-already-in-use'); if (pw.length < 6) throw err('auth/weak-password'); const u = 'u' + Math.random().toString(36).slice(2, 10); d.auth[u] = { email, pw }; put(d); localStorage.setItem(SK, u); return wait({ uid: u, email }); },
@@ -177,9 +179,16 @@
       secAuth = A.initializeAuth(sec, { persistence: A.inMemoryPersistence });
     }
     async function withSecondary(fn) { try { return await fn(); } finally { try { await A.signOut(secAuth); } catch (e) { } } }
-    const user = (u) => (u ? { uid: u.uid, email: u.email } : null);
+    const user = (u) => (u ? { uid: u.uid, email: u.email, google: (u.providerData || []).some((p) => p.providerId === 'google.com'), name: u.displayName || '' } : null);
     return {
-      async init() { await load(); await auth.authStateReady(); return user(auth.currentUser); },
+      async init() { await load(); try { await A.getRedirectResult(auth); } catch (e) { console.warn('google redirect', e && e.code); } await auth.authStateReady(); return user(auth.currentUser); },
+      // Google orqali kirish: oyna (popup); telefon brauzeri oynani bloklasa — sahifa yo'naltiriladi (redirect)
+      async signInGoogle() {
+        await load(); await A.setPersistence(auth, A.browserLocalPersistence);
+        const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+        try { const c = await A.signInWithPopup(auth, p); return user(c.user); }
+        catch (e) { if (/popup-blocked|operation-not-supported|web-storage-unsupported/.test(e.code || '')) { await A.signInWithRedirect(auth, p); return null; } throw e; }
+      },
       async signIn(email, pw, remember) { await load(); await A.setPersistence(auth, remember ? A.browserLocalPersistence : A.browserSessionPersistence); const c = await A.signInWithEmailAndPassword(auth, email, pw); return user(c.user); },
       async signOut() { await load(); await A.signOut(auth); },
       async createSelf(email, pw) { await load(); const c = await A.createUserWithEmailAndPassword(auth, email, pw); return user(c.user); },
@@ -287,8 +296,9 @@
     // aks holda bo'sh natija serverdagi eski natijaning ustidan yozilib, XP yo'qolardi.
     let readOk = true;
     const [prof, remote] = await Promise.all([B.get('users', u.uid), B.get('progress', u.uid).catch(() => { readOk = false; return null; })]);
+    if (!prof && u.google) throw Object.assign(new Error('profile'), { code: 'needProfile', user: u }); // Google: birinchi kirish — anketa
     if (!prof || prof.disabled) { await B.signOut(); throw Object.assign(new Error(t('e_inactive')), { code: 'inactive' }); }
-    if (prof.status === 'pending') { await B.signOut(); throw Object.assign(new Error(t('e_pending')), { code: 'pending' }); }
+    if (prof.status === 'pending') { await B.signOut(); throw Object.assign(new Error(prof.role === 'applicant' ? L3("O‘qituvchi so‘rovingiz administrator tasdiqlashini kutmoqda. Tasdiqlangach shu Google hisobi bilan kirasiz.", 'Ваша заявка учителя ждёт подтверждения администратора. После подтверждения войдите тем же аккаунтом Google.', 'Your teacher request is waiting for the administrator. After approval, sign in with the same Google account.') : t('e_pending')), { code: 'pending' }); }
     me = { uid: u.uid, login: prof.login || u.email.split('@')[0], name: prof.name || '', role: prof.role || 'student', cls: prof.cls || '', sub: prof.sub || null, subs: prof.subs || null, subjects: Array.isArray(prof.subjects) ? prof.subjects : null };
     const sameOwner = LS.get('zk_prog_owner') === u.uid;
     let local = sameOwner ? readLocal() : null; // boshqa odamning natijasi qolib ketmasin
@@ -336,6 +346,10 @@
 .zk-gate .rm{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font-weight:700;font-size:13.5px;color:#5b5266;cursor:pointer}.zk-gate .rm input{width:18px;height:18px;accent-color:#ff7a1a}
 .zk-gate .go{width:100%;margin-top:16px;border:0;border-radius:16px;padding:14px;font:900 17px var(--f,Nunito,system-ui);color:#fff;background:#ff7a1a;box-shadow:0 5px 0 #d9560b;cursor:pointer;transition:transform .1s,box-shadow .1s}
 .zk-gate .go:active{transform:translateY(3px);box-shadow:0 2px 0 #d9560b}.zk-gate .go[disabled]{opacity:.6;cursor:wait}
+.zk-gate .zk-or{display:flex;align-items:center;gap:10px;margin:14px 0 2px;color:#8a8f98;font-size:13px}.zk-gate .zk-or::before,.zk-gate .zk-or::after{content:"";flex:1;height:1px;background:rgba(127,127,127,.3)}
+.zk-gate .zk-gbtn{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1.5px solid rgba(127,127,127,.35);border-radius:16px;background:#fff;color:#1f1f1f;font:800 15px var(--f,Nunito,system-ui);cursor:pointer}.zk-gate .zk-gbtn:hover{background:#f6f7f9}.zk-gate .zk-gbtn[disabled]{opacity:.6;cursor:wait}.zk-gate .zk-gbtn:focus-visible{outline:3px solid #ff7a1a;outline-offset:2px}
+.zk-gate .zk-role{border:0;padding:0;margin:14px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.zk-gate .zk-role legend{font-weight:800;margin-bottom:6px;padding:0}.zk-gate .zk-role label{display:flex;align-items:center;gap:8px;border:1.5px solid rgba(127,127,127,.35);border-radius:14px;padding:12px;cursor:pointer;font-weight:700;min-height:48px}.zk-gate .zk-role label.on{border-color:#ff7a1a;background:rgba(255,122,26,.08)}
+.zk-gate .zk-prof select{width:100%;border:0;background:transparent;font:inherit;padding:12px 4px;color:inherit}.zk-gate .zk-sjs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.zk-gate .zk-sjs label{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;background:rgba(127,127,127,.08);min-height:44px}
 .zk-gate .alt{width:100%;margin-top:10px;border:2px dashed #c9b8a5;border-radius:14px;padding:11px;font:800 14px var(--f,Nunito,system-ui);background:#fffaf3;color:#8a4b12;cursor:pointer}
 .zk-gate .er{margin-top:12px;background:#fff0f0;border:2px solid #ffd2d2;color:#c0262d;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13.5px;display:none}.zk-gate .er.on{display:block}
 .zk-gate .nt{margin-top:10px;font-size:12.5px;color:#7a6f66;font-weight:700}
@@ -363,7 +377,7 @@
     document.head.appendChild(st);
   }
 
-  function gate(resolve) {
+  function gate(resolve, needProfileUser) {
     css();
     const el = document.createElement('div'); el.className = 'zk-gate'; document.body.appendChild(el);
     // Kirish oynasi modal: orqadagi sayt klaviatura va ekran o'quvchidan yashiriladi
@@ -371,7 +385,7 @@
     const BG = 'header.top,#app,#bnav,footer,#zkSkip';
     document.querySelectorAll(BG).forEach((n) => n.setAttribute('inert', ''));
     const closeGate = () => { document.querySelectorAll(BG).forEach((n) => n.removeAttribute('inert')); el.remove(); };
-    let mode = 'login';
+    let mode = needProfileUser ? 'profile' : 'login', gUser = needProfileUser || null;
     const themeBtn = '<button type="button" class="zk-theme zk-gate-theme" aria-pressed="false" aria-label="Tungi rejimga o‘tish"><svg class="zk-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="zk-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>';
     const langBar = (L) => themeBtn + `<div class="lng"><button type="button" data-l="uz" class="${L === 'uz' ? 'on' : ''}">UZ</button><button type="button" data-l="ru" class="${L === 'ru' ? 'on' : ''}">RU</button><button type="button" data-l="en" class="${L === 'en' ? 'on' : ''}">EN</button></div>`;
     const head = () => `<div class="lg"><span class="mk zk-mk-mark"><img src="assets/zukko-mark.svg" alt="" width="139" height="314" decoding="async"></span><div><span class="zk-brand-kicker">${L3('ZUKKO AKADEMIYASI', 'ZUKKO AKADEMIYASI', 'ZUKKO ACADEMY')}</span><h1>${L3('Xush kelibsiz!', 'Добро пожаловать!', 'Welcome back')}</h1><div class="sb">${t('sub')}</div></div></div>`;
@@ -380,12 +394,15 @@
       el.setAttribute('aria-label', mode === 'reg' ? L3("Ro'yxatdan o'tish", 'Регистрация', 'Sign up') : L3('Kirish', 'Вход', 'Sign in'));
       if (mode === 'reg') return renderReg(v);
       if (mode === 'sent') return renderSent(v);
+      if (mode === 'profile') return renderProfile(v);
+      if (mode === 'tsent') return renderTeacherSent();
       el.innerHTML = `<form class="card" autocomplete="on" novalidate>
         ${langBar(L)}${head()}${annHtml()}
         <label for="zkL">${t('login')}</label><div class="in"><input id="zkL" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email" value="${esc(v.l || '')}"></div>
         <label for="zkP">${t('pass')}</label><div class="in"><input id="zkP" type="password" name="password" autocomplete="current-password" value="${esc(v.p || '')}"><button type="button" class="eye" aria-label="${L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password')}" aria-pressed="false">◉</button></div>
         <label class="rm"><input type="checkbox" id="zkR" ${v.r === false ? '' : 'checked'}> ${t('remember')}</label>
         <button class="go" type="submit">${t('enter')}</button>
+        ${gBtn()}
         <div class="er" id="zkE" role="alert"></div><div id="zkX"></div>
         <div class="ht">${t('hint')}</div>
         ${SITE.regOpen === false ? '' : `<div class="sw">${t('no_acc')} <button type="button" class="lnk" data-reg>${t('reg_go')}</button></div>`}
@@ -396,6 +413,7 @@
       el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } render({ l: iL.value, p: iP.value, r: iR.checked }); }));
       el.querySelector('.eye').onclick = (e) => { iP.type = iP.type === 'password' ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(iP.type === 'text')); e.currentTarget.setAttribute('aria-label', iP.type === 'text' ? (L3('Parolni yashirish', 'Скрыть пароль', 'Hide password')) : (L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password'))); };
       const rg = el.querySelector('[data-reg]'); if (rg) rg.onclick = () => { mode = 'reg'; render(); };
+      wireG(showErr);
       // Avoid opening the on-screen keyboard automatically on phones.
       if (!matchMedia('(pointer:coarse)').matches) (v.l ? iP : iL).focus();
       const busy = (b) => { go.disabled = b; go.textContent = b ? t('loading') : t('enter'); };
@@ -424,6 +442,85 @@
         }
       };
     };
+    // ---------- Google orqali kirish va birinchi kirishdagi anketa ----------
+    const gIcon = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.6 28.6A14.6 14.6 0 0 1 9.5 24c0-1.6.3-3.2.8-4.6l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+    const gBtn = () => `<div class="zk-or"><span>${L3('yoki', 'или', 'or')}</span></div><button type="button" class="zk-gbtn" data-google>${gIcon}<span>${L3('Google (Gmail) bilan kirish', 'Войти через Google (Gmail)', 'Continue with Google (Gmail)')}</span></button>`;
+    const wireG = (showErr) => {
+      const b = el.querySelector('[data-google]'); if (!b) return;
+      b.onclick = async () => {
+        showErr(''); b.disabled = true;
+        try {
+          if (!B.signInGoogle) throw Object.assign(new Error('google'), { code: 'auth/operation-not-allowed' });
+          const u = await B.signInGoogle(); if (!u) return; // sahifa Google'ga yo'naltirildi
+          try { await startSession(u); closeGate(); resolve(me); }
+          catch (e) { if (e.code === 'needProfile') { gUser = u; mode = 'profile'; return render(); } b.disabled = false; showErr(e.code === 'inactive' || e.code === 'pending' ? e.message : errMsg(e)); }
+        } catch (e) {
+          b.disabled = false;
+          if (/popup-closed|cancelled-popup/.test(e.code || '')) return;
+          showErr(/operation-not-allowed|configuration-not-found/.test(e.code || '') ? L3('Google orqali kirish hali yoqilmagan. Administratorga murojaat qiling.', 'Вход через Google ещё не включён. Обратитесь к администратору.', 'Google sign-in is not enabled yet. Please contact the administrator.')
+            : /unauthorized-domain/.test(e.code || '') ? L3('Bu manzildan Google orqali kirishga ruxsat berilmagan.', 'Вход через Google с этого адреса не разрешён.', 'Google sign-in is not allowed from this address.') : errMsg(e));
+        }
+      };
+    };
+    const CLS = ['1-SINF', '2-SINF', '3-SINF', '4-SINF', '5-SINF', '6-SINF', '7-SINF', '8-SINF', '9-SINF', '10-SINF', '11-SINF', 'ALEVEL'];
+    const sjList = () => (window.ZKSubjects && ZKSubjects.list && ZKSubjects.list.length ? ZKSubjects.list.map((x) => [x.id, x.name[lang()] || x.name.uz]) : [['chem', L3('Kimyo', 'Химия', 'Chemistry')], ['math', L3('Matematika', 'Математика', 'Math')], ['eng', L3('Ingliz tili', 'Английский', 'English')], ['rus', L3('Rus tili', 'Русский', 'Russian')]]);
+    function renderProfile(v) {
+      const L = lang(), u = gUser || {}; v = v || {};
+      const role = v.role || '', closed = SITE.regOpen === false;
+      el.setAttribute('aria-label', L3('Profilni to‘ldirish', 'Заполнение профиля', 'Complete your profile'));
+      el.innerHTML = `<form class="card zk-prof" novalidate>
+        ${langBar(L)}${head()}
+        <h2 class="rh">${L3('Profilni to‘ldiring', 'Заполните профиль', 'Complete your profile')}</h2>
+        <div class="nt" style="margin-top:2px">${L3('Google hisobi', 'Аккаунт Google', 'Google account')}: <b>${esc(u.email || '')}</b></div>
+        ${closed ? `<div class="er on" role="alert">${L3('Ro‘yxatdan o‘tish hozir yopiq. Administratorga murojaat qiling.', 'Регистрация сейчас закрыта. Обратитесь к администратору.', 'Sign-up is closed right now. Please contact the administrator.')}</div>` : ''}
+        <label for="zkN">${t('r_name')}</label><div class="in"><input id="zkN" type="text" autocomplete="name" placeholder="${t('r_name_ph')}" value="${esc(v.n != null ? v.n : u.name || '')}"></div>
+        <fieldset class="zk-role"><legend>${L3('Siz kimsiz?', 'Кто вы?', 'Who are you?')}</legend>
+          <label class="${role === 'student' ? 'on' : ''}"><input type="radio" name="role" value="student" ${role === 'student' ? 'checked' : ''}> 🎒 ${L3('Men o‘quvchiman', 'Я ученик', 'I am a student')}</label>
+          <label class="${role === 'teacher' ? 'on' : ''}"><input type="radio" name="role" value="teacher" ${role === 'teacher' ? 'checked' : ''}> 👩‍🏫 ${L3('Men o‘qituvchiman', 'Я учитель', 'I am a teacher')}</label></fieldset>
+        <div id="zkRoleBox">${role === 'student' ? `<label for="zkCl">${L3('Sinfingiz', 'Ваш класс', 'Your class')}</label><div class="in"><select id="zkCl"><option value="">— ${L3('tanlang', 'выберите', 'choose')} —</option>${CLS.map((c) => `<option ${v.cls === c ? 'selected' : ''}>${c}</option>`).join('')}<option value="__o" ${v.cls === '__o' ? 'selected' : ''}>${L3('Boshqa…', 'Другой…', 'Other…')}</option></select></div>${v.cls === '__o' ? `<div class="in" style="margin-top:6px"><input id="zkClO" type="text" maxlength="20" placeholder="${L3('masalan: 7-B', 'например: 7-Б', 'e.g. 7-B')}" value="${esc(v.clo || '')}" style="text-transform:uppercase"></div>` : ''}`
+          : role === 'teacher' ? `<div class="nt">${L3('Qaysi fan(lar)dan dars berasiz?', 'Какие предметы вы ведёте?', 'Which subjects do you teach?')}</div><div class="zk-sjs">${sjList().map(([id, nm]) => `<label><input type="checkbox" value="${id}" ${(v.sj || []).includes(id) ? 'checked' : ''}> ${esc(nm)}</label>`).join('')}</div><div class="nt">${L3('So‘rovingiz administratorga yuboriladi. U tasdiqlagach, shu Google hisobi bilan o‘qituvchi sifatida kirasiz.', 'Заявка уйдёт администратору. После подтверждения войдите тем же аккаунтом Google как учитель.', 'Your request goes to the administrator. After approval, sign in with the same Google account as a teacher.')}</div>` : ''}</div>
+        <button class="go" type="submit" ${closed ? 'disabled' : ''}>${role === 'teacher' ? L3('So‘rov yuborish', 'Отправить заявку', 'Send request') : L3('Davom etish', 'Продолжить', 'Continue')}</button>
+        <div class="er" id="zkE" role="alert"></div>
+        <div class="sw"><button type="button" class="lnk" data-other>${L3('Boshqa hisob bilan kirish', 'Войти с другим аккаунтом', 'Use another account')}</button></div>
+      </form>`;
+      const q = (x) => el.querySelector(x), E = q('#zkE'), go = q('.go');
+      const showErr = (m) => { E.textContent = m; E.classList.toggle('on', !!m); };
+      const keepV = () => ({ n: q('#zkN').value, role: (q('[name=role]:checked') || {}).value || '', cls: q('#zkCl') ? q('#zkCl').value : v.cls, clo: q('#zkClO') ? q('#zkClO').value : v.clo, sj: [...el.querySelectorAll('.zk-sjs input:checked')].map((c) => c.value) });
+      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderProfile(keepV()); }));
+      el.querySelectorAll('[name=role]').forEach((r) => (r.onchange = () => renderProfile(keepV())));
+      const cl = q('#zkCl'); if (cl) cl.onchange = () => renderProfile(keepV());
+      q('[data-other]').onclick = async () => { try { await B.signOut(); } catch (e) { } gUser = null; mode = 'login'; render(); };
+      if (!matchMedia('(pointer:coarse)').matches && !role) q('#zkN').focus();
+      q('form').onsubmit = async (ev) => {
+        ev.preventDefault(); showErr(''); const k = keepV();
+        const name = k.n.trim().replace(/\s+/g, ' ');
+        if (name.length < 3 || !/\s/.test(name)) return showErr(t('e_r_name'));
+        if (!k.role) return showErr(L3('O‘quvchi yoki o‘qituvchi ekaningizni tanlang.', 'Выберите: ученик или учитель.', 'Choose student or teacher.'));
+        const cls = k.cls === '__o' ? String(k.clo || '').trim().toUpperCase().replace(/\s+/g, '-').slice(0, 20) : k.cls;
+        if (k.role === 'student' && !cls) return showErr(L3('Sinfingizni tanlang.', 'Выберите класс.', 'Choose your class.'));
+        if (k.role === 'teacher' && !k.sj.length) return showErr(L3('Kamida bitta fanni belgilang.', 'Отметьте хотя бы один предмет.', 'Pick at least one subject.'));
+        go.disabled = true; go.textContent = t('loading');
+        const base = { login: String(u.email || '').toLowerCase().slice(0, 60), email: u.email || '', name: name.slice(0, 80), created: Date.now(), self: true, google: true };
+        try {
+          if (k.role === 'student') {
+            await B.set('users', u.uid, Object.assign(base, { role: 'student', cls, status: 'active' }));
+            await startSession(u); closeGate(); resolve(me);
+          } else {
+            await B.set('users', u.uid, Object.assign(base, { role: 'applicant', status: 'pending', want: 'teacher', wantSubj: k.sj.slice(0, 8) }));
+            try { await B.signOut(); } catch (e) { }
+            gUser = null; mode = 'tsent'; render();
+          }
+        } catch (e) { go.disabled = false; go.textContent = k.role === 'teacher' ? L3('So‘rov yuborish', 'Отправить заявку', 'Send request') : L3('Davom etish', 'Продолжить', 'Continue'); showErr(errMsg(e)); }
+      };
+    }
+    function renderTeacherSent() {
+      const L = lang();
+      el.innerHTML = `<div class="card">${langBar(L)}${head()}<h2 class="rh">✅ ${L3('So‘rov yuborildi', 'Заявка отправлена', 'Request sent')}</h2>
+        <div class="nt">${L3('Administrator so‘rovingizni tasdiqlagach, «Google (Gmail) bilan kirish» tugmasi orqali o‘qituvchi sifatida kirasiz.', 'После подтверждения администратором войдите через «Войти через Google (Gmail)» как учитель.', 'Once the administrator approves, use “Continue with Google (Gmail)” to sign in as a teacher.')}</div>
+        <button type="button" class="go" data-back>${L3('Kirish sahifasiga', 'На страницу входа', 'Back to sign in')}</button></div>`;
+      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderTeacherSent(); }));
+      el.querySelector('[data-back]').onclick = () => { mode = 'login'; render(); };
+    }
     function renderReg(v) {
       const L = lang();
       if (SITE.regOpen === false) { mode = 'login'; return render({ l: v.l }); }
@@ -437,6 +534,7 @@
         <label for="zkP">${t('pass')}</label><div class="in"><input id="zkP" type="password" name="new-password" autocomplete="new-password" value="${esc(v.p || '')}"><button type="button" class="eye" aria-label="${L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password')}" aria-pressed="false">◉</button></div>
         <label for="zkP2">${t('r_pass2')}</label><div class="in"><input id="zkP2" type="password" autocomplete="new-password" value="${esc(v.p2 || '')}"></div>
         <button class="go" type="submit">${t('reg_btn')}</button>
+        ${gBtn()}
         <div class="er" id="zkE" role="alert"></div>
         <div class="sw">${t('have_acc')} <button type="button" class="lnk" data-login>${t('enter')}</button></div>
         ${MOCK ? `<div class="mockb">🧪 ${t('mock')}</div>` : ''}
@@ -448,6 +546,7 @@
       el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderReg(keepV()); }));
       q('.eye').onclick = (e) => { iP.type = iP2.type = iP.type === 'password' ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(iP.type === 'text')); e.currentTarget.setAttribute('aria-label', iP.type === 'text' ? (L3('Parolni yashirish', 'Скрыть пароль', 'Hide password')) : (L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password'))); };
       q('[data-login]').onclick = () => { mode = 'login'; render({ l: iL.value }); };
+      wireG(showErr);
       if (!matchMedia('(pointer:coarse)').matches) iN.focus();
       const busy = (b) => { go.disabled = b; go.textContent = b ? t('loading') : t('reg_btn'); };
       q('form').onsubmit = async (ev) => {
@@ -534,8 +633,9 @@
       let setP = null;
       try { u = await B.init(); setP = loadSettings(); if (!u) await setP; } catch (e) { boot.querySelector('.card').innerHTML = `<b>${t('e_cfg')}</b><div class="nt">${esc(e.message || e)}</div>`; return; }
       // Tezlik: sayt sozlamalari va foydalanuvchi ma'lumotlari parallel yuklanadi.
-      if (u) { try { await Promise.all([startSession(u), setP]); boot.remove(); return resolve(me); } catch (e) { await setP; /* login ekraniga */ } }
-      boot.remove(); gate(resolve);
+      let needP = null;
+      if (u) { try { await Promise.all([startSession(u), setP]); boot.remove(); return resolve(me); } catch (e) { await setP; if (e.code === 'needProfile') needP = u; /* aks holda login ekraniga */ } }
+      boot.remove(); gate(resolve, needP);
     });
     return readyP;
   }

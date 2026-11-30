@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Google (Gmail) orqali ro'yxatdan o'tish (2026-11-30)
+- Kirish va ro'yxatdan o'tish oynasida «Google (Gmail) bilan kirish». Birinchi kirishda anketa: familiya-ism, «o'quvchiman» (sinf tanlanadi) yoki «o'qituvchiman» (fanlar belgilanadi).
+- O'quvchi darhol kiradi (bepul mavzular; pullik — obuna bilan). O'qituvchi so'rovi admin paneli → «Arizalar»ga tushadi; admin fanlarni tekshirib «O'qituvchi qilish»ni bosadi.
+- Telefon raqami (SMS) orqali kirish qo'shilmadi: Firebase'da u faqat pullik tarifda.
+- Firestore qoidasi: o'zi faqat o'quvchi yoki o'qituvchi so'rovi yarata oladi; rol, obuna va fanlarni faqat administrator beradi. **Firebase konsolida Google kirishni yoqish va qoidalarni yangilash kerak.**
+
 ### O'quvchiga faqat obuna berilgan fanlar (2026-11-26)
 - O'quvchiga «Fanlar» menyusi, fanlar sahifasi va bosh sahifada faqat admin obuna bergan fanlar ko'rinadi (faol yoki tugagan — tugaganda uzaytirish xabari bilan); boshqa fan manziliga kirsa o'z faniga qaytariladi. Hech qaysi fanga obunasi yo'q o'quvchi hamma fanlarning bepul mavzularini ko'radi.
 
