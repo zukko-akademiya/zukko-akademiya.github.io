@@ -43,6 +43,23 @@ service cloud.firestore {
         && codeDoc(d.code).active == true && codeDoc(d.code).cls == d.cls
         && regOpen();
     }
+    // Google (Gmail) orqali o'zi ro'yxatdan o'tish: o'quvchi — darhol faol (pullik mavzular baribir obunada);
+    // o'qituvchi — faqat so'rov (role 'applicant', status 'pending'); o'qituvchi rolini faqat administrator beradi.
+    function googleSignup(uid) {
+      let d = request.resource.data;
+      return signedIn() && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && d.keys().hasOnly(['login', 'email', 'name', 'role', 'cls', 'status', 'created', 'self', 'google', 'want', 'wantSubj'])
+        && d.self == true && d.google == true && d.email == request.auth.token.email
+        && d.login is string && d.login.size() <= 60
+        && d.name is string && d.name.size() >= 3 && d.name.size() <= 80
+        && ((d.role == 'student' && d.status == 'active' && d.cls is string && d.cls.size() >= 1 && d.cls.size() <= 20
+              && !('want' in d) && !('wantSubj' in d))
+            || (d.role == 'applicant' && d.status == 'pending' && d.want == 'teacher'
+              && d.wantSubj is list && d.wantSubj.size() >= 1 && d.wantSubj.size() <= 8 && !('cls' in d)))
+        && regOpen();
+    }
     // Administrator ro'yxatdan o'tishni yopgan bo'lsa (settings/site.regOpen == false), o'zi ro'yxatdan o'tib bo'lmaydi
     function regOpen() {
       return !exists(/databases/$(db)/documents/settings/site)
@@ -128,9 +145,9 @@ service cloud.firestore {
       allow create: if (isAdmin() && request.resource.data.role in ['student', 'teacher'] && validSub(request.resource.data))
                     || (isAdminEmail() && request.auth.uid == uid && request.resource.data.role == 'admin'
                         && !exists(/databases/$(db)/documents/users/$(uid)))
-                    || selfSignup(uid);
+                    || selfSignup(uid) || googleSignup(uid);
       allow update: if isAdmin() && resource.data.role != 'admin' && validSub(request.resource.data);
-      allow delete: if isAdmin() && resource.data.role in ['student', 'teacher'];
+      allow delete: if isAdmin() && resource.data.role in ['student', 'teacher', 'applicant'];
     }
 
     // O'quvchining natijalari (XP, darslar, testlar)

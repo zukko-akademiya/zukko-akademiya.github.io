@@ -114,6 +114,8 @@
   }
   const students = () => (st.users || []).filter((u) => u.role === 'student' && u.status !== 'pending');
   const pending = () => (st.users || []).filter((u) => u.role === 'student' && u.status === 'pending').sort((a, b) => (a.created || 0) - (b.created || 0));
+  // Google orqali «o'qituvchiman» deb ro'yxatdan o'tganlar (firestore.rules: role 'applicant', status 'pending')
+  const applicants = () => (st.users || []).filter((u) => u.role === 'applicant' && u.status === 'pending').sort((a, b) => (a.created || 0) - (b.created || 0));
   const classes = () => [...new Set(students().map((u) => u.cls || '—'))].sort(sortCls);
 
   /* ---------- CSS ---------- */
@@ -150,7 +152,7 @@ table.tc tr:hover td{background:var(--zk-teal-50,#eef7f6)}
 .tc-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0 18px}.tc-kpi div{background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px}.tc-kpi b{display:block;font-size:22px;font-weight:900;color:var(--zk-ink,#0f2a2c)}.tc-kpi span{font-size:12.5px;color:var(--zk-muted,#5b6b6c);font-weight:800}
 .tc-ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}.tc-ls div{display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--zk-track,#e6eeed);border-radius:11px;padding:7px 10px;font-size:13px;font-weight:700}
 .tc-ls .n{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:12px;flex:none}.tc-ls .s{margin-left:auto;font-weight:900}.tc-ls div.off{opacity:.45}
-.tc-badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:#ef4444;color:#fff;font-size:12px;line-height:20px;margin-left:4px}.tc-tabs button.on .tc-badge{background:#fff;color:var(--zk-teal,#00555a)}
+.tc-apl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}.tc-apc{border:1px solid var(--line,#e5e7eb);border-radius:14px;padding:12px;background:var(--card,#fff)}.tc-aph{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.tc-apsj{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.tc-apsj label{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 8px;border-radius:10px;background:rgba(127,127,127,.07)}.tc-badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:#ef4444;color:#fff;font-size:12px;line-height:20px;margin-left:4px}.tc-tabs button.on .tc-badge{background:#fff;color:var(--zk-teal,#00555a)}
 .tc-act button.ok{background:#dcfce7;color:#15803d}
 .tc-codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.tc-code{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px;text-align:center;box-shadow:0 3px 0 var(--line)}.tc-code.off{opacity:.55}.tc-code .cl{font-weight:900;color:var(--zk-teal,#00555a);font-size:15px}.tc-code .cd{font:900 28px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:var(--zk-ink,#0f2a2c);margin:4px 0}
 .tc-ok{background:#ecfdf3;border:2px solid #bbf7d0;color:#166534;border-radius:14px;padding:12px 14px;font-weight:800;margin:10px 0}
@@ -203,20 +205,40 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
   const body = () => document.getElementById('tcBody');
   function tabs() {
     const el = document.getElementById('tcTabs'); if (!el) return;
-    const n = st.users ? pending().length : 0;
+    const n = st.users ? pending().length + applicants().length : 0;
     el.innerHTML = (ZKAuth.isAdmin() ? ['res', 'req', 'add', 'codes', 'sub', 'tch'] : ['res']).map((k) => `<button data-t="${k}" class="${st.tab === k ? 'on' : ''}">${t('tab_' + k)}${k === 'req' && n ? ` <span class="tc-badge">${n}</span>` : ''}</button>`).join('');
     el.querySelectorAll('button').forEach((b) => (b.onclick = () => { st.tab = b.dataset.t; st.detail = null; render(APP, CTX); }));
   }
 
   /* ---------- arizalar ---------- */
+  function teacherRequests() {
+    const list = applicants(); if (!list.length) return '';
+    return `<div class="panel" style="margin-bottom:14px"><h3 style="margin-top:0">👩‍🏫 ${L3('O‘qituvchi so‘rovlari', 'Заявки учителей', 'Teacher requests')} <span class="tc-badge">${list.length}</span></h3>
+      <p class="tc-mut" style="margin-top:0">${L3('Google orqali «o‘qituvchiman» deb ro‘yxatdan o‘tganlar. Fanlarni tekshirib tasdiqlang — shundan keyin o‘sha fanlar o‘quvchilari va testlari ochiladi.', 'Зарегистрировались через Google как учителя. Проверьте предметы и подтвердите.', 'Signed up with Google as teachers. Check the subjects and approve.')}</p>
+      <div class="tc-apl">${list.map((u) => `<div class="tc-apc" data-ap="${u.id}"><div class="tc-aph"><b>${esc(u.name)}</b><span class="tc-mut">${u.created ? new Date(u.created).toLocaleString() : ''}</span></div>
+        <div class="tc-mut" style="word-break:break-all">✉ ${esc(u.email || u.login)}</div>
+        <div class="tc-mut" style="margin-top:8px">${L3('Fanlar (o‘zgartirish mumkin):', 'Предметы (можно изменить):', 'Subjects (editable):')}</div><div class="tc-sjs tc-apsj">${sjChecks('ap_' + u.id, Array.isArray(u.wantSubj) ? u.wantSubj : [])}</div>
+        <div class="tc-act" style="margin-top:10px"><button class="ok" data-tok="${u.id}">${L3('O‘qituvchi qilish', 'Сделать учителем', 'Make teacher')}</button><button data-tno="${u.id}">${t('rq_no')}</button></div></div>`).join('')}</div></div>`;
+  }
+  function wireTeacherRequests() {
+    body().querySelectorAll('[data-tok]').forEach((b) => (b.onclick = async () => {
+      const id = b.dataset.tok, row = body().querySelector(`[data-ap="${id}"]`), subjects = [...row.querySelectorAll('input[data-sj]:checked')].map((c) => c.dataset.sj);
+      if (!subjects.length) { alert(L3('Kamida bitta fanni belgilang.', 'Отметьте хотя бы один предмет.', 'Pick at least one subject.')); return; }
+      b.disabled = true;
+      try { await ZKAuth.backend.set('users', id, { role: 'teacher', subjects, status: 'active', approvedBy: ZKAuth.user.uid, approvedAt: Date.now() }, true); const u = st.users.find((x) => x.id === id); if (u) Object.assign(u, { role: 'teacher', subjects, status: 'active' }); tabs(); requests(); }
+      catch (e) { alert('⚠ ' + ZKAuth.errMsg(e)); b.disabled = false; }
+    }));
+    body().querySelectorAll('[data-tno]').forEach((b) => (b.onclick = async () => { const u = st.users.find((x) => x.id === b.dataset.tno); if (!u || !confirm(t('rq_no_q', { n: u.name || u.login }))) return; b.disabled = true; try { await removeAccount(u); tabs(); requests(); } catch (e) { alert('⚠ ' + ZKAuth.errMsg(e)); b.disabled = false; } }));
+  }
   function requests() {
-    const list = pending();
-    if (!list.length) { body().innerHTML = `<div class="panel tc-empty">📭 ${t('rq_none')}</div>`; return; }
-    body().innerHTML = `<div class="tc-tools"><button class="btn sec sm" id="tcRe2">${t('reload')}</button><div class="sp"></div><button class="btn pri sm" id="tcAll">${t('rq_all')} (${list.length})</button></div>
+    const list = pending(), tr = teacherRequests();
+    if (!list.length) { body().innerHTML = tr + (tr ? '' : `<div class="panel tc-empty">📭 ${t('rq_none')}</div>`); wireTeacherRequests(); return; }
+    body().innerHTML = tr + `<div class="tc-tools"><button class="btn sec sm" id="tcRe2">${t('reload')}</button><div class="sp"></div><button class="btn pri sm" id="tcAll">${t('rq_all')} (${list.length})</button></div>
       <div class="tc-wrap"><table class="tc resp" style="min-width:640px"><thead><tr><th>${t('c_n')}</th><th>${t('c_name')}</th><th>${t('c_login')}</th><th>${t('add_cls')}</th><th>${t('rq_date')}</th><th></th></tr></thead><tbody>
       ${list.map((u, i) => `<tr><td class="tc-mut">${i + 1}</td><td class="nm"><b>${esc(u.name)}</b></td><td class="lg"><code>${esc(u.login)}</code></td><td data-l="${t('add_cls')}"><b>${esc(u.cls)}</b></td><td data-l="${t('rq_date')}">${u.created ? new Date(u.created).toLocaleString(L3('uz-UZ', 'ru-RU', 'en-GB'), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : ''}</td>
         <td class="act"><div class="tc-act"><button class="ok" data-ok="${u.id}">${t('rq_ok')}</button><button data-no="${u.id}">${t('rq_no')}</button></div></td></tr>`).join('')}
       </tbody></table></div>`;
+    wireTeacherRequests();
     document.getElementById('tcRe2').onclick = async () => { body().style.opacity = 0.5; try { await loadAll(); } finally { body().style.opacity = 1; } tabs(); requests(); };
     const approve = async (id) => { await ZKAuth.backend.set('users', id, { status: 'active', approvedBy: ZKAuth.user.uid, approvedAt: Date.now() }, true); const u = st.users.find((x) => x.id === id); if (u) { u.status = 'active'; } };
     body().querySelectorAll('[data-ok]').forEach((b) => (b.onclick = async () => { b.disabled = true; try { await approve(b.dataset.ok); tabs(); requests(); } catch (e) { alert('⚠ ' + ZKAuth.errMsg(e)); b.disabled = false; } }));
@@ -341,7 +363,7 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
         <td data-l="${t('c_quiz')}">${p.quizAvg != null ? `<span class="tc-q ${qcls(p.quizAvg)}">${p.quizAvg}</span>` : '<span class="tc-mut">—</span>'}</td>
         <td data-l="${t('c_g6')}">${bar(p.done6 || 0, nLessons('g6'), CTX.GC.g6)}</td><td data-l="${t('c_g7')}">${bar(p.done7 || 0, nLessons('g7'), CTX.GC.g7)}</td><td data-l="${t('c_g8')}">${bar(p.done8 || 0, nLessons('g8'), CTX.GC.g8)}</td>
         <td data-l="${t('c_last')}">${ago(p.updated)}</td>
-        <td class="act">${ZKAuth.isAdmin() ? `<div class="tc-act"><button data-pw="${u.id}" aria-label="${esc(t('pw') + ' — ' + (u.name || u.login))}">${t('pw')}</button><button data-del="${u.id}" aria-label="${esc(t('del') + ' — ' + (u.name || u.login))}">${t('del')}</button></div>` : ''}</td></tr>`;
+        <td class="act">${ZKAuth.isAdmin() ? `<div class="tc-act">${u.google ? `<span class="tc-mut" title="${esc(u.email || '')}">G Gmail</span>` : `<button data-pw="${u.id}" aria-label="${esc(t('pw') + ' — ' + (u.name || u.login))}">${t('pw')}</button>`}<button data-del="${u.id}" aria-label="${esc(t('del') + ' — ' + (u.name || u.login))}">${t('del')}</button></div>` : ''}</td></tr>`;
     }).join('');
   }
   // Fan tanlash: o'qituvchiga biriktirilgan fanlar (admin — hammasi). Kimyo — batafsil progress jadvali,

@@ -440,3 +440,30 @@ test('sinflar uchun darslik darajasi (settings/site.levels): faqat admin, matn, 
   await assertFails(setDoc(doc(admin(), 'settings/site'), { levels: 'x'.repeat(4001) }, { merge: true }));
   await assertSucceeds(getDoc(doc(student(), 'settings/site')));
 });
+
+// ---------- Google (Gmail) orqali o'zi ro'yxatdan o'tish ----------
+const gctx = (uid, email, provider = 'google.com', verified = true) => env.authenticatedContext(uid, { email, email_verified: verified, firebase: { sign_in_provider: provider } }).firestore();
+const gStu = (email, o = {}) => Object.assign({ login: email, email, name: 'Jasur Toshmatov', role: 'student', cls: '5-SINF', status: 'active', created: 1, self: true, google: true }, o);
+const gTch = (email, o = {}) => Object.assign({ login: email, email, name: 'Nilufar Rahimova', role: 'applicant', status: 'pending', want: 'teacher', wantSubj: ['rus'], created: 1, self: true, google: true }, o);
+
+test('Google: o\'quvchi o\'zi faol profil yaratadi; o\'qituvchi faqat so\'rov; rolni o\'ziga bera olmaydi', async () => {
+  await assertSucceeds(setDoc(doc(gctx('g1', 'jasur@gmail.com'), 'users/g1'), gStu('jasur@gmail.com')));
+  await assertSucceeds(setDoc(doc(gctx('g2', 'nilu@gmail.com'), 'users/g2'), gTch('nilu@gmail.com')));
+  await assertFails(setDoc(doc(gctx('g3', 'x@gmail.com'), 'users/g3'), gStu('x@gmail.com', { role: 'teacher' })));
+  await assertFails(setDoc(doc(gctx('g4', 'y@gmail.com'), 'users/g4'), gTch('y@gmail.com', { status: 'active' })));
+  await assertFails(setDoc(doc(gctx('g5', 'z@gmail.com'), 'users/g5'), gStu('z@gmail.com', { subs: { rus: { plan: 'year', until: 9e12 } } }))); // obunani o'ziga bera olmaydi
+  await assertFails(setDoc(doc(gctx('g6', 'w@gmail.com'), 'users/g6'), gStu('boshqa@gmail.com')));          // boshqa email
+  await assertFails(setDoc(doc(gctx('g7', 'v@gmail.com', 'password'), 'users/g7'), gStu('v@gmail.com')));  // Google emas
+  await assertFails(setDoc(doc(gctx('g8', 'u@gmail.com', 'google.com', false), 'users/g8'), gStu('u@gmail.com'))); // email tasdiqlanmagan
+  await assertFails(setDoc(doc(gctx('g9', 'q@gmail.com'), 'users/g10'), gStu('q@gmail.com')));             // boshqa uid
+  // tayyor profilni o'zi o'zgartira olmaydi (masalan, o'qituvchi bo'lib olish)
+  await assertFails(setDoc(doc(gctx('g2', 'nilu@gmail.com'), 'users/g2'), { role: 'teacher', status: 'active' }, { merge: true }));
+  // admin tasdiqlaydi; rad etilganini o'chira oladi
+  await assertSucceeds(setDoc(doc(admin(), 'users/g2'), { role: 'teacher', subjects: ['rus'], status: 'active' }, { merge: true }));
+  await assertSucceeds(setDoc(doc(gctx('g11', 'r@gmail.com'), 'users/g11'), gTch('r@gmail.com')));
+  await assertSucceeds(deleteDoc(doc(admin(), 'users/g11')));
+});
+test('Google: ro\'yxatdan o\'tish yopiq bo\'lsa profil yaratib bo\'lmaydi', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'settings/site'), { regOpen: false }); });
+  await assertFails(setDoc(doc(gctx('g1', 'jasur@gmail.com'), 'users/g1'), gStu('jasur@gmail.com')));
+});
