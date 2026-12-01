@@ -2,7 +2,7 @@
   "name": "zukko-kimyo",
   "version": "2.0.0-dev",
   "private": true,
-  "description": "Zukko Kimyo — 6–8-sinf kimyo o'quv sayti (Zukko Xalqaro Maktabi)",
+  "description": "Zukko Akademiyasi — Zukko Xalqaro Maktabi interaktiv o'quv sayti",
   "scripts": {
     "serve": "node tests/serve.mjs",
     "test": "npm run test:unit && npm run test:e2e",

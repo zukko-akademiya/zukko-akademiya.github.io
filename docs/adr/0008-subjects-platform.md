@@ -54,3 +54,4 @@ Birinchi bo'lib uchta darslik keldi, hammasi 1-sinf, 1-qism, har biri 104 sahifa
 - Mavzu nomlari ochiq, darslik sahifalari esa yopiq bo'ladi.
 - Har bir yangi fan uchun `firestore.rules` dagi fanlar ro'yxatini (`chem`, `math`, `eng`, `rus`) kengaytirish kerak.
 - Sayt manzili hozircha `zukko-kimyo.github.io` bo'lib qoladi. Keyinroq o'z domeni yoki yangi GitHub tashkiloti bilan o'zgartirish mumkin.
+- Yangilanish (2026-12-01): tashkilot `zukko-akademiya` deb qayta nomlandi; sayt manzili endi `zukko-akademiya.github.io`.

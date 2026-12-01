@@ -4,6 +4,10 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Yangi manzil: zukko-akademiya.github.io (2026-12-01)
+- GitHub tashkiloti `zukko-akademiya` deb qayta nomlandi; sayt endi https://zukko-akademiya.github.io/ manzilida.
+- Sarlavha, ilova nomi (manifest) va pastki yozuvdan «Kimyo» olib tashlandi — sayt endi barcha fanlar uchun.
+
 ### Yangi fanlar: Ona tili va O'qish savodxonligi (2026-12-01)
 - «Ona tili» (📝): 2-sinf, 3-qism — 13–20-mavzular (fanlar, kasblar va so'z turkumlari).
 - «O'qish savodxonligi» (📖): 2-sinf, 3-qism — 3 bo'lim, 27 mavzu (ertaklar, buyuklar, milliy an'analar).

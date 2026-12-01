@@ -4,7 +4,7 @@
     nav_home: { uz: 'Bosh sahifa', en: 'Home', ru: "Главная" }, nav_g6: { uz: '6-sinf', en: 'Grade 6', ru: "6 класс" }, nav_g7: { uz: '7-sinf', en: 'Grade 7', ru: "7 класс" }, nav_g8: { uz: '8-sinf', en: 'Grade 8', ru: "8 класс" }, nav_grades: { uz: 'Sinflar', en: 'Grades', ru: "Классы" }, ng6: { uz: 'Boshlang‘ich bosqich', en: 'Foundation', ru: "Начальный уровень" }, ng7: { uz: 'Keyingi bosqich', en: 'Intermediate', ru: "Следующий уровень" }, ng8: { uz: 'Chuqurlashtirish', en: 'Advanced', ru: "Углублённый уровень" },
     nav_lab: { uz: '3D laboratoriya', en: '3D Lab', ru: "3D-лаборатория" }, nav_pt: { uz: 'Davriy jadval', en: 'Periodic table', ru: "Таблица Менделеева" }, nav_me: { uz: 'Yutuqlarim', en: 'My progress', ru: "Мои успехи" }, b_home: { uz: 'Bosh', en: 'Home', ru: "Главная" }, b_tests: { uz: 'Testlar', en: 'Tests', ru: "Тесты" }, tool_h: { uz: 'Interaktiv vosita', en: 'Interactive tool', ru: "Интерактивный инструмент" }, pt_desc: { uz: "Elementlarni bosib o'rganing: tartib raqami, massa, elektron qavatlar, oilalar va o'yin rejimi.", en: 'Explore elements by clicking: atomic number, mass, shells, families and a game mode.', ru: "Изучайте элементы нажатием: порядковый номер, масса, электронные слои, семейства и режим игры." }, nav_book: { uz: 'Darslik', en: 'Textbook', ru: "Учебник" },
     search: { uz: 'Qidirish…', en: 'Search…', ru: "Поиск…" },
-    foot: { uz: "6–8-sinf kimyo darsliklari asosidagi interaktiv o'quv sayti", en: 'Interactive learning site based on the Grade 6–8 chemistry textbooks', ru: "Интерактивный учебный сайт по учебникам химии для 6–8 классов" },
+    foot: { uz: "Zukko Xalqaro Maktabi darsliklari asosidagi interaktiv o'quv sayti", en: 'Interactive learning site based on Zukko International School textbooks', ru: "Интерактивный учебный сайт по учебникам Zukko International School" },
     foot2: { uz: 'Bilim — kuch! Tadqiqot — kelajak!', en: 'Knowledge is power! Research is the future!', ru: "Знание — сила! Исследование — будущее!" },
     hero_pill: { uz: '🧪 6–8-sinf kimyo • 2 tilda', en: '🧪 Grade 6–8 chemistry • 2 languages', ru: "🧪 Химия, 6–8 классы" },
     hero_h: { uz: 'Kimyoni <span>ko\'rib, tajriba qilib</span> o\'rganamiz!', en: 'Learn chemistry by <span>seeing and experimenting!</span>', ru: "Изучаем химию, <span>наблюдая и экспериментируя!</span>" },
@@ -1341,7 +1341,7 @@
     // Sahifa sarlavhasi (brauzer tabi) va ekran o'quvchilar uchun e'lon; yangi sahifada fokus sarlavhaga o'tadi
     const h1 = app.querySelector('h1'), hc = h1 && h1.cloneNode(true); if (hc) hc.querySelectorAll('.lnum,.lstat,[aria-hidden="true"]').forEach((x) => x.remove()); const h1t = hc ? hc.textContent.replace(/\s+/g, ' ').trim() : '';
     const isHome = !!app.querySelector('.zk-hero-v3'); const tt = h1t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim();
-    document.title = (tt && !isHome ? tt + ' · ' : '') + (L3('Zukko Akademiyasi — Kimyo', 'Zukko Akademiyasi — Химия', 'Zukko Academy — Chemistry'));
+    document.title = (tt && !isHome ? tt + ' · ' : '') + (L3('Zukko Akademiyasi', 'Zukko Akademiyasi', 'Zukko Academy'));
     if (newPage && lastAnnounced !== '') {
       const an = document.getElementById('zkAnnounce'); if (an) { an.textContent = ''; setTimeout(() => (an.textContent = h1t || document.title), 60); }
       if (h1 && document.activeElement && (document.activeElement === document.body || !document.activeElement.closest('header,#bnav,.zk-gate,.lesson-top .tabs'))) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }

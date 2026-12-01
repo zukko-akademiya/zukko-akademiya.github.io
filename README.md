@@ -1,6 +1,6 @@
 # Zukko Kimyo — 6–8-sinf
 
-Sayt: **https://zukko-kimyo.github.io/** · Loyiha 2.0 bosqichida Claude va ChatGPT tomonidan GitHub orqali birgalikda rivojlantirilmoqda — qoidalar: [docs/COLLABORATION.md](docs/COLLABORATION.md).
+Sayt: **https://zukko-akademiya.github.io/** · Loyiha 2.0 bosqichida Claude va ChatGPT tomonidan GitHub orqali birgalikda rivojlantirilmoqda — qoidalar: [docs/COLLABORATION.md](docs/COLLABORATION.md).
 
 Zukko Xalqaro Maktabi kimyo darsliklari asosidagi o'quv sayti: darslar (o'zbek/ingliz), darslik sahifalari, 3D tajribalar, testlar, davriy jadval, XP va yutuqlar, o'qituvchi paneli.
 

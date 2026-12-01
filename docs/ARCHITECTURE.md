@@ -1,6 +1,6 @@
 # Arxitektura
 
-Zukko Kimyo — build bosqichi yo'q statik sayt (oddiy HTML + JavaScript), GitHub Pages'da joylashgan. Login va ma'lumotlar Firebase'da (Authentication + Cloud Firestore). Sayt: <https://zukko-kimyo.github.io/>.
+Zukko Kimyo — build bosqichi yo'q statik sayt (oddiy HTML + JavaScript), GitHub Pages'da joylashgan. Login va ma'lumotlar Firebase'da (Authentication + Cloud Firestore). Sayt: <https://zukko-akademiya.github.io/>.
 
 ## Fayllar
 

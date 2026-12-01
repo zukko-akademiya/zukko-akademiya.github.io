@@ -1,7 +1,7 @@
 {
-  "name": "Zukko Akademiyasi — Kimyo (6–8-sinf)",
+  "name": "Zukko Akademiyasi",
   "short_name": "Zukko Akademiyasi",
-  "description": "Zukko Xalqaro Maktabi kimyo darsliklari: darslar, 3D tajribalar, testlar",
+  "description": "Zukko Xalqaro Maktabi darsliklari: darslar, testlar, 3D tajribalar",
   "start_url": "./index.html#home",
   "scope": "./",
   "display": "standalone",
