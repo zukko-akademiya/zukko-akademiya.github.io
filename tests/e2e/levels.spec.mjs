@@ -140,3 +140,15 @@ test('Ovoz yozish: admin so\'zni yozib saqlaydi; o\'quvchi turkcha ovozsiz quril
   await page.locator('#sjBody .zk-say:visible').click();
   expect(await page.evaluate(() => window.__played)).toEqual(['data:audio/webm']);
 });
+
+test('2-sinf: Ona tili (13–20-mavzular) va O\'qish savodxonligi (27 mavzu) 3-qism kitoblari', async ({ page }) => {
+  await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  await as(page, 'a1', 's/ona');
+  const S = await page.evaluate(() => { const Z = window.ZKSubjects; return ['ona', 'oqish'].map((id) => { const b = Z.book(id, 2, 3); return [id, b.topics.length, b.first || 1, b.topics[0].p[0], Z.get(id).tongue]; }); });
+  expect(S).toEqual([['ona', 8, 13, 6, 'uz'], ['oqish', 27, 1, 4, 'uz']]);
+  await as(page, 'a1', 's/ona/2/3/1');
+  await expect(page.locator('h1')).toContainText('13-mavzu');
+  await expect(page.locator('h1')).toContainText('Men sevgan fan');
+  await as(page, 'a1', 's/oqish/2/3/12');
+  await expect(page.locator('h1')).toContainText('Mirzo Ulug‘bek');
+});

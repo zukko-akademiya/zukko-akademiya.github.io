@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Yangi fanlar: Ona tili va O'qish savodxonligi (2026-12-01)
+- «Ona tili» (📝): 2-sinf, 3-qism — 13–20-mavzular (fanlar, kasblar va so'z turkumlari).
+- «O'qish savodxonligi» (📖): 2-sinf, 3-qism — 3 bo'lim, 27 mavzu (ertaklar, buyuklar, milliy an'analar).
+- Ikkalasi o'zbek tilidagi fan (tongue: uz): mavzular darslik sahifalariga bog'langan; Firestore qoidalarida yangi fanlar (sahifa, dars, obuna, o'qituvchi — eng ko'pi 10 fan).
+
 ### Yangi: o'qituvchi ovozi bilan talaffuz (2026-12-01)
 - Admin yoki shu fan o'qituvchisi dars mazmunidagi har bir so'z va gapni 🎙 tugmasi bilan o'z ovozida yozadi (10 soniyagacha), tinglab ko'rib saqlaydi yoki o'chiradi; «Yozilgan: N / M» hisoblagichi.
 - O'quvchilar 🔊 da avval o'qituvchi yozuvini eshitadi — qurilmada turkcha ovoz bo'lmasa ham; testdagi «tinglab topish» savollari ham shu yozuvlar bilan.

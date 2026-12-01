@@ -441,6 +441,54 @@
     "My neighbourhood and my village or town", "Spring and nature waking up", "I plant a young tree", "Hard work is the key to happiness",
     "A book is my best friend", "Good deeds and doing kindness", "I spend my summer holiday well", "My achievements during the year",
   ], 1);
+
+  // ---------- 2-sinf, 3-qism: O'qish savodxonligi (27 mavzu) va Ona tili (13–20-mavzular). Sahifa: bosma raqam (PDF sahifasi = bosma + 1) ----------
+  const T4 = (rows) => rows.map(([uz, ru, en, a, b]) => ({ t: uz, uz, ru, en, p: Array.from({ length: (b || a) - a + 1 }, (_, i) => a + i) }));
+  const OQ2_3U = [
+    { t: { orig: "VII bo‘lim. Ertaklarning sehrli olamidan bahra olamiz!", uz: "VII bo‘lim. Ertaklarning sehrli olamidan bahra olamiz!" }, from: 1 },
+    { t: { orig: "VIII bo‘lim. Buyuklar xotirada mangu yashaydi!", uz: "VIII bo‘lim. Buyuklar xotirada mangu yashaydi!" }, from: 10 },
+    { t: { orig: "IX bo‘lim. Milliy an’ana va qadriyatlarimiz e’zozda", uz: "IX bo‘lim. Milliy an’ana va qadriyatlarimiz e’zozda" }, from: 19 },
+  ];
+  const OQ2_3 = T4([
+    ["Ertaklar olami", "Мир сказок", "The world of fairy tales", 4, 7],
+    ["Hayvonlar haqida ertaklar (I)", "Сказки о животных (I)", "Animal tales (I)", 8, 12],
+    ["Hayvonlar haqida ertaklar (II)", "Сказки о животных (II)", "Animal tales (II)", 13],
+    ["Boyo‘g‘li bilan qarg‘a", "Сова и ворона", "The owl and the crow", 14, 15],
+    ["Tulkining hiylasi ko‘p", "У лисы много хитростей", "The fox has many tricks", 16, 18],
+    ["Adabiy ertaklar", "Литературные сказки", "Literary fairy tales", 19, 21],
+    ["Tabiat in’omi", "Дар природы", "A gift of nature", 22, 24],
+    ["Bog‘da", "В саду", "In the garden", 25, 27],
+    ["Bo‘lim yuzasidan takrorlash", "Повторение раздела", "Section review", 28, 32],
+    ["Biz buyuklar avlodimiz", "Мы — потомки великих", "We are descendants of great people", 33, 34],
+    ["Buyuk sarkarda", "Великий полководец", "A great commander", 35, 38],
+    ["Mirzo Ulug‘bek", "Мирзо Улугбек", "Mirzo Ulugbek", 39, 41],
+    ["Ulug‘ shoir va mutafakkir", "Великий поэт и мыслитель", "A great poet and thinker", 42, 44],
+    ["Adolatli shoh va buyuk shoir", "Справедливый правитель и великий поэт", "A just ruler and a great poet", 45, 46],
+    ["Qatag‘on qurbonlari xotirasi", "Память жертв репрессий", "Remembering the victims of repression", 47, 49],
+    ["Mehnatsiz taxt kelmas", "Без труда не бывает трона", "No throne without hard work", 50, 52],
+    ["Yuksak ma’naviyatli avlod", "Высоконравственное поколение", "A generation of high values", 53, 54],
+    ["Bo‘lim yuzasidan takrorlash", "Повторение раздела", "Section review", 55, 57],
+    ["Oila — muqaddas qo‘rg‘on", "Семья — священная крепость", "Family is a sacred fortress", 58, 60],
+    ["Bebaho qadriyatlar", "Бесценные ценности", "Priceless values", 61, 62],
+    ["An’ana nima?", "Что такое традиция?", "What is a tradition?", 63, 64],
+    ["Ibratli amallar va go‘zal an’analar", "Поучительные поступки и прекрасные традиции", "Exemplary deeds and fine traditions", 65, 66],
+    ["Fayzli ko‘chalar — mahallamiz ko‘rki", "Уютные улицы — украшение махалли", "Lovely streets, the pride of our mahalla", 67, 69],
+    ["Odob salomdan boshlanadi", "Вежливость начинается с приветствия", "Good manners begin with a greeting", 70, 71],
+    ["Bayramlari ko‘p yurtim", "Моя страна, богатая праздниками", "My land of many holidays", 72, 73],
+    ["Navro‘z taomlari", "Блюда Навруза", "Navruz dishes", 74, 76],
+    ["Bo‘lim yuzasidan takrorlash", "Повторение раздела", "Section review", 77],
+  ]);
+  const ONA2_3U = [{ t: { orig: "Ona tili · 3-qism: fanlar, kasblar va so‘z turkumlari", uz: "Ona tili · 3-qism: fanlar, kasblar va so‘z turkumlari" }, from: 1 }];
+  const ONA2_3 = T4([
+    ["Men sevgan fan. Yangi so‘zlar qanday paydo bo‘ladi?", "Мой любимый предмет. Как появляются новые слова?", "My favourite subject. How new words appear", 6, 21],
+    ["Matematika — fanlar otasi. Shaxs va narsa nomini bildirgan so‘zlar", "Математика — отец наук. Слова, называющие лицо и предмет", "Maths, the father of sciences. Words naming people and things", 22, 33],
+    ["Nobel mukofoti. Ism va familiya imlosi", "Нобелевская премия. Правописание имён и фамилий", "The Nobel Prize. Spelling first names and surnames", 34, 43],
+    ["Men sevgan kasb. Hayvonlarga qo‘yilgan nomlar imlosi", "Моя любимая профессия. Правописание кличек животных", "My favourite job. Spelling animal names", 44, 55],
+    ["Hunar — hunardan unar. Shahar, qishloq, ko‘cha va daryo nomlari imlosi", "Ремесло. Правописание названий городов, сёл, улиц и рек", "Crafts. Spelling names of towns, villages, streets and rivers", 56, 63],
+    ["Kelajaging o‘z qo‘lingda! Shaxs va narsa harakatini bildirgan so‘zlar", "Будущее в твоих руках! Слова, обозначающие действие", "Your future is in your hands! Words for actions", 64, 69],
+    ["Sharafli kasblar. Shaxs va narsa belgisini bildirgan so‘zlar", "Почётные профессии. Слова, обозначающие признак", "Honourable professions. Words for qualities", 70, 77],
+    ["Kompyuter asri. Sanoq va tartibni bildirgan so‘zlar", "Век компьютеров. Слова, обозначающие количество и порядок", "The computer age. Words for number and order", 78, 93],
+  ]);
   const G = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   const LIST = [
     { id: 'chem', name: { uz: 'Kimyo', en: 'Chemistry', ru: 'Химия' }, color: '#00555a', icon: '⚗️', grades: [6, 7, 8], native: true, home: '#kimyo' },
@@ -498,6 +546,13 @@
     ] },
     { id: 'life', name: { uz: 'Tarbiya', en: 'Life skills', ru: 'Воспитание' }, color: '#16a34a', icon: '🌱', grades: G(1, 11), tongue: 'uz', books: [
       { grade: 1, part: 1, lang: 'uz', title: 'Zukko Hayot saboqlari · 1-sinf', file: '1-sinf_Hayot_Saboqlari.pdf', offset: -2, units: LIFE1U, topics: LIFE1 },
+    ] },
+    // 2-sinf: Ona tili va O'qish savodxonligi (3-qism)
+    { id: 'ona', name: { uz: 'Ona tili', en: 'Uzbek language', ru: 'Родной язык' }, color: '#7c3aed', icon: '📝', grades: G(1, 11), tongue: 'uz', books: [
+      { grade: 2, part: 3, lang: 'uz', title: 'Ona tili · 2-sinf · 3-qism', file: '2-sinf_Ona_tili_3-qism_elekton_darslikbot.pdf', offset: -1, first: 13, units: ONA2_3U, topics: ONA2_3 },
+    ] },
+    { id: 'oqish', name: { uz: 'O‘qish savodxonligi', en: 'Reading literacy', ru: 'Чтение' }, color: '#0e7490', icon: '📖', grades: G(1, 4), tongue: 'uz', books: [
+      { grade: 2, part: 3, lang: 'uz', title: 'O‘qish savodxonligi · 2-sinf · 3-qism', file: '2-sinf_Oqish_savodxonligi_3-qism_elekton_darslikbot.pdf', offset: -1, units: OQ2_3U, topics: OQ2_3 },
     ] },
     // Turk tili: «sinf» o'rniga daraja (glabels). Sinflar uchun darslik darajasi (admin) shu raqamlar bilan ishlaydi.
     { id: 'tur', name: { uz: 'Turk tili', en: 'Turkish', ru: 'Турецкий язык' }, color: '#be123c', icon: '🇹🇷', grades: [1, 2], glabels: { 1: 'A1', 2: 'A2' }, speech: 'tr-TR', books: [
