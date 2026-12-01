@@ -78,3 +78,19 @@ test('Turk tili: A1/A2 darajalari, admin ALEVEL uchun A2 belgilaydi — o\'quvch
   await expect(page).toHaveURL(/#s\/tur\/2\/1\/1/);
   await expect(page.locator('#app')).toContainText('Mutfakta');
 });
+
+test('Turk tili: dars mazmunidagi so\'zlar turkcha (lang=tr) va turk ovozi bilan o\'qiladi', async ({ page }) => {
+  await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('zk_mock_db'));
+    const L = { n: 1, goal: { uz: 'Maqsad', ru: 'Цель', en: 'Goal' }, words: [{ w: 'soğan', uz: 'piyoz', ru: 'лук', en: 'onion' }, { w: 'hamur', uz: 'xamir', ru: 'тесто', en: 'dough' }], phrases: [{ t: 'Afiyet olsun!', uz: 'Yoqimli ishtaha!', ru: 'Приятного аппетита!', en: 'Enjoy your meal!' }], quiz: [] };
+    (d.col.lessons = d.col.lessons || {})['tur-2-1-1'] = { s: 'tur', g: 2, part: 1, n: 1, j: JSON.stringify(L), at: 1, by: 'a1' };
+    localStorage.setItem('zk_mock_db', JSON.stringify(d));
+  });
+  await page.addInitScript(() => { window.__said = []; const S = window.speechSynthesis; if (S) { S.speak = (u) => window.__said.push(u.lang + ':' + u.text); S.cancel = () => {}; } });
+  await as(page, 'a1', 's/tur/2/1/1');
+  await expect(page.locator('#sjBody .zk-word')).toHaveCount(2);
+  await expect(page.locator('#sjBody .zk-word b').first()).toHaveAttribute('lang', 'tr');
+  const btn = page.locator('#sjBody .zk-word .zk-say').first();
+  if (await btn.count()) { await btn.click(); expect(await page.evaluate(() => window.__said)).toContain('tr-TR:soğan'); }
+});

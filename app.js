@@ -437,7 +437,7 @@
   // Mavzu sahifasi — kimyo darsi kabi: "Dars mazmuni / Darslik / Test". Mazmun va sahifalar Firebase'da (firestore.rules: bepul mavzu, obuna, xodim).
   const SJT = ['content', 'pages', 'quiz'];
   let sjTab = 'content', sjLast = null;
-  const sjSpeech = { eng: 'en-GB', rus: 'ru-RU', math: 'en-GB' };
+  const sjSpeech = { eng: 'en-GB', rus: 'ru-RU', math: 'en-GB', tur: 'tr-TR' };
   // Mavzu raqami kitobdagidek: 2-qism 51-mavzudan boshlanadi (book.first). Bepul mavzular — shu raqam bo'yicha (faqat 1-qism boshi)
   const gnum = (b, n) => (b && b.first ? b.first : 1) + n - 1;
   // Eng yaxshi natija foizda (0–100); eski 5 savollik natijalar (0–5) foizga aylantiriladi. ⭐ — 70% va undan yuqori
@@ -908,7 +908,7 @@
       // Klaviatura va ekran o'quvchilar: javobdan keyin natija e'lon qilinadi, fokus mantiqiy joyga o'tadi
       const fq = () => { const x = el.querySelector('#trq'); if (x) x.focus({ preventScroll: true }); };
       const say = (txt) => { const an = document.getElementById('zkAnnounce'); if (an) { an.textContent = ''; setTimeout(() => (an.textContent = txt), 40); } };
-      { const sb = el.querySelector('.tr-say'); if (sb) { const lc = { eng: 'en-GB', rus: 'ru-RU', en: 'en-GB' }[it.sayLang] || 'en-GB'; sb.onclick = () => sjSay(it.say, lc); if (!window.speechSynthesis) sb.remove(); else if (st.spoken !== st.i) { st.spoken = st.i; setTimeout(() => sjSay(it.say, lc), 250); } } }
+      { const sb = el.querySelector('.tr-say'); if (sb) { const lc = { eng: 'en-GB', rus: 'ru-RU', en: 'en-GB', tur: 'tr-TR' }[it.sayLang] || 'en-GB'; sb.onclick = () => sjSay(it.say, lc); if (!window.speechSynthesis) sb.remove(); else if (st.spoken !== st.i) { st.spoken = st.i; setTimeout(() => sjSay(it.say, lc), 250); } } }
       el.querySelectorAll('.tr-opts button').forEach((b) => (b.onclick = () => {
         if (b.getAttribute('aria-disabled') === 'true') return;
         st.ans[st.i] = +b.dataset.k; const was = st.i; if (exam && st.i < items.length - 1) { st.i++; } draw();
