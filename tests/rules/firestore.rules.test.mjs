@@ -359,6 +359,17 @@ test('turk tili: sahifa, dars, obuna va o\'qituvchi', async () => {
   await assertSucceeds(getDoc(doc(student(), 'lessons/tur-2-1-3')));
 });
 
+// ---------- 2-sinf: Ona tili va O'qish savodxonligi ----------
+test('ona tili va o\'qish savodxonligi: sahifa, dars, obuna, o\'qituvchi (10 ta fan)', async () => {
+  const S = { plan: 'month', until: Date.now() + 86400000 };
+  await assertSucceeds(setDoc(doc(admin(), 'content/ona-2-3-6'), { ...PAGE(1), s: 'ona', g: 2, p: 6 }));
+  await assertSucceeds(setDoc(doc(admin(), 'content/oqish-2-3-4'), { ...PAGE(1), s: 'oqish', g: 2, p: 4 }));
+  await assertSucceeds(setDoc(doc(admin(), 'lessons/oqish-2-3-12'), { s: 'oqish', g: 2, part: 3, n: 12, j: '{}', at: 1, by: 'admin1' }));
+  await assertSucceeds(setDoc(doc(admin(), 'users/stu1'), { subs: { ona: S, oqish: S } }, { merge: true }));
+  await assertSucceeds(setDoc(doc(admin(), 'users/teach1'), { subjects: ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tur', 'ona', 'oqish'] }, { merge: true }));
+  await assertFails(setDoc(doc(admin(), 'content/kaz-2-3-6'), { ...PAGE(1), s: 'kaz', g: 2, p: 6 }));
+});
+
 // ---------- talaffuz yozuvlari (audio) ----------
 test('audio: admin va shu fan o\'qituvchisi yozadi, obunachi o\'qiydi, boshqalar yozolmaydi', async () => {
   const S = { plan: 'month', until: Date.now() + 86400000 };
