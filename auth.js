@@ -13,7 +13,7 @@
 
   const S = {
     uz: {
-      title: 'Zukko Akademiyasi', sub: 'Zukko Xalqaro Maktabi · kimyo, matematika, ingliz va rus tili', login: 'Login', pass: 'Parol', remember: 'Shu qurilmada eslab qolish',
+      title: 'Zukko Akademiyasi', sub: 'Zukko Xalqaro Maktabi darsliklari: matematika, tillar, kimyo va boshqa fanlar', login: 'Login', pass: 'Parol', remember: 'Shu qurilmada eslab qolish',
       enter: 'Kirish', hint: "Login va parolni o'qituvchingizdan oling.", e_empty: 'Login va parolni kiriting.', e_bad: "Login yoki parol noto'g'ri.",
       e_net: "Internet bilan aloqa yo'q. Qayta urinib ko'ring.", e_many: "Juda ko'p urinish. Bir necha daqiqadan so'ng qayta urinib ko'ring.",
       sync_fail: "Natijalar hozircha serverga saqlanmadi — internet tiklanganda avtomatik saqlanadi.",
@@ -33,7 +33,7 @@
       mock: 'Sinov rejimi — maʼlumotlar faqat shu brauzerda', saved: 'Saqlandi', offline: 'Internet yo‘q — natijalar keyin saqlanadi', cls: 'Sinf',
     },
     en: {
-      title: 'Zukko Academy', sub: 'Zukko International School · chemistry, maths, English and Russian', login: 'Login', pass: 'Password', remember: 'Remember me on this device',
+      title: 'Zukko Academy', sub: 'Zukko International School textbooks: maths, languages, chemistry and more', login: 'Login', pass: 'Password', remember: 'Remember me on this device',
       enter: 'Sign in', hint: 'Get your login and password from your teacher.', e_empty: 'Enter your login and password.', e_bad: 'Wrong login or password.',
       e_net: 'No internet connection. Please try again.', e_many: 'Too many attempts. Try again in a few minutes.',
       sync_fail: 'Your progress is not saved to the server yet — it will sync automatically when the connection returns.',
@@ -54,7 +54,7 @@
     },
     ru: {
       title: "Zukko Akademiyasi",
-      sub: "Международная школа Zukko · химия, математика, английский и русский язык",
+      sub: "Учебники школы Zukko: математика, языки, химия и другие предметы",
       login: "Логин",
       pass: "Пароль",
       remember: "Запомнить на этом устройстве",
@@ -388,6 +388,12 @@
     let mode = needProfileUser ? 'profile' : 'login', gUser = needProfileUser || null;
     const themeBtn = '<button type="button" class="zk-theme zk-gate-theme" aria-pressed="false" aria-label="Tungi rejimga o‘tish"><svg class="zk-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="zk-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>';
     const langBar = (L) => themeBtn + `<div class="lng"><button type="button" data-l="uz" class="${L === 'uz' ? 'on' : ''}">UZ</button><button type="button" data-l="ru" class="${L === 'ru' ? 'on' : ''}">RU</button><button type="button" data-l="en" class="${L === 'en' ? 'on' : ''}">EN</button></div>`;
+    // Kompyuterda kirish oynasining chap tomoni: maktab belgisi va javondagi darsliklar (bezak; telefonda yashiriladi)
+    const side = () => {
+      const list = (window.ZKSubjects && ZKSubjects.list) || [];
+      const spines = list.map((x, i) => `<span class="zk-gs-sp" style="--sj:${x.color};--i:${i};--h:${[86, 74, 92, 80, 70, 88, 78, 94, 72, 84][i % 10]}%;--w:${[44, 40, 50, 42, 46, 52, 40, 48, 44, 42][i % 10]}px"><i>${(x.name[lang()] || x.name.uz)}</i></span>`).join('');
+      return `<aside class="zk-gside" aria-hidden="true"><img class="zk-gs-mk" src="assets/zukko-mark-white.svg" alt="" width="139" height="314"><div class="zk-gs-tx"><p class="zk-gs-sc">${L3('Zukko Xalqaro Maktabi', 'Международная школа Zukko', 'Zukko International School')}</p><p class="zk-gs-h">${L3('Barcha darsliklar bir joyda', 'Все учебники в одном месте', 'Every textbook in one place')}</p><p>${L3('Har bir mavzu bo‘yicha dars mazmuni, darslik sahifalari va test.', 'По каждой теме — урок, страницы учебника и тест.', 'For every topic: the lesson, textbook pages and a quiz.')}</p></div>${spines ? `<div class="zk-gs-shelf">${spines}</div>` : ''}</aside>`;
+    };
     const head = () => `<div class="lg"><span class="mk zk-mk-mark"><img src="assets/zukko-mark.svg" alt="" width="139" height="314" decoding="async"></span><div><span class="zk-brand-kicker">${L3('ZUKKO AKADEMIYASI', 'ZUKKO AKADEMIYASI', 'ZUKKO ACADEMY')}</span><h1>${L3('Xush kelibsiz!', 'Добро пожаловать!', 'Welcome back')}</h1><div class="sb">${t('sub')}</div></div></div>`;
     const render = (keep) => {
       const L = lang(); const v = keep || {};
@@ -396,10 +402,10 @@
       if (mode === 'sent') return renderSent(v);
       if (mode === 'profile') return renderProfile(v);
       if (mode === 'tsent') return renderTeacherSent();
-      el.innerHTML = `<form class="card" autocomplete="on" novalidate>
+      el.innerHTML = side() + `<form class="card" autocomplete="on" novalidate>
         ${langBar(L)}${head()}${annHtml()}
         <label for="zkL">${t('login')}</label><div class="in"><input id="zkL" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email" value="${esc(v.l || '')}"></div>
-        <label for="zkP">${t('pass')}</label><div class="in"><input id="zkP" type="password" name="password" autocomplete="current-password" value="${esc(v.p || '')}"><button type="button" class="eye" aria-label="${L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password')}" aria-pressed="false">◉</button></div>
+        <label for="zkP">${t('pass')}</label><div class="in"><input id="zkP" type="password" name="password" autocomplete="current-password" value="${esc(v.p || '')}"><button type="button" class="eye" aria-label="${L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password')}" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <label class="rm"><input type="checkbox" id="zkR" ${v.r === false ? '' : 'checked'}> ${t('remember')}</label>
         <button class="go" type="submit">${t('enter')}</button>
         ${gBtn()}
@@ -468,7 +474,7 @@
       const L = lang(), u = gUser || {}; v = v || {};
       const role = v.role || '', closed = SITE.regOpen === false;
       el.setAttribute('aria-label', L3('Profilni to‘ldirish', 'Заполнение профиля', 'Complete your profile'));
-      el.innerHTML = `<form class="card zk-prof" novalidate>
+      el.innerHTML = side() + `<form class="card zk-prof" novalidate>
         ${langBar(L)}${head()}
         <h2 class="rh">${L3('Profilni to‘ldiring', 'Заполните профиль', 'Complete your profile')}</h2>
         <div class="nt" style="margin-top:2px">${L3('Google hisobi', 'Аккаунт Google', 'Google account')}: <b>${esc(u.email || '')}</b></div>
@@ -515,7 +521,7 @@
     }
     function renderTeacherSent() {
       const L = lang();
-      el.innerHTML = `<div class="card">${langBar(L)}${head()}<h2 class="rh">✅ ${L3('So‘rov yuborildi', 'Заявка отправлена', 'Request sent')}</h2>
+      el.innerHTML = side() + `<div class="card">${langBar(L)}${head()}<h2 class="rh">✅ ${L3('So‘rov yuborildi', 'Заявка отправлена', 'Request sent')}</h2>
         <div class="nt">${L3('Administrator so‘rovingizni tasdiqlagach, «Google (Gmail) bilan kirish» tugmasi orqali o‘qituvchi sifatida kirasiz.', 'После подтверждения администратором войдите через «Войти через Google (Gmail)» как учитель.', 'Once the administrator approves, use “Continue with Google (Gmail)” to sign in as a teacher.')}</div>
         <button type="button" class="go" data-back>${L3('Kirish sahifasiga', 'На страницу входа', 'Back to sign in')}</button></div>`;
       el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderTeacherSent(); }));
@@ -524,14 +530,14 @@
     function renderReg(v) {
       const L = lang();
       if (SITE.regOpen === false) { mode = 'login'; return render({ l: v.l }); }
-      el.innerHTML = `<form class="card" autocomplete="on" novalidate>
+      el.innerHTML = side() + `<form class="card" autocomplete="on" novalidate>
         ${langBar(L)}${head()}
         <h2 class="rh">${t('reg_h')}</h2><div class="nt" style="margin-top:2px">${t('reg_p')}</div>
         <label for="zkN">${t('r_name')}</label><div class="in"><input id="zkN" type="text" autocomplete="name" placeholder="${t('r_name_ph')}" value="${esc(v.n || '')}"></div>
         <label for="zkC">${t('r_code')}</label><div class="in"><input id="zkC" type="text" autocapitalize="characters" spellcheck="false" placeholder="K4M9Q2" value="${esc(v.c || '')}" style="text-transform:uppercase;letter-spacing:.12em"></div>
         <label for="zkL">${t('r_login')}</label><div class="in"><input id="zkL" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="vali.a" value="${esc(v.l || '')}"></div>
         <div class="nt" style="margin-top:4px">${t('r_login_h')}</div>
-        <label for="zkP">${t('pass')}</label><div class="in"><input id="zkP" type="password" name="new-password" autocomplete="new-password" value="${esc(v.p || '')}"><button type="button" class="eye" aria-label="${L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password')}" aria-pressed="false">◉</button></div>
+        <label for="zkP">${t('pass')}</label><div class="in"><input id="zkP" type="password" name="new-password" autocomplete="new-password" value="${esc(v.p || '')}"><button type="button" class="eye" aria-label="${L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password')}" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <label for="zkP2">${t('r_pass2')}</label><div class="in"><input id="zkP2" type="password" autocomplete="new-password" value="${esc(v.p2 || '')}"></div>
         <button class="go" type="submit">${t('reg_btn')}</button>
         ${gBtn()}
@@ -575,7 +581,7 @@
       };
     }
     function renderSent(v) {
-      el.innerHTML = `<div class="card">${langBar(lang())}${head()}
+      el.innerHTML = side() + `<div class="card">${langBar(lang())}${head()}
         <div class="sent"><div class="big">📨</div><h2 class="rh">${t('sent_h')}</h2>
         <p>${t('sent_p').replace('{n}', esc(v.n || '')).replace('{c}', esc(v.cls || ''))}</p>
         <div class="kv"><span>${t('login')}:</span> <code>${esc(v.l || '')}</code></div></div>

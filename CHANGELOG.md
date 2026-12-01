@@ -4,6 +4,13 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Yangi dizayn: darslik javoni (2026-12-01)
+- Fan tanlash: fanlar darslik muqovalari ko'rinishida (rangli muqova, orqa qismi, varaqlar qirrasi). Muqova bosilganda biroz ochiladi va darhol shu fanga o'tadi — «Davom etish» bosqichi olib tashlandi.
+- Muqovadagi sinf yorlig'i darsligi bor sinflarni ko'rsatadi (masalan «2-sinf», «A1, A2»), «1–11-sinflar» emas; hozirgi fanda xatcho'p.
+- Barcha fan ikonkalari bir xil chiziqli SVG (emoji o'rniga): muqova, fan sahifasi sarlavhasi va «Fanlar» menyusi. Ona tili rangi rus tilidan ajratildi.
+- Kirish oynasi: kompyuterda chap tomonda maktab paneli va javondagi darsliklar, telefonda karta ustida darslik orqalari. Matn yangilandi, «parolni ko'rsatish» ko'z belgisi.
+- Harakat: sahifa ochilganda muqovalar (kirishda — darslik orqalari) ketma-ket chiqadi; «harakatni kamaytirish» sozlamasida o'chadi. Tungi rejim ham qo'llab-quvvatlanadi.
+
 ### Yangi manzil: zukko-akademiya.github.io (2026-12-01)
 - GitHub tashkiloti `zukko-akademiya` deb qayta nomlandi; sayt endi https://zukko-akademiya.github.io/ manzilida.
 - Sarlavha, ilova nomi (manifest) va pastki yozuvdan «Kimyo» olib tashlandi — sayt endi barcha fanlar uchun.

@@ -1,0 +1,187 @@
+/* Zukko Akademiyasi — «darslik javoni» uslubi (2026-12-01).
+   Fanlar darslik muqovalari ko'rinishida; kirish oynasida kompyuterda maktab belgisi va javondagi darsliklar.
+   Shu fayl oxirida yuklanadi. Harakat faqat bitta joyda: sahifa ochilganda muqovalar (yoki kirishdagi
+   darslik orqalari) javonga ketma-ket chiqadi. Qolgan harakat foydalanuvchi bosganiga javob. */
+
+:root {
+  --zk-cover-ink: #071c1e;   /* muqova rangini to'qlashtirish uchun (oq matn kontrasti) */
+  --zk-page-edge: #e3ebe9;   /* kitob varaqlari qirrasi */
+  --zk-shelf: #003a3e;       /* javon taxtasi */
+  --zk-ease-book: cubic-bezier(.2, .8, .2, 1);
+}
+html[data-theme="dark"] { --zk-page-edge: #9fb3b1; }
+
+/* ================= Fan tanlash: darslik javoni ================= */
+.zk-shelf { padding: clamp(28px, 5vw, 64px) 0 72px; min-height: 0; }
+.zk-shelf .zk-pick-h { max-width: 1040px; margin: 0 auto 36px; text-align: left; }
+.zk-shelf .zk-pick-k {
+  display: block; padding: 0; margin: 0; background: none; border: 0; box-shadow: none;
+  font: 600 16px/1.4 var(--f); letter-spacing: 0; text-transform: none; color: var(--zk-muted);
+}
+.zk-shelf .zk-pick-h h1 {
+  margin: 6px 0 12px; font: 600 clamp(34px, 4.6vw, 54px)/1.06 var(--fh, Georgia, serif);
+  letter-spacing: -.015em; color: var(--zk-ink); text-wrap: balance;
+}
+.zk-shelf .zk-pick-h p { margin: 0; max-width: 56ch; color: var(--zk-muted); font-size: 17px; line-height: 1.55; }
+
+.zk-shelf .zk-pick-grid {
+  list-style: none; margin: 0 auto; padding: 0; max-width: 1040px; border: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 40px 28px;
+}
+.zk-shelf .zk-pick-grid > li { perspective: 1100px; min-width: 0; }
+
+.zk-shelf .zk-pcard {
+  all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; position: relative;
+  border-radius: 4px 10px 10px 4px; color: #fff; -webkit-tap-highlight-color: transparent;
+  animation: zkShelfIn .62s var(--zk-ease-book) both; animation-delay: calc(var(--i, 0) * 55ms + 80ms);
+}
+.zk-shelf .zk-pcard::before, .zk-shelf .zk-pcard::after { content: none; }
+.zk-shelf .zk-pcard:focus-visible { outline: 3px solid var(--sj); outline-offset: 5px; }
+@keyframes zkShelfIn { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+
+.zk-bk-cover {
+  position: relative; display: flex; flex-direction: column; aspect-ratio: 3 / 4;
+  padding: 16px 16px 18px 28px; border-radius: 4px 10px 10px 4px; transform-origin: left center;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.30) 0 10px, rgba(255,255,255,.22) 10px 11.5px, rgba(0,0,0,.10) 11.5px 13px, transparent 13px 34px),
+    linear-gradient(165deg, rgba(255,255,255,.16), transparent 42%),
+    color-mix(in srgb, var(--sj) 84%, var(--zk-cover-ink));
+  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 2px 4px rgba(2,43,46,.16), 0 22px 28px -18px rgba(2,43,46,.55);
+  transition: transform .38s var(--zk-ease-book), box-shadow .38s var(--zk-ease-book);
+}
+/* varaqlar qirrasi — muqova o'ng tomonida */
+.zk-bk-cover::after {
+  content: ""; position: absolute; top: 7px; bottom: 7px; right: -6px; width: 6px; border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(90deg, #fff 0 1px, var(--zk-page-edge) 1px 2px);
+  box-shadow: 1px 0 2px rgba(2,43,46,.18);
+}
+.zk-bk-gr {
+  align-self: flex-start; max-width: 100%; padding: 4px 10px; border-radius: 999px;
+  background: rgba(255,255,255,.94); color: color-mix(in srgb, var(--sj) 70%, #000);
+  font: 700 12.5px/1.25 var(--f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.zk-bk-ic { flex: 1; display: grid; place-items: center; }
+.zk-bk-svg { width: 58px; height: 58px; opacity: .96; }
+.zk-bk-t b { display: block; font: 600 22px/1.12 var(--fh, Georgia, serif); color: #fff; text-wrap: balance; overflow-wrap: anywhere; }
+.zk-bk-t small { display: block; margin-top: 6px; font: 500 13px/1.3 var(--f); color: rgba(255,255,255,.82); }
+.zk-bk-t small:empty { display: none; }
+/* hozirgi fan — muqovadagi xatcho'p */
+.zk-bk-mark {
+  position: absolute; top: -5px; right: 16px; padding: 9px 7px 15px; background: #9de6c2; color: #003a3e;
+  font: 700 11px/1 var(--f); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  box-shadow: 0 2px 0 rgba(0,0,0,.12);
+}
+.zk-shelf .zk-pk-b {
+  display: inline-block; margin: 12px 0 0; padding: 3px 9px; border-radius: 999px;
+  font: 600 12.5px/1.3 var(--f); background: var(--zk-teal-50, #ebf5f4); color: var(--zk-teal, #00555a);
+}
+.zk-shelf .zk-pk-b.on { background: color-mix(in srgb, #1a7f4b 14%, transparent); color: #146c3f; }
+html[data-theme="dark"] .zk-shelf .zk-pk-b { background: rgba(157,230,194,.12); color: #9de6c2; }
+
+/* bosilganga javob: muqova biroz ochiladi; tanlanganda — kengroq ochiladi va sahifa almashadi */
+@media (hover: hover) {
+  .zk-shelf .zk-pcard:hover .zk-bk-cover { transform: rotateY(-16deg) translateY(-4px); box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 10px 26px 32px -18px rgba(2,43,46,.6); }
+}
+.zk-shelf .zk-pcard:active .zk-bk-cover { transform: rotateY(-10deg) scale(.985); }
+.zk-shelf .zk-pcard.opening .zk-bk-cover { transform: rotateY(-42deg) translateY(-6px); transition-duration: .32s; }
+.zk-shelf.leaving .zk-pcard:not(.opening) { opacity: .4; transition: opacity .25s; }
+.zk-shelf.leaving .zk-pick-h { opacity: .4; transition: opacity .25s; }
+
+@media (max-width: 600px) {
+  .zk-shelf .zk-pick-h { margin-bottom: 26px; }
+  .zk-shelf .zk-pick-h p { font-size: 15.5px; }
+  .zk-shelf .zk-pick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 20px; }
+  .zk-bk-cover { padding: 12px 12px 14px 22px; }
+  .zk-bk-cover { background:
+    linear-gradient(90deg, rgba(0,0,0,.30) 0 8px, rgba(255,255,255,.22) 8px 9.5px, rgba(0,0,0,.10) 9.5px 11px, transparent 11px 28px),
+    linear-gradient(165deg, rgba(255,255,255,.16), transparent 42%),
+    color-mix(in srgb, var(--sj) 84%, var(--zk-cover-ink)); }
+  .zk-bk-svg { width: 44px; height: 44px; }
+  .zk-bk-t b { font-size: 18px; }
+  .zk-bk-t small { font-size: 12px; margin-top: 4px; }
+  .zk-bk-gr { font-size: 11.5px; padding: 3px 8px; }
+}
+
+/* Fan sahifasi sarlavhasidagi va «Fanlar» menyusidagi ikonka — muqova bilan bir xil */
+body.zk-v3 .zk-sjhead h1 .zk-sj-ic.zk-sj-ic-line {
+  width: 52px; height: 60px; border-radius: 3px 8px 8px 3px; color: #fff; font-size: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,.28) 0 6px, rgba(255,255,255,.2) 6px 7px, transparent 7px), color-mix(in srgb, var(--sj) 84%, var(--zk-cover-ink));
+  box-shadow: 0 10px 16px -10px rgba(2,43,46,.6); padding-left: 5px; box-sizing: border-box;
+}
+.zk-sj-ic-line .zk-bk-svg { width: 28px; height: 28px; }
+body.zk-v3 .zk-ngrp-n.zk-sj-n.zk-sj-n-line { color: color-mix(in srgb, var(--sj) 80%, #000); }
+html[data-theme="dark"] body.zk-v3 .zk-ngrp-n.zk-sj-n.zk-sj-n-line { color: color-mix(in srgb, var(--sj) 55%, #fff); }
+.zk-sj-n-line .zk-bk-svg { width: 20px; height: 20px; }
+
+/* ================= Kirish oynasi ================= */
+.zk-gside { display: none; }
+/* Telefon va planshet: kirish kartasi ustida kichik javon (faqat darslik orqalari) */
+@media (max-width: 979.98px) {
+  html body.zk-v3 .zk-gate:not(.boot) { grid-template-columns: minmax(0, 1fr); align-content: safe center; place-items: start center; row-gap: 0; }
+  .zk-gside { display: block; width: min(420px, 100%); justify-self: center; align-self: end; }
+  .zk-gside .zk-gs-mk, .zk-gside .zk-gs-tx { display: none; }
+  .zk-gs-shelf { display: flex; align-items: flex-end; gap: 4px; height: 64px; padding: 0 26px; overflow: hidden; }
+  .zk-gs-sp { flex: 0 0 auto; width: calc(var(--w, 40px) * .55); height: calc(var(--h) * .7); border-radius: 3px 3px 0 0;
+    background: linear-gradient(180deg, transparent 8px, rgba(255,255,255,.35) 8px 9.5px, transparent 9.5px), linear-gradient(90deg, rgba(0,0,0,.2), transparent 35%, transparent 70%, rgba(0,0,0,.22)), color-mix(in srgb, var(--sj) 84%, var(--zk-cover-ink));
+    animation: zkSpineUp .6s var(--zk-ease-book) both; animation-delay: calc(var(--i) * 50ms + 100ms); }
+  .zk-gs-sp:nth-child(5n+4) { rotate: -8deg; transform-origin: 0 100%; margin-left: 6px; }
+  .zk-gs-sp i { display: none; }
+  @keyframes zkSpineUp { from { translate: 0 110%; } to { translate: 0 0; } }
+}
+html body.zk-v3 .zk-gate .eye { display: grid; place-items: center; color: var(--zk-muted); }
+html body.zk-v3 .zk-gate .eye[aria-pressed="true"] { color: var(--zk-teal, #00555a); }
+
+@media (min-width: 980px) {
+  html body.zk-v3 .zk-gate:not(.boot) {
+    display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(460px, .92fr); place-items: stretch;
+    padding: 0; background: var(--zk-bg, #f4f8f7);
+  }
+  html body.zk-v3 .zk-gate:not(.boot) > .card {
+    align-self: center; justify-self: center; width: min(430px, calc(100% - 64px)); margin: 40px 0;
+    border: 0; box-shadow: none; background: transparent; padding: 8px 0;
+  }
+  html body.zk-v3 .zk-gate:not(.boot) > .card .lng { top: 0; right: 0; }
+  html body.zk-v3 .zk-gate:not(.boot) > .card .zk-gate-theme { top: 0; left: 0; }
+
+  .zk-gside {
+    position: sticky; top: 0; height: 100vh; min-height: 560px; box-sizing: border-box; overflow: hidden;
+    display: flex; flex-direction: column; padding: clamp(40px, 5vw, 72px) clamp(40px, 5vw, 76px) 0;
+    color: #fff; background: radial-gradient(120% 70% at 0% 0%, #0b6b70 0, transparent 60%), #00555a;
+  }
+  .zk-gs-mk { width: auto; height: 76px; align-self: flex-start; }
+  .zk-gs-tx { margin-top: auto; padding-bottom: 40px; }
+  .zk-gs-sc { margin: 0 0 14px; font: 600 15px/1.3 var(--f); color: #9de6c2; }
+  html body.zk-v3 .zk-gate .zk-gside .zk-gs-h {
+    margin: 0 0 16px; max-width: 13ch; font: 600 clamp(38px, 3.8vw, 56px)/1.04 Fraunces, Georgia, serif;
+    letter-spacing: -.015em; color: #fff;
+  }
+  .zk-gs-tx p:last-child { margin: 0; max-width: 34ch; font-size: 17px; line-height: 1.55; color: rgba(255,255,255,.78); }
+  /* javon: darslik orqalari pastdan chiqadi */
+  .zk-gs-shelf {
+    position: relative; display: flex; align-items: flex-end; gap: 5px; height: 220px;
+    margin: 0 calc(-1 * clamp(40px, 5vw, 76px)); padding: 0 clamp(40px, 5vw, 76px);
+    overflow: hidden; border-bottom: 14px solid var(--zk-shelf); box-shadow: 0 -1px 0 rgba(255,255,255,.08) inset;
+  }
+  .zk-gs-sp {
+    flex: 0 0 auto; width: var(--w, 40px); height: var(--h); display: flex; align-items: center; justify-content: center;
+    border-radius: 4px 4px 1px 1px; box-sizing: border-box; padding: 14px 0;
+    background:
+      linear-gradient(180deg, transparent 18px, rgba(255,255,255,.35) 18px 20px, transparent 20px calc(100% - 20px), rgba(255,255,255,.35) calc(100% - 20px) calc(100% - 18px), transparent 0),
+      linear-gradient(90deg, rgba(0,0,0,.22), transparent 30%, transparent 70%, rgba(0,0,0,.25)),
+      color-mix(in srgb, var(--sj) 84%, var(--zk-cover-ink));
+    animation: zkSpineUp .7s var(--zk-ease-book) both; animation-delay: calc(var(--i) * 70ms + 150ms);
+  }
+  .zk-gs-sp:nth-child(5n+4) { rotate: -7deg; transform-origin: 0 100%; margin-left: 10px; }
+  .zk-gs-sp i {
+    writing-mode: vertical-rl; text-orientation: sideways; font: 600 14px/1 Fraunces, Georgia, serif; font-style: normal;
+    color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-height: 100%;
+  }
+  @keyframes zkSpineUp { from { translate: 0 110%; } to { translate: 0 0; } }
+}
+html[data-theme="dark"] .zk-gside { background: radial-gradient(120% 70% at 0% 0%, #0a4f53 0, transparent 60%), #023a3d; }
+
+/* Harakatni kamaytirish so'ralgan bo'lsa — hech qanday kirish animatsiyasi va burilish yo'q */
+@media (prefers-reduced-motion: reduce) {
+  .zk-shelf .zk-pcard, .zk-gs-sp { animation: none; }
+  .zk-bk-cover, .zk-shelf .zk-pcard:hover .zk-bk-cover, .zk-shelf .zk-pcard.opening .zk-bk-cover, .zk-shelf .zk-pcard:active .zk-bk-cover { transition: none; transform: none; }
+}

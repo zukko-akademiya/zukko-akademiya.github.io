@@ -332,57 +332,62 @@
     const cs = curSubj(); SJ().ids.forEach((id) => document.body.classList.toggle('zk-subj-' + id, cs === id));
     document.body.classList.toggle('zk-subj-none', !cs);
   }
+  // Fan muqovalari uchun bir xil uslubdagi chiziqli ikonkalar (tillar — nutq pufagi ichida harf)
+  const SJI = (() => {
+    const bub = (ch) => `<path d="M4 4.5h16v11H10l-5 4v-4H4z"/><text x="12" y="13.1" text-anchor="middle" font-size="8.2" font-weight="700" stroke="none" fill="currentColor" font-family="Fraunces,Georgia,serif">${ch}</text>`;
+    const P = {
+      chem: '<path d="M9.5 3h5M10.5 3v6.2L5.2 18.4A1.8 1.8 0 0 0 6.8 21h10.4a1.8 1.8 0 0 0 1.6-2.6L13.5 9.2V3"/><path d="M7.6 15h8.8"/>',
+      math: '<path d="M4 7h6M7 4v6M14 7h6M5 15l4 4M9 15l-4 4M14 17h6"/><circle cx="17" cy="14.6" r=".6"/><circle cx="17" cy="19.4" r=".6"/>',
+      eng: bub('A'), rus: bub('Я'), tur: bub('Ç'),
+      art: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.9-.7-1.3-.7-2.1 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.9 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+      sport: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 3v4.5M16 10.4l4.3-1.3M14.5 15.1l2.7 3.7M9.5 15.1l-2.7 3.7M8 10.4 3.7 9.1"/>',
+      life: '<path d="M12 21v-9"/><path d="M12 12C12 8.2 9.4 6 5 6c0 4 2.8 6 7 6zM12 10.2c0-3.2 2.4-5.2 6.5-5.2 0 3.6-2.6 5.2-6.5 5.2z"/>',
+      ona: '<path d="M4 20l4.2-1L19 8.2 15.8 5 5 15.8z"/><path d="M13.8 7l3.2 3.2M4 20h16"/>',
+      oqish: '<path d="M3 6.2c3-1 6-.8 9 1.3 3-2.1 6-2.3 9-1.3v12.2c-3-1-6-.8-9 1.3-3-2.1-6-2.3-9-1.3z"/><path d="M12 7.5v12"/>',
+    };
+    const def = '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>';
+    return (id) => `<svg class="zk-bk-svg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[id] || def}</svg>`;
+  })();
+  // Muqovadagi sinf yorlig'i: darsligi bor sinflar (masalan «2-sinf», «A1–A2»); hali darslik yo'q bo'lsa — «tez orada»
+  function bookGrades(sj) {
+    const ready = sj.native ? sj.grades : sj.grades.filter((g) => SJ().books(sj.id, g).length);
+    if (!ready.length) return L3('Tez orada', 'Скоро', 'Coming soon');
+    if (sj.glabels) return ready.map((g) => sj.glabels[g]).join(', ');
+    const a = ready[0], b = ready[ready.length - 1], range = a === b ? `${a}` : (ready.length === b - a + 1 ? `${a}–${b}` : ready.join(', '));
+    return L3(`${range}-sinf`, `${range} класс`, a === b ? `Grade ${range}` : `Grades ${range}`);
+  }
   function pickPage() {
     const cs = curSubj(), ok = pickable();
     const items = SJ().list.filter((sj) => ok.includes(sj.id));
-    const desc = (sj) => sj.native ? L3('3D tajribalar, darsliklar, testlar va davriy jadval', '3D-опыты, учебники, тесты и таблица Менделеева', '3D experiments, textbooks, quizzes and the periodic table')
-      : sj.tongue === 'uz' ? L3('Darslik, dars mazmuni va 3 darajali testlar', 'Учебник, уроки и тесты трёх уровней', 'Textbook, lessons and three-level quizzes')
-      : L3('Darslik, so‘zlar talaffuzi bilan, dars mazmuni va testlar', 'Учебник, слова с произношением, уроки и тесты', 'Textbook, words with pronunciation, lessons and quizzes');
-    // Fan bo'yicha qisqa raqamlar: kimyo — darslar va 3D tajribalar, boshqalar — tayyor mavzular
+    // Muqova ostidagi qisqa raqam: kimyo — darslar, boshqalar — tayyor mavzular
     const stat = (sj) => {
-      if (sj.native) { const nL = ['g6', 'g7', 'g8'].reduce((a, g) => a + ((B[g] && B[g].lessons.length) || 0), 0), nX = window.Lab && Lab.exps ? Object.keys(Lab.exps).length : 0;
-        return [[nL, L3('dars', 'уроков', 'lessons')], [nX, L3('3D tajriba', '3D-опытов', '3D labs')]].filter((x) => x[0]); }
+      if (sj.native) { const nL = ['g6', 'g7', 'g8'].reduce((a, g) => a + ((B[g] && B[g].lessons.length) || 0), 0); return nL ? `${nL} ${L3('dars', 'уроков', 'lessons')}` : ''; }
       const nT = sj.grades.reduce((a, g) => a + SJ().books(sj.id, g).reduce((b, k) => b + k.topics.length, 0), 0);
-      return nT ? [[nT, L3('mavzu', 'тем', 'topics')], [3, L3('til', 'языка', 'languages')]] : [];
+      return nT ? `${nT} ${L3('mavzu', 'тем', 'topics')}` : '';
     };
-    const GL = { chem: ['H₂O', '⚗', 'O₂', 'NaCl', '⚛', 'CO₂'], math: ['+', '×', '÷', '7', '=', 'π'], eng: ['A', 'b', 'Hi!', 'C', 'cat', 'Z'], rus: ['А', 'Б', 'Я', 'Ж', 'мир', 'Ё'], art: ['🎨', '🖌', '✏', '🌈', '★', '◯'], sport: ['⚽', '🏃', '🏀', '🥇', '⏱', '🤸'], life: ['❤', '🏠', '🌳', '🤝', '☀', '🇺🇿'] };
-    const glyphs = (id) => (GL[id] || []).map((g, k) => `<i style="--k:${k}">${g}</i>`).join('');
     const badge = (sj) => { const A = window.ZKAuth; if (!A || !A.user) return ''; if (A.isAdmin && A.isAdmin()) return ''; if (A.isStaff && A.isStaff()) return `<span class="zk-pk-b">${L3('Sizga biriktirilgan', 'Закреплён за вами', 'Assigned to you')}</span>`; return A.canPaid && A.canPaid(sj.id) ? `<span class="zk-pk-b on">${L3('Obuna faol', 'Подписка активна', 'Subscription active')}</span>` : ''; };
     const A = window.ZKAuth, nm = A && A.user && A.user.name ? String(A.user.name).split(' ')[0] : '';
     const hi = nm ? L3(`Salom, ${esc(nm)}!`, `Привет, ${esc(nm)}!`, `Hi, ${esc(nm)}!`) : L3('Xush kelibsiz!', 'Добро пожаловать!', 'Welcome!');
-    app.innerHTML = `<section class="zk-pick"><div class="zk-pick-bg" aria-hidden="true"><span></span><span></span><span></span></div><div class="wrap">
-      <div class="zk-pick-h"><span class="zk-pick-k"><span class="zk-pick-wave" aria-hidden="true">👋</span> ${hi}</span>
+    app.innerHTML = `<section class="zk-pick zk-shelf"><div class="wrap">
+      <div class="zk-pick-h"><span class="zk-pick-k">${hi}</span>
         <h1>${L3('Qaysi fanni o‘rganamiz?', 'Какой предмет изучаем?', 'Which subject shall we learn?')}</h1>
-        <p>${L3('Fanni tanlang va «Davom etish»ni bosing — sayt shu fanga moslashadi. Fanni keyin istalgan vaqtda almashtirish mumkin.', 'Выберите предмет и нажмите «Продолжить» — сайт подстроится под него. Предмет можно сменить в любое время.', 'Choose a subject and press Continue — the site adapts to it. You can change it at any time.')}</p></div>
-      <fieldset class="zk-pick-grid"><legend class="zk-sr">${L3('Fanlar', 'Предметы', 'Subjects')}</legend>
-        ${items.map((sj, i) => `<label class="zk-pcard" style="--sj:${sj.color};--sj-on:${onCol(sj.color)};--i:${i}"><input type="radio" name="zkpick" value="${sj.id}" class="zk-sr"${cs === sj.id ? ' checked' : ''}>
-          <span class="zk-pk-gl" aria-hidden="true">${glyphs(sj.id)}</span>
-          <span class="zk-pk-ic" aria-hidden="true">${sj.icon}</span>
-          <span class="zk-pk-t"><b>${SN(sj)}</b><small>${gradeRange(sj)}-${L3('sinflar', 'классы', 'grades')}</small></span>
-          <span class="zk-pk-d">${desc(sj)}</span>
-          <span class="zk-pk-st">${stat(sj).map((x) => `<span><b>${x[0]}</b> ${x[1]}</span>`).join('')}${badge(sj)}</span>
-          <span class="zk-pk-ok" aria-hidden="true">✓</span></label>`).join('')}
-      </fieldset>
-      <div class="zk-pick-bar"><span class="zk-pick-sel" id="pickSel" aria-live="polite"></span>
-        <button type="button" class="btn pri" id="pickGo"><span id="pickGoT">${L3('Davom etish', 'Продолжить', 'Continue')}</span> <span class="zk-pick-arr" aria-hidden="true">→</span></button></div>
+        <p>${L3('Darslikni tanlang — bosh sahifa shu fanga moslashadi. Fanni keyin istalgan vaqtda almashtirish mumkin.', 'Выберите учебник — главная подстроится под предмет. Сменить его можно в любое время.', 'Pick a textbook — the home page adapts to that subject. You can switch any time.')}</p></div>
+      <ul class="zk-pick-grid" role="list">
+        ${items.map((sj, i) => `<li><button type="button" class="zk-pcard${cs === sj.id ? ' on' : ''}" data-id="${sj.id}" style="--sj:${sj.color};--i:${i}"${cs === sj.id ? ' aria-current="true"' : ''} aria-label="${esc(SN(sj))}, ${esc(bookGrades(sj))}${cs === sj.id ? ', ' + L3('hozirgi fan', 'текущий предмет', 'current subject') : ''}">
+          <span class="zk-bk-cover" aria-hidden="true">
+            <span class="zk-bk-gr">${bookGrades(sj)}</span>
+            <span class="zk-bk-ic">${SJI(sj.id)}</span>
+            <span class="zk-bk-t"><b>${SN(sj)}</b><small>${stat(sj)}</small></span>
+            ${cs === sj.id ? `<span class="zk-bk-mark">${L3('Hozirgi', 'Текущий', 'Current')}</span>` : ''}
+          </span>${badge(sj)}</button></li>`).join('')}
+      </ul>
     </div></section>`;
-    const sel = () => { const x = app.querySelector('input[name=zkpick]:checked'); return x && x.value; };
-    const upd = (anim) => {
-      const id = sel(), sj = id && SJ().get(id), go = document.getElementById('pickGo');
-      document.getElementById('pickSel').innerHTML = sj ? `<span class="zk-pick-dot" style="--sj:${sj.color}"></span>${L3('Tanlandi:', 'Выбрано:', 'Selected:')} <b>${SN(sj)}</b>` : L3('Fan tanlanmagan — kartochkani bosing', 'Предмет не выбран — нажмите на карточку', 'No subject yet — tap a card');
-      document.getElementById('pickGoT').textContent = sj ? L3(`${SN(sj)} bilan davom etish`, `Продолжить: ${SN(sj)}`, `Continue with ${SN(sj)}`) : L3('Davom etish', 'Продолжить', 'Continue');
-      go.disabled = !sj; go.setAttribute('aria-disabled', String(!sj)); go.classList.toggle('ready', !!sj);
-      if (sj) go.style.setProperty('--sj', sj.color);
-      app.querySelectorAll('.zk-pcard').forEach((c) => { const on = c.querySelector('input').checked; c.classList.toggle('on', on); if (on && anim) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } });
-    };
-    app.querySelectorAll('input[name=zkpick]').forEach((x) => (x.onchange = () => upd(true)));
-    document.getElementById('pickGo').onclick = () => {
-      const id = sel(); if (!id) return;
+    app.querySelectorAll('.zk-pcard').forEach((b) => (b.onclick = () => {
+      const id = b.dataset.id; if (!id || app.querySelector('.zk-pcard.opening')) return;
       const go = () => { setSubj(id); if (location.hash === '#home' || !location.hash) renderRoute(); else location.hash = '#home'; };
-      const card = app.querySelector('.zk-pcard.on'); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (card && !calm) { app.querySelector('.zk-pick').classList.add('leaving'); setTimeout(go, 260); } else go();
-    };
-    upd(false);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+      b.classList.add('opening'); app.querySelector('.zk-pick').classList.add('leaving'); setTimeout(go, 320);
+    }));
   }
   // Bosh sahifa: tanlangan fanning sahifasi; fan tanlanmagan bo'lsa — tanlash oynasi
   function homeRoute() {
@@ -394,7 +399,7 @@
   function buildSubjMenu() {
     const m = document.getElementById('navSubjMenu'); if (!m || !window.ZKSubjects) return;
     const vis = visibleSj(); m._k = vis.map((x) => x.id).join() + lang;
-    m.innerHTML = vis.map((sj) => `<a href="${sj.native ? sj.home : '#s/' + sj.id}" data-nav="fanlar"><span class="zk-ngrp-n zk-sj-n" style="--sj:${sj.color}" aria-hidden="true">${sj.icon}</span><span class="zk-ngrp-t"><b>${SN(sj)}</b><small>${sj.glabels ? GR(sj) : `${gradeRange(sj)}-${L3('sinf', 'класс', 'grade')}`}</small></span></a>`).join('')
+    m.innerHTML = vis.map((sj) => `<a href="${sj.native ? sj.home : '#s/' + sj.id}" data-nav="fanlar"><span class="zk-ngrp-n zk-sj-n zk-sj-n-line" style="--sj:${sj.color}" aria-hidden="true">${SJI(sj.id)}</span><span class="zk-ngrp-t"><b>${SN(sj)}</b><small>${sj.glabels ? GR(sj) : `${gradeRange(sj)}-${L3('sinf', 'класс', 'grade')}`}</small></span></a>`).join('')
       + `<a href="#pick" data-nav="pick" class="zk-ngrp-pick"><span class="zk-ngrp-n" aria-hidden="true">⇄</span><span class="zk-ngrp-t"><b>${t('b_pick')}</b><small>${L3('Bosh sahifa tanlangan fanga moslashadi', 'Главная подстроится под предмет', 'Home adapts to the chosen subject')}</small></span></a>`;
   }
   // O'quvchining sinfi (profil: "7A" → 7). Xodim yoki sinfi noma'lum — null (sinf tanlanadi)
@@ -421,14 +426,14 @@
       let html = `<section class="zk-sjbook" id="zkbook-${b.part}"><h2>${esc(b.title)}</h2>`;
       b.topics.forEach((tp, i) => {
         const n = i + 1, u = (b.units || []).find((x) => x.from === n);
-        if (u) html += `<h3 class="zk-sjunit">${esc(uz ? u.t.uz : u.t.orig)}${uz ? ` <small>${esc(u.t.orig)}</small>` : ''}</h3>`;
+        if (u) html += `<h3 class="zk-sjunit">${esc(uz ? u.t.uz : u.t.orig)}${uz && u.t.orig !== u.t.uz ? ` <small>${esc(u.t.orig)}</small>` : ''}</h3>`;
         const lk = window.ZKAuth && !ZKAuth.canPaid(id) && !ZKSub.lessonOpen(false, gnum(b, n), freeN());
         html += `<a class="zk-sjtopic${lk ? ' locked' : ''}" href="#s/${id}/${g}/${b.part}/${n}" style="--sj:${sj.color}"><span class="n">${gnum(b, n)}</span><span class="tt"><b>${esc(tp.t)}${lk ? lockIc : ''}${sjBest(`${id}-${g}-${b.part}-${n}`) >= 70 ? ' <span class="zk-sjstar" aria-label="' + L3('test topshirilgan', 'тест пройден', 'quiz passed') + '">⭐</span>' : ''}</b>${(tp[lang] || tp.uz) && (tp[lang] || tp.uz) !== tp.t ? `<small>${esc(tp[lang] || tp.uz)}</small>` : ''}</span></a>`;
       });
       return html + '</section>';
     }).join('') || `<div class="panel tc-empty zk-sjsoon">${L3(`${GL(sj, g)} uchun ${SN(sj).toLowerCase()} darsligi tez orada qo‘shiladi.`, `Учебник «${SN(sj)}» (${GL(sj, g)}) скоро появится.`, `The ${SN(sj)} textbook (${GL(sj, g)}) is coming soon.`)}</div>`;
     app.innerHTML = `<div class="page-h zk-sjhead" style="--sj:${sj.color}"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / ${SN(sj)}</div>
-      <h1><span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span> ${SN(sj)} · ${GL(sj, g)}</h1><p>${L3('Har bir mavzu: dars mazmuni, darslik sahifalari va test.', 'Каждая тема: содержание урока, страницы учебника и тест.', 'Each topic: the lesson, textbook pages and a quiz.')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></p><p class="zk-sjact"><a class="btn pri sm" href="#s/${id}/${g}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a></p>${picker}</div></div>
+      <h1><span class="zk-sj-ic zk-sj-ic-line" aria-hidden="true">${SJI(sj.id)}</span> ${SN(sj)} · ${GL(sj, g)}</h1><p>${L3('Har bir mavzu: dars mazmuni, darslik sahifalari va test.', 'Каждая тема: содержание урока, страницы учебника и тест.', 'Each topic: the lesson, textbook pages and a quiz.')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></p><p class="zk-sjact"><a class="btn pri sm" href="#s/${id}/${g}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a></p>${picker}</div></div>
       <div class="wrap" style="padding-bottom:48px">${bs.length > 1 ? `<nav class="zk-sjparts" aria-label="${L3('Darslik qismlari', 'Части учебника', 'Textbook parts')}">${bs.map((b) => `<button type="button" data-part="${b.part}"><b>${b.part}-${L3('qism', 'часть', 'part')}</b><small>${gnum(b, 1)}–${gnum(b, b.topics.length)}</small></button>`).join('')}</nav>` : ''}${parts}</div>`;
     app.querySelectorAll('.zk-sjparts button').forEach((x) => (x.onclick = () => { const el = document.getElementById('zkbook-' + x.dataset.part); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }));
   }
