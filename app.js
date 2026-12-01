@@ -445,6 +445,28 @@
   function sjSay(txt, lng) {
     try { if (!window.speechSynthesis || !txt) return false; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(txt)); u.lang = lng; u.rate = 0.85; speechSynthesis.speak(u); return true; } catch (e) { return false; }
   }
+  // ---------- Talaffuz yozuvlari: audio/<fan>-<sinf>-<qism>-<mavzu> { c: { kalit: "data:audio/..." } } ----------
+  // Admin yoki shu fan o'qituvchisi so'z/gapni o'z ovozi bilan yozadi; o'quvchi 🔊 da shu yozuvni eshitadi (qurilma ovozi kerak emas).
+  const sjAudioCache = {};
+  const auKey = (t) => { let h = 0x811c9dc5; const x = String(t || '').trim().toLowerCase(); for (let i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return 'k' + h.toString(36); };
+  const auDoc = (sj, b, n) => `${sj.id}-${b.grade}-${b.part}-${n}`;
+  async function loadSjAudio(sj, b, n) {
+    const k = auDoc(sj, b, n); if (sjAudioCache[k]) return sjAudioCache[k];
+    const B = window.ZKAuth && ZKAuth.backend; let c = {};
+    try { const d = B && await B.get('audio', k); c = (d && d.c && typeof d.c === 'object') ? d.c : {}; } catch (e) { c = {}; }
+    return (sjAudioCache[k] = c);
+  }
+  let auPlayer = null;
+  function playClip(src) {
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); if (auPlayer) auPlayer.pause(); auPlayer = new Audio(src); const pr = auPlayer.play(); if (pr && pr.catch) pr.catch(() => {}); return true; } catch (e) { return false; }
+  }
+  // Qurilmada shu tilning ovozi bormi: true / false / null (ro'yxat hali yuklanmagan). Yo'q bo'lsa — noto'g'ri talaffuz o'rniga 🔊 yashiriladi
+  function hasVoice(lng) {
+    try { const v = window.speechSynthesis ? speechSynthesis.getVoices() : []; if (!v || !v.length) return null; const p = String(lng || '').slice(0, 2).toLowerCase(); return v.some((x) => String(x.lang || '').toLowerCase().startsWith(p)); } catch (e) { return false; }
+  }
+  const canRec = (sj) => { const u = window.ZKAuth && ZKAuth.user; if (!u) return false; return u.role === 'admin' || (u.role === 'teacher' && (Array.isArray(u.subjects) ? u.subjects : ['chem']).includes(sj.id)); };
+  const recOk = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  const recMime = () => { try { return ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || ''; } catch (e) { return ''; } };
   function subjectTopic(id, g, part, n, tab) {
     { const mine = myGrade(id); if (mine && mine !== g) return subjectPage(id); }
     const sj = SJ().get(id); const b = SJ().book(id, g, part); const tp = b && b.topics[n - 1]; if (!tp) return subjectGrade(id, g);
@@ -515,24 +537,90 @@
   const sjL = (o) => (o == null ? '' : typeof o === 'string' ? o : (o[lang] || o.uz || o.en || ''));
   const arr = (x) => (Array.isArray(x) ? x : []);
   function sjContent(host, sj, b, n, tp, Ls, key) {
-    const sp = sjSpeech[sj.id] || 'en-GB', isLang = sj.id !== 'math' && sj.tongue !== 'uz', canSp = sj.tongue !== 'uz';
-    const say = (w) => !canSp ? '' : `<button type="button" class="zk-say" data-say="${esc(w)}" aria-label="${esc(L3('Tinglash: ', 'Слушать: ', 'Listen: ') + w)}"><span aria-hidden="true">🔊</span></button>`;
+    const sp = sjSpeech[sj.id] || 'en-GB', isLang = sj.id !== 'math' && sj.tongue !== 'uz', canSp = sj.tongue !== 'uz', ed = canSp && canRec(sj) && recOk();
+    const say = (w) => !canSp ? '' : `<span class="zk-sayw" data-t="${esc(w)}"><button type="button" class="zk-say" data-say="${esc(w)}" aria-label="${esc(L3('Tinglash: ', 'Слушать: ', 'Listen: ') + w)}"><span aria-hidden="true">🔊</span></button>${ed ? `<button type="button" class="zk-rec" aria-label="${esc(L3('Ovoz yozish: ', 'Записать голос: ', 'Record: ') + w)}"><span aria-hidden="true">🎙</span></button>` : ''}</span>`;
     let h = '';
     if (Ls.goal) h += `<div class="keyq"><div class="ic">🎯</div><div><b>${L3('Bugun o‘rganamiz', 'Сегодня узнаем', 'Today we learn')}</b>${esc(sjL(Ls.goal))}</div></div>`;
     const sm = arr(Ls.summary && (Ls.summary[lang] || Ls.summary.uz));
     if (sm.length) h += `<div class="panel"><h3>💡 ${t('main_ideas')}</h3><ul class="pts">${sm.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
-    const ws = arr(Ls.words);
+    const ws = arr(Ls.words), ps = arr(Ls.phrases);
+    if (ed && (ws.length || ps.length)) h += `<div class="note zk-recnote" id="sjRecNote">🎙 <b>${L3('Ovoz yozish', 'Запись голоса', 'Voice recording')}:</b> ${L3('so‘z yonidagi 🎙 ni bosing, so‘zni ayting va ⏹ bilan to‘xtating. Tinglab ko‘rib, «Saqlash»ni bosing — o‘quvchilar 🔊 da shu ovozni eshitadi.', 'нажмите 🎙 рядом со словом, произнесите его и остановите ⏹. Прослушайте и нажмите «Сохранить» — ученики услышат вашу запись по 🔊.', 'press 🎙 next to a word, say it and stop with ⏹. Listen, then press “Save” — students will hear your recording on 🔊.')} <span class="zk-reccnt"></span></div>`;
     if (ws.length) h += `<div class="panel"><h3>${isLang ? '🗣 ' + L3('Yangi so‘zlar', 'Новые слова', 'New words') : '📖 ' + L3('Asosiy tushunchalar', 'Основные понятия', 'Key ideas')}</h3>
       <div class="zk-words">${ws.map((w) => `<div class="zk-word">${w.emoji ? `<span class="em" aria-hidden="true">${esc(w.emoji)}</span>` : ''}<b lang="${sp.slice(0, 2)}">${esc(w.w)}</b><span>${esc(sjL(w) === w.w ? '' : sjL(w))}</span>${say(w.w)}</div>`).join('')}</div></div>`;
-    const ps = arr(Ls.phrases);
     if (ps.length) h += `<div class="panel"><h3>💬 ${isLang ? L3('Gaplar', 'Фразы', 'Phrases') : L3('Eslab qoling', 'Запомни', 'Remember')}</h3><ul class="zk-phr">${ps.map((p) => `<li><div><b lang="${sp.slice(0, 2)}">${esc(p.t)}</b>${sjL(p) && sjL(p) !== p.t ? `<span>${esc(sjL(p))}</span>` : ''}</div>${say(p.t)}</li>`).join('')}</ul></div>`;
+    if (canSp && (ws.length || ps.length)) h += `<p class="zk-novoice" id="sjNoVoice" hidden>🔇 ${L3('Bu qurilmada bu tilning ovozi o‘rnatilmagan, shuning uchun 🔊 faqat o‘qituvchi ovozi yozilgan so‘zlarda chiqadi.', 'На этом устройстве нет голоса для этого языка, поэтому 🔊 есть только у слов, записанных учителем.', 'This device has no voice for this language, so 🔊 appears only for words recorded by the teacher.')}</p>`;
     const tk = arr(Ls.tasks);
     if (tk.length) h += `<div class="panel"><h3>✏️ ${L3('Darslikdagi topshiriqlar', 'Задания в учебнике', 'Textbook activities')}</h3><ol class="zk-tasks">${tk.map((x) => `<li>${esc(sjL(x))}</li>`).join('')}</ol></div>`;
     h += `<div class="fact"><div class="ic">✅</div><div><b>${L3('Bilimingni sinab ko‘r', 'Проверь себя', 'Check yourself')}</b> ${L3('10 ta savol: 3 ta oson, 4 ta o‘rtacha, 3 ta qiyin.', '10 вопросов: 3 лёгких, 4 средних, 3 трудных.', '10 questions: 3 easy, 4 medium, 3 hard.')} <button type="button" class="btn pri sm" id="sjGoQuiz">${L3('Testni boshlash', 'Начать тест', 'Start quiz')}</button></div></div>`;
     host.innerHTML = h;
-    host.querySelectorAll('.zk-say').forEach((x) => (x.onclick = () => { if (!sjSay(x.dataset.say, sp)) x.disabled = true; }));
-    if (!window.speechSynthesis) host.querySelectorAll('.zk-say').forEach((x) => x.remove());
+    let clips = sjAudioCache[auDoc(sj, b, n)] || {};
+    // 🔊: avval o'qituvchi yozuvi, bo'lmasa qurilma ovozi; ikkalasi ham yo'q bo'lsa — tugma yashiriladi
+    const refresh = () => {
+      if (!host.isConnected) return;
+      const hv = hasVoice(sp); let hidden = 0, have = 0, all = 0;
+      host.querySelectorAll('.zk-sayw').forEach((wr) => {
+        const c = clips[auKey(wr.dataset.t)], sb = wr.querySelector('.zk-say'); all++; if (c) have++;
+        const show = !!c || (!!window.speechSynthesis && hv !== false);
+        sb.hidden = !show; if (!show) hidden++; sb.classList.toggle('has-au', !!c);
+        const rb = wr.querySelector('.zk-rec'); if (rb) { rb.classList.toggle('has-au', !!c); rb.title = c ? L3('Qayta yozish', 'Перезаписать', 'Record again') : L3('Ovoz yozish', 'Записать', 'Record'); }
+      });
+      const nv = document.getElementById('sjNoVoice'); if (nv) nv.hidden = !(hidden && !ed);
+      const cnt = host.querySelector('.zk-reccnt'); if (cnt) cnt.textContent = L3(`Yozilgan: ${have} / ${all}`, `Записано: ${have} / ${all}`, `Recorded: ${have} / ${all}`);
+    };
+    host.querySelectorAll('.zk-say').forEach((x) => (x.onclick = () => { const c = clips[auKey(x.dataset.say)]; if (c) { playClip(c); return; } if (!sjSay(x.dataset.say, sp)) x.disabled = true; }));
+    refresh();
+    if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', refresh, { once: true });
+    loadSjAudio(sj, b, n).then((c) => { clips = c; refresh(); });
+    if (ed) host.querySelectorAll('.zk-rec').forEach((rb) => (rb.onclick = () => sjRecord(rb, sj, b, n, () => clips, (c) => { clips = c; refresh(); })));
     const gq = document.getElementById('sjGoQuiz'); if (gq) gq.onclick = () => { subjectTopic(sj.id, b.grade, b.part, n, 'quiz'); window.scrollTo({ top: 0 }); };
+  }
+  // Bitta so'z/gapni yozish: 🎙 → ⏹ (eng ko'pi 10 soniya) → tinglash, «Saqlash» yoki «Bekor qilish»; yozuv bo'lsa — «O'chirish»
+  let recNow = null;
+  async function sjRecord(rb, sj, b, n, getClips, setClips) {
+    const wr = rb.closest('.zk-sayw'), txt = wr.dataset.t, k = auKey(txt), item = wr.parentElement;
+    if (recNow && recNow.rb === rb) { recNow.stop(); return; }
+    if (recNow) recNow.stop();
+    const old = item.querySelector('.zk-recbar'); if (old) old.remove();
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { bar(`<span class="ad-err">⚠ ${L3('Mikrofonga ruxsat berilmadi. Brauzer manzil satridagi 🔒 belgisidan mikrofonni yoqing.', 'Нет доступа к микрофону. Разрешите его через значок 🔒 в адресной строке.', 'No microphone access. Allow it via the 🔒 icon in the address bar.')}</span>`); return; }
+    const mime = recMime(); let mr;
+    try { mr = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 32000 }, mime ? { mimeType: mime } : {})); } catch (e) { mr = new MediaRecorder(stream); }
+    const parts = []; mr.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
+    const tmr = setTimeout(() => stop(), 10000);
+    function stop() { clearTimeout(tmr); if (mr.state !== 'inactive') mr.stop(); }
+    function bar(hh) { let x = item.querySelector('.zk-recbar'); if (!x) { x = document.createElement('div'); x.className = 'zk-recbar'; item.appendChild(x); } x.innerHTML = hh; return x; }
+    recNow = { rb, stop };
+    rb.classList.add('on'); rb.innerHTML = '<span aria-hidden="true">⏹</span>'; rb.setAttribute('aria-label', L3('To‘xtatish', 'Остановить', 'Stop'));
+    bar(`<span class="zk-recdot" aria-hidden="true"></span> ${L3('Yozilmoqda… ayting:', 'Идёт запись… скажите:', 'Recording… say:')} <b lang="${(sjSpeech[sj.id] || 'en').slice(0, 2)}">${esc(txt)}</b>`);
+    mr.onstop = async () => {
+      stream.getTracks().forEach((tr) => tr.stop()); recNow = null;
+      rb.classList.remove('on'); rb.innerHTML = '<span aria-hidden="true">🎙</span>'; rb.setAttribute('aria-label', L3('Ovoz yozish: ', 'Записать голос: ', 'Record: ') + txt);
+      const blob = new Blob(parts, { type: (mr.mimeType || mime || 'audio/webm').split(';')[0] });
+      if (blob.size < 800) { bar(`<span class="ad-err">⚠ ${L3('Ovoz yozilmadi. Qaytadan urinib ko‘ring.', 'Голос не записан. Попробуйте ещё раз.', 'Nothing was recorded. Try again.')}</span>`); return; }
+      const data = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(''); fr.readAsDataURL(blob); });
+      if (!data || data.length > 150000) { bar(`<span class="ad-err">⚠ ${L3('Yozuv juda uzun. Qisqaroq ayting (10 soniyagacha).', 'Запись слишком длинная. Скажите короче (до 10 секунд).', 'The recording is too long. Keep it under 10 seconds.')}</span>`); return; }
+      const has = !!getClips()[k];
+      const x = bar(`<button type="button" class="btn sec sm" data-r="play">▶ ${L3('Tinglash', 'Прослушать', 'Play')}</button><button type="button" class="btn pri sm" data-r="save">✓ ${L3('Saqlash', 'Сохранить', 'Save')}</button><button type="button" class="btn sec sm" data-r="no">✗ ${L3('Bekor qilish', 'Отмена', 'Cancel')}</button>${has ? `<button type="button" class="btn sec sm" data-r="del">🗑 ${L3('Eskisini o‘chirish', 'Удалить прежнюю', 'Delete old')}</button>` : ''}<span class="zk-recmsg" role="status"></span>`);
+      playClip(data);
+      const msg = (hh) => { const m = x.querySelector('.zk-recmsg'); if (m) m.innerHTML = hh; };
+      const save = async (val) => {
+        x.querySelectorAll('button').forEach((q) => (q.disabled = true)); msg(`<span class="ad-mut">${L3('Saqlanmoqda…', 'Сохраняется…', 'Saving…')}</span>`);
+        try {
+          const B = ZKAuth.backend, id = auDoc(sj, b, n); let cur = {};
+          try { const d = await B.get('audio', id); cur = (d && d.c) || {}; } catch (e) { cur = Object.assign({}, getClips()); }
+          const c = Object.assign({}, cur); if (val) c[k] = val; else delete c[k];
+          if (JSON.stringify(c).length > 900000) throw new Error(L3('Bu dars uchun yozuvlar hajmi to‘ldi.', 'Лимит записей для этого урока исчерпан.', 'This lesson’s recording space is full.'));
+          await B.set('audio', id, { s: sj.id, g: b.grade, part: b.part, n, c, at: Date.now(), by: ZKAuth.user.uid });
+          sjAudioCache[id] = c; setClips(c); x.remove();
+        } catch (e) { msg(`<span class="ad-err">⚠ ${esc((e && e.message && !/permission/i.test(e.code || e.message)) ? e.message : L3('Saqlanmadi: ruxsat yo‘q yoki internet uzildi.', 'Не сохранено: нет доступа или нет интернета.', 'Not saved: no permission or no connection.'))}</span>`); x.querySelectorAll('button').forEach((q) => (q.disabled = false)); }
+      };
+      x.querySelector('[data-r=play]').onclick = () => playClip(data);
+      x.querySelector('[data-r=save]').onclick = () => save(data);
+      x.querySelector('[data-r=no]').onclick = () => x.remove();
+      const dl = x.querySelector('[data-r=del]'); if (dl) dl.onclick = () => save(null);
+    };
+    mr.start();
   }
   // ---------- Fan testlari: har darsdan 3 darajali savollar (kimyodagi kabi 3 oson + 4 o'rtacha + 3 qiyin) ----------
   // Savollar dars mazmunidan (so'zlar, gaplar, tayyor savollar) avtomatik tuziladi; variantlar har safar aralashtiriladi.
@@ -547,13 +635,14 @@
       for (const x of shuf(pool)) { const kk = String(k(x)).toLowerCase(); if (!kk || seen.has(kk)) continue; seen.add(kk); d.push(x); if (d.length === 3) break; }
       if (d.length < 3) return null; const o = shuf([right].concat(d)); return { o, a: o.indexOf(right) }; };
     const tokens = (t) => String(t).split(/\s+/).map((w) => w.replace(/^[«"'(]+|[.,!?;:»"')]+$/g, '')).filter((w) => /^[\p{L}-]{3,}$/u.test(w));
-    function pool(sjId, L, extra) {
+    function pool(sjId, L, extra, clips) {
       const easy = [], medium = [], hard = [];
       const others = (extra || []).filter((x) => x && x !== L);
       const W = (L.words || []).filter((w) => w && w.w), allW = W.concat(...others.map((x) => (x.words || []).filter((w) => w && w.w)));
       const P = (L.phrases || []).filter((p) => p && p.t), allP = P.concat(...others.map((x) => (x.phrases || []).filter((p) => p && p.t)));
       const sjo = SJ().get(sjId) || {}, uzs = sjo.tongue === 'uz'; // o'zbek tilidagi fan: tarjima va tinglash savollari yo'q, so'z — tushuntirish bilan
-      const lng = sjId === 'math' ? 'en' : sjId, canSay = !uzs && typeof window !== 'undefined' && !!window.speechSynthesis; // ovoz yo'q brauzerda tinglash savollari tuzilmaydi
+      const lng = sjSpeech[sjId] || 'en-GB', CL = clips || {}, dev = !uzs && typeof window !== 'undefined' && !!window.speechSynthesis && hasVoice(lng) !== false; // qurilmada shu til ovozi yo'q bo'lsa — faqat o'qituvchi yozuvi bilan
+      const canSay = (t) => !uzs && (!!CL[auKey(t)] || dev);
       W.forEach((w) => {
         const tw = trOf(w, w.w), em = w.emoji ? w.emoji + ' ' : '';
         // oson: so'z → ma'nosi; rasm → so'z
@@ -564,8 +653,8 @@
         r = opts(w.w, allW.map((x) => x.w));
         if (r) medium.push({ q: uzs ? T3(`Qaysi tushuncha: «${tw.uz}»?`, `Какое слово значит «${tw.ru}»?`, `Which word means «${tw.en}»?`) : T3(`Qaysi so‘z «${tw.uz}» degani?`, `Какое слово значит «${tw.ru}»?`, `Which word means «${tw.en}»?`), o: r.o, a: r.a, d: 'medium' });
         // qiyin: tinglab topish
-        r = canSay && opts(w.w, allW.map((x) => x.w));
-        if (r) hard.push({ q: T3('Tinglang va eshitgan so‘zingizni tanlang', 'Послушай и выбери услышанное слово', 'Listen and choose the word you hear'), o: r.o, a: r.a, d: 'hard', say: w.w, sayLang: lng });
+        r = canSay(w.w) && opts(w.w, allW.map((x) => x.w));
+        if (r) hard.push({ q: T3('Tinglang va eshitgan so‘zingizni tanlang', 'Послушай и выбери услышанное слово', 'Listen and choose the word you hear'), o: r.o, a: r.a, d: 'hard', say: w.w, sayLang: lng, au: CL[auKey(w.w)] || '' });
       });
       // o'rtacha: darsdagi tayyor savollar
       (L.quiz || []).filter((q) => q && Array.isArray(q.o) && q.a >= 0 && q.a < q.o.length).forEach((q) => {
@@ -583,8 +672,8 @@
         if (tk) { const blank = p.t.replace(tk, '___'); const cand = allW.map((x) => x.w).concat(...allP.filter((x) => x !== p).map((x) => tokens(x.t))).filter((x) => /^[\p{L}-]+$/u.test(x) && !same(x, tk) && !tokens(p.t).some((y) => same(y, x)));
           r = opts(tk, cand); if (r) hard.push({ q: T3(`Gapni to‘ldiring: «${blank}»`, `Вставь пропущенное слово: «${blank}»`, `Fill in the gap: «${blank}»`), o: r.o, a: r.a, d: 'hard' }); }
         // qiyin: gapni tinglab topish
-        r = canSay && opts(p.t, allP.map((x) => x.t));
-        if (r) hard.push({ q: T3('Tinglang: qaysi gap aytildi?', 'Послушай: какая фраза прозвучала?', 'Listen: which sentence did you hear?'), o: r.o, a: r.a, d: 'hard', say: p.t, sayLang: lng });
+        r = canSay(p.t) && opts(p.t, allP.map((x) => x.t));
+        if (r) hard.push({ q: T3('Tinglang: qaysi gap aytildi?', 'Послушай: какая фраза прозвучала?', 'Listen: which sentence did you hear?'), o: r.o, a: r.a, d: 'hard', say: p.t, sayLang: lng, au: CL[auKey(p.t)] || '' });
       });
       return { easy, medium, hard };
     }
@@ -603,11 +692,12 @@
   window.ZKSJQ = SJQ; // o'qituvchi testlari (exams.js) mavzu savollaridan foydalanadi
   function sjQuiz(host, sj, b, n, tp, Ls, key) {
     const ttl = `${SN(sj)} · ${GL(sj, b.grade)} • ${gnum(b, n)}. ${tp.t}`, href = `#s/${sj.id}/${b.grade}/${b.part}/${n}`;
-    const P = SJQ.pool(sj.id, Ls);
+    const P = SJQ.pool(sj.id, Ls, null, sjAudioCache[auDoc(sj, b, n)]);
     host.innerHTML = `<div class="panel"><div id="quiz"></div></div><p class="zk-sjmore">${L3('Ko‘proq savol va bir nechta mavzu bo‘yicha test:', 'Больше вопросов и тест по нескольким темам:', 'More questions and tests across topics:')} <a href="#s/${sj.id}/${b.grade}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a></p>`;
     const run = () => { const items = SJQ.take(P, { easy: 3, medium: 4, hard: 3 }, sj.tongue === 'uz').map((x) => Object.assign(x, { g: 's', n, ttl, href }));
       runTest(document.getElementById('quiz'), items, { mode: 'practice', compact: true, title: ttl, onNew: run, onFinish: (s, tot) => { sjBest(key, Math.round(100 * s / (tot || items.length || 1))); return 0; } }); };
-    run();
+    if (sjAudioCache[auDoc(sj, b, n)] || sj.tongue === 'uz') run();
+    else loadSjAudio(sj, b, n).then((c) => { if (!host.isConnected) return; const Q = SJQ.pool(sj.id, Ls, null, c); ['easy', 'medium', 'hard'].forEach((d) => (P[d] = Q[d])); run(); });
   }
   // Fan testlar markazi: mavzularni tanlash, savollar soni, qiyinligi va rejim (kimyodagi «Testlar markazi» kabi)
   const SJTS = {};
@@ -908,7 +998,7 @@
       // Klaviatura va ekran o'quvchilar: javobdan keyin natija e'lon qilinadi, fokus mantiqiy joyga o'tadi
       const fq = () => { const x = el.querySelector('#trq'); if (x) x.focus({ preventScroll: true }); };
       const say = (txt) => { const an = document.getElementById('zkAnnounce'); if (an) { an.textContent = ''; setTimeout(() => (an.textContent = txt), 40); } };
-      { const sb = el.querySelector('.tr-say'); if (sb) { const lc = { eng: 'en-GB', rus: 'ru-RU', en: 'en-GB', tur: 'tr-TR' }[it.sayLang] || 'en-GB'; sb.onclick = () => sjSay(it.say, lc); if (!window.speechSynthesis) sb.remove(); else if (st.spoken !== st.i) { st.spoken = st.i; setTimeout(() => sjSay(it.say, lc), 250); } } }
+      { const sb = el.querySelector('.tr-say'); if (sb) { const lc = /-/.test(it.sayLang || '') ? it.sayLang : ({ eng: 'en-GB', rus: 'ru-RU', en: 'en-GB', tur: 'tr-TR' }[it.sayLang] || 'en-GB'); const play = () => (it.au ? playClip(it.au) : sjSay(it.say, lc)); sb.onclick = play; if (!it.au && !window.speechSynthesis) sb.remove(); else if (st.spoken !== st.i) { st.spoken = st.i; setTimeout(play, 250); } } }
       el.querySelectorAll('.tr-opts button').forEach((b) => (b.onclick = () => {
         if (b.getAttribute('aria-disabled') === 'true') return;
         st.ans[st.i] = +b.dataset.k; const was = st.i; if (exam && st.i < items.length - 1) { st.i++; } draw();

@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Yangi: o'qituvchi ovozi bilan talaffuz (2026-12-01)
+- Admin yoki shu fan o'qituvchisi dars mazmunidagi har bir so'z va gapni 🎙 tugmasi bilan o'z ovozida yozadi (10 soniyagacha), tinglab ko'rib saqlaydi yoki o'chiradi; «Yozilgan: N / M» hisoblagichi.
+- O'quvchilar 🔊 da avval o'qituvchi yozuvini eshitadi — qurilmada turkcha ovoz bo'lmasa ham; testdagi «tinglab topish» savollari ham shu yozuvlar bilan.
+- Qurilmada shu tilning ovozi bo'lmasa va yozuv yo'q bo'lsa, 🔊 yashiriladi (noto'g'ri, inglizcha talaffuz berilmaydi) va qisqa izoh chiqadi.
+- Firestore: `audio/<fan>-<sinf>-<qism>-<mavzu>` (yozish — admin yoki fan o'qituvchisi; o'qish — dars mazmuni bilan bir xil).
+
 ### Tuzatish: Turk tili talaffuzi (2026-12-01)
 - Turkcha so'z va gaplar 🔊 tugmasi hamda «tinglab topish» test savollarida turk ovozi (tr-TR) bilan o'qiladi (avval ingliz ovozi ishlatilardi).
 
