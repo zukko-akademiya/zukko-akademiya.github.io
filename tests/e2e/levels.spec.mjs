@@ -51,3 +51,30 @@ test('o\'quvchiga faqat obuna berilgan fanlar ko\'rinadi; obunasiz o\'quvchi —
   await as(page, 's2', 'home');
   expect(await page.locator('#navSubjMenu a[data-nav="fanlar"]').count()).toBeGreaterThan(3);
 });
+
+test('Turk tili: A1/A2 darajalari, admin ALEVEL uchun A2 belgilaydi — o\'quvchiga A2 ochiladi', async ({ page }) => {
+  await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('zk_mock_db')); d.auth.s3 = { email: 'al@zukko-kimyo.uz', pw: 'x' }; d.col.users.s3 = { login: 'al', name: 'Ali Valiyev', role: 'student', cls: 'ALEVEL', subs: { tur: { plan: 'month', until: Date.now() + 9e8 } } }; localStorage.setItem('zk_mock_db', JSON.stringify(d)); });
+  // admin: fan sahifasida A1/A2 tanlovi, darajalar sozlamasida «A2 darsligi»
+  await as(page, 'a1', 's/tur');
+  await expect(page.locator('.zk-sjpick a')).toHaveText(['A1', 'A2']);
+  await expect(page.locator('h1')).toContainText('Turk tili · A1');
+  await expect(page.locator('.zk-sjunit').first()).toContainText('Başlangıç');
+  await expect(page.locator('.zk-sjtopic')).toHaveCount(25);
+  await page.locator('.zk-sjpick a', { hasText: 'A2' }).click();
+  await expect(page.locator('h1')).toContainText('Turk tili · A2');
+  await expect(page.locator('.zk-sjtopic')).toHaveCount(24);
+  await page.goto(MOCK + '#admin'); await waitReady(page);
+  const sel = page.locator('#adLevels select[data-lc="ALEVEL"][data-ls="tur"]');
+  await expect(sel.locator('option')).toContainText(['', 'A1 darsligi', 'A2 darsligi']);
+  await sel.selectOption('2'); await page.locator('#adLvSave').click();
+  await expect(page.locator('#adLvMsg')).toHaveClass(/ok/);
+  // o'quvchi: faqat Turk tili, A2, tanlovsiz
+  await as(page, 's3', 's/tur');
+  await expect(page.locator('h1')).toContainText('Turk tili · A2');
+  await expect(page.locator('.zk-sjpick')).toHaveCount(0);
+  await expect(page.locator('#navSubjMenu a[data-nav="fanlar"]')).toHaveCount(1);
+  await page.locator('.zk-sjtopic').first().click();
+  await expect(page).toHaveURL(/#s\/tur\/2\/1\/1/);
+  await expect(page.locator('#app')).toContainText('Mutfakta');
+});
