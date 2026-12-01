@@ -348,6 +348,17 @@ test('yangi fanlar: obuna, o\'qituvchiga biriktirish va dars mazmuni', async () 
   await assertFails(getDoc(doc(student(), 'lessons/life-1-1-5')));
 });
 
+// ---------- Turk tili (tur): A1/A2 darsliklari ----------
+test('turk tili: sahifa, dars, obuna va o\'qituvchi', async () => {
+  const S = { plan: 'month', until: Date.now() + 86400000 };
+  await assertSucceeds(setDoc(doc(admin(), 'content/tur-1-1-12'), { ...PAGE(1), s: 'tur', g: 1, p: 12 }));
+  await assertSucceeds(setDoc(doc(admin(), 'content/tur-2-1-7'), { ...PAGE(1), s: 'tur', g: 2, p: 7 }));
+  await assertSucceeds(setDoc(doc(admin(), 'lessons/tur-2-1-3'), { s: 'tur', g: 2, part: 1, n: 3, j: '{}', at: 1, by: 'admin1' }));
+  await assertSucceeds(setDoc(doc(admin(), 'users/stu1'), { subs: { tur: S } }, { merge: true }));
+  await assertSucceeds(setDoc(doc(admin(), 'users/teach1'), { subjects: ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tur'] }, { merge: true }));
+  await assertSucceeds(getDoc(doc(student(), 'lessons/tur-2-1-3')));
+});
+
 // ---------- o'qituvchi yuboradigan testlar (exam*) ----------
 const H = 3600000;
 async function seedExam(over = {}) {

@@ -77,11 +77,12 @@ service cloud.firestore {
     // sub — eski (kimyo); subs — har fanga alohida; subjects — o'qituvchiga biriktirilgan fanlar
     function validSub(d) {
       return (!('sub' in d) || validSubVal(d.sub))
-        && (!('subs' in d) || (d.subs is map && d.subs.keys().hasOnly(['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life'])
+        && (!('subs' in d) || (d.subs is map && d.subs.keys().hasOnly(['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tur'])
             && validSubVal(d.subs.get('chem', null)) && validSubVal(d.subs.get('math', null))
             && validSubVal(d.subs.get('eng', null)) && validSubVal(d.subs.get('rus', null))
-            && validSubVal(d.subs.get('art', null)) && validSubVal(d.subs.get('sport', null)) && validSubVal(d.subs.get('life', null))))
-        && (!('subjects' in d) || (d.subjects is list && d.subjects.size() <= 7 && d.subjects.hasOnly(['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life'])));
+            && validSubVal(d.subs.get('art', null)) && validSubVal(d.subs.get('sport', null)) && validSubVal(d.subs.get('life', null))
+            && validSubVal(d.subs.get('tur', null))))
+        && (!('subjects' in d) || (d.subjects is list && d.subjects.size() <= 8 && d.subjects.hasOnly(['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tur'])));
     }
     // O'qituvchi shu fanga biriktirilganmi (maydon yo'q — eski o'qituvchi, kimyo)
     function teacherOf(s) { return activeProfile() && profile().role == 'teacher' && s in profile().get('subjects', ['chem']); }
@@ -97,7 +98,7 @@ service cloud.firestore {
     }
     function validContent(d) {
       return d.keys().hasOnly(['s', 'g', 'part', 'p', 'n', 'img', 'w', 'h', 'at', 'by'])
-        && d.s in ['math', 'eng', 'rus', 'art', 'sport', 'life'] && d.g is int && d.g >= 1 && d.g <= 11
+        && d.s in ['math', 'eng', 'rus', 'art', 'sport', 'life', 'tur'] && d.g is int && d.g >= 1 && d.g <= 11
         && d.part is int && d.part >= 1 && d.part <= 10 && d.p is int && d.p >= 0 && d.p <= 400
         && d.n is int && d.n >= 0 && d.n <= 600
         && d.img is string && d.img.size() < 1000000 && d.img.matches('^data:image/(webp|jpeg);base64,.*');
@@ -114,7 +115,7 @@ service cloud.firestore {
     // Dars mazmuni (1-sinf va keyingilar): lessons/<fan>-<sinf>-<qism>-<mavzu>; j — dars JSON matni. Ruxsat — darslik sahifalari bilan bir xil.
     function validLesson(d) {
       return d.keys().hasOnly(['s', 'g', 'part', 'n', 'j', 'at', 'by'])
-        && d.s in ['math', 'eng', 'rus', 'art', 'sport', 'life'] && d.g is int && d.g >= 1 && d.g <= 11
+        && d.s in ['math', 'eng', 'rus', 'art', 'sport', 'life', 'tur'] && d.g is int && d.g >= 1 && d.g <= 11
         && d.part is int && d.part >= 1 && d.part <= 10 && d.n is int && d.n >= 1 && d.n <= 600
         && d.j is string && d.j.size() < 200000;
     }

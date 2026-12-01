@@ -4,6 +4,9 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Tuzatish: Turk tili uchun Firestore qoidalari (2026-12-01)
+- Darslik sahifalari, dars mazmuni, obuna va o'qituvchiga biriktirish qoidalarida «tur» fani ruxsat etildi (avval sahifa yuklash «Missing or insufficient permissions» bilan to'xtardi).
+
 ### Yangi fan: Turk tili (2026-12-01)
 - «Yeni İstanbul» darsliklari: A1 (Başlangıç + 6 ünite, 25 mavzu) va A2 (6 ünite, 24 mavzu); har ünite — A, B, C bo'limlari va takror, darslik sahifalari bilan.
 - Turk tilida «sinf» o'rniga daraja yoziladi (A1, A2): fan sahifasi, menyu, kartochkalar, admin darslik ro'yxati, sinflar uchun darslik darajasi, «Saytdagi testlardan».
