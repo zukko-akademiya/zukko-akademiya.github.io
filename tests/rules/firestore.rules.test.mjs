@@ -359,6 +359,24 @@ test('turk tili: sahifa, dars, obuna va o\'qituvchi', async () => {
   await assertSucceeds(getDoc(doc(student(), 'lessons/tur-2-1-3')));
 });
 
+// ---------- talaffuz yozuvlari (audio) ----------
+test('audio: admin va shu fan o\'qituvchisi yozadi, obunachi o\'qiydi, boshqalar yozolmaydi', async () => {
+  const S = { plan: 'month', until: Date.now() + 86400000 };
+  const A = (uid, extra) => ({ s: 'tur', g: 2, part: 1, n: 5, c: { k1: 'data:audio/webm;base64,AAAA' }, at: 1, by: uid, ...extra });
+  await assertSucceeds(setDoc(doc(admin(), 'audio/tur-2-1-5'), A('admin1')));
+  await assertFails(setDoc(doc(admin(), 'audio/tur-2-1-6'), A('admin1')));             // id mos emas
+  await assertFails(setDoc(doc(admin(), 'audio/tur-2-1-5'), A('someone')));            // by — o'zi emas
+  await assertFails(setDoc(doc(admin(), 'audio/chem-2-1-5'), A('admin1', { s: 'chem' })));
+  await assertFails(setDoc(doc(teacher(), 'audio/tur-2-1-5'), A('teach1')));           // turk tili biriktirilmagan
+  await assertSucceeds(setDoc(doc(admin(), 'users/teach1'), { subjects: ['tur'] }, { merge: true }));
+  await assertSucceeds(setDoc(doc(teacher(), 'audio/tur-2-1-5'), A('teach1')));
+  await assertFails(setDoc(doc(student(), 'audio/tur-2-1-5'), A('stu1')));
+  await assertFails(getDoc(doc(student(), 'audio/tur-2-1-5')));                         // obunasiz, bepul emas
+  await assertSucceeds(setDoc(doc(admin(), 'users/stu1'), { subs: { tur: S } }, { merge: true }));
+  await assertSucceeds(getDoc(doc(student(), 'audio/tur-2-1-5')));
+  await assertSucceeds(getDoc(doc(student(), 'audio/tur-2-1-9')));                       // hali yozilmagan — topilmadi
+});
+
 // ---------- o'qituvchi yuboradigan testlar (exam*) ----------
 const H = 3600000;
 async function seedExam(over = {}) {

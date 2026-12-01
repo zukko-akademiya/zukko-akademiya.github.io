@@ -94,3 +94,49 @@ test('Turk tili: dars mazmunidagi so\'zlar turkcha (lang=tr) va turk ovozi bilan
   const btn = page.locator('#sjBody .zk-word .zk-say').first();
   if (await btn.count()) { await btn.click(); expect(await page.evaluate(() => window.__said)).toContain('tr-TR:soğan'); }
 });
+
+test('Ovoz yozish: admin so\'zni yozib saqlaydi; o\'quvchi turkcha ovozsiz qurilmada ham shu yozuvni eshitadi', async ({ page }) => {
+  test.slow();
+  await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('zk_mock_db'));
+    const L = { n: 1, words: [{ w: 'soğan', uz: 'piyoz', ru: 'лук', en: 'onion' }, { w: 'hamur', uz: 'xamir', ru: 'тесто', en: 'dough' }], phrases: [{ t: 'Afiyet olsun!', uz: 'Yoqimli ishtaha!', ru: 'Приятного аппетита!', en: 'Enjoy your meal!' }], quiz: [] };
+    (d.col.lessons = d.col.lessons || {})['tur-2-1-1'] = { s: 'tur', g: 2, part: 1, n: 1, j: JSON.stringify(L), at: 1, by: 'a1' };
+    d.col.settings = { site: { levels: JSON.stringify({ ALEVEL: { tur: 2 } }) } };
+    d.auth.s3 = { email: 'al@zukko-kimyo.uz', pw: 'x' };
+    d.col.users.s3 = { login: 'al', name: 'Ali Valiyev', role: 'student', cls: 'ALEVEL', subs: { tur: { plan: 'month', until: Date.now() + 9e8 } } };
+    localStorage.setItem('zk_mock_db', JSON.stringify(d));
+  });
+  // qurilmada faqat inglizcha ovoz bor; mikrofon va audio — taqlid
+  await page.addInitScript(() => {
+    window.__played = [];
+    window.Audio = class { constructor(src) { this.src = src; } play() { window.__played.push(String(this.src).slice(0, 15)); return Promise.resolve(); } pause() {} };
+    if (window.speechSynthesis) { speechSynthesis.getVoices = () => [{ lang: 'en-US', name: 'English' }]; speechSynthesis.speak = () => window.__played.push('tts'); }
+    const gum = async () => ({ getTracks: () => [{ stop() {} }] });
+    try { Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: gum }, configurable: true }); } catch (e) { navigator.mediaDevices.getUserMedia = gum; }
+    window.MediaRecorder = class { constructor() { this.state = 'inactive'; this.mimeType = 'audio/webm'; } static isTypeSupported(m) { return m.startsWith('audio/webm'); }
+      start() { this.state = 'recording'; } stop() { this.state = 'inactive'; this.ondataavailable({ data: new Blob([new Uint8Array(3000)], { type: 'audio/webm' }) }); this.onstop(); } };
+  });
+  await as(page, 'a1', 's/tur/2/1/1');
+  await expect(page.locator('#sjRecNote')).toContainText('Yozilgan: 0 / 3');
+  await expect(page.locator('#sjBody .zk-say:visible')).toHaveCount(0); // turkcha ovoz yo'q — noto'g'ri talaffuz berilmaydi
+  const rec = page.locator('#sjBody .zk-word .zk-rec').first();
+  await rec.click();
+  await expect(page.locator('#sjBody .zk-word .zk-recbar').first()).toContainText('Yozilmoqda');
+  await rec.click();
+  await page.locator('#sjBody .zk-recbar [data-r=save]').click();
+  await expect(page.locator('#sjBody .zk-recbar')).toHaveCount(0);
+  await expect(page.locator('#sjRecNote')).toContainText('Yozilgan: 1 / 3');
+  await expect(page.locator('#sjBody .zk-word .zk-say').first()).toBeVisible();
+  const doc = await page.evaluate(() => JSON.parse(localStorage.getItem('zk_mock_db')).col.audio['tur-2-1-1']);
+  expect(doc).toMatchObject({ s: 'tur', g: 2, part: 1, n: 1, by: 'a1' });
+  expect(Object.values(doc.c)[0]).toMatch(/^data:audio\/webm;base64,/);
+
+  // o'quvchi: yozilgan so'zda 🔊 bor va yozuv ijro etiladi; qolganlarida yo'q, ogohlantirish ko'rinadi; yozish tugmasi yo'q
+  await as(page, 's3', 's/tur/2/1/1');
+  await expect(page.locator('#sjBody .zk-rec')).toHaveCount(0);
+  await expect(page.locator('#sjBody .zk-say:visible')).toHaveCount(1);
+  await expect(page.locator('#sjNoVoice')).toBeVisible();
+  await page.locator('#sjBody .zk-say:visible').click();
+  expect(await page.evaluate(() => window.__played)).toEqual(['data:audio/webm']);
+});

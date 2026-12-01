@@ -127,6 +127,23 @@ service cloud.firestore {
       allow create, update: if isAdmin() && validLesson(request.resource.data);
       allow delete: if isAdmin();
     }
+    // Talaffuz yozuvlari: audio/<fan>-<sinf>-<qism>-<mavzu>; c — { kalit: "data:audio/...;base64,..." }.
+    // Admin yoki shu fan biriktirilgan o'qituvchi yozadi; o'qish — dars mazmuni bilan bir xil.
+    function validAudio(id, d) {
+      return d.keys().hasOnly(['s', 'g', 'part', 'n', 'c', 'at', 'by'])
+        && d.s in ['eng', 'rus', 'tur'] && d.g is int && d.g >= 1 && d.g <= 11
+        && d.part is int && d.part >= 1 && d.part <= 10 && d.n is int && d.n >= 1 && d.n <= 600
+        && id == d.s + '-' + string(d.g) + '-' + string(d.part) + '-' + string(d.n)
+        && d.c is map && d.c.size() <= 150 && d.at is number && d.by == request.auth.uid;
+    }
+    match /audio/{id} {
+      allow get: if activeProfile() && (resource == null || isAdmin() || teacherOf(resource.data.s)
+                   || resource.data.n <= freeN() || hasSubjectSub(resource.data.s));
+      allow list: if false;
+      allow create, update: if (isAdmin() || teacherOf(request.resource.data.s)) && validAudio(id, request.resource.data)
+                            && (resource == null || isAdmin() || teacherOf(resource.data.s));
+      allow delete: if isAdmin();
+    }
     match /lessonIndex/{id} {
       allow read: if signedIn();
       allow write: if isAdmin() && request.resource.data.keys().hasOnly(['count', 'at', 'by', 'file'])
