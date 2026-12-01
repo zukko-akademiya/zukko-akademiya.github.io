@@ -315,7 +315,7 @@
       <div class="ex-col"><label class="ex-all"><input type="radio" name="tv" value="cur" checked> ${vi + 1}-variantga qo'shish</label><label class="ex-all"><input type="radio" name="tv" value="both"> 1 va 2-variantga (har biriga alohida savollar)</label></div>
       <p class="ex-mut" id="exBk"></p><div class="ex-acts"><button type="submit" class="btn">➕ Qo'shish</button><button type="button" class="btn sec" data-x>Bekor qilish</button></div></form>`, (w, close) => {
       const f = w.querySelector('form'), tl = w.querySelector('#exTl'), info = w.querySelector('#exBk');
-      const fillG = () => { const gs = bankGrades(f.s.value); f.g.innerHTML = gs.map((g) => `<option value="${g}">${g}-sinf</option>`).join(''); fillP(); };
+      const fillG = () => { const gs = bankGrades(f.s.value); f.g.innerHTML = gs.map((g) => `<option value="${g}">${ZKSubjects.glabel(f.s.value, g, 'uz')}</option>`).join(''); fillP(); };
       const fillP = () => { const chem = f.s.value === 'chem'; w.querySelector('.ex-part').hidden = chem; f.p.innerHTML = chem ? '<option value="1">1</option>' : ZKSubjects.books(f.s.value, +f.g.value).map((b) => `<option value="${b.part}">${b.part}-qism</option>`).join(''); fillT(); };
       const fillT = () => { const tp = bankTopics(f.s.value, +f.g.value, +f.p.value); tl.innerHTML = tp.length ? tp.map((x) => `<label><input type="checkbox" value="${x.n}"> ${x.num}. ${esc(x.t)}</label>`).join('') : '<p class="ex-mut">Mavzu yo\'q.</p>'; w.querySelector('#exTAll').checked = false; };
       f.s.onchange = fillG; f.g.onchange = fillP; f.p.onchange = fillT; fillG();

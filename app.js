@@ -289,14 +289,17 @@
   const SJ = () => window.ZKSubjects || { list: [], get: () => null, books: () => [], book: () => null };
   const SN = (sj) => (sj ? sj.name[lang] || sj.name.uz : '');
   const gradeRange = (sj) => (sj.grades.length > 1 ? `${sj.grades[0]}–${sj.grades[sj.grades.length - 1]}` : `${sj.grades[0]}`);
+  // Daraja yozuvi: Turk tili «A1/A2», boshqa fanlar «3-sinf»; GR — oraliq («1–11-sinflar» yoki «A1–A2»)
+  const GL = (sj, g) => SJ().glabel(sj.id, g, lang);
+  const GR = (sj) => (sj.glabels ? sj.grades.map((g) => sj.glabels[g]).join('–') : `${gradeRange(sj)}-${L3('sinflar', 'классы', 'grades')}`);
   const visibleSj = () => { const ok = pickable(); return SJ().list.filter((sj) => ok.includes(sj.id)); }; // o'qituvchi — faqat biriktirilgan fanlari
   function subjectCards() {
     return visibleSj().map((sj) => {
       const ready = sj.native ? sj.grades : [...new Set((sj.books || []).map((b) => b.grade))];
       const href = sj.native ? sj.home : `#s/${sj.id}`;
       const note = sj.native ? (L3('3D tajribalar, testlar, darsliklar', '3D-опыты, тесты, учебники', '3D experiments, tests, textbooks'))
-        : ready.length ? (L3(`Tayyor: ${ready.join(', ')}-sinf`, `Готово: ${ready.join(', ')} класс`, `Ready: grade ${ready.join(', ')}`)) : (L3('Tez orada', 'Скоро', 'Coming soon'));
-      return `<a class="zk-sjcard" href="${href}" style="--sj:${sj.color}"><span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span><span class="zk-sj-t"><b>${SN(sj)}</b><small>${gradeRange(sj)}-${L3('sinflar', 'классы', 'grades')} · ${note}</small></span></a>`;
+        : ready.length ? (sj.glabels ? L3('Tayyor: ', 'Готово: ', 'Ready: ') + ready.map((g) => GL(sj, g)).join(', ') : L3(`Tayyor: ${ready.join(', ')}-sinf`, `Готово: ${ready.join(', ')} класс`, `Ready: grade ${ready.join(', ')}`)) : (L3('Tez orada', 'Скоро', 'Coming soon'));
+      return `<a class="zk-sjcard" href="${href}" style="--sj:${sj.color}"><span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span><span class="zk-sj-t"><b>${SN(sj)}</b><small>${GR(sj)} · ${note}</small></span></a>`;
     }).join('');
   }
   function subjectsPage() {
@@ -391,7 +394,7 @@
   function buildSubjMenu() {
     const m = document.getElementById('navSubjMenu'); if (!m || !window.ZKSubjects) return;
     const vis = visibleSj(); m._k = vis.map((x) => x.id).join() + lang;
-    m.innerHTML = vis.map((sj) => `<a href="${sj.native ? sj.home : '#s/' + sj.id}" data-nav="fanlar"><span class="zk-ngrp-n zk-sj-n" style="--sj:${sj.color}" aria-hidden="true">${sj.icon}</span><span class="zk-ngrp-t"><b>${SN(sj)}</b><small>${gradeRange(sj)}-${L3('sinf', 'класс', 'grade')}</small></span></a>`).join('')
+    m.innerHTML = vis.map((sj) => `<a href="${sj.native ? sj.home : '#s/' + sj.id}" data-nav="fanlar"><span class="zk-ngrp-n zk-sj-n" style="--sj:${sj.color}" aria-hidden="true">${sj.icon}</span><span class="zk-ngrp-t"><b>${SN(sj)}</b><small>${sj.glabels ? GR(sj) : `${gradeRange(sj)}-${L3('sinf', 'класс', 'grade')}`}</small></span></a>`).join('')
       + `<a href="#pick" data-nav="pick" class="zk-ngrp-pick"><span class="zk-ngrp-n" aria-hidden="true">⇄</span><span class="zk-ngrp-t"><b>${t('b_pick')}</b><small>${L3('Bosh sahifa tanlangan fanga moslashadi', 'Главная подстроится под предмет', 'Home adapts to the chosen subject')}</small></span></a>`;
   }
   // O'quvchining sinfi (profil: "7A" → 7). Xodim yoki sinfi noma'lum — null (sinf tanlanadi)
@@ -413,7 +416,7 @@
     const g = mine || gArg || sjPick[id] || withBook[0] || sj.grades[0];
     if (!mine) sjPick[id] = g;
     const bs = SJ().books(id, g);
-    const picker = mine ? '' : `<div class="seg zk-sjpick" role="group" aria-label="${L3('Sinf', 'Класс', 'Grade')}">${sj.grades.map((x) => `<a href="#s/${id}/${x}" class="${x === g ? 'on' : ''}${SJ().books(id, x).length ? '' : ' off'}" ${x === g ? 'aria-current="page"' : ''}>${x}</a>`).join('')}</div>`;
+    const picker = mine ? '' : `<div class="seg zk-sjpick" role="group" aria-label="${L3('Sinf', 'Класс', 'Grade')}">${sj.grades.map((x) => `<a href="#s/${id}/${x}" class="${x === g ? 'on' : ''}${SJ().books(id, x).length ? '' : ' off'}" ${x === g ? 'aria-current="page"' : ''}>${SJ().glabel(id, x, lang, true)}</a>`).join('')}</div>`;
     const parts = bs.map((b) => {
       let html = `<section class="zk-sjbook" id="zkbook-${b.part}"><h2>${esc(b.title)}</h2>`;
       b.topics.forEach((tp, i) => {
@@ -423,9 +426,9 @@
         html += `<a class="zk-sjtopic${lk ? ' locked' : ''}" href="#s/${id}/${g}/${b.part}/${n}" style="--sj:${sj.color}"><span class="n">${gnum(b, n)}</span><span class="tt"><b>${esc(tp.t)}${lk ? lockIc : ''}${sjBest(`${id}-${g}-${b.part}-${n}`) >= 70 ? ' <span class="zk-sjstar" aria-label="' + L3('test topshirilgan', 'тест пройден', 'quiz passed') + '">⭐</span>' : ''}</b>${(tp[lang] || tp.uz) && (tp[lang] || tp.uz) !== tp.t ? `<small>${esc(tp[lang] || tp.uz)}</small>` : ''}</span></a>`;
       });
       return html + '</section>';
-    }).join('') || `<div class="panel tc-empty zk-sjsoon">${L3(`${g}-sinf uchun ${SN(sj).toLowerCase()} darsligi tez orada qo‘shiladi.`, `Учебник «${SN(sj)}» для ${g} класса скоро появится.`, `The grade ${g} ${SN(sj)} textbook is coming soon.`)}</div>`;
+    }).join('') || `<div class="panel tc-empty zk-sjsoon">${L3(`${GL(sj, g)} uchun ${SN(sj).toLowerCase()} darsligi tez orada qo‘shiladi.`, `Учебник «${SN(sj)}» (${GL(sj, g)}) скоро появится.`, `The ${SN(sj)} textbook (${GL(sj, g)}) is coming soon.`)}</div>`;
     app.innerHTML = `<div class="page-h zk-sjhead" style="--sj:${sj.color}"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / ${SN(sj)}</div>
-      <h1><span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span> ${SN(sj)} · ${g}-${L3('sinf', 'класс', 'grade')}</h1><p>${L3('Har bir mavzu: dars mazmuni, darslik sahifalari va test.', 'Каждая тема: содержание урока, страницы учебника и тест.', 'Each topic: the lesson, textbook pages and a quiz.')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></p><p class="zk-sjact"><a class="btn pri sm" href="#s/${id}/${g}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a></p>${picker}</div></div>
+      <h1><span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span> ${SN(sj)} · ${GL(sj, g)}</h1><p>${L3('Har bir mavzu: dars mazmuni, darslik sahifalari va test.', 'Каждая тема: содержание урока, страницы учебника и тест.', 'Each topic: the lesson, textbook pages and a quiz.')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></p><p class="zk-sjact"><a class="btn pri sm" href="#s/${id}/${g}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a></p>${picker}</div></div>
       <div class="wrap" style="padding-bottom:48px">${bs.length > 1 ? `<nav class="zk-sjparts" aria-label="${L3('Darslik qismlari', 'Части учебника', 'Textbook parts')}">${bs.map((b) => `<button type="button" data-part="${b.part}"><b>${b.part}-${L3('qism', 'часть', 'part')}</b><small>${gnum(b, 1)}–${gnum(b, b.topics.length)}</small></button>`).join('')}</nav>` : ''}${parts}</div>`;
     app.querySelectorAll('.zk-sjparts button').forEach((x) => (x.onclick = () => { const el = document.getElementById('zkbook-' + x.dataset.part); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }));
   }
@@ -460,7 +463,7 @@
     const navl = b.topics.map((x, i) => { const lk = window.ZKAuth && !ZKAuth.canPaid(id) && !ZKSub.lessonOpen(false, gnum(b, i + 1), freeN()); return `<a href="${base}${i + 1}" class="${i + 1 === n ? 'on' : ''}"><i>${gnum(b, i + 1)}</i>${esc(x.t)}${lk ? lockIc : ''}</a>`; }).join('');
     const col = sj.color, ucv = `--uc:${col};--uc-on:${onCol(col)};--sj:${col}`;
     app.innerHTML = `<div class="lesson-top zk-sjlesson" style="${ucv}"><div class="wrap">
-        <div class="crumbs" style="color:var(--muted)"><a href="#home">${t('nav_home')}</a> / <a href="#s/${id}/${g}">${SN(sj)} · ${g}-${L3('sinf', 'класс', 'grade')}</a>${SJ().books(id, g).length > 1 ? ` / ${b.part}-${L3('qism', 'часть', 'part')}` : ''} / ${gn}</div>
+        <div class="crumbs" style="color:var(--muted)"><a href="#home">${t('nav_home')}</a> / <a href="#s/${id}/${g}">${SN(sj)} · ${GL(sj, g)}</a>${SJ().books(id, g).length > 1 ? ` / ${b.part}-${L3('qism', 'часть', 'part')}` : ''} / ${gn}</div>
         <div class="lhead"><h1><span class="zk-sr">${L3(gn + '-mavzu: ', 'Тема ' + gn + ': ', 'Topic ' + gn + ': ')}</span><span class="lnum" aria-hidden="true" style="background:${col};color:${onCol(col)}">${gn}</span>${esc(tp.t)}${best >= 70 ? ' <span class="zk-sjstar" title="' + L3('Test topshirildi', 'Тест пройден', 'Quiz passed') + '">⭐</span>' : ''}</h1>
           <div class="lnav">${prev ? `<a class="lnb" href="${base}${n - 1}" aria-label="${t('prev')}">‹</a>` : '<span class="lnb off">‹</span>'}<span class="lpos"><b>${gn}</b> / ${gnum(b, nT)}</span>${next ? `<a class="lnb" href="${base}${n + 1}" aria-label="${t('next')}">›</a>` : '<span class="lnb off">›</span>'}</div></div>
         ${sub(tp) ? `<p class="zk-sjsub">${esc(sub(tp))}</p>` : ''}
@@ -599,7 +602,7 @@
   })();
   window.ZKSJQ = SJQ; // o'qituvchi testlari (exams.js) mavzu savollaridan foydalanadi
   function sjQuiz(host, sj, b, n, tp, Ls, key) {
-    const ttl = `${SN(sj)} · ${b.grade}-${L3('sinf', 'класс', 'grade')} • ${gnum(b, n)}. ${tp.t}`, href = `#s/${sj.id}/${b.grade}/${b.part}/${n}`;
+    const ttl = `${SN(sj)} · ${GL(sj, b.grade)} • ${gnum(b, n)}. ${tp.t}`, href = `#s/${sj.id}/${b.grade}/${b.part}/${n}`;
     const P = SJQ.pool(sj.id, Ls);
     host.innerHTML = `<div class="panel"><div id="quiz"></div></div><p class="zk-sjmore">${L3('Ko‘proq savol va bir nechta mavzu bo‘yicha test:', 'Больше вопросов и тест по нескольким темам:', 'More questions and tests across topics:')} <a href="#s/${sj.id}/${b.grade}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a></p>`;
     const run = () => { const items = SJQ.take(P, { easy: 3, medium: 4, hard: 3 }, sj.tongue === 'uz').map((x) => Object.assign(x, { g: 's', n, ttl, href }));
@@ -620,7 +623,7 @@
     const seg = (name, opts) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(S[name]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
     const list = books.map((b) => (books.length > 1 ? `<div class="tg-h">${esc(b.title)}</div>` : '') + b.topics.map((tp, i) => { const n = i + 1, k = b.part + '-' + n, u = (b.units || []).find((x) => x.from === n), o = ok(b, n);
       return `${u ? `<div class="tu-h">${esc(lang === 'uz' ? u.t.uz : u.t.orig)}</div>` : ''}<label class="tl${o ? '' : ' locked'}"><input type="checkbox" data-k="${k}" ${S.sel.has(k) ? 'checked' : ''} ${o ? '' : 'disabled'}><span class="lnum s" style="background:${col};color:${onCol(col)}">${gnum(b, n)}</span><span>${esc(tp.t)}${(tp[lang] || tp.uz) && (tp[lang] || tp.uz) !== tp.t ? ` <small style="color:var(--muted)">· ${esc(tp[lang] || tp.uz)}</small>` : ''}</span>${o ? '' : lockIc}</label>`; }).join('')).join('');
-    app.innerHTML = `<div class="page-h tests zk-sjhead" style="--sj:${col}"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / <a href="#s/${id}/${g}">${SN(sj)} · ${g}-${L3('sinf', 'класс', 'grade')}</a> / ${L3('Testlar', 'Тесты', 'Tests')}</div>
+    app.innerHTML = `<div class="page-h tests zk-sjhead" style="--sj:${col}"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / <a href="#s/${id}/${g}">${SN(sj)} · ${GL(sj, g)}</a> / ${L3('Testlar', 'Тесты', 'Tests')}</div>
       <h1>✅ ${SN(sj)}: ${L3('testlar markazi', 'центр тестов', 'test centre')}</h1><p>${L3('Mavzularni, savollar sonini va qiyinligini tanlang. Har bir darsdan oson, o‘rtacha va qiyin savollar tuziladi.', 'Выберите темы, количество и сложность вопросов. По каждому уроку составляются лёгкие, средние и трудные вопросы.', 'Choose topics, number and difficulty. Easy, medium and hard questions are made from every lesson.')}</p>
       <div class="stats" style="margin-top:14px"><div><b>${all.length}</b><span>${t('t_topics')}</span></div><div><b>3 : 4 : 3</b><span>${t('easy')} : ${t('medium')} : ${t('hard')}</span></div><div><b>🔊</b><span>${L3('tinglab topish', 'на слух', 'listening')}</span></div></div></div></div>
       <div class="wrap" id="tWrap"><div class="tsetup">

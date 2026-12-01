@@ -264,6 +264,29 @@
 
   // ---------- O'zbek tilidagi fanlar: tasviriy san'at, jismoniy tarbiya, tarbiya ----------
   // art: 1-sinf, 40 mavzu (har biri 2 sahifa)
+
+  // ---------- Turk tili: Yeni İstanbul (A1, A2) — darajalar «sinf» o'rnida: 1 = A1, 2 = A2 ----------
+  // p — PDF sahifalari (offset 0). Har ünite: A, B, C bo'limlari va takror (İzle-Öğren, Günlük İfadeler, Kültürden Kültüre, Kelime Listesi).
+  const trBook = (rows) => { const units = [], topics = []; rows.forEach(([u, list]) => { units.push({ t: u, from: topics.length + 1 }); list.forEach(([t, uz, ru, en, p]) => topics.push({ t, uz, ru, en, p })); }); return { units, topics }; };
+  const R = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const REV = ['Tekrar ve kültür', 'Takrorlash va madaniyat', 'Повторение и культура', 'Review and culture'];
+  const TRA1 = trBook([
+    [{ orig: 'Başlangıç', uz: 'Boshlang‘ich' }, [['Başlangıç: alfabe, sayılar, günler', 'Boshlang‘ich: alifbo, sonlar, kunlar', 'Начало: алфавит, числа, дни', 'Getting started: alphabet, numbers, days', R(7, 9)]]],
+    [{ orig: 'Ünite 1 · Merhaba', uz: '1-ünite · Merhaba (Salom)' }, [['Tanışma, selamlaşma, dilekler', 'Tanishuv, salomlashish, tilaklar', 'Знакомство, приветствия, пожелания', 'Introductions, greetings, wishes', R(12, 15)], ['Alfabe', 'Alifbo', 'Алфавит', 'Alphabet', R(16, 18)], ['Bu ne? O kim?', 'Bu nima? U kim?', 'Что это? Кто это?', 'What is it? Who is it?', R(19, 23)], [...REV, R(24, 28)]]],
+    [{ orig: 'Ünite 2 · Nerede?', uz: '2-ünite · Nerede? (Qayerda?)' }, [['Okulda', 'Maktabda', 'В школе', 'At school', R(30, 33)], ['Sayılar', 'Sonlar', 'Числа', 'Numbers', R(34, 36)], ['Şehirde', 'Shaharda', 'В городе', 'In the city', R(37, 43)], [...REV, R(44, 48)]]],
+    [{ orig: 'Ünite 3 · Ne yapıyorsun?', uz: '3-ünite · Ne yapıyorsun? (Nima qilyapsan?)' }, [['Bir günüm', 'Mening bir kunim', 'Мой день', 'My day', R(50, 54)], ['Boş zamanlarım', 'Bo‘sh vaqtlarim', 'Моё свободное время', 'My free time', R(55, 58)], ['İstanbul’da geziyorum', 'Istanbulda sayr qilyapman', 'Гуляю по Стамбулу', 'Exploring Istanbul', R(59, 61)], [...REV, R(62, 66)]]],
+    [{ orig: 'Ünite 4 · Benim dünyam', uz: '4-ünite · Benim dünyam (Mening dunyom)' }, [['Ailem', 'Oilam', 'Моя семья', 'My family', R(68, 71)], ['Arkadaşlarım', 'Do‘stlarim', 'Мои друзья', 'My friends', R(72, 75)], ['Ailemden uzakta', 'Oilamdan uzoqda', 'Вдали от семьи', 'Away from my family', R(76, 81)], [...REV, R(82, 86)]]],
+    [{ orig: 'Ünite 5 · Zaman zaman', uz: '5-ünite · Zaman zaman (Vaqti-vaqti bilan)' }, [['Saatler', 'Soatlar (vaqtni aytish)', 'Время (часы)', 'Telling the time', R(88, 91)], ['Bayramlar', 'Bayramlar', 'Праздники', 'Holidays', R(92, 95)], ['Özel günler', 'Maxsus kunlar', 'Особые дни', 'Special days', R(96, 99)], [...REV, R(100, 104)]]],
+    [{ orig: 'Ünite 6 · Çevremiz ve biz', uz: '6-ünite · Çevremiz ve biz (Atrofimiz va biz)' }, [['Akrabalarım', 'Qarindoshlarim', 'Мои родственники', 'My relatives', R(106, 109)], ['Nerede? Mahallem', 'Qayerda? Mahallam', 'Где? Мой район', 'Where? My neighbourhood', R(110, 113)], ['Vücudumuz', 'Tanamiz', 'Наше тело', 'Our body', R(114, 119)], [...REV, R(120, 124)]]],
+  ]);
+  const TRA2 = trBook([
+    [{ orig: 'Ünite 1 · Gezelim görelim', uz: '1-ünite · Gezelim görelim (Sayr qilaylik, ko‘raylik)' }, [['Mutfakta', 'Oshxonada', 'На кухне', 'In the kitchen', R(7, 11)], ['Lokantada', 'Restoranda', 'В ресторане', 'At the restaurant', R(12, 15)], ['İnternette', 'Internetda', 'В интернете', 'On the internet', R(16, 20)], [...REV, R(21, 25)]]],
+    [{ orig: 'Ünite 2 · Haberiniz olsun', uz: '2-ünite · Haberiniz olsun (Xabaringiz bo‘lsin)' }, [['Başarılı hayatlar', 'Muvaffaqiyatli hayotlar', 'Успешные жизни', 'Successful lives', R(27, 29)], ['Geçen hafta sonu', 'O‘tgan dam olish kunlari', 'Прошлые выходные', 'Last weekend', R(30, 34)], ['Haberler', 'Yangiliklar', 'Новости', 'News', R(35, 38)], [...REV, R(39, 43)]]],
+    [{ orig: 'Ünite 3 · Neler olacak?', uz: '3-ünite · Neler olacak? (Nimalar bo‘ladi?)' }, [['Gelecek planları', 'Kelajak rejalari', 'Планы на будущее', 'Future plans', R(45, 48)], ['Nereye gideceğiz?', 'Qayerga boramiz?', 'Куда мы поедем?', 'Where will we go?', R(49, 51)], ['Hava durumu', 'Ob-havo', 'Погода', 'The weather', R(52, 54)], [...REV, R(55, 59)]]],
+    [{ orig: 'Ünite 4 · Evvel zaman içinde', uz: '4-ünite · Evvel zaman içinde (Qadim zamonlarda)' }, [['Kim, ne yapmış?', 'Kim nima qilgan ekan?', 'Кто что сделал?', 'Who did what?', R(61, 64)], ['Masallar ve efsaneler', 'Ertaklar va afsonalar', 'Сказки и легенды', 'Tales and legends', R(65, 68)], ['Fıkralar', 'Latifalar', 'Анекдоты (фыкра)', 'Funny stories (fıkra)', R(69, 72)], [...REV, R(73, 77)]]],
+    [{ orig: 'Ünite 5 · Ne olur ne olmaz', uz: '5-ünite · Ne olur ne olmaz (Har ehtimolga qarshi)' }, [['Doğa olayları', 'Tabiat hodisalari', 'Природные явления', 'Natural events', R(79, 83)], ['Alışkanlıklar ve ricalar', 'Odatlar va iltimoslar', 'Привычки и просьбы', 'Habits and requests', R(84, 87)], ['Özetler', 'Qisqa bayonlar', 'Краткие пересказы', 'Summaries', [88]], [...REV, R(89, 93)]]],
+    [{ orig: 'Ünite 6 · Ne yapabilirsiniz?', uz: '6-ünite · Ne yapabilirsiniz? (Nima qila olasiz?)' }, [['Yetenekler', 'Qobiliyatlar', 'Способности', 'Abilities', R(95, 98)], ['Lütfen', 'Iltimos', 'Пожалуйста', 'Please', R(99, 101)], ['Görmeden gitmeyelim', 'Ko‘rmasdan ketmaylik', 'Не уйдём, не увидев', 'Don’t leave without seeing', R(102, 106)], [...REV, [107, 108, 111, 112, 113]]]],
+  ]);
   const ART1U = [{ t: { orig: "1-bob. Tasviriy san’at olamiga sayohat", uz: "1-bob. Tasviriy san’at olamiga sayohat" }, from: 1 }, { t: { orig: "2-bob. Tabiat ranglari va go‘zalligi", uz: "2-bob. Tabiat ranglari va go‘zalligi" }, from: 11 }, { t: { orig: "3-bob. Jonivorlar va harakatdagi buyumlar", uz: "3-bob. Jonivorlar va harakatdagi buyumlar" }, from: 21 }, { t: { orig: "4-bob. Fasllar, gullar va ijodiy tasavvur", uz: "4-bob. Fasllar, gullar va ijodiy tasavvur" }, from: 31 }];
   const ART1 = mk([
     "Tasviriy san’at olamiga ilk qadam", "Rassomning ish qurollari", "Quvnoq chiziqlar", "Shakllar mamlakati", "Asosiy ranglar bilan tanishamiz",
@@ -476,6 +499,11 @@
     { id: 'life', name: { uz: 'Tarbiya', en: 'Life skills', ru: 'Воспитание' }, color: '#16a34a', icon: '🌱', grades: G(1, 11), tongue: 'uz', books: [
       { grade: 1, part: 1, lang: 'uz', title: 'Zukko Hayot saboqlari · 1-sinf', file: '1-sinf_Hayot_Saboqlari.pdf', offset: -2, units: LIFE1U, topics: LIFE1 },
     ] },
+    // Turk tili: «sinf» o'rniga daraja (glabels). Sinflar uchun darslik darajasi (admin) shu raqamlar bilan ishlaydi.
+    { id: 'tur', name: { uz: 'Turk tili', en: 'Turkish', ru: 'Турецкий язык' }, color: '#be123c', icon: '🇹🇷', grades: [1, 2], glabels: { 1: 'A1', 2: 'A2' }, speech: 'tr-TR', books: [
+      { grade: 1, part: 1, lang: 'tr', title: 'Yeni İstanbul · A1 Ders Kitabı', file: 'TÖMER_DERSLİK__Yeni_istanbul_A1_Ders_kitabı_.pdf', offset: 0, units: TRA1.units, topics: TRA1.topics },
+      { grade: 2, part: 1, lang: 'tr', title: 'Yeni İstanbul · A2 Ders Kitabı', file: 'A2_DERS.pdf', offset: 0, units: TRA2.units, topics: TRA2.topics },
+    ] },
   ];
   const byId = {}; LIST.forEach((s) => { byId[s.id] = s; });
   const api = {
@@ -485,6 +513,8 @@
     books: (id, grade) => ((byId[id] && byId[id].books) || []).filter((b) => b.grade === grade).sort((a, b) => a.part - b.part),
     book: (id, grade, part) => ((byId[id] && byId[id].books) || []).find((b) => b.grade === grade && b.part === part) || null,
     ids: LIST.map((s) => s.id),
+    // Daraja yozuvi: Turk tili — «A1», boshqa fanlar — «3-sinf» (lang: uz | ru | en); short — faqat «A1» yoki «3»
+    glabel: (id, g, lang, short) => { const x = byId[id] && byId[id].glabels && byId[id].glabels[g]; if (x) return x; if (short) return String(g); return lang === 'ru' ? `${g} класс` : lang === 'en' ? `Grade ${g}` : `${g}-sinf`; },
   };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else window.ZKSubjects = api;

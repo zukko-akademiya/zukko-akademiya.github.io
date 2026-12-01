@@ -4,6 +4,10 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Yangi fan: Turk tili (2026-12-01)
+- «Yeni İstanbul» darsliklari: A1 (Başlangıç + 6 ünite, 25 mavzu) va A2 (6 ünite, 24 mavzu); har ünite — A, B, C bo'limlari va takror, darslik sahifalari bilan.
+- Turk tilida «sinf» o'rniga daraja yoziladi (A1, A2): fan sahifasi, menyu, kartochkalar, admin darslik ro'yxati, sinflar uchun darslik darajasi, «Saytdagi testlardan».
+
 ### Google (Gmail) orqali ro'yxatdan o'tish (2026-11-30)
 - Kirish va ro'yxatdan o'tish oynasida «Google (Gmail) bilan kirish». Birinchi kirishda anketa: familiya-ism, «o'quvchiman» (sinf tanlanadi) yoki «o'qituvchiman» (fanlar belgilanadi).
 - O'quvchi darhol kiradi (bepul mavzular; pullik — obuna bilan). O'qituvchi so'rovi admin paneli → «Arizalar»ga tushadi; admin fanlarni tekshirib «O'qituvchi qilish»ni bosadi.
