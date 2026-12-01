@@ -4,6 +4,9 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Tuzatish: Turk tili talaffuzi (2026-12-01)
+- Turkcha so'z va gaplar 🔊 tugmasi hamda «tinglab topish» test savollarida turk ovozi (tr-TR) bilan o'qiladi (avval ingliz ovozi ishlatilardi).
+
 ### Tuzatish: Turk tili uchun Firestore qoidalari (2026-12-01)
 - Darslik sahifalari, dars mazmuni, obuna va o'qituvchiga biriktirish qoidalarida «tur» fani ruxsat etildi (avval sahifa yuklash «Missing or insufficient permissions» bilan to'xtardi).
 
