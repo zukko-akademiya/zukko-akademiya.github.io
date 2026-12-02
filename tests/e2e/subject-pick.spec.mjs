@@ -1,20 +1,31 @@
-// Fan tanlash: fan tanlanmagan foydalanuvchi bosh sahifada tanlash oynasini ko'radi, tasdiqlagach sayt shu fanga moslashadi.
+// Fan tanlash (Kino daftar, 2026-12): fanlar 3D halqada; kartani bosish → sinf tanlanadi → sayt shu fanga moslashadi.
 import { test, expect, waitReady } from './fixtures.mjs';
 const go = (page, h) => page.evaluate((h) => { location.hash = '#' + h; }, h);
 
-test('fan tanlanmagan: tanlash oynasi → Matematika → Davom etish → bosh sahifa va menyu matematikaga moslashadi', async ({ page }) => {
+test('fan tanlanmagan: halqa → Matematika → sinf → bosh sahifa va menyu matematikaga moslashadi', async ({ page }) => {
   await page.goto('/index.html#home'); await waitReady(page);
   await page.evaluate(() => localStorage.setItem('zk_subj', '-'));
   await page.reload(); await waitReady(page);
   await expect(page.locator('.zk-pick h1')).toBeVisible();
   await expect(page.locator('.zk-pcard')).toHaveCount(10); // + Turk tili, Ona tili, O'qish savodxonligi
   await expect(page.locator('header.top .zk-subject')).toBeHidden();
-  await expect(page.locator('#pickGo')).toBeDisabled();
   await expect(page.locator('nav.main a[href="#lab"]')).toBeHidden();
+  // kartada sinf va mavzular soni yozilmaydi — ular fan ochilgandan keyin
+  await expect(page.locator('.zk-pcard small, .zk-pcard .zk-pc-gr')).toHaveCount(0);
 
-  await page.locator('.zk-pcard', { hasText: 'Matematika' }).click();
-  await expect(page.locator('#pickSel')).toContainText('Matematika');
-  await page.locator('#pickGo').click();
+  // halqadagi karta orqada bo'lishi mumkin — bosish hodisasi to'g'ridan-to'g'ri yuboriladi (halqa avval o'sha fanga buriladi)
+  await page.locator('.zk-pcard', { hasText: 'Matematika' }).dispatchEvent('click');
+  await expect(page.locator('.zk-gpick')).toBeVisible();
+  await expect(page.locator('.zk-pick h1')).toHaveText('Qaysi sinf?');
+  await expect(page.locator('.zk-gpick .zk-gp-sj')).toContainText('Matematika');
+  // orqaga — halqa qaytadi
+  await page.locator('.zk-gp-back').click();
+  await expect(page.locator('.zk-gpick')).toBeHidden();
+  await expect(page.locator('.zk-scene')).toBeVisible();
+  await page.locator('.zk-pcard', { hasText: 'Matematika' }).dispatchEvent('click');
+  const g = await page.locator('.zk-gp-g').first().getAttribute('data-g');
+  await page.locator('.zk-gp-g').first().click();
+  await expect(page).toHaveURL(new RegExp(`#s/math/${g}$`));
   await expect(page.locator('.zk-sjhead h1')).toContainText('Matematika');
   await expect(page.locator('header.top .zk-subject')).toHaveText('MATEMATIKA');
   expect(await page.evaluate(() => localStorage.getItem('zk_subj'))).toBe('math');
@@ -32,8 +43,11 @@ test('fan tanlanmagan: tanlash oynasi → Matematika → Davom etish → bosh sa
   // fanni almashtirish → Kimyo
   await page.locator('.zk-sjhead .zk-chg').click();
   await expect(page.locator('.zk-pcard.on')).toContainText('Matematika');
-  await page.locator('.zk-pcard', { hasText: 'Kimyo' }).click();
-  await page.locator('#pickGo').click();
+  await page.locator('.zk-pcard', { hasText: 'Kimyo' }).dispatchEvent('click');
+  await expect(page.locator('.zk-gp-g')).toHaveCount(3); // 6, 7, 8-sinf
+  await page.locator('.zk-gp-g[data-g="7"]').click();
+  await expect(page).toHaveURL(/#g7$/);
+  await go(page, 'home');
   await expect(page.locator('#app .zk-hero-v3')).toBeVisible();
   await expect(page.locator('header.top .zk-subject')).toHaveText('KIMYO');
   if (!(await page.evaluate(() => matchMedia('(max-width: 900px)').matches))) await expect(page.locator('nav.main a[href="#lab"]')).toBeVisible();

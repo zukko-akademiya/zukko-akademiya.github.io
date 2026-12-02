@@ -17,10 +17,10 @@ test('brand layer is loaded: teal hero, serif headings; login (brand-entry.css) 
   }));
   expect(s.css).toBe(true);
   expect(s.theme).toBe(true);
-  // Shisha 2.0 (2026-11-15): bosh blok shaffof, fon — umumiy yumshoq "mesh"; sarlavha to'q teal-qora.
+  // Kino daftar (2026-12): bosh blok shaffof, sarlavha to'q teal-qora, sarlavhalar shrifti Unbounded.
   expect(s.hero).toBe('rgba(0, 0, 0, 0)');
-  expect(s.h1).toBe('rgb(15, 42, 44)');
-  expect(s.h2).toMatch(/Fraunces/);
+  expect(s.h1).toBe('rgb(13, 35, 38)');
+  expect(s.h2).toMatch(/Unbounded/);
 });
 
 test('interface emojis are replaced by SVG icons (headings, quick links, bottom nav)', async ({ page }) => {
@@ -156,9 +156,11 @@ test('glass surfaces: translucent header (and floating tab bar on phones)', asyn
     const b = getComputedStyle(document.getElementById('bnav'));
     return { hBlur: h.backdropFilter || h.webkitBackdropFilter, hBg: h.backgroundColor, bBlur: b.backdropFilter || b.webkitBackdropFilter, bBottom: parseFloat(b.bottom), bRadius: parseFloat(b.borderTopLeftRadius) };
   });
-  expect(s.hBlur).toMatch(/blur/);
+  // Yengil rejimda (kuchsiz qurilma) xiralashtirish o'chadi — sirt baribir shaffof
+  const lite = await page.evaluate(() => document.documentElement.classList.contains('zk-lite'));
+  expect(s.hBlur).toMatch(lite ? /none/ : /blur/);
   expect(s.hBg).toMatch(/rgba\(255, 255, 255, 0\.\d+\)/);
-  if (isMobile) { expect(s.bBlur).toMatch(/blur/); expect(s.bBottom).toBeGreaterThanOrEqual(6); expect(s.bRadius).toBeGreaterThanOrEqual(16); }
+  if (isMobile) { expect(s.bBlur).toMatch(lite ? /none/ : /blur/); expect(s.bBottom).toBeGreaterThanOrEqual(6); expect(s.bRadius).toBeGreaterThanOrEqual(16); }
 });
 
 test('platform name is shown in full ("ZUKKO AKADEMIYASI") together with "Kimyo" on every width', async ({ page }) => {
@@ -284,7 +286,7 @@ test('new official logo: mark only in header, login and footer; app icons', asyn
   const mark = page.locator('.zk-gate .mk img');
   await expect(mark).toHaveAttribute('src', /assets\/zukko-mark\.svg/);
   const box = await mark.boundingBox(); expect(box.height).toBeGreaterThan(60);
-  await expect(page.locator('.zk-gate .zk-brand-kicker')).toHaveText('ZUKKO AKADEMIYASI');
+  await expect(page.locator('.zk-gate .zk-brand-kicker')).toHaveText(/^zukko akademiyasi$/i);
   await expect(page.locator('img[src*="zukko-logo"]')).toHaveCount(0);
   await page.goto('/index.html#home'); await waitReady(page);
   await expect(page.locator('header.top .logo .mark img')).toHaveAttribute('src', /zukko-mark\.svg/);
@@ -333,6 +335,7 @@ test('speed: weak GPUs get the light 3D mode automatically; ?gfx=hq forces full 
   const gpu = await page.evaluate(() => window.Lab.gpu || '');
   if (/SwiftShader|llvmpipe/i.test(gpu)) expect(tier).toBe('lite');
   await page.goto('/index.html?gfx=hq#home'); await waitReady(page);
+  await page.waitForFunction(() => window.Lab && typeof window.Lab.gpuTier === 'function', null, { timeout: 20_000 }); // 3D modullari kechiktirib yuklanadi
   expect(await page.evaluate(() => window.Lab.gpuTier())).toBe('hq');
   await page.evaluate(() => localStorage.removeItem('zk_gfx'));
 });

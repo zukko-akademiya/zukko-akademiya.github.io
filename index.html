@@ -8,6 +8,8 @@
 <script>
 /* Tungi rejim (2026-11-15): sahifa chizilishidan oldin mavzu tanlanadi — oq "miltillash" bo'lmaydi.
    Tanlov localStorage'da (zk_theme); tanlanmagan bo'lsa, qurilma sozlamasi (prefers-color-scheme) olinadi. */
+/* Kino daftar dizayni (2026-12-01): ?kino=0 — eski ko'rinish (solishtirish uchun) */
+try { if (!/[?&]kino=0\b/.test(location.search)) document.documentElement.classList.add('zk-kino'); } catch (e) {}
 (function () {
   var root = document.documentElement, KEY = 'zk_theme', mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -61,7 +63,7 @@
 <title>Zukko Akademiyasi — interaktiv o'quv sayti</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --navy:#0b2a5b; --blue:#1f5fd6; --sky:#e8f1fe; --green:#16a34a; --mint:#e7f8ee; --orange:#f59e0b; --purple:#7c3aed;
@@ -700,6 +702,7 @@ button,a,.ptcell{touch-action:manipulation}
 <link rel="stylesheet" href="brand.css?v=20261113-perf-02" />
 <link rel="stylesheet" href="theme-dark.css?v=20261117-a11y-01" />
 <link rel="stylesheet" href="theme.css?v=20261201-voice-01" />
+<link rel="stylesheet" href="kino.css?v=20261201-kino-01" />
 </head>
 <body class="zk-v3">
 <button type="button" class="zk-skip" id="zkSkip">Asosiy qismga o‘tish</button>
@@ -755,7 +758,7 @@ button,a,.ptcell{touch-action:manipulation}
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const VER = '20261201-akad-01';
+const VER = '20261201-kino-01';
 const load = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s + '?v=' + VER; e.onload = ok; e.onerror = no; document.body.appendChild(e); });
 // Tezlik (2026-11-17): birinchi kirishda faqat sahifani chizish uchun kerakli fayllar yuklanadi (parallel preload,
 // keyin tartib bilan). 3D (three.js + lab-exps), testlar bazasi, darslik tarjimasi, davriy jadval va
@@ -770,7 +773,7 @@ const LAZY = {
   staff: ['attendance.js', 'admin-weekly.js', 'lib/stats.js', 'teacher.js', 'admin-mobile.js', 'admin.js'],
 };
 const pre = (href, rel, as) => { const l = document.createElement('link'); l.rel = rel; if (as) l.as = as; if (rel === 'modulepreload' || as === 'script') l.crossOrigin = /^https?:/.test(href) ? 'anonymous' : null; l.href = href; document.head.appendChild(l); };
-['firebase-config.js', 'icons.js', 'lib/sub.js', 'auth.js', ...CONTENT, ...USER].forEach((s) => pre(s + '?v=' + VER, 'preload', 'script'));
+['kino.js', 'firebase-config.js', 'icons.js', 'lib/sub.js', 'auth.js', ...CONTENT, ...USER].forEach((s) => pre(s + '?v=' + VER, 'preload', 'script'));
 // Bir marta yuklanadi; tarmoq xatosida keyingi chaqiruv qayta urinadi
 const once = (f) => { let p = null; return () => p || (p = f().catch((e) => { p = null; throw e; })); };
 const seq = async (list) => { for (const s of list) await load(s); };
@@ -794,6 +797,7 @@ window.ZKLazy = {
     (window.requestIdleCallback || ((f) => setTimeout(f, 2500)))(() => three().catch(() => {}), { timeout: 6000 });
   },
 };
+load('kino.js').catch(() => {}); // fon qatlami — sahifa yuklanishini kutdirmaydi
 await load('firebase-config.js').catch(() => {});
 await load('icons.js').catch(() => {});
 await load('lib/sub.js').catch(() => {});

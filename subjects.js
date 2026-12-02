@@ -548,7 +548,7 @@
       { grade: 1, part: 1, lang: 'uz', title: 'Zukko Hayot saboqlari · 1-sinf', file: '1-sinf_Hayot_Saboqlari.pdf', offset: -2, units: LIFE1U, topics: LIFE1 },
     ] },
     // 2-sinf: Ona tili va O'qish savodxonligi (3-qism)
-    { id: 'ona', name: { uz: 'Ona tili', en: 'Uzbek language', ru: 'Родной язык' }, color: '#7c3aed', icon: '📝', grades: G(1, 11), tongue: 'uz', books: [
+    { id: 'ona', name: { uz: 'Ona tili', en: 'Uzbek language', ru: 'Родной язык' }, color: '#d97706', icon: '📝', grades: G(1, 11), tongue: 'uz', books: [
       { grade: 2, part: 3, lang: 'uz', title: 'Ona tili · 2-sinf · 3-qism', file: '2-sinf_Ona_tili_3-qism_elekton_darslikbot.pdf', offset: -1, first: 13, units: ONA2_3U, topics: ONA2_3 },
     ] },
     { id: 'oqish', name: { uz: 'O‘qish savodxonligi', en: 'Reading literacy', ru: 'Чтение' }, color: '#0e7490', icon: '📖', grades: G(1, 4), tongue: 'uz', books: [

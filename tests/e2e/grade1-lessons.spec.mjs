@@ -88,7 +88,7 @@ test('admin dars mazmunini yuklaydi; o\'quvchi bepul mavzuni o\'qiydi va test ye
   await expect(page.locator('a.zk-sjtopic[href="#s/eng/1/1/1"] .zk-sjstar')).toHaveCount(0);
 
   // fan testlar markazi: mavzular, soni va qiyinligi tanlanadi; yopiq mavzular tanlanmaydi
-  await page.locator('.zk-sjact a').click();
+  await page.locator('.zk-sjact a[href$="/test"]').click();
   await expect(page.locator('.page-h h1')).toContainText('testlar markazi');
   await expect(page.locator('.tlist input:not(:disabled)')).toHaveCount(3);
   await expect(page.locator('.tlist input:disabled').first()).toBeVisible();
@@ -97,7 +97,7 @@ test('admin dars mazmunini yuklaydi; o\'quvchi bepul mavzuni o\'qiydi va test ye
   await page.locator('#tgo').click();
   await expect(page.locator('.tr-top span').first()).toContainText('1 / 20');
   for (let k = 0; k < 3; k++) { await expect(page.locator('.tr-meta .dchip')).toHaveClass(/hard/); await page.locator('.tr-pal button').nth(k + 1).click(); }
-  await go(page, 's/eng/1'); await expect(page.locator('.zk-sjact a')).toBeVisible();
+  await go(page, 's/eng/1'); await expect(page.locator('.zk-sjact a[href$="/test"]')).toBeVisible();
   await go(page, 's/eng/1/test');
   await page.locator('#sn').click();
   await page.locator('#tgo').click();

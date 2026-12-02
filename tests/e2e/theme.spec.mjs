@@ -2,7 +2,8 @@ import { test, expect, waitReady } from './fixtures.mjs';
 
 /* Shisha 2.0 dizayni va tungi rejim (2026-11-15). */
 
-const bg = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+// Kino daftar (2026-12): fon <html> da (body shaffof, ustida yengil aurora qatlami)
+const bg = (page) => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
 
 test('dark mode: toggle switches theme, remembers the choice and survives reload', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
@@ -18,7 +19,7 @@ test('dark mode: toggle switches theme, remembers the choice and survives reload
   await expect(btn).toHaveAttribute('aria-pressed', 'true');
   await expect(btn).toHaveAttribute('aria-label', 'Kunduzgi rejimga o‘tish');
   expect(await page.evaluate(() => localStorage.getItem('zk_theme'))).toBe('dark');
-  await expect.poll(() => bg(page)).toBe('rgb(6, 19, 21)');
+  await expect.poll(() => bg(page)).toBe('rgb(3, 8, 10)');
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#061315');
   // qayta yuklanganda ham tungi — mavzu sahifa chizilishidan oldin qo'yiladi
   await page.reload();
@@ -35,7 +36,7 @@ test('dark mode follows the device setting when nothing is saved', async ({ page
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   // matn o'qiladi: sarlavha och, fon to'q
   const c = await page.evaluate(() => getComputedStyle(document.querySelector('.zk-hero-v3 h1')).color);
-  expect(c).toBe('rgb(230, 242, 241)');
+  expect(c).toBe('rgb(231, 245, 243)');
 });
 
 test('dark mode leaves no white cards on the lesson page', async ({ page }) => {
