@@ -78,7 +78,25 @@
     if (fSlow >= 2) { LITE = true; root.classList.add('zk-lite'); try { localStorage.setItem('zk_gfx_auto', 'lite'); } catch (e) { } }
     else if (performance.now() > 30000) fpsOff = true; // dastlabki yarim daqiqadan keyin o'lchash to'xtaydi
   }
-  window.ZKKino = { sync: sync, lite: function () { return LITE; } };
+  // Yaxshi natijada qisqa uchqunlar (1,4 soniya, ~70 bo'lakcha); yengil rejim va «harakatni kamaytirish»da chiqmaydi
+  function burst(host) {
+    if (LITE || calm || !host) return;
+    var c = document.createElement('canvas'); c.className = 'zk-burst'; c.setAttribute('aria-hidden', 'true'); host.appendChild(c);
+    var r = host.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); c.width = r.width * dpr; c.height = r.height * dpr;
+    var x = c.getContext('2d'); x.scale(dpr, dpr);
+    var cols = ['#7ef5da', '#ffd166', '#ff8fab', '#9ad0ff', '#c4f27a'], P = [];
+    for (var i = 0; i < 70; i++) { var a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 5 + Math.random() * 6; P.push({ x: 90, y: r.height / 2, vx: Math.cos(a) * v * (1.2 + Math.random()), vy: Math.sin(a) * v, s: 4 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: cols[i % cols.length] }); }
+    var t0 = 0;
+    function f(t) {
+      if (!t0) t0 = t; var k = (t - t0) / 1400; x.clearRect(0, 0, r.width, r.height);
+      if (k >= 1 || !c.isConnected) { c.remove(); return; }
+      for (var j = 0; j < P.length; j++) { var p = P[j]; p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.vx *= 0.985; p.r += p.vr;
+        x.save(); x.globalAlpha = 1 - k; x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); }
+      requestAnimationFrame(f);
+    }
+    requestAnimationFrame(f);
+  }
+  window.ZKKino = { sync: sync, lite: function () { return LITE; }, burst: burst };
   function start() {
     document.body.insertBefore(wrap, document.body.firstChild);
     fit(); sync();

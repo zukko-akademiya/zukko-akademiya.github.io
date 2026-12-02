@@ -134,7 +134,7 @@
     const gp = XP.grade(g, B[g].lessons.length).p, C = 2 * Math.PI * 30;
     return `<a class="zk-hero-cont" href="#${g}-${n}" style="--uc:${col};--uc-on:${onCol(col)}">
       <span class="zk-hc-ring" title="${GN[g]}-${L3('sinf', 'класс', 'grade')}: ${gp}%"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="30" class="tr"/><circle cx="36" cy="36" r="30" class="fg" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - gp / 100)).toFixed(1)}" style="stroke:${col}"/></svg><span class="lnum" style="background:${col};color:${onCol(col)}">${n}</span></span>
-      <span class="zk-hc-t"><small>${started ? (L3('DAVOM ETTIRISH', 'ПРОДОЛЖИТЬ', 'CONTINUE')) : (L3('BIRINCHI DARS', 'ПЕРВЫЙ УРОК', 'FIRST LESSON'))} · ${GN[g]}-${L3('SINF', 'КЛАСС', 'GRADE')}</small><b>${esc(tr(L.t))}</b>${u ? `<span>${esc(tr(u.t))}</span>` : ''}</span>
+      <span class="zk-hc-t"><small class="zk-hand">${started ? (L3('Davom ettirish', 'Продолжить', 'Continue')) : (L3('Birinchi dars', 'Первый урок', 'First lesson'))} · ${GN[g]}-${L3('sinf', 'класс', 'grade')}</small><b>${esc(tr(L.t))}</b>${u ? `<span>${esc(tr(u.t))}</span>` : ''}</span>
       <span class="zk-hc-go">${started ? (L3('Davom etish', 'Продолжить', 'Continue')) : (L3('Boshlash', 'Начать', 'Start'))}${arrow}</span></a>`;
   }
 
@@ -199,8 +199,8 @@
     app.innerHTML = `
     <section class="hero zk-hero-v3"><div class="wrap">
       <div class="zk-hero-content">
-        <div class="zk-hero-kicker"><span class="zk-live-dot"></span>${L3('ZUKKO AKADEMIYASI · KIMYO', 'ZUKKO AKADEMIYASI · ХИМИЯ', 'ZUKKO ACADEMY · CHEMISTRY')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></div>
-        <h1>${L3('Kimyoni ko‘r.', 'Увидь химию.', 'See chemistry.')} <em>${L3('Tajribada kashf et.', 'Открой её на опыте.', 'Discover it in action.')}</em></h1>
+        <div class="zk-hero-kicker"><span class="zk-live-dot"></span><span class="zk-hand">${L3('Zukko Akademiyasi · Kimyo', 'Zukko Akademiyasi · Химия', 'Zukko Academy · Chemistry')}</span> <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></div>
+        <h1>${L3('Kimyoni ko‘r.', 'Увидь химию.', 'See chemistry.')}<br> <em>${L3('Tajribada kashf et.', 'Открой её на опыте.', 'Discover it in action.')}</em></h1>
         <p class="lead">${L3('Darsliklardagi har bir mavzu, interaktiv 3D tajribalar va testlar — 6, 7 va 8-sinflar uchun bir joyda.', 'Каждая тема учебников, интерактивные 3D-опыты и тесты — для 6, 7 и 8 классов в одном месте.', 'Every textbook topic, interactive 3D experiments and quizzes — for grades 6, 7 and 8 in one place.')}</p>
         ${hc}
         <div class="btns${hc ? ' zk-btns-sec' : ''}">
@@ -211,9 +211,9 @@
       </div>
       <button type="button" class="zk-scene-toggle" id="zkSceneToggle" aria-expanded="false" aria-controls="zkScene"><span class="zk-scene-toggle-ic">⚛️</span><span class="zk-scene-toggle-t"><b>${L3('Molekulyar laboratoriya', 'Молекулярная лаборатория', 'Molecular laboratory')}</b><small>${L3('3D atom modeli — ochish uchun bosing', '3D-модель атома — нажмите, чтобы открыть', '3D atom model — tap to open')}</small></span><span class="zk-scene-toggle-ch" aria-hidden="true">⌄</span></button>
       <div class="zk-hero-scene" id="zkScene">
-        <div class="zk-scene-top"><span>${L3('MOLEKULYAR LABORATORIYA', 'МОЛЕКУЛЯРНАЯ ЛАБОРАТОРИЯ', 'MOLECULAR LABORATORY')}</span><span class="zk-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
-        <div class="hero-art"><span class="badge3d">✦ ${L3('INTERAKTIV 3D', 'ИНТЕРАКТИВНОЕ 3D', 'INTERACTIVE 3D')}</span><div class="lab-host" id="heroLab"></div></div>
-        <div class="zk-scene-bottom"><span>LAB / 001 — ATOM MODEL</span><span class="zk-scene-active">${L3('TADQIQ ETING', 'ИССЛЕДУЙТЕ', 'EXPLORE')}</span></div>
+        <div class="zk-scene-top"><span>${L3('Molekulyar laboratoriya', 'Молекулярная лаборатория', 'Molecular laboratory')}</span><span class="zk-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+        <div class="hero-art"><span class="badge3d">✦ ${L3('Interaktiv 3D', 'Интерактивное 3D', 'Interactive 3D')}</span><div class="lab-host" id="heroLab"></div></div>
+        <div class="zk-scene-bottom"><span>${L3('Atom modeli', 'Модель атома', 'Atom model')}</span><span class="zk-scene-active">${L3('Aylantirib ko‘ring', 'Вращайте', 'Spin it')}</span></div>
         <span class="zk-float-eq" aria-hidden="true">2H₂ + O₂ → 2H₂O</span>
       </div>
     </div></section>
@@ -1086,13 +1086,19 @@
       const wrong = items.filter((it, k) => st.ans[k] !== it.a);
       const secs = Math.round((Date.now() - st.start) / 1000);
       el.innerHTML = `<div class="tr-res">
-        <div class="res-top"><div class="ring" style="--p:${pct}"><b>${pct}%</b><small>${s}/${items.length}</small></div>
-          <div><h3>${t('res_h')}: ${s} / ${items.length}</h3><p class="res-mark">${t('res_grade')}: <b class="m${mark}">${mark}</b> &nbsp;•&nbsp; ⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}${st.gain ? ` &nbsp;<span class="xpgain">⚡ +${st.gain} XP</span>` : ''}</p>
+        <div class="res-top"><div class="ring${pct < 50 ? ' low' : ''}" style="--p:${pct}"><b data-to="${pct}">${pct}%</b><small>${s}/${items.length}</small></div>
+          <div><span class="zk-res-word" aria-hidden="true">${pct >= 86 ? L3('Zo‘r natija!', 'Отлично!', 'Excellent!') : pct >= 71 ? L3('Yaxshi!', 'Хорошо!', 'Good job!') : pct >= 56 ? L3('Yomon emas', 'Неплохо', 'Not bad') : L3('Yana bir bor urinib ko‘ring', 'Попробуйте ещё раз', 'Give it another try')}</span><h3>${t('res_h')}: ${s} / ${items.length}</h3><p class="res-mark">${t('res_grade')}: <b class="m${mark}">${mark}</b> &nbsp;•&nbsp; ⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}${st.gain ? ` &nbsp;<span class="xpgain">⚡ +${st.gain} XP</span>` : ''}</p>
           <div class="btns">${wrong.length ? `<button class="btn grn" id="rw">${t('retry_wrong')} (${wrong.length})</button>` : ''}<button class="btn pri" id="rn">${t('new_test')}</button>${opts.onBack ? `<button class="btn sec" id="rb">${t('back_setup')}</button>` : ''}</div></div></div>
         <h4>${t('by_diff')}</h4><div class="bars">${['easy', 'medium', 'hard'].filter((d) => by[d].n).map((d) => `<div class="bar"><span class="dchip ${d}">${t(d)}</span><div class="bt"><div class="bf ${d}" style="width:${100 * by[d].ok / by[d].n}%"></div></div><b>${by[d].ok}/${by[d].n}</b></div>`).join('')}</div>
         ${Object.keys(topics).length > 1 ? `<h4>${t('by_topic')}</h4><div class="tops">${Object.values(topics).sort((a, b) => a.ok / a.n - b.ok / b.n).map((x) => `<a href="${x.it.href || `#${x.it.g}-${x.it.n}`}" class="top-row"><span>${lessonTitle(x.it)}</span><b class="${x.ok === x.n ? 'g' : x.ok / x.n < 0.5 ? 'r' : ''}">${x.ok}/${x.n}</b></a>`).join('')}</div>` : ''}
         <h4>${t('review')}</h4><div class="rev">${items.map((it, k) => { const a = st.ans[k], ok = a === it.a; return `<div class="rev-i ${ok ? 'ok' : 'bad'}"><div class="rev-h"><span class="num">${k + 1}</span><span class="dchip ${it.d}">${t(it.d)}</span><span class="rev-q">${tr(it.q)}</span></div>${ok ? `<div class="rev-a ok">✓ ${tr(it.o[it.a])}</div>` : `<div class="rev-a bad">✗ ${t('your')}: ${a == null ? t('noans') : tr(it.o[a])}</div><div class="rev-a ok">✓ ${t('correct_a')}: ${tr(it.o[it.a])}</div><a class="rev-l" href="#${it.g}-${it.n}">📘 ${t('study')}</a>`}</div>`; }).join('')}</div>
       </div>`;
+      // Kino daftar: ball 0 dan sanaladi (halqa CSS bilan to'ladi), 70% va undan yuqori — uchqunlar
+      if (document.documentElement.classList.contains('zk-kino')) {
+        const rb0 = el.querySelector('.res-top .ring b'), calmR = matchMedia('(prefers-reduced-motion: reduce)').matches || (window.ZKKino && ZKKino.lite());
+        if (rb0 && !calmR && pct > 0) { const t0 = performance.now(); const tick = (now) => { const k = Math.min(1, (now - t0) / 1300), e = 1 - Math.pow(1 - k, 3); rb0.textContent = Math.round(pct * e) + '%'; if (k < 1 && rb0.isConnected) requestAnimationFrame(tick); }; rb0.textContent = '0%'; requestAnimationFrame(tick); }
+        if (pct >= 70 && window.ZKKino && ZKKino.burst) setTimeout(() => ZKKino.burst(el.querySelector('.res-top')), 500);
+      }
       const rw = el.querySelector('#rw'); if (rw) rw.onclick = () => runTest(el, wrong.map((x) => Object.assign({}, x)), Object.assign({}, opts, { mode: 'practice', onFinish: null }));
       el.querySelector('#rn').onclick = () => (opts.onNew ? opts.onNew() : null);
       const rb = el.querySelector('#rb'); if (rb) rb.onclick = opts.onBack;

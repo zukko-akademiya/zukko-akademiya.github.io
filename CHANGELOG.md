@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### «Kino daftar» uslubi butun saytda (2026-12-02)
+- Kimyo bosh sahifasi: qo'lyozma yorliq, sarlavhaning ikkinchi qatori marker chizig'i bilan, 3D laboratoriya oynasi katakli shisha varaqda.
+- Test natijasi: halqa 0 dan to'ladi, foiz sanaladi, natijaga qarab izoh («Zo'r natija!», «Yaxshi!»…); 70% va undan yuqori bo'lsa qisqa uchqunlar (yengil rejimda chiqmaydi). 50% dan past natijada halqa to'q sariq.
+- Testlar markazi, dars sahifasi, admin va o'qituvchi panellari: katta harfli keng yorliqlar oddiy yozuvga, bo'lim nomlari qo'lyozmaga o'tdi; sahifa sarlavhasidagi belgi chiziqli; jadval qatorlari ajralib turadi.
+- Tuzatish: Kimyo bo'limida 1101–1600px kenglikda sarlavha (menyu) ekrandan chiqib ketardi — qidiruv belgi ko'rinishiga o'tadi (bosilganda kengayadi), menyu ixchamlashdi.
+
 ### Yangi dizayn: «Kino daftar» (2026-12-02)
 - Kirish oynasi: chapda logotip va «Xush kelibsiz!», o'ngda daftar varag'i ko'rinishidagi ixcham forma (tungi/kunduzgi tugma, UZ/RU/EN, e'lon, ko'z tugmasi, «eslab qolish», Google, ro'yxatdan o'tish — hammasi joyida); telefonda ustma-ust.
 - Yuklanish oynasi: logotip markazda, atrofida aylanuvchi nur.
