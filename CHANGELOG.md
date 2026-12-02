@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Admin: o'qituvchilar ro'yxati qayta tuzildi (2026-12-02)
+- Jadval o'rniga har bir o'qituvchi alohida kartada: ism-familiya, ostida login va parol, yonida «Yangi parol» / «O'chirish».
+- Fanlar ochiladigan ro'yxatda: yopiq holatda tanlangan fanlar ko'rinadi, ochilganda belgilash katakchalari (o'zgarish darhol saqlanadi va sarlavha yangilanadi).
+- Telefonda ism harflarga bo'linib ketmaydi; tugmalar keng, fanlar ikki ustunda.
+
 ### «Kino daftar» uslubi butun saytda (2026-12-02)
 - Kimyo bosh sahifasi: qo'lyozma yorliq, sarlavhaning ikkinchi qatori marker chizig'i bilan, 3D laboratoriya oynasi katakli shisha varaqda.
 - Test natijasi: halqa 0 dan to'ladi, foiz sanaladi, natijaga qarab izoh («Zo'r natija!», «Yaxshi!»…); 70% va undan yuqori bo'lsa qisqa uchqunlar (yengil rejimda chiqmaydi). 50% dan past natijada halqa to'q sariq.

@@ -257,6 +257,8 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
   const SJL = () => (window.ZKSubjects ? ZKSubjects.list : [{ id: 'chem', name: { uz: 'Kimyo', en: 'Chemistry', ru: 'Химия' } }]);
   const sjName = (id) => { const x = SJL().find((s) => s.id === id); return x ? nm(x.name) : id; };
   const tSubj = (u) => (Array.isArray(u.subjects) ? u.subjects : ['chem']);
+  // Biriktirilgan fanlar qisqa ro'yxati (ochiladigan ro'yxat sarlavhasi uchun)
+  const sjSum = (cur) => (cur.length ? cur.map((id) => esc(sjName(id))).join(', ') : `<span class="tc-mut">${L3('tanlanmagan', 'не выбраны', 'none')}</span>`);
   const sjChecks = (pref, cur) => SJL().map((x) => `<label class="tc-sj"><input type="checkbox" data-sj="${x.id}" name="${pref}" ${cur.includes(x.id) ? 'checked' : ''}> ${esc(nm(x.name))}</label>`).join('');
 
   /* ---------- obunalar (faqat administrator; firestore.rules o'qituvchiga ruxsat bermaydi) ---------- */
@@ -566,9 +568,15 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
         <div><label>${t('t_pass')}</label><input id="tcTP" value="${mkPass()}"></div></div>
         <div class="tc-sjrow" role="group" aria-label="${L3('Fanlari', 'Предметы', 'Subjects')}"><span class="tc-mut">${L3('Fanlari:', 'Предметы:', 'Subjects:')}</span> ${sjChecks('tcTS', ['chem'])}</div>
         <button class="btn pri" id="tcTGo" style="margin-top:14px">${t('t_add')}</button><div id="tcTOut"></div></div>
-      <div class="panel"><h3>${t('t_list')}</h3><div class="tc-wrap"><table class="tc" style="min-width:0"><thead><tr><th>${t('c_name')}</th><th>${L3('Fanlari', 'Предметы', 'Subjects')}</th><th>${t('c_login')}</th><th>${t('pw_col')}</th><th></th></tr></thead><tbody>
-      ${list.map((u) => `<tr data-tid="${u.id}"><td><b>${esc(u.name || u.login)}</b> ${u.id === ZKAuth.user.uid ? `<span class="tc-mut">${t('self')}</span>` : ''}${u.role === 'admin' ? ' <span class="tc-mut">· admin</span>' : ''}</td><td>${u.role === 'teacher' ? `<div class="tc-sjrow" role="group" aria-label="${esc((L3('Fanlari — ', 'Предметы — ', 'Subjects — ')) + (u.name || u.login))}">${sjChecks('tcS_' + u.id, tSubj(u))}</div>` : `<span class="tc-mut">${L3('hammasi', 'все', 'all')}</span>`}</td><td><code>${esc(u.login)}</code></td><td>${st.secrets[u.id] ? `<span class="tc-pw">${esc(st.secrets[u.id].pw)}</span>` : '<span class="tc-mut">—</span>'}</td><td>${u.role === 'teacher' ? `<div class="tc-act"><button data-pw="${u.id}">${t('pw')}</button><button data-del="${u.id}">${t('del')}</button></div>` : ''}</td></tr>`).join('')}
-      </tbody></table></div></div>`;
+      <div class="panel"><h3>${t('t_list')} <span class="tc-mut">(${list.length})</span></h3><div class="tc-tlist">
+      ${list.map((u) => { const cur = u.role === 'teacher' ? tSubj(u) : null; return `<article class="tc-tcard" data-tid="${u.id}">
+        <div class="tc-tcard-h"><div class="tc-tcard-who"><b>${esc(u.name || u.login)}</b>${u.id === ZKAuth.user.uid ? ` <span class="tc-badge">${t('self')}</span>` : ''}${u.role === 'admin' ? ' <span class="tc-badge">admin</span>' : ''}
+          <dl class="tc-cred"><div><dt>${t('c_login')}</dt><dd><code>${esc(u.login)}</code></dd></div><div><dt>${t('pw_col')}</dt><dd>${st.secrets[u.id] ? `<span class="tc-pw">${esc(st.secrets[u.id].pw)}</span>` : '<span class="tc-mut">—</span>'}</dd></div></dl></div>
+          ${u.role === 'teacher' ? `<div class="tc-act"><button data-pw="${u.id}">${t('pw')}</button><button data-del="${u.id}">${t('del')}</button></div>` : ''}</div>
+        ${cur ? `<details class="tc-sjdd"><summary><span class="tc-sjdd-l">${L3('Fanlari', 'Предметы', 'Subjects')}</span><span class="tc-sjdd-v">${sjSum(cur)}</span><svg class="tc-sjdd-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="tc-sjgrid" role="group" aria-label="${esc((L3('Fanlari — ', 'Предметы — ', 'Subjects — ')) + (u.name || u.login))}">${sjChecks('tcS_' + u.id, cur)}</div></details>` : `<p class="tc-sjdd-all tc-mut">${L3('Fanlari: hammasi', 'Предметы: все', 'Subjects: all')}</p>`}
+      </article>`; }).join('')}
+      </div></div>`;
     const tl = document.getElementById('tcTL'), tn = document.getElementById('tcTN');
     tn.oninput = () => { if (!tl.dataset.touched) { const p = tn.value.trim().split(/\s+/); tl.value = (latin(p[1] || p[0] || '') + (p[1] ? '.' + latin(p[0])[0] : '')).slice(0, 24); } };
     tl.oninput = () => (tl.dataset.touched = 1);
@@ -588,12 +596,13 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
       } catch (e) { b.disabled = false; out.innerHTML = `<div class="tc-err">⚠ ${esc(/email-already/.test(e.code || '') ? t('e_taken') : ZKAuth.errMsg(e))}</div>`; }
     };
     // Fan biriktirish: belgi o'zgarishi bilan saqlanadi (faqat admin; firestore.rules)
-    body().querySelectorAll('tr[data-tid] input[data-sj]').forEach((c) => (c.onchange = async () => {
-      const tr = c.closest('tr'), u = st.users.find((x) => x.id === tr.dataset.tid);
+    body().querySelectorAll('[data-tid] input[data-sj]').forEach((c) => (c.onchange = async () => {
+      const tr = c.closest('[data-tid]'), u = st.users.find((x) => x.id === tr.dataset.tid);
       const subjects = [...tr.querySelectorAll('input[data-sj]:checked')].map((x) => x.dataset.sj);
       tr.querySelectorAll('input[data-sj]').forEach((x) => (x.disabled = true));
       try { await ZKAuth.backend.set('users', u.id, { subjects }, true); u.subjects = subjects; }
       catch (e) { c.checked = !c.checked; alert('⚠ ' + ZKAuth.errMsg(e)); }
+      { const v = tr.querySelector('.tc-sjdd-v'); if (v) v.innerHTML = sjSum([...tr.querySelectorAll('input[data-sj]:checked')].map((x) => x.dataset.sj)); }
       tr.querySelectorAll('input[data-sj]').forEach((x) => (x.disabled = false));
     }));
     wireActions(body());

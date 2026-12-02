@@ -69,7 +69,8 @@ test('admin o\'qituvchiga fan biriktiradi; matematika o\'qituvchisi kimyo natija
   await page.reload(); await waitReady(page);
   await go(page, 'teacher');
   await page.locator('#tcTabs [data-t="tch"]').click();
-  const row = page.locator('tr[data-tid="tch9"]');
+  const row = page.locator('[data-tid="tch9"]');
+  await row.locator('.tc-sjdd summary').click(); // fanlar ochiladigan ro'yxatda
   await row.locator('input[data-sj="chem"]').uncheck();
   await row.locator('input[data-sj="math"]').check();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('zk_mock_db')).col.users.tch9.subjects)).toEqual(['math']);
