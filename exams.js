@@ -765,7 +765,7 @@ html[data-theme=dark] .ex-g,body.dark .ex-g{background:rgba(22,163,74,.2);color:
     (a.ready ? a.ready() : Promise.resolve()).then(() => {
       if (!a.user) return; css();
       const nav = document.getElementById('nav');
-      if (nav && !document.getElementById('navExams')) { const l = document.createElement('a'); l.id = 'navExams'; l.href = '#exams'; l.dataset.nav = 'exams'; l.textContent = a.isStaff() ? '📝 Testlar (yuborish)' : '📝 Mening testlarim'; nav.appendChild(l); }
+      if (nav && !document.getElementById('navExams')) { const l = document.createElement('a'); l.id = 'navExams'; l.href = '#exams'; l.dataset.nav = 'exams'; l.textContent = a.isStaff() ? '📝 Testlar (yuborish)' : '📝 Mening testlarim'; l.title = l.textContent.replace(/^\S+\s/, ''); nav.appendChild(l); }
       if (a.isStaff()) { if (!bgT) { bgT = setInterval(bgGrade, 60000); setTimeout(bgGrade, 5000); } }
       else { startWatch(); setTimeout(bell, 500); }
     }).catch(() => { });
