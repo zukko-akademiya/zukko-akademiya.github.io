@@ -50,7 +50,8 @@
   }
   function converged() { var tg = hex(tint); return cur.every(function (v, k) { return Math.abs(v - tg[k]) < 1; }); }
   function loop(t) {
-    raf = 0; if (document.hidden) return;
+    raf = 0; if (document.hidden) { fT0 = 0; return; }
+    if (animate) measure(t); else fT0 = 0;
     if (t - prev >= 33) { prev = t; last = t; draw(t); }   // ~30 kadr/soniya
     if ((animate && !LITE && !calm) || !converged()) raf = requestAnimationFrame(loop);
   }
@@ -62,29 +63,25 @@
     animate = !!document.querySelector('.zk-gate, .zk-ring');
     kick();
   }
-  // Kadr tezligi nazorati: majburlanmagan bo'lsa, birinchi soniyalarda ekran 40 kadr/soniyadan sekin yangilansa
-  // (o'rtacha telefon, ko'p ilova ochiq) — yengil rejimga o'tiladi va shu qurilma uchun eslab qolinadi.
-  function watchFps() {
-    var forced = null; try { forced = localStorage.getItem('zk_gfx'); } catch (e) { }
-    if (LITE || forced === 'hq' || !window.requestAnimationFrame) return;
-    var n = 0, t0 = 0, slow = 0;
-    function tick(t) {
-      if (document.hidden) { t0 = 0; n = 0; return requestAnimationFrame(tick); }
-      if (!t0) t0 = t; n++;
-      if (t - t0 >= 1500) {
-        var fps = n * 1000 / (t - t0); n = 0; t0 = t;
-        if (fps < 40) slow++; else slow = 0;
-        if (slow >= 2) { LITE = true; root.classList.add('zk-lite'); try { localStorage.setItem('zk_gfx_auto', 'lite'); } catch (e) { } draw(last); return; }
-        if (performance.now() > 20000) return; // 20 soniyadan keyin kuzatish to'xtaydi
-      }
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
+  // Kadr tezligi nazorati (alohida sikl yo'q — fon harakatlanayotganda shu siklning o'zida o'lchanadi):
+  // majburlanmagan bo'lsa va ekran 45 kadr/soniyadan sekin yangilansa (o'rtacha telefon, ko'p ilova ochiq) —
+  // yengil rejimga o'tiladi va shu qurilma uchun eslab qolinadi.
+  var fpsOff = false, fN = 0, fT0 = 0, fSlow = 0;
+  try { fpsOff = localStorage.getItem('zk_gfx') === 'hq'; } catch (e) { }
+  function measure(t) {
+    if (fpsOff || LITE) return;
+    if (!fT0) { fT0 = t; fN = 0; return; }
+    fN++;
+    if (t - fT0 < 1500) return;
+    var fps = fN * 1000 / (t - fT0); fT0 = t; fN = 0;
+    fSlow = fps < 45 ? fSlow + 1 : 0;
+    if (fSlow >= 2) { LITE = true; root.classList.add('zk-lite'); try { localStorage.setItem('zk_gfx_auto', 'lite'); } catch (e) { } }
+    else if (performance.now() > 30000) fpsOff = true; // dastlabki yarim daqiqadan keyin o'lchash to'xtaydi
   }
   window.ZKKino = { sync: sync, lite: function () { return LITE; } };
   function start() {
     document.body.insertBefore(wrap, document.body.firstChild);
-    fit(); sync(); watchFps();
+    fit(); sync();
     addEventListener('resize', fit, { passive: true });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) kick(); });
     addEventListener('zk:theme', function () { draw(last); kick(); });
