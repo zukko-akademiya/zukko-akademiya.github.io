@@ -414,3 +414,29 @@ html.zk-kino body.zk-v3 .tc-act button { background: rgb(var(--k-w) / .06); colo
 html.zk-kino body.zk-v3 .tc-act button:hover { background: rgb(var(--k-w) / .11); }
 html.zk-kino body.zk-v3 .tc-act button[data-del] { color: var(--k-err); }
 @media (max-width: 760px) { body.zk-v3 .panel > .tc-sjrow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; } body.zk-v3 .panel > .tc-sjrow > .tc-mut { grid-column: 1 / -1; } body.zk-v3 .panel > .tc-sjrow .tc-sj { white-space: normal; min-height: 36px; } }
+
+/* ---------- 11. Ilova sifatida o'rnatish: profil kartasi va pastki taklif ---------- */
+.zk-pwa-card { display: flex; gap: 16px; align-items: flex-start; margin: 16px 0; }
+.zk-pwa-ic img { width: 52px; height: 52px; border-radius: 14px; background: #fff; box-shadow: 0 6px 18px -8px rgba(0,0,0,.35); display: block; }
+.zk-pwa-tx { min-width: 0; }
+.zk-pwa-card h3 { margin: 2px 0 4px; font: 600 18px var(--fh, inherit); }
+.zk-pwa-card p, .zk-pwa-note { margin: 0 0 12px; color: var(--zk-muted); font-size: 14.5px; max-width: 60ch; }
+.zk-pwa-steps { margin: 4px 0 0; padding-left: 20px; font-size: 14.5px; color: var(--zk-ink); }
+.zk-pwa-steps li { margin: 4px 0; }
+.zk-pwa-share { width: 18px; height: 18px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--k-acc, var(--zk-teal)); }
+.zk-pwa-banner { position: fixed; left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 70; display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 20px;
+  background: var(--k-glass-2, var(--zk-card, #fff)); border: 1px solid var(--k-line, var(--zk-hair)); box-shadow: 0 24px 60px -24px rgba(0,0,0,.55); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  animation: zkPwaIn .4s cubic-bezier(.2,.8,.2,1) both; max-width: 520px; margin-inline: auto; }
+.zk-pwa-banner .zk-pwa-ic img { width: 44px; height: 44px; border-radius: 12px; }
+.zk-pwa-banner b { display: block; font: 700 15px/1.3 var(--f, inherit); color: var(--zk-ink); }
+.zk-pwa-banner .zk-pwa-tx > span { display: block; margin-top: 2px; font-size: 13.5px; color: var(--zk-muted); }
+.zk-pwa-btns { display: flex; gap: 8px; margin-top: 10px; }
+.zk-pwa-btns .btn { min-height: 40px; }
+@media (min-width: 900px) { .zk-pwa-banner { bottom: 20px; right: 20px; left: auto; } }
+@keyframes zkPwaIn { from { opacity: 0; transform: translateY(16px); } }
+html.zk-lite .zk-pwa-banner { -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+@media (prefers-reduced-motion: reduce) { .zk-pwa-banner { animation: none; } }
+.zk-pwa-wrap { padding-bottom: 28px; }
+.zk-pwa-card .zk-pwa-tx > :last-child { margin-bottom: 0; }
+.zk-pwa-btns .btn[data-pwa-later] { background: transparent; color: var(--zk-ink); border: 1px solid var(--k-line, var(--zk-hair)); box-shadow: none; font-weight: 600; }
+.zk-pwa-btns .btn[data-pwa-later]:hover { background: rgb(var(--k-w, 0 0 0) / .06); }

@@ -197,10 +197,11 @@
       async createAccount(email, pw) { await load(); return withSecondary(async () => (await A.createUserWithEmailAndPassword(secAuth, email, pw)).user.uid); },
       async changePassword(email, oldPw, newPw) { await load(); return withSecondary(async () => { const c = await A.signInWithEmailAndPassword(secAuth, email, oldPw); await A.updatePassword(c.user, newPw); return true; }); },
       async deleteAccount(email, pw) { await load(); return withSecondary(async () => { try { const c = await A.signInWithEmailAndPassword(secAuth, email, pw); await A.deleteUser(c.user); } catch (e) { if (!/user-not-found|invalid-credential/.test(e.code || '')) throw e; } return true; }); },
-      async get(c, id) { await load(); const s = await F.getDoc(F.doc(fs, c, id)); return s.exists() ? s.data() : null; },
+      // Internetsiz: Firestore'ning qurilmadagi keshidan o'qiladi (avval ochilgan darslar, sahifalar)
+      async get(c, id) { await load(); const r = F.doc(fs, c, id); const s = await (navigator.onLine === false ? F.getDocFromCache(r).catch(() => null) : F.getDoc(r).catch((e) => (e && e.code === 'unavailable' ? F.getDocFromCache(r).catch(() => null) : Promise.reject(e)))); return s && s.exists() ? s.data() : null; },
       async set(c, id, data, merge) { await load(); await F.setDoc(F.doc(fs, c, id), data, { merge: !!merge }); return true; },
       async del(c, id) { await load(); await F.deleteDoc(F.doc(fs, c, id)); return true; },
-      async list(c, field, val) { await load(); const q = field ? F.query(F.collection(fs, c), F.where(field, '==', val)) : F.collection(fs, c); const s = await F.getDocs(q); return s.docs.map((d) => ms(Object.assign({ id: d.id }, d.data()))); },
+      async list(c, field, val) { await load(); const q = field ? F.query(F.collection(fs, c), F.where(field, '==', val)) : F.collection(fs, c); const s = await (navigator.onLine === false ? F.getDocsFromCache(q) : F.getDocs(q).catch((e) => (e && e.code === 'unavailable' ? F.getDocsFromCache(q) : Promise.reject(e)))); return s.docs.map((d) => ms(Object.assign({ id: d.id }, d.data()))); },
       // Test tizimi: NOW — server vaqti; o'qishda Timestamp → millisekund
       NOW: FB_NOW,
       async put(c, id, data, merge) { await load(); const o = {}; for (const k in data) o[k] = data[k] === FB_NOW ? F.serverTimestamp() : data[k]; await F.setDoc(F.doc(fs, c, id), o, { merge: !!merge }); return true; },

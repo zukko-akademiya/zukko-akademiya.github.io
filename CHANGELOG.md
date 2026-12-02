@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Ilova sifatida o'rnatish va internetsiz ishlash (2026-12-02)
+- Saytni telefon (va kompyuter) ekraniga ilova qilib o'rnatish mumkin: Android/Chrome'da «O'rnatish» tugmasi, iPhone'da qisqa ko'rsatma («Ulashish» → «Bosh ekranga qo'shish»).
+- Taklif oynachasi telefonda, kirgandan keyin va ikkinchi tashrifdan boshlab bir marta chiqadi; «Keyinroq» — 14 kun ko'rsatilmaydi. Profil sahifasida doimiy «Telefonga ilova qilib o'rnating» kartasi (o'rnatilgandan keyin yashirinadi).
+- Internetsiz: sayt fayllari service worker keshida, darslar va darslik sahifalari Firestore'ning qurilmadagi keshida — avval ochilgan darslar internet bo'lmaganda ham ochiladi. Ulanish butunlay bo'lmasa — «Internet yo'q» sahifasi.
+- Manifest yangilandi: qisqa nom «Zukko», tez havolalar (Fanlar, Testlar), yotiq holatda ham ishlaydi (planshetda kitob ko'rinishi).
+
 ### Admin: o'qituvchilar ro'yxati qayta tuzildi (2026-12-02)
 - Jadval o'rniga har bir o'qituvchi alohida kartada: ism-familiya, ostida login va parol, yonida «Yangi parol» / «O'chirish».
 - Fanlar ochiladigan ro'yxatda: yopiq holatda tanlangan fanlar ko'rinadi, ochilganda belgilash katakchalari (o'zgarish darhol saqlanadi va sarlavha yangilanadi).
