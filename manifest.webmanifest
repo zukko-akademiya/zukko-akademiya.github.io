@@ -1,32 +1,25 @@
 {
+  "id": "./",
   "name": "Zukko Akademiyasi",
-  "short_name": "Zukko Akademiyasi",
-  "description": "Zukko Xalqaro Maktabi darsliklari: darslar, testlar, 3D tajribalar",
+  "short_name": "Zukko",
+  "description": "Zukko Xalqaro Maktabi darsliklari: matematika, tillar, kimyo va boshqa fanlar — darslar, testlar, 3D tajribalar",
   "start_url": "./index.html#home",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f3faf7",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#03080a",
   "theme_color": "#00555a",
   "lang": "uz",
+  "dir": "ltr",
+  "categories": ["education"],
   "icons": [
-    {
-      "src": "assets/zukko-school-app-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "assets/zukko-app-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/zukko-app-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "assets/zukko-school-app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/zukko-app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/zukko-app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/zukko-app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Fanlar", "short_name": "Fanlar", "url": "./index.html#pick", "icons": [{ "src": "assets/zukko-app-192.png", "sizes": "192x192" }] },
+    { "name": "Testlar", "short_name": "Testlar", "url": "./index.html#tests", "icons": [{ "src": "assets/zukko-app-192.png", "sizes": "192x192" }] }
   ]
 }
