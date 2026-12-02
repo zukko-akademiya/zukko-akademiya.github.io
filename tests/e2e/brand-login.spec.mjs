@@ -4,9 +4,9 @@ test('school-logo login loads, with modern form styling and accessible show-pass
   await gotoMock(page);
   const card = page.locator('.zk-gate form.card');
   await expect(card).toBeVisible();
-  await expect(card.locator('.mk img')).toBeVisible();
-  await expect(card.locator('.zk-brand-kicker')).toContainText('ZUKKO AKADEMIYASI');
-  const logo = await card.locator('.mk img').evaluate(el => ({
+  await expect(page.locator('.zk-gate .mk img')).toBeVisible();
+  await expect(page.locator('.zk-gate .zk-brand-kicker')).toContainText(/zukko akademiyasi/i);
+  const logo = await page.locator('.zk-gate .mk img').evaluate(el => ({
     complete: el.complete, width: el.naturalWidth, height: el.naturalHeight
   }));
   expect(logo.complete).toBe(true);
@@ -29,15 +29,15 @@ test('school-logo login loads, with modern form styling and accessible show-pass
 test('registration and language switch preserve the real school brand and existing login behavior', async ({ page }) => {
   await gotoMock(page);
   await page.locator('.zk-gate [data-reg]').click();
-  await expect(page.locator('.zk-gate form .mk img')).toBeVisible();
+  await expect(page.locator('.zk-gate .mk img')).toBeVisible();
   await expect(page.locator('#zkN')).toBeVisible();
   await expect(page.locator('#zkC')).toBeVisible();
   await page.locator('.zk-gate .lng button[data-l="en"]').click();
-  await expect(page.locator('.zk-gate .zk-brand-kicker')).toContainText('ZUKKO ACADEMY');
+  await expect(page.locator('.zk-gate .zk-brand-kicker')).toContainText(/zukko academy/i);
   await expect(page.locator('.zk-gate .eye')).toHaveAttribute('aria-label','Show password');
   await page.locator('.zk-gate [data-login]').click();
   await expect(page.locator('.zk-gate #zkL')).toBeVisible();
-  await expect(page.locator('.zk-gate .zk-brand-kicker')).toContainText('ZUKKO ACADEMY');
+  await expect(page.locator('.zk-gate .zk-brand-kicker')).toContainText(/zukko academy/i);
   await login(page, 'admin', 'wrong-password');
   await expect(page.locator('#zkE')).toBeVisible();
   await expect(page.locator('#zkE')).toHaveAttribute('role','alert');
@@ -54,7 +54,7 @@ test('brand loading animation uses original school logo and supports reduced mot
   expect(styles.hasAnimation).toBe(true);
   expect(styles.reduced).toBe(true);
   await waitReady(page);
-  await expect(page.locator('.zk-gate form .mk img')).toBeVisible();
+  await expect(page.locator('.zk-gate .mk img')).toBeVisible();
 });
 
 test('Android web app manifest and favicon reference the school, not the old beaker', async ({ page }) => {
@@ -81,7 +81,7 @@ test('login and school logo fit 320, 360 and 390 px phones without horizontal ov
     await page.setViewportSize({width,height:700});
     const card=page.locator('.zk-gate form.card');
     await expect(card).toBeVisible();
-    await expect(card.locator('.mk img')).toBeVisible();
+    await expect(page.locator('.zk-gate .mk img')).toBeVisible();
     const size=await page.evaluate(()=>{
       const card=document.querySelector('.zk-gate form.card').getBoundingClientRect();
       return {left:card.left,right:card.right,width:innerWidth,scroll:document.documentElement.scrollWidth};

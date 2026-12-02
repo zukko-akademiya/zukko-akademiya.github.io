@@ -27,7 +27,7 @@ test('admin darslik PDF\'ini yuklaydi; o\'quvchi bepul mavzu sahifalarini ko\'ra
   // admin: mavzu sahifalari ko'rinadi
   await go(page, 's/eng/1/1/1');
   await page.locator('.tabs button[data-tab=pages]').click();
-  await expect(page.locator('#sjPages img')).toHaveCount(2);
+  await expect(page.locator('#sjPages .zk-sjimgs img')).toHaveCount(2);
 
   // obunasiz o'quvchi: 1-mavzu ochiq, 4-mavzu yopiq
   await page.evaluate(() => {
@@ -41,7 +41,7 @@ test('admin darslik PDF\'ini yuklaydi; o\'quvchi bepul mavzu sahifalarini ko\'ra
   await waitReady(page);
   await go(page, 's/eng/1/1/2');
   await page.locator('.tabs button[data-tab=pages]').click();
-  await expect(page.locator('#sjPages img')).toHaveCount(2);
+  await expect(page.locator('#sjPages .zk-sjimgs img')).toHaveCount(2);
   await go(page, 's/eng/1');
   await expect(page.locator('a.zk-sjtopic[href="#s/eng/1/1/4"].locked')).toHaveCount(1);
   await go(page, 's/eng/1/1/4');

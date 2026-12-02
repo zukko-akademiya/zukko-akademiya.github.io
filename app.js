@@ -332,57 +332,111 @@
     const cs = curSubj(); SJ().ids.forEach((id) => document.body.classList.toggle('zk-subj-' + id, cs === id));
     document.body.classList.toggle('zk-subj-none', !cs);
   }
+  // Fan ikonkalari — bir xil chiziqli SVG (tillar — nutq pufagi ichida harf); halqa kartalari, fan sarlavhasi va menyu uchun
+  const SJI = (() => {
+    const bub = (ch) => `<path d="M4 4.5h16v11H10l-5 4v-4H4z"/><text x="12" y="13.1" text-anchor="middle" font-size="8.2" font-weight="700" stroke="none" fill="currentColor" font-family="Georgia,serif">${ch}</text>`;
+    const P = {
+      chem: '<path d="M9.5 3h5M10.5 3v6.2L5.2 18.4A1.8 1.8 0 0 0 6.8 21h10.4a1.8 1.8 0 0 0 1.6-2.6L13.5 9.2V3"/><path d="M7.6 15h8.8"/>',
+      math: '<path d="M4 7h6M7 4v6M14 7h6M5 15l4 4M9 15l-4 4M14 17h6"/><circle cx="17" cy="14.6" r=".6"/><circle cx="17" cy="19.4" r=".6"/>',
+      eng: bub('A'), rus: bub('Я'), tur: bub('Ç'),
+      art: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.9-.7-1.3-.7-2.1 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.9 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+      sport: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 3v4.5M16 10.4l4.3-1.3M14.5 15.1l2.7 3.7M9.5 15.1l-2.7 3.7M8 10.4 3.7 9.1"/>',
+      life: '<path d="M12 21v-9"/><path d="M12 12C12 8.2 9.4 6 5 6c0 4 2.8 6 7 6zM12 10.2c0-3.2 2.4-5.2 6.5-5.2 0 3.6-2.6 5.2-6.5 5.2z"/>',
+      ona: '<path d="M4 20l4.2-1L19 8.2 15.8 5 5 15.8z"/><path d="M13.8 7l3.2 3.2M4 20h16"/>',
+      oqish: '<path d="M3 6.2c3-1 6-.8 9 1.3 3-2.1 6-2.3 9-1.3v12.2c-3-1-6-.8-9 1.3-3-2.1-6-2.3-9-1.3z"/><path d="M12 7.5v12"/>',
+    };
+    const def = '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>';
+    return (id, w) => `<svg class="zk-sji" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${w || 1.6}" stroke-linecap="round" stroke-linejoin="round">${P[id] || def}</svg>`;
+  })();
+  // Kartadagi sinf yorlig'i: darsligi bor sinflar («2-sinf», «A1, A2»); darslik hali yo'q bo'lsa — «tez orada»
+  function bookGrades(sj) {
+    const ready = sj.native ? sj.grades : sj.grades.filter((g) => SJ().books(sj.id, g).length);
+    if (!ready.length) return L3('Tez orada', 'Скоро', 'Coming soon');
+    if (sj.glabels) return ready.map((g) => sj.glabels[g]).join(', ');
+    const a = ready[0], b = ready[ready.length - 1], range = a === b ? `${a}` : (ready.length === b - a + 1 ? `${a}–${b}` : ready.join(', '));
+    return L3(`${range}-sinf`, `${range} класс`, a === b ? `Grade ${range}` : `Grades ${range}`);
+  }
+  // Fan tanlash: Kino daftar — fanlar aylanuvchi 3D halqada. Kartani bosish → halqa shu fanga buriladi va fan ochiladi.
+  // Strelkalar, sudrash va klaviatura (← →, Enter) bilan aylantiriladi; fon rangi oldingi fanga moslashadi.
   function pickPage() {
     const cs = curSubj(), ok = pickable();
     const items = SJ().list.filter((sj) => ok.includes(sj.id));
-    const desc = (sj) => sj.native ? L3('3D tajribalar, darsliklar, testlar va davriy jadval', '3D-опыты, учебники, тесты и таблица Менделеева', '3D experiments, textbooks, quizzes and the periodic table')
-      : sj.tongue === 'uz' ? L3('Darslik, dars mazmuni va 3 darajali testlar', 'Учебник, уроки и тесты трёх уровней', 'Textbook, lessons and three-level quizzes')
-      : L3('Darslik, so‘zlar talaffuzi bilan, dars mazmuni va testlar', 'Учебник, слова с произношением, уроки и тесты', 'Textbook, words with pronunciation, lessons and quizzes');
-    // Fan bo'yicha qisqa raqamlar: kimyo — darslar va 3D tajribalar, boshqalar — tayyor mavzular
     const stat = (sj) => {
-      if (sj.native) { const nL = ['g6', 'g7', 'g8'].reduce((a, g) => a + ((B[g] && B[g].lessons.length) || 0), 0), nX = window.Lab && Lab.exps ? Object.keys(Lab.exps).length : 0;
-        return [[nL, L3('dars', 'уроков', 'lessons')], [nX, L3('3D tajriba', '3D-опытов', '3D labs')]].filter((x) => x[0]); }
+      if (sj.native) { const nL = ['g6', 'g7', 'g8'].reduce((a, g) => a + ((B[g] && B[g].lessons.length) || 0), 0); return nL ? `${nL} ${L3('dars', 'уроков', 'lessons')}` : ''; }
       const nT = sj.grades.reduce((a, g) => a + SJ().books(sj.id, g).reduce((b, k) => b + k.topics.length, 0), 0);
-      return nT ? [[nT, L3('mavzu', 'тем', 'topics')], [3, L3('til', 'языка', 'languages')]] : [];
+      return nT ? `${nT} ${L3('mavzu', 'тем', 'topics')}` : '';
     };
-    const GL = { chem: ['H₂O', '⚗', 'O₂', 'NaCl', '⚛', 'CO₂'], math: ['+', '×', '÷', '7', '=', 'π'], eng: ['A', 'b', 'Hi!', 'C', 'cat', 'Z'], rus: ['А', 'Б', 'Я', 'Ж', 'мир', 'Ё'], art: ['🎨', '🖌', '✏', '🌈', '★', '◯'], sport: ['⚽', '🏃', '🏀', '🥇', '⏱', '🤸'], life: ['❤', '🏠', '🌳', '🤝', '☀', '🇺🇿'] };
-    const glyphs = (id) => (GL[id] || []).map((g, k) => `<i style="--k:${k}">${g}</i>`).join('');
     const badge = (sj) => { const A = window.ZKAuth; if (!A || !A.user) return ''; if (A.isAdmin && A.isAdmin()) return ''; if (A.isStaff && A.isStaff()) return `<span class="zk-pk-b">${L3('Sizga biriktirilgan', 'Закреплён за вами', 'Assigned to you')}</span>`; return A.canPaid && A.canPaid(sj.id) ? `<span class="zk-pk-b on">${L3('Obuna faol', 'Подписка активна', 'Subscription active')}</span>` : ''; };
     const A = window.ZKAuth, nm = A && A.user && A.user.name ? String(A.user.name).split(' ')[0] : '';
     const hi = nm ? L3(`Salom, ${esc(nm)}!`, `Привет, ${esc(nm)}!`, `Hi, ${esc(nm)}!`) : L3('Xush kelibsiz!', 'Добро пожаловать!', 'Welcome!');
-    app.innerHTML = `<section class="zk-pick"><div class="zk-pick-bg" aria-hidden="true"><span></span><span></span><span></span></div><div class="wrap">
-      <div class="zk-pick-h"><span class="zk-pick-k"><span class="zk-pick-wave" aria-hidden="true">👋</span> ${hi}</span>
+    const arr = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    app.innerHTML = `<section class="zk-pick zk-ringpage" data-kino-tint="${(items[0] || {}).color || '#7ef5da'}"><div class="wrap">
+      <div class="zk-pick-h"><div><span class="zk-pick-k zk-hand">${hi}</span>
         <h1>${L3('Qaysi fanni o‘rganamiz?', 'Какой предмет изучаем?', 'Which subject shall we learn?')}</h1>
-        <p>${L3('Fanni tanlang va «Davom etish»ni bosing — sayt shu fanga moslashadi. Fanni keyin istalgan vaqtda almashtirish mumkin.', 'Выберите предмет и нажмите «Продолжить» — сайт подстроится под него. Предмет можно сменить в любое время.', 'Choose a subject and press Continue — the site adapts to it. You can change it at any time.')}</p></div>
-      <fieldset class="zk-pick-grid"><legend class="zk-sr">${L3('Fanlar', 'Предметы', 'Subjects')}</legend>
-        ${items.map((sj, i) => `<label class="zk-pcard" style="--sj:${sj.color};--sj-on:${onCol(sj.color)};--i:${i}"><input type="radio" name="zkpick" value="${sj.id}" class="zk-sr"${cs === sj.id ? ' checked' : ''}>
-          <span class="zk-pk-gl" aria-hidden="true">${glyphs(sj.id)}</span>
-          <span class="zk-pk-ic" aria-hidden="true">${sj.icon}</span>
-          <span class="zk-pk-t"><b>${SN(sj)}</b><small>${gradeRange(sj)}-${L3('sinflar', 'классы', 'grades')}</small></span>
-          <span class="zk-pk-d">${desc(sj)}</span>
-          <span class="zk-pk-st">${stat(sj).map((x) => `<span><b>${x[0]}</b> ${x[1]}</span>`).join('')}${badge(sj)}</span>
-          <span class="zk-pk-ok" aria-hidden="true">✓</span></label>`).join('')}
-      </fieldset>
-      <div class="zk-pick-bar"><span class="zk-pick-sel" id="pickSel" aria-live="polite"></span>
-        <button type="button" class="btn pri" id="pickGo"><span id="pickGoT">${L3('Davom etish', 'Продолжить', 'Continue')}</span> <span class="zk-pick-arr" aria-hidden="true">→</span></button></div>
+        <p>${L3('Halqani aylantiring yoki strelkalarni bosing. Kartani bosing — fan ochiladi.', 'Вращайте кольцо или нажимайте стрелки. Нажмите на карточку — откроется предмет.', 'Spin the ring or use the arrows. Tap a card to open the subject.')}</p></div>
+        <div class="zk-ring-nav"><button type="button" class="zk-ib" data-d="-1" aria-label="${L3('Oldingi fan', 'Предыдущий предмет', 'Previous subject')}">${arr('M15 5l-7 7 7 7')}</button><button type="button" class="zk-ib" data-d="1" aria-label="${L3('Keyingi fan', 'Следующий предмет', 'Next subject')}">${arr('M9 5l7 7-7 7')}</button></div></div>
+      <div class="zk-scene"><div class="zk-ring" role="list">
+        ${items.map((sj, i) => `<div role="listitem" class="zk-ring-slot"><button type="button" class="zk-pcard${cs === sj.id ? ' on' : ''}" data-id="${sj.id}" data-i="${i}" style="--k:${sj.color}"${cs === sj.id ? ' aria-current="true"' : ''}>
+          <span class="zk-pc-ic">${SJI(sj.id, 1.5)}</span><b>${SN(sj)}</b>${cs === sj.id ? `<span class="zk-pc-mark">${L3('Hozirgi', 'Текущий', 'Current')}</span>` : ''}${badge(sj)}</button></div>`).join('')}
+      </div></div>
+      <div class="zk-ring-cap" aria-live="polite"><b></b></div>
+      <div class="zk-gpick" hidden></div>
     </div></section>`;
-    const sel = () => { const x = app.querySelector('input[name=zkpick]:checked'); return x && x.value; };
-    const upd = (anim) => {
-      const id = sel(), sj = id && SJ().get(id), go = document.getElementById('pickGo');
-      document.getElementById('pickSel').innerHTML = sj ? `<span class="zk-pick-dot" style="--sj:${sj.color}"></span>${L3('Tanlandi:', 'Выбрано:', 'Selected:')} <b>${SN(sj)}</b>` : L3('Fan tanlanmagan — kartochkani bosing', 'Предмет не выбран — нажмите на карточку', 'No subject yet — tap a card');
-      document.getElementById('pickGoT').textContent = sj ? L3(`${SN(sj)} bilan davom etish`, `Продолжить: ${SN(sj)}`, `Continue with ${SN(sj)}`) : L3('Davom etish', 'Продолжить', 'Continue');
-      go.disabled = !sj; go.setAttribute('aria-disabled', String(!sj)); go.classList.toggle('ready', !!sj);
-      if (sj) go.style.setProperty('--sj', sj.color);
-      app.querySelectorAll('.zk-pcard').forEach((c) => { const on = c.querySelector('input').checked; c.classList.toggle('on', on); if (on && anim) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } });
+    const sec = app.querySelector('.zk-ringpage'), ring = app.querySelector('.zk-ring'), slots = [...ring.children], cards = slots.map((x) => x.firstElementChild), n = cards.length;
+    if (!n) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, step = 360 / n;
+    let ang = 0, idx = 0, busy = false;
+    const start = Math.max(0, items.findIndex((x) => x.id === cs)); ang = -start * step;
+    const set = () => {
+      const R = +ring.dataset.r || 0; ring.style.transform = `translateZ(${-R}px) rotateY(${ang}deg)`;
+      idx = ((Math.round(-ang / step)) % n + n) % n;
+      cards.forEach((c, i) => { c.classList.toggle('front', i === idx); c.tabIndex = i === idx ? 0 : -1; });
+      const sj = items[idx]; app.querySelector('.zk-ring-cap b').textContent = SN(sj);
+      sec.setAttribute('data-kino-tint', sj.color); if (window.ZKKino) ZKKino.sync();
     };
-    app.querySelectorAll('input[name=zkpick]').forEach((x) => (x.onchange = () => upd(true)));
-    document.getElementById('pickGo').onclick = () => {
-      const id = sel(); if (!id) return;
-      const go = () => { setSubj(id); if (location.hash === '#home' || !location.hash) renderRoute(); else location.hash = '#home'; };
-      const card = app.querySelector('.zk-pcard.on'); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (card && !calm) { app.querySelector('.zk-pick').classList.add('leaving'); setTimeout(go, 260); } else go();
+    const lay = () => {
+      const w = Math.min(232, Math.max(148, innerWidth * (innerWidth < 600 ? 0.42 : 0.21))); ring.style.setProperty('--w', w + 'px');
+      const R = Math.round((w / 2) / Math.tan(Math.PI / n)) + 40; ring.dataset.r = R;
+      slots.forEach((c, i) => (c.style.transform = `rotateY(${i * step}deg) translateZ(${R}px)`)); set();
     };
-    upd(false);
+    const turn = (d) => { ang -= d * step; set(); };
+    // Fan ochilganda sinf tanlanadi (o'quvchining sinfi ma'lum bo'lsa — to'g'ridan-to'g'ri o'z sinfiga)
+    const gp = app.querySelector('.zk-gpick'), hH = app.querySelector('.zk-pick-h h1'), hP = app.querySelector('.zk-pick-h p'), h0 = [hH.textContent, hP.textContent];
+    const gradesOf = (sj) => (sj.native ? sj.grades : sj.grades.filter((g) => SJ().books(sj.id, g).length));
+    const closeG = () => { sec.classList.remove('gp'); gp.hidden = true; gp.innerHTML = ''; hH.textContent = h0[0]; hP.textContent = h0[1]; busy = false; cards[idx].classList.remove('opening'); cards[idx].focus(); };
+    const showG = (sj) => {
+      const gs = gradesOf(sj);
+      hH.textContent = L3('Qaysi sinf?', 'Какой класс?', 'Which grade?');
+      hP.textContent = L3(`${SN(sj)}: sinfni tanlang — mavzular ochiladi.`, `${SN(sj)}: выберите класс — откроются темы.`, `${SN(sj)}: choose a grade to see the topics.`);
+      gp.innerHTML = `<div class="zk-gp-top"><button type="button" class="zk-ib zk-gp-back" aria-label="${L3('Fanlarga qaytish', 'Назад к предметам', 'Back to subjects')}">${arr('M15 5l-7 7 7 7')}</button><span class="zk-gp-sj" style="--k:${sj.color}"><span class="zk-pc-ic">${SJI(sj.id, 1.6)}</span>${SN(sj)}</span></div>
+        <div class="zk-gp-grid" role="list">${gs.map((g, k) => { const lb = sj.glabels ? sj.glabels[g] : String(g); return `<a role="listitem" class="zk-gp-g" href="${sj.native ? '#g' + g : `#s/${sj.id}/${g}`}" data-g="${g}" style="--k:${sj.color};--i:${k}"><b>${esc(lb)}</b>${sj.glabels ? '' : `<small>${L3('sinf', 'класс', 'grade')}</small>`}</a>`; }).join('')}</div>`;
+      sec.classList.add('gp'); gp.hidden = false; sec.setAttribute('data-kino-tint', sj.color); if (window.ZKKino) ZKKino.sync();
+      gp.querySelector('.zk-gp-back').onclick = closeG;
+      gp.querySelectorAll('.zk-gp-g').forEach((a) => (a.onclick = () => { setSubj(sj.id); sjPick[sj.id] = +a.dataset.g; }));
+      gp.onkeydown = (e) => { if (e.key === 'Escape') { e.preventDefault(); closeG(); } };
+      const f = gp.querySelector('.zk-gp-g'); if (f) f.focus(); else gp.querySelector('.zk-gp-back').focus();
+    };
+    const open = (i) => {
+      if (busy) return; busy = true; const id = items[i].id;
+      const go = () => { const sj = items[i], mine = myGrade(id); if (!mine && gradesOf(sj).length) return showG(sj); setSubj(id); if (location.hash === '#home' || !location.hash) renderRoute(); else location.hash = '#home'; };
+      if (i !== idx) { ang = -i * step + Math.round((ang + i * step) / 360) * 360; set(); setTimeout(go, calm ? 0 : 650); } else if (calm) go(); else { cards[i].classList.add('opening'); setTimeout(go, 380); }
+    };
+    app.querySelectorAll('.zk-ring-nav button').forEach((b) => (b.onclick = () => turn(+b.dataset.d)));
+    ring.onkeydown = (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); turn(1); cards[idx].focus(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); turn(-1); cards[idx].focus(); } };
+    // sudrash (sichqoncha/barmoq); kichik siljish — bosish hisoblanadi
+    let sx = null, sa = 0, moved = false;
+    const scene = app.querySelector('.zk-scene');
+    scene.onpointerdown = (e) => { sx = e.clientX; sa = ang; moved = false; };
+    scene.onpointermove = (e) => { if (sx === null) return; const dx = e.clientX - sx; if (Math.abs(dx) > 6) { moved = true; ring.classList.add('drag'); ang = sa + dx * 0.35; set(); } };
+    const up = () => { if (sx === null) return; sx = null; ring.classList.remove('drag'); if (moved) { ang = Math.round(ang / step) * step; set(); } };
+    scene.onpointerup = up; scene.onpointercancel = up; scene.onpointerleave = up;
+    cards.forEach((c, i) => {
+      c.onclick = (e) => { if (moved) { e.preventDefault(); return; } open(i); };
+      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%'); c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%'); };
+    });
+    lay();
+    const onR = () => { if (!document.body.contains(ring)) return removeEventListener('resize', onR); lay(); };
+    addEventListener('resize', onR, { passive: true });
   }
   // Bosh sahifa: tanlangan fanning sahifasi; fan tanlanmagan bo'lsa — tanlash oynasi
   function homeRoute() {
@@ -394,7 +448,7 @@
   function buildSubjMenu() {
     const m = document.getElementById('navSubjMenu'); if (!m || !window.ZKSubjects) return;
     const vis = visibleSj(); m._k = vis.map((x) => x.id).join() + lang;
-    m.innerHTML = vis.map((sj) => `<a href="${sj.native ? sj.home : '#s/' + sj.id}" data-nav="fanlar"><span class="zk-ngrp-n zk-sj-n" style="--sj:${sj.color}" aria-hidden="true">${sj.icon}</span><span class="zk-ngrp-t"><b>${SN(sj)}</b><small>${sj.glabels ? GR(sj) : `${gradeRange(sj)}-${L3('sinf', 'класс', 'grade')}`}</small></span></a>`).join('')
+    m.innerHTML = vis.map((sj) => `<a href="${sj.native ? sj.home : '#s/' + sj.id}" data-nav="fanlar"><span class="zk-ngrp-n zk-sj-n zk-sj-n-line" style="--sj:${sj.color}" aria-hidden="true">${SJI(sj.id)}</span><span class="zk-ngrp-t"><b>${SN(sj)}</b><small>${sj.glabels ? GR(sj) : `${gradeRange(sj)}-${L3('sinf', 'класс', 'grade')}`}</small></span></a>`).join('')
       + `<a href="#pick" data-nav="pick" class="zk-ngrp-pick"><span class="zk-ngrp-n" aria-hidden="true">⇄</span><span class="zk-ngrp-t"><b>${t('b_pick')}</b><small>${L3('Bosh sahifa tanlangan fanga moslashadi', 'Главная подстроится под предмет', 'Home adapts to the chosen subject')}</small></span></a>`;
   }
   // O'quvchining sinfi (profil: "7A" → 7). Xodim yoki sinfi noma'lum — null (sinf tanlanadi)
@@ -417,18 +471,22 @@
     if (!mine) sjPick[id] = g;
     const bs = SJ().books(id, g);
     const picker = mine ? '' : `<div class="seg zk-sjpick" role="group" aria-label="${L3('Sinf', 'Класс', 'Grade')}">${sj.grades.map((x) => `<a href="#s/${id}/${x}" class="${x === g ? 'on' : ''}${SJ().books(id, x).length ? '' : ' off'}" ${x === g ? 'aria-current="page"' : ''}>${SJ().glabel(id, x, lang, true)}</a>`).join('')}</div>`;
+    let curSet = '', nDone = 0, nAll = 0;
     const parts = bs.map((b) => {
       let html = `<section class="zk-sjbook" id="zkbook-${b.part}"><h2>${esc(b.title)}</h2>`;
       b.topics.forEach((tp, i) => {
         const n = i + 1, u = (b.units || []).find((x) => x.from === n);
-        if (u) html += `<h3 class="zk-sjunit">${esc(uz ? u.t.uz : u.t.orig)}${uz ? ` <small>${esc(u.t.orig)}</small>` : ''}</h3>`;
+        if (u) html += `<h3 class="zk-sjunit">${esc(uz ? u.t.uz : u.t.orig)}${uz && u.t.orig !== u.t.uz ? ` <small>${esc(u.t.orig)}</small>` : ''}</h3>`;
         const lk = window.ZKAuth && !ZKAuth.canPaid(id) && !ZKSub.lessonOpen(false, gnum(b, n), freeN());
-        html += `<a class="zk-sjtopic${lk ? ' locked' : ''}" href="#s/${id}/${g}/${b.part}/${n}" style="--sj:${sj.color}"><span class="n">${gnum(b, n)}</span><span class="tt"><b>${esc(tp.t)}${lk ? lockIc : ''}${sjBest(`${id}-${g}-${b.part}-${n}`) >= 70 ? ' <span class="zk-sjstar" aria-label="' + L3('test topshirilgan', 'тест пройден', 'quiz passed') + '">⭐</span>' : ''}</b>${(tp[lang] || tp.uz) && (tp[lang] || tp.uz) !== tp.t ? `<small>${esc(tp[lang] || tp.uz)}</small>` : ''}</span></a>`;
+        const done = sjBest(`${id}-${g}-${b.part}-${n}`) >= 70, isCur = !done && !curSet && !lk; if (isCur) curSet = `#s/${id}/${g}/${b.part}/${n}`; if (done) nDone++; nAll++;
+        html += `<a class="zk-sjtopic${lk ? ' locked' : ''}${done ? ' done' : ''}${isCur ? ' cur' : ''}" href="#s/${id}/${g}/${b.part}/${n}" style="--sj:${sj.color}"><span class="n">${gnum(b, n)}</span><span class="tt"><b>${esc(tp.t)}${lk ? lockIc : ''}${sjBest(`${id}-${g}-${b.part}-${n}`) >= 70 ? ' <span class="zk-sjstar" aria-label="' + L3('test topshirilgan', 'тест пройден', 'quiz passed') + '">⭐</span>' : ''}</b>${(tp[lang] || tp.uz) && (tp[lang] || tp.uz) !== tp.t ? `<small>${esc(tp[lang] || tp.uz)}</small>` : ''}</span></a>`;
       });
       return html + '</section>';
     }).join('') || `<div class="panel tc-empty zk-sjsoon">${L3(`${GL(sj, g)} uchun ${SN(sj).toLowerCase()} darsligi tez orada qo‘shiladi.`, `Учебник «${SN(sj)}» (${GL(sj, g)}) скоро появится.`, `The ${SN(sj)} textbook (${GL(sj, g)}) is coming soon.`)}</div>`;
-    app.innerHTML = `<div class="page-h zk-sjhead" style="--sj:${sj.color}"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / ${SN(sj)}</div>
-      <h1><span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span> ${SN(sj)} · ${GL(sj, g)}</h1><p>${L3('Har bir mavzu: dars mazmuni, darslik sahifalari va test.', 'Каждая тема: содержание урока, страницы учебника и тест.', 'Each topic: the lesson, textbook pages and a quiz.')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></p><p class="zk-sjact"><a class="btn pri sm" href="#s/${id}/${g}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a></p>${picker}</div></div>
+    const pct = nAll ? Math.round(nDone / nAll * 100) : 0;
+    const ringP = nAll ? `<div class="zk-sjring" role="img" aria-label="${L3(`${nDone} / ${nAll} mavzu tugatilgan`, `Пройдено тем: ${nDone} из ${nAll}`, `${nDone} of ${nAll} topics done`)}"><svg viewBox="0 0 190 190" aria-hidden="true"><circle class="tr" cx="95" cy="95" r="86"/><circle class="fg" cx="95" cy="95" r="86" style="stroke-dashoffset:${(540 * (1 - pct / 100)).toFixed(1)}"/></svg><div><b>${nDone}/${nAll}</b><small>${L3('mavzu tugatildi', 'тем пройдено', 'topics done')}</small></div></div>` : '';
+    app.innerHTML = `<div class="page-h zk-sjhead" style="--sj:${sj.color}" data-kino-tint="${sj.color}"><div class="wrap"><div class="zk-sjhero"><div><div class="crumbs"><a href="#home">${t('nav_home')}</a> / ${SN(sj)}</div>
+      <h1><span class="zk-sj-ic zk-sj-ic-line" aria-hidden="true">${SJI(sj.id, 1.8)}</span> ${SN(sj)} · ${GL(sj, g)}</h1><p>${L3('Har bir mavzu: dars mazmuni, darslik sahifalari va test.', 'Каждая тема: содержание урока, страницы учебника и тест.', 'Each topic: the lesson, textbook pages and a quiz.')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></p><p class="zk-sjact">${curSet ? `<a class="btn pri zk-sjgo" href="${curSet}">${nDone ? L3('Davom ettirish', 'Продолжить', 'Continue') : L3('Boshlash', 'Начать', 'Start')}</a>` : ''}<a class="btn sm${curSet ? ' ghost' : ' pri'}" href="#s/${id}/${g}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a></p>${picker}</div>${ringP}</div></div></div>
       <div class="wrap" style="padding-bottom:48px">${bs.length > 1 ? `<nav class="zk-sjparts" aria-label="${L3('Darslik qismlari', 'Части учебника', 'Textbook parts')}">${bs.map((b) => `<button type="button" data-part="${b.part}"><b>${b.part}-${L3('qism', 'часть', 'part')}</b><small>${gnum(b, 1)}–${gnum(b, b.topics.length)}</small></button>`).join('')}</nav>` : ''}${parts}</div>`;
     app.querySelectorAll('.zk-sjparts button').forEach((x) => (x.onclick = () => { const el = document.getElementById('zkbook-' + x.dataset.part); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }));
   }
@@ -484,7 +542,7 @@
     const ti = SJT.indexOf(tab);
     const navl = b.topics.map((x, i) => { const lk = window.ZKAuth && !ZKAuth.canPaid(id) && !ZKSub.lessonOpen(false, gnum(b, i + 1), freeN()); return `<a href="${base}${i + 1}" class="${i + 1 === n ? 'on' : ''}"><i>${gnum(b, i + 1)}</i>${esc(x.t)}${lk ? lockIc : ''}</a>`; }).join('');
     const col = sj.color, ucv = `--uc:${col};--uc-on:${onCol(col)};--sj:${col}`;
-    app.innerHTML = `<div class="lesson-top zk-sjlesson" style="${ucv}"><div class="wrap">
+    app.innerHTML = `<div class="lesson-top zk-sjlesson" style="${ucv}" data-kino-tint="${col}"><div class="wrap">
         <div class="crumbs" style="color:var(--muted)"><a href="#home">${t('nav_home')}</a> / <a href="#s/${id}/${g}">${SN(sj)} · ${GL(sj, g)}</a>${SJ().books(id, g).length > 1 ? ` / ${b.part}-${L3('qism', 'часть', 'part')}` : ''} / ${gn}</div>
         <div class="lhead"><h1><span class="zk-sr">${L3(gn + '-mavzu: ', 'Тема ' + gn + ': ', 'Topic ' + gn + ': ')}</span><span class="lnum" aria-hidden="true" style="background:${col};color:${onCol(col)}">${gn}</span>${esc(tp.t)}${best >= 70 ? ' <span class="zk-sjstar" title="' + L3('Test topshirildi', 'Тест пройден', 'Quiz passed') + '">⭐</span>' : ''}</h1>
           <div class="lnav">${prev ? `<a class="lnb" href="${base}${n - 1}" aria-label="${t('prev')}">‹</a>` : '<span class="lnb off">‹</span>'}<span class="lpos"><b>${gn}</b> / ${gnum(b, nT)}</span>${next ? `<a class="lnb" href="${base}${n + 1}" aria-label="${t('next')}">›</a>` : '<span class="lnb off">›</span>'}</div></div>
@@ -772,6 +830,7 @@
       if (!ok.length) { host.innerHTML = `<div class="zk-lazy">${L3('Sahifalar topilmadi.', 'Страницы не найдены.', 'Pages not found.')}</div>`; return; }
       host.innerHTML = `<div class="pages zk-sjimgs">${ok.map((d) => `<img src="${d.img}" alt="${esc((L3('Darslik, ', 'Учебник, ', 'Textbook, ')) + d.p + (L3('-sahifa', ' стр.', ' page')))}" loading="lazy" decoding="async" style="aspect-ratio:${d.w || 900}/${d.h || 1273}">`).join('')}</div>`;
       host.querySelectorAll('img').forEach((im) => pressable(im, () => zoomImg(im), im.alt));
+      if (ok.length > 1 && document.documentElement.classList.contains('zk-kino')) sjBook(host);
     } catch (e) {
       if (!host.isConnected) return;
       if (/permission/i.test((e && (e.code || e.message)) || '')) { host.innerHTML = paywall('lesson', sj); bindPaywall(); return; }
@@ -1203,6 +1262,40 @@
     }
   };
 
+  // Darslik sahifalari — ochiq kitob: kompyuterda ikki sahifa yonma-yon, varaq aylanib o'tadi; telefonda bitta sahifa.
+  // Rasmni bosish — avvalgidek kattalashtiradi. Klaviatura: ← → (kitob fokusda bo'lganda).
+  function sjBook(host) {
+    const src = [...host.querySelectorAll('.zk-sjimgs img')]; if (src.length < 2) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, one = () => innerWidth <= 760;
+    const arr = (d) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    const wrap = document.createElement('div'); wrap.className = 'zk-bk'; wrap.tabIndex = 0; wrap.setAttribute('aria-label', L3('Darslik sahifalari', 'Страницы учебника', 'Textbook pages'));
+    wrap.innerHTML = `<div class="zk-bk-spread"><div class="zk-bk-pg l"></div><div class="zk-bk-pg r"></div></div><div class="zk-bk-ctl"><button type="button" class="zk-ib" data-d="-1" aria-label="${L3('Oldingi sahifa', 'Предыдущая страница', 'Previous page')}">${arr('M15 5l-7 7 7 7')}</button><span aria-live="polite"></span><button type="button" class="zk-ib" data-d="1" aria-label="${L3('Keyingi sahifa', 'Следующая страница', 'Next page')}">${arr('M9 5l7 7-7 7')}</button></div>`;
+    const list = host.querySelector('.zk-sjimgs'); list.hidden = true; list.style.display = 'none'; list.after(wrap);
+    const sp = wrap.querySelector('.zk-bk-spread'), L = wrap.querySelector('.zk-bk-pg.l'), R = wrap.querySelector('.zk-bk-pg.r'), lab = wrap.querySelector('.zk-bk-ctl span');
+    let i = 0, busy = false;
+    const put = (slot, k) => { slot.innerHTML = ''; slot.classList.toggle('empty', !src[k]); if (!src[k]) return; const im = src[k].cloneNode(); im.removeAttribute('loading'); slot.appendChild(im); pressable(im, () => zoomImg(im), im.alt); };
+    const draw = () => {
+      const o = one(); sp.classList.toggle('one', o);
+      if (o) { put(R, i); L.innerHTML = ''; lab.textContent = `${i + 1} / ${src.length}`; }
+      else { if (i % 2) i -= 1; put(L, i); put(R, i + 1); lab.textContent = `${i + 1}–${Math.min(i + 2, src.length)} / ${src.length}`; }
+      wrap.querySelector('[data-d="-1"]').disabled = i <= 0; wrap.querySelector('[data-d="1"]').disabled = i + (o ? 1 : 2) >= src.length;
+    };
+    const flip = (d) => {
+      const st = one() ? 1 : 2, ni = i + d * st; if (busy || ni < 0 || ni >= src.length) return;
+      if (one() || calm) { i = ni; draw(); return; }
+      busy = true; const leaf = document.createElement('div'); leaf.className = 'zk-bk-leaf ' + (d > 0 ? 'fwd' : 'bwd');
+      const face = (k) => `<div class="zk-bk-face">${src[k] ? `<img src="${src[k].getAttribute('src')}" alt="">` : ''}</div>`;
+      leaf.innerHTML = d > 0 ? face(i + 1) + face(ni).replace('zk-bk-face', 'zk-bk-face b') : face(i) + face(ni + 1).replace('zk-bk-face', 'zk-bk-face b');
+      if (d > 0) put(R, ni + 1); else put(L, ni);
+      sp.appendChild(leaf); requestAnimationFrame(() => requestAnimationFrame(() => { leaf.style.transform = `rotateY(${d > 0 ? -180 : 180}deg)`; }));
+      setTimeout(() => { i = ni; draw(); leaf.remove(); busy = false; }, 900);
+    };
+    wrap.querySelectorAll('.zk-bk-ctl button').forEach((b) => (b.onclick = () => flip(+b.dataset.d)));
+    wrap.onkeydown = (e) => { if (e.target !== wrap) return; if (e.key === 'ArrowRight') { e.preventDefault(); flip(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); flip(-1); } };
+    let w0 = one(); const onR = () => { if (!wrap.isConnected) return removeEventListener('resize', onR); if (one() !== w0) { w0 = one(); draw(); } };
+    addEventListener('resize', onR, { passive: true });
+    draw();
+  }
   function zoomImg(im) { const z = document.getElementById('zoom'); const zi = z.querySelector('img'); zi.src = im.getAttribute('src'); const h = +im.dataset.h || 1273; zi.style.cssText = `aspect-ratio:900/${h};object-fit:cover;object-position:${im.style.objectPosition};height:min(96vh, ${(96 * h / 900).toFixed(1)}vw);width:auto`; z.classList.remove('big'); z.classList.add('on'); zi.alt = im.getAttribute('alt') || ''; const zx = document.getElementById('zoomX'); if (zx) { zx.setAttribute('aria-label', L3('Yopish', 'Закрыть', 'Close')); zx.onclick = (e) => { e.stopPropagation(); closeZoom(); }; } dlgOpen(z, zx); }
   { const z = document.getElementById('zoom'); const zi = z.querySelector('img'); const touch = matchMedia('(pointer:coarse)').matches;
     z.onclick = (e) => { if (touch && e.target === zi) { const r0 = zi.getBoundingClientRect(); const fx = (e.clientX - r0.left) / r0.width, fy = (e.clientY - r0.top) / r0.height; const big = z.classList.toggle('big'); if (big) { zi.dataset.cs = zi.style.cssText; zi.style.height = 'auto'; zi.style.width = '240vw'; zi.style.maxWidth = 'none'; zi.style.maxHeight = 'none'; requestAnimationFrame(() => { const r = zi.getBoundingClientRect(); z.scrollTo({ left: fx * r.width - innerWidth / 2 + 20, top: fy * r.height - innerHeight / 2 + 20 }); }); } else { zi.style.cssText = zi.dataset.cs || ''; z.scrollTo(0, 0); } return; } z.classList.remove('on', 'big'); z.scrollTo(0, 0); dlgClose(); }; }

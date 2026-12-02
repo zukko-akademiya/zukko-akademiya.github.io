@@ -4,6 +4,15 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Yangi dizayn: «Kino daftar» (2026-12-02)
+- Kirish oynasi: chapda logotip va «Xush kelibsiz!», o'ngda daftar varag'i ko'rinishidagi ixcham forma (tungi/kunduzgi tugma, UZ/RU/EN, e'lon, ko'z tugmasi, «eslab qolish», Google, ro'yxatdan o'tish — hammasi joyida); telefonda ustma-ust.
+- Yuklanish oynasi: logotip markazda, atrofida aylanuvchi nur.
+- Fan tanlash: fanlar aylanuvchi 3D halqada (strelka, sudrash, klaviatura). Kartada faqat fan nomi; fan bosilgach sinf tanlanadi (o'quvchi — to'g'ridan-to'g'ri o'z sinfiga).
+- Fan sahifasi: mavzular yo'li (tugatilganlar belgilanadi, joriy mavzu ajralib turadi), «Boshlash/Davom ettirish» tugmasi va o'zlashtirish halqasi.
+- Darslik sahifalari: kitob ko'rinishi — kompyuterda yonma-yon ikki sahifa, telefonda bitta; varaqlash va kattalashtirish.
+- Shriftlar: Unbounded (sarlavha), Manrope (matn), Caveat (qo'lyozma izohlar). Orqa fonda fan rangiga moslashuvchi yengil nur.
+- Tezlik: fon ekranning 1/6 o'lchamida, faqat kirish va fan tanlashda harakatlanadi, sahifa yashirilsa to'xtaydi. Kuchsiz yoki sekin qurilmada (kadr tezligi past bo'lsa ham) avtomatik yengil rejim: harakat, xiralashtirish va aylanuvchi nurlar o'chadi. `?gfx=lite` / `?gfx=hq` — majburlash, `?kino=0` — eski ko'rinish.
+
 ### Yangi manzil: zukko-akademiya.github.io (2026-12-01)
 - GitHub tashkiloti `zukko-akademiya` deb qayta nomlandi; sayt endi https://zukko-akademiya.github.io/ manzilida.
 - Sarlavha, ilova nomi (manifest) va pastki yozuvdan «Kimyo» olib tashlandi — sayt endi barcha fanlar uchun.
