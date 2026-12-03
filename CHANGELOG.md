@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Panelda qidiruv (2026-12-03)
+- O'qituvchi/admin panelidagi o'quvchilar ro'yxati (Natijalar, Arizalar, Obunalar) va o'qituvchilar ro'yxati tepasida qidiruv maydoni: ism, login, sinf (o'qituvchilarda — biriktirilgan fan) bo'yicha yozilganda ro'yxat darhol saralanadi.
+- Bir nechta so'z bilan qidirish mumkin, katta-kichik harf va tutuq belgisi (ʻ ’ ') farq qilmaydi; nechta topilgani ko'rsatiladi, hech kim topilmasa xabar chiqadi; Esc — tozalash. Yozilgan so'z bo'lim almashtirilganda ham saqlanadi.
+- Panel formalaridagi maydonlar «Kino daftar» uslubiga moslashdi.
+
 ### Ilova sifatida o'rnatish va internetsiz ishlash (2026-12-02)
 - Saytni telefon (va kompyuter) ekraniga ilova qilib o'rnatish mumkin: Android/Chrome'da «O'rnatish» tugmasi, iPhone'da qisqa ko'rsatma («Ulashish» → «Bosh ekranga qo'shish»).
 - Taklif oynachasi telefonda, kirgandan keyin va ikkinchi tashrifdan boshlab bir marta chiqadi; «Keyinroq» — 14 kun ko'rsatilmaydi. Profil sahifasida doimiy «Telefonga ilova qilib o'rnating» kartasi (o'rnatilgandan keyin yashirinadi).

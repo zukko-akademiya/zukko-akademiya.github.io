@@ -197,12 +197,38 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
         <div id="tcBody"><div class="tc-empty">${t('loading')}</div></div>
       </div><div id="tcPrint"></div>`;
     tabs();
+    // Ro'yxat chizilganda (har qanday bo'limda) tepasiga qidiruv qo'shiladi
+    if (window.MutationObserver) new MutationObserver(() => addSearch()).observe(body(), { childList: true });
     const token = (render.n = (render.n || 0) + 1);
     const go = () => { if (token !== render.n) return; if (!ZKAuth.isAdmin()) st.tab = 'res'; tabs(); return st.tab === 'res' ? (st.detail ? detail() : results()) : st.tab === 'add' ? addView() : st.tab === 'req' ? requests() : st.tab === 'codes' ? codesView() : st.tab === 'sub' && ZKAuth.isAdmin() ? subsView() : teachers(); };
     if (!st.users) ensureLoaded().then(go).catch((e) => { body().innerHTML = `<div class="tc-empty">⚠ ${esc(ZKAuth.errMsg(e))}</div>`; });
     else go();
   }
   const body = () => document.getElementById('tcBody');
+  // ---- Qidiruv: o'quvchi / o'qituvchi ro'yxatini ism, login, sinf (yoki fan) bo'yicha darhol saralaydi ----
+  const qNorm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[ʻʼ'‘’`´]/g, '').replace(/\s+/g, ' ').trim();
+  const qKey = () => st.tab + (st.tab === 'res' ? ':' + (st.sj || '') : '');
+  function addSearch() {
+    const b = body(); if (!b || b.querySelector('.tc-search')) return;
+    const items = [...b.querySelectorAll('table.tc tbody tr, .tc-tlist > .tc-tcard')]; if (items.length < 2) return;
+    const anchor = items[0].closest('.tc-wrap, .tc-tlist'); if (!anchor) return;
+    const isT = st.tab === 'tch';
+    const ph = isT ? L3('O‘qituvchi: ism, login yoki fan', 'Учитель: имя, логин или предмет', 'Teacher: name, login or subject') : L3('O‘quvchi: ism, login yoki sinf', 'Ученик: имя, логин или класс', 'Student: name, login or class');
+    st.q = st.q || {};
+    anchor.insertAdjacentHTML('beforebegin', `<div class="tc-search" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="tcQ" autocomplete="off" enterkeyhint="search" spellcheck="false" placeholder="${esc(ph)}" aria-label="${esc(ph)}" value="${esc(st.q[qKey()] || '')}"><span class="tc-qn" aria-live="polite"></span></div>`);
+    anchor.insertAdjacentHTML('afterend', `<p class="tc-qnone tc-mut" hidden>${L3('Hech kim topilmadi. Boshqacha yozib ko‘ring.', 'Никого не найдено. Попробуйте иначе.', 'No one found. Try a different spelling.')}</p>`);
+    const inp = b.querySelector('#tcQ'), out = b.querySelector('.tc-qn'), none = b.querySelector('.tc-qnone');
+    const txt = items.map((el) => qNorm(el.dataset.q || el.textContent));
+    const apply = () => {
+      const v = inp.value; st.q[qKey()] = v; const toks = qNorm(v).split(' ').filter(Boolean); let n = 0;
+      items.forEach((el, i) => { const ok = toks.every((t) => txt[i].includes(t)); el.hidden = !ok; if (ok) n++; });
+      out.textContent = toks.length ? L3(`${n} ta topildi`, `Найдено: ${n}`, `${n} found`) : '';
+      none.hidden = !(toks.length && !n); anchor.hidden = !!(toks.length && !n);
+    };
+    inp.oninput = apply;
+    inp.onkeydown = (e) => { if (e.key === 'Escape' && inp.value) { e.preventDefault(); inp.value = ''; apply(); } };
+    if (inp.value) apply();
+  }
   function tabs() {
     const el = document.getElementById('tcTabs'); if (!el) return;
     const n = st.users ? pending().length + applicants().length : 0;
@@ -358,7 +384,7 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
   function rows(list) {
     return list.map((u, i) => {
       const p = st.prog[u.id] || {}; const xp = p.xp || 0; const sec = st.secrets[u.id];
-      return `<tr data-id="${u.id}"><td class="tc-mut">${i + 1}</td>
+      return `<tr data-id="${u.id}" data-q="${esc([u.name, u.login, u.cls].join(' '))}"><td class="tc-mut">${i + 1}</td>
         <td class="nm"><span class="tc-name" data-det="${u.id}">${esc(u.name || u.login)}</span></td>
         <td class="lg"><code>${esc(u.login)}</code>${st.showPw && sec ? ` <span class="tc-pw">${esc(sec.pw)}</span>` : ''}</td>
         <td data-l="${t('c_xp')}"><b>${xp}</b> <span class="tc-mut">· L${lv(xp)}</span></td>
@@ -569,7 +595,7 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
         <div class="tc-sjrow" role="group" aria-label="${L3('Fanlari', 'Предметы', 'Subjects')}"><span class="tc-mut">${L3('Fanlari:', 'Предметы:', 'Subjects:')}</span> ${sjChecks('tcTS', ['chem'])}</div>
         <button class="btn pri" id="tcTGo" style="margin-top:14px">${t('t_add')}</button><div id="tcTOut"></div></div>
       <div class="panel"><h3>${t('t_list')} <span class="tc-mut">(${list.length})</span></h3><div class="tc-tlist">
-      ${list.map((u) => { const cur = u.role === 'teacher' ? tSubj(u) : null; return `<article class="tc-tcard" data-tid="${u.id}">
+      ${list.map((u) => { const cur = u.role === 'teacher' ? tSubj(u) : null; return `<article class="tc-tcard" data-tid="${u.id}" data-q="${esc([u.name, u.login, u.role === 'admin' ? 'admin' : '', ...(cur || []).map((x) => sjName(x))].join(' '))}">
         <div class="tc-tcard-h"><div class="tc-tcard-who"><b>${esc(u.name || u.login)}</b>${u.id === ZKAuth.user.uid ? ` <span class="tc-badge">${t('self')}</span>` : ''}${u.role === 'admin' ? ' <span class="tc-badge">admin</span>' : ''}
           <dl class="tc-cred"><div><dt>${t('c_login')}</dt><dd><code>${esc(u.login)}</code></dd></div><div><dt>${t('pw_col')}</dt><dd>${st.secrets[u.id] ? `<span class="tc-pw">${esc(st.secrets[u.id].pw)}</span>` : '<span class="tc-mut">—</span>'}</dd></div></dl></div>
           ${u.role === 'teacher' ? `<div class="tc-act"><button data-pw="${u.id}">${t('pw')}</button><button data-del="${u.id}">${t('del')}</button></div>` : ''}</div>

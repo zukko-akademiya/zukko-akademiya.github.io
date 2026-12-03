@@ -440,3 +440,18 @@ html.zk-lite .zk-pwa-banner { -webkit-backdrop-filter: none; backdrop-filter: no
 .zk-pwa-card .zk-pwa-tx > :last-child { margin-bottom: 0; }
 .zk-pwa-btns .btn[data-pwa-later] { background: transparent; color: var(--zk-ink); border: 1px solid var(--k-line, var(--zk-hair)); box-shadow: none; font-weight: 600; }
 .zk-pwa-btns .btn[data-pwa-later]:hover { background: rgb(var(--k-w, 0 0 0) / .06); }
+
+/* ---------- 12. Panel qidiruvi (o'quvchilar va o'qituvchilar ro'yxati) ---------- */
+body.zk-v3 #tcBody [hidden] { display: none !important; }
+body.zk-v3 .tc-search { position: relative; display: flex; align-items: center; margin: 4px 0 12px; max-width: 620px; }
+body.zk-v3 .tc-search svg { position: absolute; left: 14px; width: 18px; height: 18px; fill: none; stroke: var(--zk-muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+body.zk-v3 .tc-search input { width: 100%; min-height: 46px; box-sizing: border-box; padding: 10px 12px 10px 42px; border-radius: 14px; border: 1px solid var(--k-line, var(--zk-hair)); background: rgb(var(--k-w, 0 0 0) / .04); color: var(--zk-ink); font: 500 15px var(--f, inherit); }
+body.zk-v3 .tc-search input::placeholder { color: var(--zk-muted); }
+body.zk-v3 .tc-search input:focus { outline: none; border-color: var(--k-mint, var(--zk-teal)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-mint, #14b8a6) 25%, transparent); }
+body.zk-v3 .tc-search .tc-qn { flex: none; margin-left: 12px; font: 600 13px var(--f, inherit); color: var(--zk-muted); white-space: nowrap; }
+body.zk-v3 .tc-search .tc-qn:empty { display: none; }
+body.zk-v3 .tc-qnone { margin: 8px 2px 16px; }
+@media (max-width: 600px) { body.zk-v3 .tc-search { max-width: none; } }
+/* panel formalaridagi maydonlar: eski jigarrang chegara o'rniga Kino chizig'i */
+html.zk-kino body.zk-v3 #tcBody :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { border-color: var(--k-line); background-color: rgb(var(--k-w) / .04); }
+html.zk-kino body.zk-v3 #tcBody :is(input:not([type=checkbox]):not([type=radio]), select, textarea):focus { border-color: var(--k-mint); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-mint) 25%, transparent); }
