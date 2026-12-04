@@ -70,3 +70,29 @@ test('bosqichlar: boshlang\'ich (1–4) va yuqori (5–11, A/B/C) — fan sahifa
   await expect(rows).toHaveCount(2);
   await expect(page.locator('#tcBody table.tc')).toContainText('Karimov Sardor');
 });
+
+test('1–4-sinf o\'quvchisi: kichiklar rejimi avtomatik, faqat boshlang\'ich fanlar; profilda o\'chirish', async ({ page }) => {
+  await bootstrapAdmin(page);
+  await page.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem('zk_mock_db'));
+    db.auth.kid1 = { email: 'kid1@zukko-kimyo.uz', pw: 'x12345' }; db.col.users.kid1 = { login: 'kid1', name: 'Aliyev Bekzod', role: 'student', cls: '2-A', status: 'active' };
+    db.auth.big1 = { email: 'big1@zukko-kimyo.uz', pw: 'x12345' }; db.col.users.big1 = { login: 'big1', name: 'Tursunov Jasur', role: 'student', cls: '7-A', status: 'active' };
+    localStorage.setItem('zk_mock_db', JSON.stringify(db)); localStorage.setItem('zk_mock_session', 'kid1'); localStorage.removeItem('zk_subj');
+  });
+  await page.reload(); await waitReady(page);
+  await go(page, 'pick');
+  await expect(page.locator('html')).toHaveClass(/zk-kids/);
+  await expect(page.locator('.zk-pcard', { hasText: 'Kimyo' })).toHaveCount(0); // 6–8-sinf
+  await expect(page.locator('.zk-pcard', { hasText: 'Turk tili' })).toHaveCount(0); // A1, A2 — yuqori
+  await expect(page.locator('.zk-pcard', { hasText: 'Matematika' })).toHaveCount(1);
+  await go(page, 'me');
+  await page.locator('#kidsTg').click();
+  await expect(page.locator('html')).not.toHaveClass(/zk-kids/);
+  // yuqori sinf o'quvchisi: kichiklar rejimi yo'q, kimyo ko'rinadi
+  await page.evaluate(() => { localStorage.removeItem('zk_kids'); localStorage.setItem('zk_mock_session', 'big1'); });
+  await page.reload(); await waitReady(page);
+  await go(page, 'pick');
+  await expect(page.locator('html')).not.toHaveClass(/zk-kids/);
+  await expect(page.locator('.zk-pcard', { hasText: 'Kimyo' })).toHaveCount(1);
+  await expect(page.locator('.zk-pcard', { hasText: 'Matematika' })).toHaveCount(1);
+});

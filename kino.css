@@ -511,3 +511,86 @@ body.zk-v3 .zk-gp-h { margin: 0 0 12px; font: 600 16px var(--f, inherit); color:
 html.zk-kino body.zk-v3 .zk-gp-h { font: 600 24px/1 var(--fhand); color: var(--k-acc); }
 body.zk-v3 .tc-chip-sep { display: inline-block; width: 1px; height: 26px; margin: 0 4px; background: var(--k-line, var(--zk-hair)); vertical-align: middle; align-self: center; }
 html.zk-kino body.zk-v3 .tc-chips .tc-stgc { border-style: dashed; }
+
+/* ---------- 15. Kichiklar rejimi (1–4-sinf): katta tugmalar, yorqin ranglar, kam matn ---------- */
+html.zk-kids { --kid-sun: #ffc93c; --kid-sky: #38bdf8; --kid-grass: #4ade80; --kid-pink: #f472b6; --kid-grape: #a78bfa; }
+html.zk-kids.zk-kino { --k-mint: #5eead4; --k-acc: #0ea5e9; }
+html.zk-kids.zk-kino[data-theme="dark"] { --k-acc: #7dd3fc; }
+html.zk-kids body.zk-v3 { font-size: 17px; }
+/* kamroq matn: tavsiflar, «non yo'li» va ikkinchi darajali izohlar yashiriladi */
+html.zk-kids body.zk-v3 #app :is(.crumbs, .page-h > p, .zk-sjhead h1 + p, .zk-pick-h p, .zk-sjunit small, .zk-sjsub, .tc-note) { display: none !important; }
+/* katta tugmalar */
+html.zk-kids body.zk-v3 #app :is(.btn, button.btn, a.btn) { min-height: 54px; padding: 12px 24px; font-size: 17.5px; border-radius: 18px; }
+html.zk-kids body.zk-v3 #app :is(.btn.pri, .zk-sjgo) { background: linear-gradient(135deg, var(--kid-sky), var(--kid-grass)); color: #05303a; border: 0; box-shadow: 0 10px 24px -12px var(--kid-sky); }
+html.zk-kids body.zk-v3 #app .tabs button { min-height: 52px; font-size: 17px; padding-inline: 20px; }
+html.zk-kids body.zk-v3 #app .zk-sjpick a { min-width: 48px; min-height: 48px; font-size: 18px; }
+/* fan sahifasidagi mavzular yo'li: kattaroq doiralar, rangli */
+html.zk-kids body.zk-v3 a.zk-sjtopic .n { width: 54px; height: 54px; font-size: 20px; }
+html.zk-kids body.zk-v3 a.zk-sjtopic .tt { font-size: 17.5px; padding: 14px 18px; border-radius: 18px; }
+html.zk-kids body.zk-v3 a.zk-sjtopic:nth-of-type(5n+1) .n { --kid: var(--kid-sky); }
+html.zk-kids body.zk-v3 a.zk-sjtopic:nth-of-type(5n+2) .n { --kid: var(--kid-grass); }
+html.zk-kids body.zk-v3 a.zk-sjtopic:nth-of-type(5n+3) .n { --kid: var(--kid-sun); }
+html.zk-kids body.zk-v3 a.zk-sjtopic:nth-of-type(5n+4) .n { --kid: var(--kid-pink); }
+html.zk-kids body.zk-v3 a.zk-sjtopic:nth-of-type(5n) .n { --kid: var(--kid-grape); }
+html.zk-kids body.zk-v3 a.zk-sjtopic:not(.done) .n { border-color: var(--kid, var(--kid-sky)); color: var(--zk-ink); }
+/* fanlar halqasi va sinf tanlash */
+html.zk-kids.zk-kino .zk-ring .zk-pcard b { font-size: 20px; }
+html.zk-kids body.zk-v3 .zk-pick-h h1 { font-size: clamp(30px, 6vw, 52px); }
+/* test: katta javob tugmalari */
+html.zk-kids body.zk-v3 .tr-q { font-size: 21px; line-height: 1.4; }
+html.zk-kids body.zk-v3 .tr-opts button { min-height: 62px; font-size: 18.5px; border-radius: 18px; padding: 14px 18px; }
+html.zk-kids body.zk-v3 .tr-opts button:nth-child(4n+1) { border-left: 6px solid var(--kid-sky); }
+html.zk-kids body.zk-v3 .tr-opts button:nth-child(4n+2) { border-left: 6px solid var(--kid-grass); }
+html.zk-kids body.zk-v3 .tr-opts button:nth-child(4n+3) { border-left: 6px solid var(--kid-sun); }
+html.zk-kids body.zk-v3 .tr-opts button:nth-child(4n+4) { border-left: 6px solid var(--kid-pink); }
+/* natija: yulduzchalar va maqtov */
+.zk-stars { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 6px 10px; margin: 6px 0 18px; text-align: center; }
+.zk-star { width: 64px; height: 64px; fill: rgb(127 127 127 / .18); stroke: rgb(127 127 127 / .35); stroke-width: 1; stroke-linejoin: round; }
+.zk-star:nth-child(2) { width: 84px; height: 84px; margin-bottom: 10px; }
+.zk-star.on { fill: #ffc93c; stroke: #e0a100; filter: drop-shadow(0 6px 14px rgb(255 201 60 / .55)); animation: zkStarPop .6s cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: calc(.25s + var(--i) * .22s); }
+.zk-praise { flex-basis: 100%; margin: 6px 0 0; font: 700 28px/1.15 var(--fhand, inherit); color: var(--k-acc, #0ea5e9); animation: zkPraise .5s ease-out .9s both; }
+@keyframes zkStarPop { 0% { transform: scale(0) rotate(-40deg); opacity: 0; } 70% { transform: scale(1.18) rotate(8deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+@keyframes zkPraise { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+html.zk-lite .zk-star.on, html.zk-lite .zk-praise { animation: none; }
+@media (prefers-reduced-motion: reduce) { .zk-star.on, .zk-praise { animation: none; } }
+
+/* ---------- 16. Maqtov yorlig'i (A4 yotiq, chop etish / PDF) ---------- */
+.zk-cert-wrap { position: fixed; inset: 0; z-index: 200; overflow: auto; background: rgb(3 8 10 / .86); padding: 0 16px 40px; }
+.zk-cert-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 4px; background: rgb(3 8 10 / .92); color: #e7f5f3; }
+.zk-cert-bar .ex-mut { color: #9fb7b5; font-size: 13.5px; }
+.zk-cert-bar .sp { flex: 1; }
+.zk-cert-list { display: grid; gap: 24px; justify-items: center; }
+.zk-cert { width: min(100%, 1000px); aspect-ratio: 297 / 210; background: #fffdf8; color: #1d2b2d; padding: 2.4%; box-sizing: border-box; box-shadow: 0 20px 50px -20px rgb(0 0 0 / .6); container-type: inline-size; }
+.zk-cert-in { position: relative; height: 100%; box-sizing: border-box; border: .5cqw solid var(--c); outline: .18cqw solid var(--c); outline-offset: -1.3cqw; background: radial-gradient(circle at 50% 38%, var(--bg), transparent 62%); display: flex; flex-direction: column; align-items: center; text-align: center; padding: 3cqw 6cqw 2.6cqw; }
+.zk-cert-top { display: flex; align-items: center; gap: 1.2cqw; font: 700 1.7cqw/1.15 Manrope, system-ui, sans-serif; color: #00555a; text-align: left; }
+.zk-cert-top img { width: 4.6cqw; height: 4.6cqw; }
+.zk-cert-top small { font-weight: 600; font-size: 1.3cqw; color: #4d6366; }
+.zk-cert h1 { margin: 1.6cqw 0 0; font: 700 5.4cqw/1 Unbounded, Manrope, system-ui, sans-serif; letter-spacing: -.02em; color: #0b2a2d; }
+.zk-cert-seal { margin: 1.4cqw 0 .2cqw; width: 9cqw; height: 9cqw; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, #fff 55%, var(--bg) 56%); border: .35cqw dashed var(--c); }
+.zk-cert-seal span { font-size: 5cqw; line-height: 1; }
+.zk-cert-pl { margin: .4cqw 0 0; font: 700 3cqw/1 Caveat, cursive; color: var(--c); }
+.zk-cert-nm { margin: 1cqw 0 0; font: 700 4.4cqw/1.1 Unbounded, Manrope, system-ui, sans-serif; color: #0b2a2d; border-bottom: .2cqw solid var(--c); padding: 0 3cqw .6cqw; }
+.zk-cert-tx { margin: 1.6cqw 0 0; max-width: 70cqw; font: 500 1.85cqw/1.5 Manrope, system-ui, sans-serif; color: #2b3e40; }
+.zk-cert-ft { margin-top: auto; width: 100%; display: flex; justify-content: space-between; gap: 6cqw; }
+.zk-cert-ft div { display: flex; flex-direction: column; align-items: center; min-width: 24cqw; }
+.zk-cert-ft span { font: 600 1.7cqw Manrope, system-ui, sans-serif; border-bottom: .12cqw solid #8a9a9c; padding: 0 2cqw .5cqw; min-width: 100%; box-sizing: border-box; min-height: 2.6cqw; }
+.zk-cert-ft small { margin-top: .5cqw; font: 600 1.25cqw Manrope, system-ui, sans-serif; color: #6b7d80; }
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  html.zk-printing-cert body > :not(main) { display: none !important; }
+  html.zk-printing-cert main#app > :not(.zk-cert-wrap) { display: none !important; }
+  html.zk-printing-cert main#app { padding: 0 !important; margin: 0 !important; }
+  html.zk-printing-cert, html.zk-printing-cert body { background: #fff !important; }
+  .zk-cert-wrap { position: static; overflow: visible; background: none; padding: 0; }
+  .zk-cert-bar { display: none !important; }
+  .zk-cert-list { display: block; }
+  .zk-cert { width: 297mm; height: 210mm; aspect-ratio: auto; box-shadow: none; page-break-after: always; break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .zk-cert:last-child { page-break-after: auto; break-after: auto; }
+}
+html body .zk-cert h1, html body .zk-cert .zk-cert-nm { -webkit-text-fill-color: #0b2a2d; background: none; text-shadow: none; color: #0b2a2d; }
+html body .zk-cert .zk-cert-nm { background: none; }
+body.zk-v3 .dchip { white-space: nowrap; flex: none; }
+html.zk-kids body.zk-v3 .tr-res .zk-res-word { display: none; }
+body.zk-v3 .zk-kids-card { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin: 0 0 16px; }
+body.zk-v3 .zk-kids-card h3 { margin: 0 0 4px; }
+body.zk-v3 .zk-kids-card p { margin: 0; max-width: 56ch; }

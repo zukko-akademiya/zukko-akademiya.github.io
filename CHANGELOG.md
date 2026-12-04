@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Kichiklar rejimi, o'z bosqichi, maqtov yorlig'i (2026-12-04)
+- **Kichiklar rejimi (1–4-sinf):** sinfi 1–4 bo'lgan o'quvchida avtomatik yoqiladi — katta tugmalar va javob variantlari, yorqin ranglar (mavzular yo'lidagi rangli doiralar), tavsif va «non yo'li» matnlari yashirin. Test natijasida 3 tagacha yulduzcha (90%+ — 3, 70%+ — 2, 40%+ — 1) va maqtov («Barakalla! Sen zo'rsan!», «Ofarin!»…). Profilda «Kichiklar ko'rinishi»ni o'chirish/yoqish; `?kids=1` / `?kids=0`.
+- **Faqat o'z bosqichi:** 1–4-sinf o'quvchisiga fanlar halqasi va menyuda faqat boshlang'ich darsliklari bor fanlar (kimyo, Turk tili A1/A2 ko'rinmaydi), 5–11-sinfga — yuqori sinf fanlari. Admin sinfga alohida daraja biriktirgan fan baribir ko'rinadi.
+- **Maqtov yorlig'i:** test reytingida «🎖 Maqtov yorliqlari (1–3-o'rin)» — A4 yotiq varaqlar (oltin/kumush/bronza ramka, medal, ism, natija va vaqt, sana, o'qituvchi imzosi joyi); «Chop etish / PDF».
+
 ### Bosqichlar: boshlang'ich (1–4) va yuqori (5–11) sinflar (2026-12-04)
 - Fan sahifasidagi sinf tanlagich ikki guruhda: «Boshlang'ich sinflar (1–4)» va «Yuqori sinflar (5–11)». A/B/C darajali kitoblar (masalan, Turk tili A1, A2) yuqori sinflar qatorida.
 - Fan ochilgandagi «Qaysi sinf?» oynasida sinflar shu ikki bo'limda.
