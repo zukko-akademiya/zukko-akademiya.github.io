@@ -515,6 +515,13 @@
     modal(html(), (w) => { const wire = () => w.querySelectorAll('[data-pv]').forEach((b) => { b.onclick = () => { vi = +b.dataset.pv; w.querySelector('.ex-card').innerHTML = html(); wire(); }; }); wire(); });
   }
   const dtLocal = (ms) => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+  // Sinflar ro'yxati ikki guruhda: boshlang'ich (1–4) va yuqori (5–11, A/B/C darajalar)
+  function clsOpts(classes) {
+    const SJx = window.ZKSubjects; if (!SJx || !SJx.clsStage) return classes.map((c) => `<option>${esc(c)}</option>`).join('');
+    const g = { pri: [], up: [], x: [] }; classes.forEach((c) => g[SJx.clsStage(c) || 'x'].push(c));
+    const o = (l) => l.map((c) => `<option>${esc(c)}</option>`).join('');
+    return (g.pri.length ? `<optgroup label="${esc(SJx.stageName('pri', 'uz'))}">${o(g.pri)}</optgroup>` : '') + (g.up.length ? `<optgroup label="${esc(SJx.stageName('up', 'uz'))}">${o(g.up)}</optgroup>` : '') + (g.x.length ? `<optgroup label="Boshqa">${o(g.x)}</optgroup>` : '');
+  }
   async function assignForm(t, app) {
     let users = []; try { users = (await B().list('users', 'role', 'student')).filter((u) => u.status !== 'pending' && !u.disabled); } catch (e) { toast("O'quvchilar ro'yxati yuklanmadi"); return; }
     const classes = [...new Set(users.map((u) => u.cls || '—'))].sort();
@@ -522,7 +529,7 @@
     const subbers = users.filter(subOn);
     const now = Date.now();
     modal(`<div class="ex-card-h"><h3>📤 «${esc(t.title)}» ni yuborish</h3><button class="ex-x" data-x aria-label="Yopish">✕</button></div>
-      <form class="ex-form" novalidate><div class="ex-row"><label>Sinf<select name="cls"><option value="">— tanlang —</option>${subbers.length ? `<option value="__sub">⭐ ${esc(subjName(t.subj))} obunachilari (${subbers.length})</option>` : ''}${classes.map((c) => `<option>${esc(c)}</option>`).join('')}</select></label><label>Vaqt (daqiqa)<input name="dur" type="number" min="1" max="300" value="20"></label></div>
+      <form class="ex-form" novalidate><div class="ex-row"><label>Sinf<select name="cls"><option value="">— tanlang —</option>${subbers.length ? `<option value="__sub">⭐ ${esc(subjName(t.subj))} obunachilari (${subbers.length})</option>` : ''}${clsOpts(classes)}</select></label><label>Vaqt (daqiqa)<input name="dur" type="number" min="1" max="300" value="20"></label></div>
       <div id="exStu" class="ex-stu"><p class="ex-mut">Avval sinfni tanlang.</p></div>
       <div class="ex-row"><label>Boshlanishi<input name="start" type="datetime-local" value="${dtLocal(now)}"></label><label>Yakunlanishi<input name="end" type="datetime-local" value="${dtLocal(now + 7 * 864e5)}"></label></div>
       <div class="ex-row"><label>Urinishlar soni<select name="tries">${[1, 2, 3, 5].map((n) => `<option value="${n}">${n === 1 ? '1 (qayta ishlash yo\'q)' : n + ' ta'}</option>`).join('')}</select></label><label>Variantlar<select name="vm" ${t.vars.length > 1 ? '' : 'disabled'}><option value="auto">Avtomatik (navbat bilan)</option><option value="1">Hammasiga 1-variant</option>${t.vars.length > 1 ? '<option value="2">Hammasiga 2-variant</option><option value="man">O\'qituvchi tanlaydi</option>' : ''}</select></label></div>

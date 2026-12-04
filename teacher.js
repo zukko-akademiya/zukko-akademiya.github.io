@@ -205,6 +205,16 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
     else go();
   }
   const body = () => document.getElementById('tcBody');
+  // ---- Sinflar bosqichi: «Boshlang'ich (1–4)» va «Yuqori (5–11)» filtri (st.cls = '__pri' / '__up') ----
+  const clsSt = (c) => (window.ZKSubjects && ZKSubjects.clsStage ? ZKSubjects.clsStage(c) : null);
+  const isStg = (v) => v === '__pri' || v === '__up';
+  const inCls = (u) => !st.cls || (isStg(st.cls) ? clsSt(u.cls) === st.cls.slice(2) : (u.cls || '—') === st.cls);
+  const fixCls = (cs) => { if (st.cls && !isStg(st.cls) && !cs.includes(st.cls)) st.cls = ''; };
+  function clsChips(scope, cs) {
+    const n = (k) => scope.filter((u) => clsSt(u.cls) === k).length, np = n('pri'), nu = n('up');
+    const stg = np && nu ? ['pri', 'up'].map((k) => `<button data-c="__${k}" class="tc-stgc${st.cls === '__' + k ? ' on' : ''}">${esc(ZKSubjects.stageName(k, L))}<small>${k === 'pri' ? np : nu}</small></button>`).join('') + '<span class="tc-chip-sep" aria-hidden="true"></span>' : '';
+    return `<div class="tc-chips" role="group" aria-label="${t('add_cls')}"><button data-c="" class="${!st.cls ? 'on' : ''}">${t('all')}<small>${scope.length}</small></button>${stg}${cs.map((c) => `<button data-c="${esc(c)}" class="${st.cls === c ? 'on' : ''}">${esc(c)}<small>${scope.filter((u) => (u.cls || '—') === c).length}</small></button>`).join('')}</div>`;
+  }
   // ---- Qidiruv: o'quvchi / o'qituvchi ro'yxatini ism, login, sinf (yoki fan) bo'yicha darhol saralaydi ----
   const qNorm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[ʻʼ'‘’`´]/g, '').replace(/\s+/g, ' ').trim();
   const qKey = () => st.tab + (st.tab === 'res' ? ':' + (st.sj || '') : '');
@@ -312,10 +322,10 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
   function subsView() {
     const Z = window.ZKSub; if (!Z) { body().innerHTML = '<div class="tc-empty">—</div>'; return; }
     const now = Date.now(), all = students(), cs = classes();
-    if (st.cls && !cs.includes(st.cls)) st.cls = '';
+    fixCls(cs);
     st.subF = st.subF || ''; st.subS = st.subS || 'chem';
     const SS = st.subS, cur = (u) => Z.status(Z.subOf(u, SS), now);
-    const ofCls = all.filter((u) => !st.cls || (u.cls || '—') === st.cls);
+    const ofCls = all.filter(inCls);
     const list = ofCls.filter((u) => { const a = cur(u).active; return !st.subF || (st.subF === 'on' ? a : !a); })
       .sort((a, b) => sortCls(a.cls || '', b.cls || '') || String(a.name).localeCompare(String(b.name)));
     const N = Z.NAMES[L] || Z.NAMES.uz;
@@ -324,9 +334,9 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
     const nOn = ofCls.filter((u) => cur(u).active).length;
     body().innerHTML = `<div class="panel"><h3>${sbt('h')}</h3><div class="tc-note">${sbt('p')}</div></div>
       <div class="tc-chips" role="group" aria-label="${L3('Fan', 'Предмет', 'Subject')}">${SJL().map((x) => `<button data-s="${x.id}" class="${SS === x.id ? 'on' : ''}">${esc(nm(x.name))}</button>`).join('')}</div>
-      <div class="tc-chips" role="group" aria-label="${t('add_cls')}"><button data-c="" class="${!st.cls ? 'on' : ''}">${t('all')}<small>${all.length}</small></button>${cs.map((c) => `<button data-c="${esc(c)}" class="${st.cls === c ? 'on' : ''}">${esc(c)}<small>${all.filter((u) => (u.cls || '—') === c).length}</small></button>`).join('')}</div>
+      ${clsChips(all, cs)}
       <div class="tc-tools"><div class="tc-chips" role="group" aria-label="${sbt('st')}" style="margin:0">${[['', sbt('all')], ['on', sbt('act') + ` <small>${nOn}</small>`], ['off', sbt('noact') + ` <small>${ofCls.length - nOn}</small>`]].map(([v, l]) => `<button data-f="${v}" class="${st.subF === v ? 'on' : ''}">${l}</button>`).join('')}</div><div class="sp"></div>
-        ${st.cls ? `<label class="tc-mut" for="tcSubCls">${sbt('cls_b')}</label><select id="tcSubCls" class="tc-sel">${plans}</select><button class="btn sec sm" id="tcSubClsGo">${sbt('give')}</button>` : `<span class="tc-mut">${sbt('cls_b')}${sbt('pick')}</span>`}</div>
+        ${st.cls && !isStg(st.cls) ? `<label class="tc-mut" for="tcSubCls">${sbt('cls_b')}</label><select id="tcSubCls" class="tc-sel">${plans}</select><button class="btn sec sm" id="tcSubClsGo">${sbt('give')}</button>` : `<span class="tc-mut">${sbt('cls_b')}${sbt('pick')}</span>`}</div>
       <div class="tc-msg" id="tcSubMsg" role="status"></div>
       <div class="tc-wrap"><table class="tc resp"><thead><tr><th>${t('c_n')}</th><th>${t('c_name')}</th><th>${t('add_cls')}</th><th>${sbt('st')}</th><th><span class="zk-sr">${sbt('give')}</span></th></tr></thead><tbody>
       ${list.map((u, i) => `<tr data-id="${u.id}"><td class="tc-mut">${i + 1}</td><td class="nm">${esc(u.name || u.login)}</td><td data-l="${t('add_cls')}">${esc(u.cls || '—')}</td><td data-l="${sbt('st')}">${stat(u)}</td>
@@ -412,8 +422,8 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
     const subSt = (u) => (window.ZKSub ? ZKSub.status(ZKSub.subOf(u, sj), now) : { active: false, expired: false });
     const subbed = all.filter((u) => { const x = subSt(u); return x.active || x.expired; });
     const scope = st.sjAll || !subbed.length ? all : subbed;
-    const cs = [...new Set(scope.map((u) => u.cls || '—'))].sort(sortCls); if (st.cls && !cs.includes(st.cls)) st.cls = '';
-    const list = scope.filter((u) => !st.cls || (u.cls || '—') === st.cls).sort((a, b) => sortCls(a.cls || '', b.cls || '') || String(a.name).localeCompare(String(b.name)));
+    const cs = [...new Set(scope.map((u) => u.cls || '—'))].sort(sortCls); fixCls(cs);
+    const list = scope.filter(inCls).sort((a, b) => sortCls(a.cls || '', b.cls || '') || String(a.name).localeCompare(String(b.name)));
     const ex = (st.exr || []).filter((r) => (r.subj || 'chem') === sj); const byU = {}; ex.forEach((r) => { (byU[r.uid] = byU[r.uid] || []).push(Number(r.pct) || 0); });
     const pcol = (p) => (p >= 80 ? '#16a34a' : p >= 70 ? '#d97706' : '#dc2626');
     const active = subbed.filter((u) => subSt(u).active).length;
@@ -427,7 +437,7 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
        <div class="tc-metric"><span>📈 ${L3('O‘rtacha natija', 'Средний результат', 'Average')}</span><b>${allAvg == null ? '—' : allAvg + '%'}</b></div></section>
       <div class="tc-chips"><button data-sa="0" class="${!st.sjAll && subbed.length ? 'on' : ''}" ${subbed.length ? '' : 'disabled'}>⭐ ${L3('Fan obunachilari', 'Подписчики предмета', 'Subject subscribers')}<small>${subbed.length}</small></button><button data-sa="1" class="${st.sjAll || !subbed.length ? 'on' : ''}">👥 ${L3('Barcha o‘quvchilar', 'Все ученики', 'All students')}<small>${all.length}</small></button></div>
       ${!subbed.length ? `<p class="tc-mut">${L3(`${esc(sjName(sj))} fanidan obunasi bor o‘quvchi hali yo‘q — barcha o‘quvchilar ko‘rsatilmoqda (bepul mavzular hammaga ochiq).`, `Подписчиков по предмету «${esc(sjName(sj))}» пока нет — показаны все ученики.`, `No ${esc(sjName(sj))} subscribers yet — showing all students.`)}</p>` : ''}
-      <div class="tc-chips"><button data-c="" class="${!st.cls ? 'on' : ''}">${t('all')}<small>${scope.length}</small></button>${cs.map((c) => `<button data-c="${esc(c)}" class="${st.cls === c ? 'on' : ''}">${esc(c)}<small>${scope.filter((u) => (u.cls || '—') === c).length}</small></button>`).join('')}</div>
+      ${clsChips(scope, cs)}
       <div class="tc-tools"><button class="btn sec sm" id="tcRe">${t('reload')}</button><div class="sp"></div><a class="btn sm" href="#exams">📝 ${L3('Test yuborish', 'Отправить тест', 'Send a test')}</a></div>
       ${list.length ? `<div class="tc-wrap"><table class="tc resp"><thead><tr><th>${t('c_n')}</th><th>${t('c_name')}</th><th>${L3('Sinf', 'Класс', 'Class')}</th><th>${L3('Obuna', 'Подписка', 'Subscription')}</th><th>${L3('Testlar · o‘rtacha', 'Тесты · средний', 'Tests · average')}</th></tr></thead><tbody>${list.map((u, i) => `<tr><td data-l="${t('c_n')}">${i + 1}</td><td data-l="${t('c_name')}"><b>${esc(u.name || u.login)}</b></td><td data-l="${L3('Sinf', 'Класс', 'Class')}">${esc(u.cls || '—')}</td><td data-l="${L3('Obuna', 'Подписка', 'Subscription')}">${subCell(u)}</td><td data-l="${L3('Testlar', 'Тесты', 'Tests')}">${exCell(u)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="panel tc-empty">${t('none')}</div>`}`;
     wireSj();
@@ -442,9 +452,9 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
       if (!st.exr) { body().innerHTML = sjBar() + `<div class="zk-lazy" role="status"><span class="zk-lazy-spin"></span></div>`; loadExr().then(() => { if (st.tab === 'res') results(); }); return; }
       return subjResults();
     }
-    const cs = classes(); if (st.cls && !cs.includes(st.cls)) st.cls = '';
+    const cs = classes(); fixCls(cs);
     const all = students();
-    const list = all.filter((u) => !st.cls || (u.cls || '—') === st.cls).sort((a, b) => sortCls(a.cls || '', b.cls || '') || String(a.name).localeCompare(String(b.name)));
+    const list = all.filter(inCls).sort((a, b) => sortCls(a.cls || '', b.cls || '') || String(a.name).localeCompare(String(b.name)));
     if (!all.length) { body().innerHTML = `<div class="panel tc-empty">${t('none')}</div>`; return; }
     const summaries = list.map(u => st.prog[u.id] || {});
     const avgQuizList = summaries.map(p => Number(p.quizAvg)).filter((n,i) => summaries[i].quizAvg != null && Number.isFinite(n));
@@ -457,7 +467,7 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
        <div class="tc-metric"><span>✅ ${L3('7 kunda faol', 'Активны за 7 дней', 'Active in 7 days')}</span><b>${active7}</b></div>
        <div class="tc-metric"><span>⭐ ${L3('Jami XP', 'Всего XP', 'Total XP')}</span><b>${totalXp}</b></div>
     </section>`;
-    body().innerHTML = sjBar() + summaryHtml + `<div class="tc-chips"><button data-c="" class="${!st.cls ? 'on' : ''}">${t('all')}<small>${all.length}</small></button>${cs.map((c) => `<button data-c="${esc(c)}" class="${st.cls === c ? 'on' : ''}">${esc(c)}<small>${all.filter((u) => (u.cls || '—') === c).length}</small></button>`).join('')}</div>
+    body().innerHTML = sjBar() + summaryHtml + `${clsChips(all, cs)}
       <div class="tc-tools"><button class="btn sec sm" id="tcRe">${t('reload')}</button>${ZKAuth.isAdmin() ? `<button class="btn sec sm" id="tcPw">${st.showPw ? t('hide_pw') : t('show_pw')}</button>` : ''}<div class="sp"></div><button class="btn sec sm" id="tcCsv">${t('csv')}</button>${ZKAuth.isAdmin() ? `<button class="btn sec sm" id="tcCards">${t('print_cards')}</button>` : ''}</div>
       <div class="tc-wrap"><table class="tc resp"><thead><tr><th>${t('c_n')}</th><th>${t('c_name')}</th><th>${t('c_login')}</th><th>${t('c_xp')}</th><th>${t('c_quiz')}</th><th>${t('c_g6')}</th><th>${t('c_g7')}</th><th>${t('c_g8')}</th><th>${t('c_last')}</th><th></th></tr></thead><tbody>${rows(list)}</tbody></table></div>`;
     body().querySelectorAll('.tc-chips button[data-c]').forEach((b) => (b.onclick = () => { st.cls = b.dataset.c; results(); }));
@@ -522,7 +532,7 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
     // Excel formulasi bo'lib ishlab ketmasin: = + - @ bilan boshlangan matn oldiga ' qo'yiladi
     const cell = (x) => { let v = String(x == null ? '' : x); if (typeof x === 'string' && /^[\s]*[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
     const txt = '﻿' + lines.map((r) => r.map(cell).join(';')).join('\r\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = `zukko-kimyo-${st.cls || 'all'}-${new Date().toLocaleDateString('sv')}.csv`; document.body.appendChild(a); a.click(); a.remove();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = `zukko-kimyo-${isStg(st.cls) ? st.cls.slice(2) : st.cls || 'all'}-${new Date().toLocaleDateString('sv')}.csv`; document.body.appendChild(a); a.click(); a.remove();
   }
   function cards(list) {
     const url = location.origin + location.pathname;

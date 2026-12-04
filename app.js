@@ -409,7 +409,7 @@
       hH.textContent = L3('Qaysi sinf?', 'Какой класс?', 'Which grade?');
       hP.textContent = L3(`${SN(sj)}: sinfni tanlang — mavzular ochiladi.`, `${SN(sj)}: выберите класс — откроются темы.`, `${SN(sj)}: choose a grade to see the topics.`);
       gp.innerHTML = `<div class="zk-gp-top"><button type="button" class="zk-ib zk-gp-back" aria-label="${L3('Fanlarga qaytish', 'Назад к предметам', 'Back to subjects')}">${arr('M15 5l-7 7 7 7')}</button><span class="zk-gp-sj" style="--k:${sj.color}"><span class="zk-pc-ic">${SJI(sj.id, 1.6)}</span>${SN(sj)}</span></div>
-        <div class="zk-gp-grid" role="list">${gs.map((g, k) => { const lb = sj.glabels ? sj.glabels[g] : String(g); return `<a role="listitem" class="zk-gp-g" href="${sj.native ? '#g' + g : `#s/${sj.id}/${g}`}" data-g="${g}" style="--k:${sj.color};--i:${k}"><b>${esc(lb)}</b>${sj.glabels ? '' : `<small>${L3('sinf', 'класс', 'grade')}</small>`}</a>`; }).join('')}</div>`;
+        ${['pri', 'up'].map((st) => { const l = gs.filter((g) => (sj.native ? (g <= 4 ? 'pri' : 'up') : SJ().stage(sj.id, g)) === st); return l.length ? `<section class="zk-gp-sec"><h3 class="zk-gp-h">${SJ().stageName(st, lang)}</h3><div class="zk-gp-grid" role="list">${l.map((g, k) => { const lb = sj.glabels ? sj.glabels[g] : String(g); return `<a role="listitem" class="zk-gp-g" href="${sj.native ? '#g' + g : `#s/${sj.id}/${g}`}" data-g="${g}" style="--k:${sj.color};--i:${gs.indexOf(g)}"><b>${esc(lb)}</b>${sj.glabels ? '' : `<small>${L3('sinf', 'класс', 'grade')}</small>`}</a>`; }).join('')}</div></section>` : ''; }).join('')}`;
       sec.classList.add('gp'); gp.hidden = false; sec.setAttribute('data-kino-tint', sj.color); if (window.ZKKino) ZKKino.sync();
       gp.querySelector('.zk-gp-back').onclick = closeG;
       gp.querySelectorAll('.zk-gp-g').forEach((a) => (a.onclick = () => { setSubj(sj.id); sjPick[sj.id] = +a.dataset.g; }));
@@ -470,7 +470,11 @@
     const g = mine || gArg || sjPick[id] || withBook[0] || sj.grades[0];
     if (!mine) sjPick[id] = g;
     const bs = SJ().books(id, g);
-    const picker = mine ? '' : `<div class="seg zk-sjpick" role="group" aria-label="${L3('Sinf', 'Класс', 'Grade')}">${sj.grades.map((x) => `<a href="#s/${id}/${x}" class="${x === g ? 'on' : ''}${SJ().books(id, x).length ? '' : ' off'}" ${x === g ? 'aria-current="page"' : ''}>${SJ().glabel(id, x, lang, true)}</a>`).join('')}</div>`;
+    // Sinflar ikki guruhda: boshlang'ich (1–4) va yuqori (5–11, A/B/C darajalar)
+    const pick1 = (gs) => gs.map((x) => `<a href="#s/${id}/${x}" class="${x === g ? 'on' : ''}${SJ().books(id, x).length ? '' : ' off'}" ${x === g ? 'aria-current="page"' : ''}>${SJ().glabel(id, x, lang, true)}</a>`).join('');
+    const stG = ['pri', 'up'].map((k) => [k, sj.grades.filter((x) => SJ().stage(id, x) === k)]).filter(([, l]) => l.length);
+    const picker = mine ? '' : stG.length > 1 ? `<div class="zk-stgs">${stG.map(([k, l]) => `<div class="zk-stg"><span class="zk-stg-l" id="stg-${k}">${SJ().stageName(k, lang)}</span><div class="seg zk-sjpick" role="group" aria-labelledby="stg-${k}">${pick1(l)}</div></div>`).join('')}</div>`
+      : `<div class="zk-stgs"><div class="zk-stg"><span class="zk-stg-l" id="stg-one">${SJ().stageName(stG[0] ? stG[0][0] : 'up', lang)}</span><div class="seg zk-sjpick" role="group" aria-labelledby="stg-one">${pick1(sj.grades)}</div></div></div>`;
     let curSet = '', nDone = 0, nAll = 0;
     const parts = bs.map((b) => {
       let html = `<section class="zk-sjbook" id="zkbook-${b.part}"><h2>${esc(b.title)}</h2>`;

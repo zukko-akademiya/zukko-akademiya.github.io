@@ -499,3 +499,15 @@ body.zk-v3 .zk-sjcomp p { margin: 4px 0 10px; font-size: 13.5px; }
 html.zk-kino body.zk-v3 .ex-modal { background: rgb(1 6 8 / .62); }
 html.zk-kino:not([data-theme="dark"]) body.zk-v3 .ex-modal { background: rgb(10 30 32 / .38); }
 html.zk-kino body.zk-v3 .ex-modal > .ex-card { background: var(--k-node); border: 1px solid var(--k-line); }
+
+/* ---------- 14. Bosqichlar: boshlang'ich (1–4) va yuqori (5–11, A/B/C) sinflar ---------- */
+body.zk-v3 .zk-stgs { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 12px; }
+body.zk-v3 .zk-stg { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+body.zk-v3 .zk-stg-l { font: 600 13px var(--f, inherit); color: var(--zk-muted); }
+html.zk-kino body.zk-v3 .zk-stg-l { font: 600 18px/1 var(--fhand); color: var(--k-acc); }
+body.zk-v3 .zk-stg .zk-sjpick { margin: 0; }
+body.zk-v3 .zk-gp-sec + .zk-gp-sec { margin-top: 26px; }
+body.zk-v3 .zk-gp-h { margin: 0 0 12px; font: 600 16px var(--f, inherit); color: var(--zk-muted); }
+html.zk-kino body.zk-v3 .zk-gp-h { font: 600 24px/1 var(--fhand); color: var(--k-acc); }
+body.zk-v3 .tc-chip-sep { display: inline-block; width: 1px; height: 26px; margin: 0 4px; background: var(--k-line, var(--zk-hair)); vertical-align: middle; align-self: center; }
+html.zk-kino body.zk-v3 .tc-chips .tc-stgc { border-style: dashed; }
