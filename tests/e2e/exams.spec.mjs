@@ -110,6 +110,11 @@ test('test tizimi: to\'liq jarayon (o\'qituvchi → o\'quvchi → baholash → n
   expect(r1.detail[0].c).toBeUndefined(); // to'g'ri javob hali ochilmagan
   // takroriy baholash yangi natija yaratmaydi
   expect(Object.keys(col.examResults)).toHaveLength(2);
+  // ---- Reyting: teng natijada tezroq yechgan (Vali) birinchi; o'quvchilarga ko'rsatish yoqilgan (standart) ----
+  await expect(page.locator('.ex-board .ex-pod.p1')).toContainText('Vali Aliyev');
+  await expect(page.locator('.ex-board .ex-pod.p2')).toContainText('Malika Karimova');
+  await expect(page.locator('#exBoard')).toContainText('yashirish');
+  await expect.poll(async () => { const a = (await db(page)).examAssign[aid]; return a.board && a.board.on && a.board.list.map((x) => x.u).join(','); }).toBe('s1,s2');
 
   // ---- O'quvchi: natija (qizil, 50%), to'g'ri javoblar hali yopiq ----
   await as(page, 's1', 'exams');
@@ -117,7 +122,10 @@ test('test tizimi: to\'liq jarayon (o\'qituvchi → o\'quvchi → baholash → n
   await expect(page.locator('.ex-tc .ex-pct')).toHaveClass(/ex-r/);
   await page.locator('[data-res]').first().click();
   await expect(page.locator('.ex-card .ex-warn')).toContainText('ruxsat bergandan keyin');
+  await expect(page.locator('.ex-card .ex-board .ex-bd-me')).toContainText("1-o'rinda");
+  await expect(page.locator('.ex-card .ex-pod.p1')).toContainText('(siz)');
   await page.locator('.ex-card [data-x]').first().click();
+  await expect(page.locator('.ex-tc .ex-place')).toContainText("1-o'rin");
 
   // ---- O'qituvchi javoblarni ochadi → o'quvchi to'g'ri javobni ko'radi ----
   await as(page, 't1', `exams/a/${aid}`);
@@ -401,4 +409,36 @@ test('rus tili o\'qituvchisi: obunachilar ro\'yxati, qisman yuklangan darslardan
   await expect(page.locator('.ex-card .ex-stl')).toContainText('Vali');
   await page.locator('.ex-card [type=submit]').click();
   await expect(page.locator('a.ex-tc')).toContainText('Rus tili obunachilari');
+});
+
+test('hikoya (mavzu) sahifasidan bir bosishda musobaqa testi tuziladi; test vaqtida matnni ochish havolasi', async ({ page }) => {
+  await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  // o'qituvchiga O'qish savodxonligi biriktirilgan; mavzuning soxta dars mazmuni (12 ta savol)
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('zk_mock_db'));
+    d.col.users.t1.subjects = ['oqish'];
+    const lv = ['easy', 'medium', 'hard'];
+    const quiz = Array.from({ length: 12 }, (_, i) => ({ q: { uz: `Hikoya savoli ${i + 1}` }, o: [`A${i}`, `B${i}`, `C${i}`, `D${i}`], a: i % 4, d: lv[i % 3] }));
+    d.col.lessons = { 'oqish-2-3-1': { s: 'oqish', g: 2, part: 3, n: 1, j: JSON.stringify({ n: 1, title: { uz: 'Sinov hikoyasi' }, quiz }), at: Date.now(), by: 't1' } };
+    localStorage.setItem('zk_mock_db', JSON.stringify(d));
+  });
+  await as(page, 't1', 's/oqish/2/3/1');
+  await page.locator('#sjComp').click();
+  await expect(page).toHaveURL(/#exams$/);
+  const m = page.locator('.ex-card');
+  await expect(m.locator('h3')).toContainText('yuborish', { timeout: 15_000 });
+  await expect(m.locator('[name=board]')).toBeChecked();
+  const col = await db(page);
+  const t = Object.values(col.examTests)[0];
+  expect(t.vars[0].qs).toHaveLength(10);
+  expect(t.ref).toBe('#s/oqish/2/3/1');
+  await m.locator('[name=cls]').selectOption('7A');
+  await m.locator('[type=submit]').click();
+  await expect(page.locator('a.ex-tc')).toContainText('2 o\'quvchi');
+  const aid = Object.keys((await db(page)).examAssign)[0];
+  expect((await db(page)).examAssign[aid].ref).toBe('#s/oqish/2/3/1');
+  await as(page, 's1', 'exams');
+  await page.locator('[data-open]').first().click();
+  await page.locator('.ex-card [data-start]').click();
+  await expect(page.locator('.ex-run .ex-ref')).toHaveAttribute('href', '#s/oqish/2/3/1');
 });

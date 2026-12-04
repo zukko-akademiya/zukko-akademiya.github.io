@@ -554,9 +554,11 @@
           <div class="pn">${prev ? `<a href="${base}${n - 1}"><small>${t('prev')}</small>${esc(prev.t)}</a>` : '<span style="flex:1"></span>'}${next ? `<a class="r" href="${base}${n + 1}"><small>${t('next')}</small>${esc(next.t)}</a>` : '<span style="flex:1"></span>'}</div>
         </div>
         <aside class="side"><div class="panel"><h4>📖 ${L3('Darslikda', 'В учебнике', 'In the textbook')}</h4><p class="zk-sjref">${unit ? esc(uz ? unit.t.uz : unit.t.orig) + '<br>' : ''}${L3('sahifalar', 'страницы', 'pages')} ${tp.p.join(', ')}</p></div>
+          ${window.ZKAuth && ZKAuth.user && ZKAuth.isStaff && ZKAuth.isStaff() ? `<div class="panel zk-sjcomp"><h4>🏆 ${L3('Sinfga musobaqa', 'Соревнование для класса', 'Class challenge')}</h4><p class="tc-mut">${L3('Shu mavzu savollaridan 10 talik test tuziladi. Yuborgach, kim ko‘p to‘g‘ri va tez yechgani reytingda chiqadi.', 'Из вопросов этой темы составится тест из 10 вопросов. Рейтинг покажет, кто ответил верно и быстрее.', 'A 10-question test is built from this topic. The ranking shows who answered correctly and fastest.')}</p><button type="button" class="btn sm pri" id="sjComp">${L3('Test tuzib yuborish', 'Составить и отправить', 'Build and send')}</button></div>` : ''}
           <div class="panel"><h4>📚 ${L3('Barcha mavzular', 'Все темы', 'All topics')}</h4><div class="navl">${navl}</div></div></aside>
       </div>`;
     const host = document.getElementById('sjBody');
+    { const cb = document.getElementById('sjComp'); if (cb) cb.onclick = () => { try { sessionStorage.setItem('zk_ex_from', JSON.stringify({ subj: id, g, part, n, title: `${gn}. ${tp.t}`, ref: `#s/${id}/${g}/${part}/${n}` })); } catch (e) { } location.hash = '#exams'; }; }
     const goTab = (k, focus) => { subjectTopic(id, g, part, n, k); window.scrollTo({ top: 0 }); if (focus) { const nb = document.getElementById('ltab-' + k); if (nb) nb.focus({ preventScroll: true }); } };
     app.querySelectorAll('.tabs button').forEach((x) => (x.onclick = () => goTab(x.dataset.tab, true)));
     const tl = app.querySelector('.tabs[role=tablist]');
