@@ -78,6 +78,32 @@
     const rest = list.slice(3).map((x, k) => `<li class="${x.u === me ? 'me' : ''}"><span class="ex-bd-n">${k + 4}</span><span class="ex-bd-nm">${esc(x.n)}${x.u === me ? ' <small>(siz)</small>' : ''}</span><span class="ex-bd-c">${x.c}/${x.t}</span><span class="ex-bd-t">${fmtT(x.s * 1000)}</span></li>`).join('');
     return `${i0 >= 0 ? `<p class="ex-bd-me">Siz <b>${i0 + 1}-o'rinda</b>siz (${list.length} kishidan)</p>` : ''}<ol class="ex-podium" aria-label="Eng yaxshi uchtalik">${pod}</ol>${rest ? `<ol class="ex-bd" start="4" aria-label="Qolgan o'rinlar">${rest}</ol>` : ''}`;
   }
+  /* ---------- Maqtov yorlig'i: reytingdagi 1–3-o'rin uchun chop etiladigan (PDF) varaqlar ---------- */
+  function certSheets(as, top) {
+    if (!top.length) return;
+    const PL = [['1-o‘rin', '#d4a017', '#fff6d6'], ['2-o‘rin', '#8a9aa6', '#eef3f6'], ['3-o‘rin', '#b8733e', '#fbeee3']];
+    const dd = new Date(), MON = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+    const date = `${dd.getFullYear()}-yil ${dd.getDate()}-${MON[dd.getMonth()]}`;
+    const sheet = (x, i) => `<section class="zk-cert" style="--c:${PL[i][1]};--bg:${PL[i][2]}">
+        <div class="zk-cert-in">
+          <div class="zk-cert-top"><img src="assets/zukko-mark.svg" alt=""><span>Zukko Akademiyasi<br><small>Zukko Xalqaro Maktabi</small></span></div>
+          <h1>Maqtov yorlig‘i</h1>
+          <div class="zk-cert-seal" aria-hidden="true"><span>${MEDAL[i]}</span></div>
+          <p class="zk-cert-pl">${PL[i][0]}</p>
+          <p class="zk-cert-nm">${esc(x.n)}</p>
+          <p class="zk-cert-tx">«${esc(as.title)}» musobaqasida ${x.c} ta to‘g‘ri javob (${x.t} tadan) va ${fmtT(x.s * 1000)} vaqt bilan <b>${PL[i][0]}ni</b> egallagani uchun taqdirlanadi.</p>
+          <div class="zk-cert-ft"><div><span>${date}</span><small>Sana</small></div><div><span>${esc(as.ownerName || '')}</span><small>O‘qituvchi</small></div></div>
+        </div></section>`;
+    const w = document.createElement('div'); w.className = 'zk-cert-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Maqtov yorliqlari');
+    w.innerHTML = `<div class="zk-cert-bar"><b>🎖 Maqtov yorliqlari — ${top.length} ta</b><span class="ex-mut">Chop etish oynasida «PDF sifatida saqlash»ni tanlash mumkin.</span><span class="sp"></span><button class="btn pri" data-print>🖨 Chop etish / PDF</button><button class="btn sec" data-close>Yopish</button></div><div class="zk-cert-list">${top.map(sheet).join('')}</div>`;
+    const close = () => { w.remove(); document.documentElement.classList.remove('zk-printing-cert'); document.removeEventListener('keydown', key); };
+    const key = (e) => { if (e.key === 'Escape') close(); };
+    w.querySelector('[data-close]').onclick = close;
+    w.querySelector('[data-print]').onclick = () => window.print();
+    document.addEventListener('keydown', key);
+    // #app ichiga qo'yiladi: umumiy chop etish qoidalari faqat main#app ni ko'rsatadi
+    document.documentElement.classList.add('zk-printing-cert'); (document.getElementById('app') || document.body).appendChild(w); w.querySelector('[data-print]').focus();
+  }
   async function gradeAll(as, atts, results) {
     const b = B(); const key = await b.get('examKeys', as.id); if (!key) return 0; let n = 0; const now = Date.now();
     for (const at of atts) {
@@ -594,7 +620,7 @@
       const S = { sent: ['Boshlamagan', 'wait'], work: ['Ishlayapti', 'on'], grading: ['Tekshirilmoqda', 'wait'], done: ['Yakunlagan', 'ok'], missed: ["Qatnashmadi", 'off'] };
       app.innerHTML = `<div class="page-h"><div class="wrap"><div class="crumbs"><a href="#exams">Testlar</a> / Monitoring</div><h1>${esc(as.title)}</h1><p class="sub">${esc(subjName(as.subj))}${as.topic ? ' · ' + esc(as.topic) : ''} · ${esc(as.cls)} · ${as.nq} savol · ${as.dur} daqiqa · ${fmtD(as.start)} — ${fmtD(as.end)}</p></div></div>
         <div class="wrap ex-wrap"><div class="ex-cards"><div class="ex-kpi"><b>${as.uids.length}</b><span>Yuborilgan</span></div><div class="ex-kpi"><b>${cnt('sent')}</b><span>Boshlamagan</span></div><div class="ex-kpi on"><b>${cnt('work')}</b><span>Ishlayapti</span></div><div class="ex-kpi ok"><b>${done.length}</b><span>Yakunlagan</span></div><div class="ex-kpi"><b>${pcts.length ? pctTag(avg) : '—'}</b><span>Sinf o'rtachasi</span></div><div class="ex-kpi"><b>${pcts.length ? Math.max(...pcts) + '% / ' + Math.min(...pcts) + '%' : '—'}</b><span>Eng yuqori / past</span></div></div>
-        <section class="ex-board" aria-labelledby="exBdH"><div class="ex-board-h"><div><h3 id="exBdH">🏆 Reyting</h3><p class="ex-mut">Ko'p to'g'ri javob bergan yuqorida; teng bo'lsa — tezroq yechgan. ${as.board && as.board.on ? "O'quvchilar ham ko'radi." : "Hozir faqat siz ko'rasiz."}</p></div><button class="btn sec sm" id="exBoard">${as.board && as.board.on ? "🙈 O'quvchilardan yashirish" : "📣 O'quvchilarga ko'rsatish"}</button></div>${boardHtml(board, null)}</section>
+        <section class="ex-board" aria-labelledby="exBdH"><div class="ex-board-h"><div><h3 id="exBdH">🏆 Reyting</h3><p class="ex-mut">Ko'p to'g'ri javob bergan yuqorida; teng bo'lsa — tezroq yechgan. ${as.board && as.board.on ? "O'quvchilar ham ko'radi." : "Hozir faqat siz ko'rasiz."}</p></div>${board.length ? `<button class="btn sm" id="exCert">🎖 Maqtov yorliqlari (1–${Math.min(3, board.length)}-o'rin)</button>` : ''}<button class="btn sec sm" id="exBoard">${as.board && as.board.on ? "🙈 O'quvchilardan yashirish" : "📣 O'quvchilarga ko'rsatish"}</button></div>${boardHtml(board, null)}</section>
         ${pcts.length ? `<div class="ex-donut-row">${donut(pcts)}<div>${vstat}</div></div>` : ''}
         <div class="ex-acts"><button class="btn sec sm" id="exRev">${as.reveal ? "🔒 To'g'ri javoblarni yopish" : "🔓 To'g'ri javoblarni o'quvchilarga ochish"}</button><button class="btn sec sm" id="exCsv">⬇️ Excel (CSV)</button><button class="btn sec sm" id="exPdf">🖨 PDF</button><button class="btn sec sm" id="exEnd" ${now > as.end ? 'disabled' : ''}>⏹ Testni hozir yopish</button></div>
         <div class="ex-tbl-w"><table class="ex-tbl"><thead><tr><th>O'quvchi</th><th>Holat</th><th>Variant</th><th>To'g'ri</th><th>Natija</th><th>Vaqt</th><th></th></tr></thead><tbody>${rows.map((x) => `<tr><td>${esc(x.u.name || x.u.login || x.uid)}</td><td><span class="ex-st ${S[x.s][1]}">${S[x.s][0]}</span></td><td>${(as.vmap[x.uid] || 0) + 1}</td><td>${x.r ? `${x.r.correct}/${x.r.total}` : x.t ? `${Object.keys(x.t.ans || {}).length}/${as.nq} javob` : '—'}</td><td>${x.r ? pctTag(x.r.pct) + bar(x.r.pct) : '—'}</td><td>${x.r ? fmtT(x.r.spent) : x.t && x.s === 'work' ? '⏱ ' + fmtT(Math.min(x.t.startedAt + as.dur * 60000, as.end) - now) : '—'}</td><td>${x.t ? `<button class="btn sec sm" data-reset="${x.uid}" title="Urinishni bekor qilib, qayta ishlashga ruxsat">↺</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
@@ -602,6 +628,7 @@
       app.querySelector('#exRev').onclick = async () => { await b.set('examAssign', aid, { reveal: !as.reveal }, true); as.reveal = !as.reveal; toast(as.reveal ? "To'g'ri javoblar ochildi" : 'Yopildi'); grade(true); };
       app.querySelector('#exEnd').onclick = () => modal(`<h3>Testni yopish</h3><p>Yakunlanish vaqti hozirga o'zgartiriladi. Ishlayotgan o'quvchilarning saqlangan javoblari baholanadi.</p><div class="ex-acts"><button class="btn ex-danger" id="exEndOk">Yopish</button><button class="btn sec" data-x>Bekor qilish</button></div>`, (w, close) => { w.querySelector('#exEndOk').onclick = async () => { await b.put('examAssign', aid, { end: new Date() }, true); as.end = Date.now(); close(); draw(); }; });
       app.querySelector('#exCsv').onclick = () => exportCsv(as, rows);
+      { const cb = app.querySelector('#exCert'); if (cb) cb.onclick = () => certSheets(as, boardOf(as, Object.values(res), users).slice(0, 3)); }
       app.querySelector('#exBoard').onclick = async () => {
         const on = !(as.board && as.board.on), list = boardOf(as, Object.values(res), users);
         const nb = on ? { on: true, list, sig: boardSig(list), upd: Date.now() } : { on: false, list: [], sig: '', upd: Date.now() };

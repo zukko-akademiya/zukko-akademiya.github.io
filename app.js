@@ -316,9 +316,29 @@
     // O'quvchi — faqat admin obuna bergan fanlar (faol yoki tugagan: tugaganida uzaytirish xabari ko'rinadi).
     // Hech qaysi fanga obunasi yo'q o'quvchi — hamma fanlarning bepul mavzularini ko'radi.
     const u = A && A.user;
-    if (u && u.role === 'student' && window.ZKSub) { const mine = all.filter((id) => ZKSub.subOf(u, id)); if (mine.length) return mine; }
-    return all;
+    let base = all;
+    if (u && u.role === 'student' && window.ZKSub) { const mine = all.filter((id) => ZKSub.subOf(u, id)); if (mine.length) base = mine; }
+    // O'quvchiga faqat o'z bosqichi: 1–4-sinf — boshlang'ich darsliklar, 5–11 — yuqori (A/B/C darajalar ham).
+    // Admin sinfga alohida daraja biriktirgan fan (masalan, 3-A → Turk tili A1) baribir ko'rinadi.
+    if (u && u.role === 'student' && SJ().clsStage) {
+      const st = SJ().clsStage(u.cls);
+      if (st) {
+        let L = {}; try { L = JSON.parse((A.site && A.site.levels) || '{}') || {}; } catch (e) { }
+        const lv = L[u.cls || ''] || {};
+        const f = base.filter((id) => { const sj = SJ().list.find((x) => x.id === id); return !!(+lv[id]) || (sj && sj.grades.some((g) => SJ().stage(id, g) === st)); });
+        if (f.length) base = f;
+      }
+    }
+    return base;
   }
+  // Kichiklar rejimi: 1–4-sinf o'quvchisida avtomatik (kattaroq tugmalar, yorqin ranglar, kamroq matn).
+  // ?kids=1 / ?kids=0 yoki profildagi tugma — qo'lda yoqish/o'chirish (zk_kids).
+  function kidsOn() {
+    let v = null; try { const m = location.search.match(/[?&]kids=([01])/); if (m) localStorage.setItem('zk_kids', m[1]); v = localStorage.getItem('zk_kids'); } catch (e) { }
+    if (v === '1') return true; if (v === '0') return false;
+    const u = window.ZKAuth && ZKAuth.user; return !!(u && u.role === 'student' && SJ().clsStage && SJ().clsStage(u.cls) === 'pri');
+  }
+  function applyKids() { document.documentElement.classList.toggle('zk-kids', kidsOn()); }
   function curSubj() {
     let v = null; try { v = localStorage.getItem('zk_subj'); } catch (e) { }
     const ok = pickable();
@@ -1092,6 +1112,7 @@
       const wrong = items.filter((it, k) => st.ans[k] !== it.a);
       const secs = Math.round((Date.now() - st.start) / 1000);
       el.innerHTML = `<div class="tr-res">
+        ${document.documentElement.classList.contains('zk-kids') ? (() => { const ns = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0; const w = [L3('Yana bir urinib ko‘r!', 'Попробуй ещё раз!', 'Try once more!'), L3('Yaxshi harakat!', 'Хорошая попытка!', 'Nice try!'), L3('Ofarin!', 'Молодец!', 'Well done!'), L3('Barakalla! Sen zo‘rsan!', 'Браво! Ты супер!', 'Amazing! You rock!')][ns]; return `<div class="zk-stars" role="img" aria-label="${L3(`3 yulduzdan ${ns} ta`, `${ns} из 3 звёзд`, `${ns} of 3 stars`)}">${[0, 1, 2].map((i) => `<svg class="zk-star${i < ns ? ' on' : ''}" style="--i:${i}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.3l-5.6 2.9 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>`).join('')}<p class="zk-praise">${w}</p></div>`; })() : ''}
         <div class="res-top"><div class="ring${pct < 50 ? ' low' : ''}" style="--p:${pct}"><b data-to="${pct}">${pct}%</b><small>${s}/${items.length}</small></div>
           <div><span class="zk-res-word" aria-hidden="true">${pct >= 86 ? L3('Zo‘r natija!', 'Отлично!', 'Excellent!') : pct >= 71 ? L3('Yaxshi!', 'Хорошо!', 'Good job!') : pct >= 56 ? L3('Yomon emas', 'Неплохо', 'Not bad') : L3('Yana bir bor urinib ko‘ring', 'Попробуйте ещё раз', 'Give it another try')}</span><h3>${t('res_h')}: ${s} / ${items.length}</h3><p class="res-mark">${t('res_grade')}: <b class="m${mark}">${mark}</b> &nbsp;•&nbsp; ⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}${st.gain ? ` &nbsp;<span class="xpgain">⚡ +${st.gain} XP</span>` : ''}</p>
           <div class="btns">${wrong.length ? `<button class="btn grn" id="rw">${t('retry_wrong')} (${wrong.length})</button>` : ''}<button class="btn pri" id="rn">${t('new_test')}</button>${opts.onBack ? `<button class="btn sec" id="rb">${t('back_setup')}</button>` : ''}</div></div></div>
@@ -1395,6 +1416,7 @@
     }).observe(appEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   } catch (e) { }
   function renderRoute() {
+    applyKids();
     const h = (location.hash || '#home').slice(1);
     const newPage = h !== lastRoute && !(h.match(/-\d+$/) && lastRoute === h);
     if (newPage) toTop();
@@ -1431,7 +1453,9 @@
     else if ((m = h.match(/^(g[678])-(\d+)$/))) { if (lastRoute.split('-')[0] !== m[1] || !lastRoute.match(/-\d+$/)) curTab = 'content'; lesson(m[1], +m[2], curTab); navKey = m[1]; }
     else if (h === 'tests') { testsPage(); navKey = 'tests'; }
     else if ((m = h.match(/^ptable(?:-(\d+))?$/))) { if (window.PT) PT.render(app, { lang, t, tr, B, z: m[1] ? +m[1] : null }); else { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('pt', renderRoute); } navKey = 'pt'; }
-    else if (h === 'me') { if (XPok()) { XP.page(app, { t, tr, B }); if (window.ZKDashboard) { const ph = app.querySelector('.page-h'); const dash = ZKDashboard.render({ lang, tr, B }); if (ph) ph.insertAdjacentHTML('afterend', dash); else app.insertAdjacentHTML('afterbegin', dash); } const sc = subCard(); if (sc) { const ph2 = app.querySelector('.page-h'); if (ph2) ph2.insertAdjacentHTML('afterend', sc); } if (window.ZKPwa) { const pc = ZKPwa.card(); if (pc) { app.insertAdjacentHTML('beforeend', `<div class="wrap zk-pwa-wrap">${pc}</div>`); ZKPwa.wire(app); } } /* profil oxirida: ilova sifatida o'rnatish */ } else home(); navKey = 'me'; }
+    else if (h === 'me') { if (XPok()) { XP.page(app, { t, tr, B }); if (window.ZKDashboard) { const ph = app.querySelector('.page-h'); const dash = ZKDashboard.render({ lang, tr, B }); if (ph) ph.insertAdjacentHTML('afterend', dash); else app.insertAdjacentHTML('afterbegin', dash); } const sc = subCard(); if (sc) { const ph2 = app.querySelector('.page-h'); if (ph2) ph2.insertAdjacentHTML('afterend', sc); } if (window.ZKPwa) { const pc = ZKPwa.card(); if (pc) { app.insertAdjacentHTML('beforeend', `<div class="wrap zk-pwa-wrap">${pc}</div>`); ZKPwa.wire(app); } } /* profil oxirida: ilova sifatida o'rnatish */ { const u = window.ZKAuth && ZKAuth.user, pri = u && u.role === 'student' && SJ().clsStage && SJ().clsStage(u.cls) === 'pri'; let v = null; try { v = localStorage.getItem('zk_kids'); } catch (e) { }
+        if (pri || v !== null) { const on = kidsOn(); app.insertAdjacentHTML('beforeend', `<div class="wrap zk-pwa-wrap"><section class="panel zk-kids-card"><div><h3>🧸 ${L3('Kichiklar ko‘rinishi', 'Режим для младших', 'Kids view')}</h3><p class="tc-mut">${L3('Katta tugmalar, yorqin ranglar, kamroq matn va yulduzchali natija.', 'Крупные кнопки, яркие цвета, меньше текста и звёзды за результат.', 'Big buttons, bright colours, less text and stars for results.')}</p></div><button type="button" class="btn ${on ? 'sec' : 'pri'}" id="kidsTg" aria-pressed="${on}">${on ? L3('O‘chirish', 'Выключить', 'Turn off') : L3('Yoqish', 'Включить', 'Turn on')}</button></section></div>`);
+          app.querySelector('#kidsTg').onclick = () => { try { localStorage.setItem('zk_kids', kidsOn() ? '0' : '1'); } catch (e) { } renderRoute(); }; } } } else home(); navKey = 'me'; }
     else if (h === 'certificate') { if (window.ZKCertificate && XPok()) ZKCertificate.render(app, { lang, B }); else home(); navKey = 'me'; }
     else if (h === 'admin' && window.ZKAuth && ZKAuth.isAdmin()) { if (window.ZKA) ZKA.render(app, { t, tr, B, lang, GC }); else { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('staff', renderRoute); } navKey = 'admin'; }
     else if (h === 'teacher' && window.ZKAuth && ZKAuth.isStaff()) { if (window.ZKT) ZKT.render(app, { t, tr, B, lang, GC }); else { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('staff', renderRoute); } navKey = 'teacher'; }
