@@ -56,6 +56,28 @@
     return { aid: as.id, uid: at.uid, n: at.n || 1, v, owner: as.owner, title: as.title, subj: as.subj, topic: as.topic || '', level: as.level || 'm', total, answered: correct + wrong, correct, wrong, blank, pct, spent: Math.max(0, (at.done && at.doneAt ? Math.min(at.doneAt, end) : end) - at.startedAt), reveal: !!as.reveal, detail, at: Date.now() };
   }
   const finished = (at, as, now) => at.done || now > Math.min(at.startedAt + as.dur * 60000 + 25000, as.end + 25000);
+  /* ---------- Reyting: eng ko'p to'g'ri javob, teng bo'lsa — eng tez yechgan yuqorida ---------- */
+  function boardOf(as, results, users) {
+    const best = {};
+    results.forEach((r) => { if (!r || r.aid !== as.id) return; const b = best[r.uid]; if (!b || r.correct > b.correct || (r.correct === b.correct && r.spent < b.spent)) best[r.uid] = r; });
+    return Object.values(best).sort((a, b) => b.correct - a.correct || a.spent - b.spent || (a.at || 0) - (b.at || 0))
+      .map((r) => ({ u: r.uid, n: (users[r.uid] && (users[r.uid].name || users[r.uid].login)) || "O'quvchi", c: r.correct, t: r.total, s: Math.round((r.spent || 0) / 1000) }));
+  }
+  const boardSig = (l) => l.map((x) => [x.u, x.c, x.s].join(':')).join('|');
+  // O'quvchilar ko'rishi uchun reyting test nusxasining o'ziga yoziladi (faqat o'qituvchi yoqqan bo'lsa)
+  async function publishBoard(as, list) {
+    if (!as.board || !as.board.on) return; const sig = boardSig(list); if (as.board.sig === sig) return;
+    const board = { on: true, list, sig, upd: Date.now() }; as.board = board;
+    await B().set('examAssign', as.id, { board }, true);
+  }
+  const MEDAL = ['🥇', '🥈', '🥉'];
+  function boardHtml(list, me) {
+    if (!list || !list.length) return `<p class="ex-mut">Hali hech kim yakunlamagan — birinchi bo'lib yechgan o'quvchi shu yerda chiqadi.</p>`;
+    const i0 = list.findIndex((x) => x.u === me);
+    const pod = [1, 0, 2].filter((i) => list[i]).map((i) => { const x = list[i]; return `<li class="ex-pod p${i + 1}${x.u === me ? ' me' : ''}"><span class="ex-pod-m" aria-hidden="true">${MEDAL[i]}</span><b>${esc(x.n)}${x.u === me ? ' <small>(siz)</small>' : ''}</b><span class="ex-pod-s"><span>${x.c}/${x.t} to'g'ri</span><span>⏱ ${fmtT(x.s * 1000)}</span></span><span class="ex-pod-n">${i + 1}-o'rin</span></li>`; }).join('');
+    const rest = list.slice(3).map((x, k) => `<li class="${x.u === me ? 'me' : ''}"><span class="ex-bd-n">${k + 4}</span><span class="ex-bd-nm">${esc(x.n)}${x.u === me ? ' <small>(siz)</small>' : ''}</span><span class="ex-bd-c">${x.c}/${x.t}</span><span class="ex-bd-t">${fmtT(x.s * 1000)}</span></li>`).join('');
+    return `${i0 >= 0 ? `<p class="ex-bd-me">Siz <b>${i0 + 1}-o'rinda</b>siz (${list.length} kishidan)</p>` : ''}<ol class="ex-podium" aria-label="Eng yaxshi uchtalik">${pod}</ol>${rest ? `<ol class="ex-bd" start="4" aria-label="Qolgan o'rinlar">${rest}</ol>` : ''}`;
+  }
   async function gradeAll(as, atts, results) {
     const b = B(); const key = await b.get('examKeys', as.id); if (!key) return 0; let n = 0; const now = Date.now();
     for (const at of atts) {
@@ -71,7 +93,16 @@
     const a = A(); if (!a || !a.user || !a.isStaff()) return;
     try {
       const mine = await B().list('examAssign', 'owner', a.user.uid);
-      for (const as of mine) { if (Date.now() - as.end > 7 * 864e5) continue; const atts = await B().list('examAttempts', 'aid', as.id); if (!atts.length) continue; const rs = {}; (await B().list('examResults', 'aid', as.id)).forEach((r) => { rs[r.id] = r; }); await gradeAll(as, atts, rs); }
+      let users = null;
+      for (const as of mine) {
+        if (Date.now() - as.end > 7 * 864e5) continue; const atts = await B().list('examAttempts', 'aid', as.id); if (!atts.length) continue; const rs = {}; (await B().list('examResults', 'aid', as.id)).forEach((r) => { rs[r.id] = r; });
+        const n = await gradeAll(as, atts, rs);
+        if (as.board && as.board.on) { // reytingni yangilash
+          if (!users) { users = {}; try { (await B().list('users', 'role', 'student')).forEach((x) => { users[x.id] = x; }); } catch (e) { } }
+          const all = n ? await B().list('examResults', 'aid', as.id) : Object.values(rs);
+          await publishBoard(as, boardOf(as, all, users)).catch(() => { });
+        }
+      }
     } catch (e) { console.warn('bgGrade', e); }
   }
 
@@ -344,7 +375,23 @@
 
   /* ================= O'QITUVCHI ================= */
   const st = { tab: 'tests', edit: null };
+  // Mavzu (hikoya) sahifasidagi «Test tuzib yuborish»: shu mavzu savollaridan 10 talik test → saqlash → yuborish oynasi
+  async function fromTopic(pre, app) {
+    toast('Savollar tayyorlanmoqda…');
+    try {
+      const { P } = await bankPool(pre.subj, +pre.g, +pre.part, [+pre.n]);
+      const qs = pickQs(P, { easy: 3, medium: 4, hard: 3 }, new Set());
+      if (!qs.length) { toast("Bu mavzuda test savollari topilmadi (dars mazmuni hali yuklanmagan bo'lishi mumkin)"); return; }
+      const t = { owner: A().user.uid, title: pre.title, subj: pre.subj, topic: pre.title, level: 'm', ref: pre.ref || '', vars: [{ qs }], created: Date.now(), updated: Date.now() };
+      const id = rid(); await B().set('examTests', id, t); t.id = id;
+      st.tab = 'tests'; teacherPage(app);
+      toast(`${qs.length} ta savolli test tuzildi`);
+      assignForm(t, app);
+    } catch (e) { toast(e.code === 'perm' ? "Bu mavzu sizga biriktirilmagan fanga tegishli" : 'Test tuzilmadi: ' + (e.code || e.message)); }
+  }
   function teacherPage(app) {
+    let pre = null; try { pre = JSON.parse(sessionStorage.getItem('zk_ex_from') || 'null'); sessionStorage.removeItem('zk_ex_from'); } catch (e) { }
+    if (pre && pre.subj) { st.tab = 'tests'; setTimeout(() => fromTopic(pre, app), 0); }
     const u = A().user;
     app.innerHTML = `<div class="page-h"><div class="wrap"><div class="crumbs"><a href="#home">Bosh sahifa</a> / Testlar</div><h1>📝 Testlar</h1><p class="sub">Test yarating, sinfga yuboring va natijalarni real vaqtda kuzating.</p></div></div>
       <div class="wrap ex-wrap"><div class="seg ex-tabs" role="tablist"><button data-t="tests" class="${st.tab === 'tests' ? 'on' : ''}">📚 Testlarim</button><button data-t="sent" class="${st.tab === 'sent' ? 'on' : ''}">📤 Yuborilganlar</button><button data-t="new" class="${st.tab === 'new' ? 'on' : ''}">➕ Yangi test</button></div><div id="exBody" class="ex-body"><div class="zk-lazy" role="status"><span class="zk-lazy-spin"></span>Yuklanmoqda…</div></div></div>`;
@@ -453,7 +500,7 @@
         const nkN = t.vars.reduce((n, v) => n + v.qs.filter((q) => q.nk).length, 0);
         const bad = !t.title ? 'Test nomini kiriting' : nkN ? `${nkN} ta savolda to'g'ri javob belgilanmagan (⚠️ belgili savollar)` : t.vars.some((v) => v.qs.some((q) => !q.t.trim() && !q.img)) ? "Har bir savolga matn yoki rasm kiriting" : t.vars.some((v) => v.qs.some((q) => q.o.some((o) => !o.trim()))) ? "Barcha javob variantlarini to'ldiring" : sz > 900000 ? "Test juda katta (rasmlar ko'p). Rasmlarni kamaytiring yoki testni ikkiga bo'ling" : '';
         if (bad) { toast(bad); return; }
-        const id = (t0 && t0.id) || rid(); const doc = { owner: A().user.uid, title: t.title, subj: t.subj, topic: t.topic, level: t.level, vars: t.vars.map((v) => ({ qs: v.qs.map(({ nk, ...q }) => q) })), created: (t0 && t0.created) || Date.now(), updated: Date.now() };
+        const id = (t0 && t0.id) || rid(); const doc = { owner: A().user.uid, title: t.title, subj: t.subj, topic: t.topic, level: t.level, ref: t.ref || '', vars: t.vars.map((v) => ({ qs: v.qs.map(({ nk, ...q }) => q) })), created: (t0 && t0.created) || Date.now(), updated: Date.now() };
         try { await B().set('examTests', id, doc); toast('Saqlandi'); st.tab = 'tests'; st.edit = null; teacherPage(app); } catch (err) { toast('Saqlanmadi: ' + (err.code || err.message)); }
       };
     };
@@ -479,6 +526,7 @@
       <div id="exStu" class="ex-stu"><p class="ex-mut">Avval sinfni tanlang.</p></div>
       <div class="ex-row"><label>Boshlanishi<input name="start" type="datetime-local" value="${dtLocal(now)}"></label><label>Yakunlanishi<input name="end" type="datetime-local" value="${dtLocal(now + 7 * 864e5)}"></label></div>
       <div class="ex-row"><label>Urinishlar soni<select name="tries">${[1, 2, 3, 5].map((n) => `<option value="${n}">${n === 1 ? '1 (qayta ishlash yo\'q)' : n + ' ta'}</option>`).join('')}</select></label><label>Variantlar<select name="vm" ${t.vars.length > 1 ? '' : 'disabled'}><option value="auto">Avtomatik (navbat bilan)</option><option value="1">Hammasiga 1-variant</option>${t.vars.length > 1 ? '<option value="2">Hammasiga 2-variant</option><option value="man">O\'qituvchi tanlaydi</option>' : ''}</select></label></div>
+      <label class="ex-chk"><input type="checkbox" name="board" checked> <span>🏆 Reytingni o'quvchilarga ko'rsatish — kim ko'p to'g'ri va tez yechgani (yakunlaganlar ro'yxati)</span></label>
       <p class="ex-warn">⚠️ Yuborilgan test — alohida nusxa: keyinroq testni tahrirlasangiz, yuborilgan nusxa o'zgarmaydi.</p>
       <div class="ex-acts"><button type="submit" class="btn">📤 Yuborish</button><button type="button" class="btn sec" data-x>Bekor qilish</button></div></form>`, (w, close) => {
       const f = w.querySelector('form'), box = w.querySelector('#exStu');
@@ -501,7 +549,7 @@
         const aid = rid(), me = A().user;
         const vars = t.vars.map((v) => ({ qs: v.qs.map((q) => ({ id: q.id, t: q.t, img: q.img || '', o: q.o, l: q.l })) }));
         const keys = t.vars.map((v) => ({ k: v.qs.map((q) => q.a) }));
-        const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: t.id, title: t.title, subj: t.subj, topic: t.topic || '', level: t.level, nq: vars[0].qs.length, dur, start: new Date(start), end: new Date(end), tries: +f.tries.value, cls: f.cls.value === '__sub' ? subjName(t.subj) + ' obunachilari' : f.cls.value, uids, vmap, vars, reveal: false, created: B().NOW };
+        const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: t.id, title: t.title, subj: t.subj, topic: t.topic || '', ref: t.ref || '', level: t.level, nq: vars[0].qs.length, dur, start: new Date(start), end: new Date(end), tries: +f.tries.value, cls: f.cls.value === '__sub' ? subjName(t.subj) + ' obunachilari' : f.cls.value, uids, vmap, vars, reveal: false, board: f.board.checked ? { on: true, list: [], sig: '', upd: 0 } : { on: false }, created: B().NOW };
         const sb = f.querySelector('[type=submit]'); sb.disabled = true;
         try { await B().set('examKeys', aid, { owner: me.uid, keys }); await B().put('examAssign', aid, doc); close(); toast(`Yuborildi: ${uids.length} o'quvchi`); st.tab = 'sent'; teacherPage(app); } catch (err) { sb.disabled = false; toast('Yuborilmadi: ' + (err.code || err.message)); }
       };
@@ -529,6 +577,8 @@
       atts.forEach((t) => { if (!byU[t.uid] || (t.n || 1) > (byU[t.uid].n || 1)) byU[t.uid] = t; });
       const rows = as.uids.map((uid) => { const t = byU[uid], r = t && res[t.id]; const s = !t ? (now > as.end ? 'missed' : 'sent') : r ? 'done' : finished(t, as, now) ? 'grading' : 'work'; return { uid, u: users[uid] || {}, t, r, s }; });
       const done = rows.filter((x) => x.r), pcts = done.map((x) => x.r.pct);
+      const board = boardOf(as, Object.values(res), users);
+      if (as.board && as.board.on) publishBoard(as, board).catch(() => { });
       const avg = pcts.length ? Math.round(pcts.reduce((a, c) => a + c, 0) / pcts.length * 10) / 10 : 0;
       const cnt = (s) => rows.filter((x) => x.s === s).length;
       const miss = {}; done.forEach((x) => (x.r.detail || []).forEach((d) => { if (!d.ok) { const k = x.r.v + ':' + d.id; miss[k] = (miss[k] || 0) + 1; } }));
@@ -537,6 +587,7 @@
       const S = { sent: ['Boshlamagan', 'wait'], work: ['Ishlayapti', 'on'], grading: ['Tekshirilmoqda', 'wait'], done: ['Yakunlagan', 'ok'], missed: ["Qatnashmadi", 'off'] };
       app.innerHTML = `<div class="page-h"><div class="wrap"><div class="crumbs"><a href="#exams">Testlar</a> / Monitoring</div><h1>${esc(as.title)}</h1><p class="sub">${esc(subjName(as.subj))}${as.topic ? ' · ' + esc(as.topic) : ''} · ${esc(as.cls)} · ${as.nq} savol · ${as.dur} daqiqa · ${fmtD(as.start)} — ${fmtD(as.end)}</p></div></div>
         <div class="wrap ex-wrap"><div class="ex-cards"><div class="ex-kpi"><b>${as.uids.length}</b><span>Yuborilgan</span></div><div class="ex-kpi"><b>${cnt('sent')}</b><span>Boshlamagan</span></div><div class="ex-kpi on"><b>${cnt('work')}</b><span>Ishlayapti</span></div><div class="ex-kpi ok"><b>${done.length}</b><span>Yakunlagan</span></div><div class="ex-kpi"><b>${pcts.length ? pctTag(avg) : '—'}</b><span>Sinf o'rtachasi</span></div><div class="ex-kpi"><b>${pcts.length ? Math.max(...pcts) + '% / ' + Math.min(...pcts) + '%' : '—'}</b><span>Eng yuqori / past</span></div></div>
+        <section class="ex-board" aria-labelledby="exBdH"><div class="ex-board-h"><div><h3 id="exBdH">🏆 Reyting</h3><p class="ex-mut">Ko'p to'g'ri javob bergan yuqorida; teng bo'lsa — tezroq yechgan. ${as.board && as.board.on ? "O'quvchilar ham ko'radi." : "Hozir faqat siz ko'rasiz."}</p></div><button class="btn sec sm" id="exBoard">${as.board && as.board.on ? "🙈 O'quvchilardan yashirish" : "📣 O'quvchilarga ko'rsatish"}</button></div>${boardHtml(board, null)}</section>
         ${pcts.length ? `<div class="ex-donut-row">${donut(pcts)}<div>${vstat}</div></div>` : ''}
         <div class="ex-acts"><button class="btn sec sm" id="exRev">${as.reveal ? "🔒 To'g'ri javoblarni yopish" : "🔓 To'g'ri javoblarni o'quvchilarga ochish"}</button><button class="btn sec sm" id="exCsv">⬇️ Excel (CSV)</button><button class="btn sec sm" id="exPdf">🖨 PDF</button><button class="btn sec sm" id="exEnd" ${now > as.end ? 'disabled' : ''}>⏹ Testni hozir yopish</button></div>
         <div class="ex-tbl-w"><table class="ex-tbl"><thead><tr><th>O'quvchi</th><th>Holat</th><th>Variant</th><th>To'g'ri</th><th>Natija</th><th>Vaqt</th><th></th></tr></thead><tbody>${rows.map((x) => `<tr><td>${esc(x.u.name || x.u.login || x.uid)}</td><td><span class="ex-st ${S[x.s][1]}">${S[x.s][0]}</span></td><td>${(as.vmap[x.uid] || 0) + 1}</td><td>${x.r ? `${x.r.correct}/${x.r.total}` : x.t ? `${Object.keys(x.t.ans || {}).length}/${as.nq} javob` : '—'}</td><td>${x.r ? pctTag(x.r.pct) + bar(x.r.pct) : '—'}</td><td>${x.r ? fmtT(x.r.spent) : x.t && x.s === 'work' ? '⏱ ' + fmtT(Math.min(x.t.startedAt + as.dur * 60000, as.end) - now) : '—'}</td><td>${x.t ? `<button class="btn sec sm" data-reset="${x.uid}" title="Urinishni bekor qilib, qayta ishlashga ruxsat">↺</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
@@ -544,6 +595,11 @@
       app.querySelector('#exRev').onclick = async () => { await b.set('examAssign', aid, { reveal: !as.reveal }, true); as.reveal = !as.reveal; toast(as.reveal ? "To'g'ri javoblar ochildi" : 'Yopildi'); grade(true); };
       app.querySelector('#exEnd').onclick = () => modal(`<h3>Testni yopish</h3><p>Yakunlanish vaqti hozirga o'zgartiriladi. Ishlayotgan o'quvchilarning saqlangan javoblari baholanadi.</p><div class="ex-acts"><button class="btn ex-danger" id="exEndOk">Yopish</button><button class="btn sec" data-x>Bekor qilish</button></div>`, (w, close) => { w.querySelector('#exEndOk').onclick = async () => { await b.put('examAssign', aid, { end: new Date() }, true); as.end = Date.now(); close(); draw(); }; });
       app.querySelector('#exCsv').onclick = () => exportCsv(as, rows);
+      app.querySelector('#exBoard').onclick = async () => {
+        const on = !(as.board && as.board.on), list = boardOf(as, Object.values(res), users);
+        const nb = on ? { on: true, list, sig: boardSig(list), upd: Date.now() } : { on: false, list: [], sig: '', upd: Date.now() };
+        try { await b.set('examAssign', aid, { board: nb }, true); as.board = nb; toast(on ? "Reyting o'quvchilarga ko'rsatildi" : 'Reyting yashirildi'); draw(); } catch (e) { toast('Saqlanmadi: ' + (e.code || e.message)); }
+      };
       app.querySelector('#exPdf').onclick = () => window.print();
       app.querySelectorAll('[data-reset]').forEach((bt) => { bt.onclick = () => { const uid = bt.dataset.reset; modal(`<h3>Qayta ishlashga ruxsat</h3><p>Bu o'quvchining urinishi va natijasi o'chiriladi, u testni qaytadan ishlashi mumkin bo'ladi.</p><div class="ex-acts"><button class="btn" id="exRsOk">Ruxsat berish</button><button class="btn sec" data-x>Bekor qilish</button></div>`, (w, close) => { w.querySelector('#exRsOk').onclick = async () => { for (const t of atts.filter((t) => t.uid === uid)) { await b.del('examAttempts', t.id); await b.del('examResults', t.id).catch(() => { }); } close(); toast('Ruxsat berildi'); }; }); }; });
     };
@@ -623,7 +679,7 @@
     const results = Object.values(S2.res).sort((a, b) => (b.at || 0) - (a.at || 0));
     const pcts = results.map((r) => r.pct), avg = pcts.length ? Math.round(pcts.reduce((a, c) => a + c, 0) / pcts.length * 10) / 10 : 0;
     const bySubj = {}; results.forEach((r) => { (bySubj[r.subj] = bySubj[r.subj] || []).push(r.pct); });
-    const card = (x) => { const as = x.as, t = myLatest(as.id), r = t && S2.res[t.id]; return `<article class="ex-tc"><div class="ex-tc-h"><b>${esc(as.title)}</b>${lvTag(as.level)}</div><p class="ex-mut">${esc(subjName(as.subj))}${as.topic ? ' · ' + esc(as.topic) : ''} · ${as.nq} savol · ${as.dur} daq</p><p class="ex-mut">Muddat: ${fmtD(as.end)} gacha</p>${x.s === 'new' ? `<button class="btn sm" data-open="${as.id}">Ochish</button>` : x.s === 'work' ? `<button class="btn sm" data-go="${as.id}">▶️ Davom ettirish</button>` : x.s === 'soon' ? `<span class="ex-st wait">${fmtD(as.start)} da ochiladi</span>` : x.s === 'grading' ? '<span class="ex-st wait">Tekshirilmoqda — natija o\'qituvchi tekshirgach chiqadi</span>' : x.s === 'done' && r ? `<div class="ex-res">${pctTag(r.pct)}${bar(r.pct)}<span>${r.correct}/${r.total} to'g'ri</span></div><button class="btn sec sm" data-res="${t.id}">Batafsil</button>${as.tries > (t.n || 1) && Date.now() < as.end ? `<button class="btn sec sm" data-open="${as.id}">↺ Qayta ishlash (${as.tries - (t.n || 1)} ta qoldi)</button>` : ''}` : '<span class="ex-st off">Muddati o\'tgan</span>'}</article>`; };
+    const card = (x) => { const as = x.as, t = myLatest(as.id), r = t && S2.res[t.id]; return `<article class="ex-tc"><div class="ex-tc-h"><b>${esc(as.title)}</b>${lvTag(as.level)}</div><p class="ex-mut">${esc(subjName(as.subj))}${as.topic ? ' · ' + esc(as.topic) : ''} · ${as.nq} savol · ${as.dur} daq</p><p class="ex-mut">Muddat: ${fmtD(as.end)} gacha</p>${x.s === 'new' ? `<button class="btn sm" data-open="${as.id}">Ochish</button>` : x.s === 'work' ? `<button class="btn sm" data-go="${as.id}">▶️ Davom ettirish</button>` : x.s === 'soon' ? `<span class="ex-st wait">${fmtD(as.start)} da ochiladi</span>` : x.s === 'grading' ? '<span class="ex-st wait">Tekshirilmoqda — natija o\'qituvchi tekshirgach chiqadi</span>' : x.s === 'done' && r ? `<div class="ex-res">${pctTag(r.pct)}${bar(r.pct)}<span>${r.correct}/${r.total} to'g'ri</span></div>${placeTag(as)}<button class="btn sec sm" data-res="${t.id}">Batafsil</button>${as.tries > (t.n || 1) && Date.now() < as.end ? `<button class="btn sec sm" data-open="${as.id}">↺ Qayta ishlash (${as.tries - (t.n || 1)} ta qoldi)</button>` : ''}` : '<span class="ex-st off">Muddati o\'tgan</span>'}</article>`; };
     const sec = (h, l, e) => `<h2 class="ex-h2">${h} <small>${l.length}</small></h2>${l.length ? `<div class="ex-grid">${l.map(card).join('')}</div>` : `<p class="ex-mut">${e}</p>`}`;
     const wrongs = results.filter((r) => r.reveal && r.detail && r.detail.some((d) => !d.ok));
     app.innerHTML = `<div class="page-h" id="exStuPage"><div class="wrap"><div class="crumbs"><a href="#home">Bosh sahifa</a> / Mening testlarim</div><h1>📝 Mening testlarim</h1><p class="sub">O'qituvchi yuborgan testlar, natijalar va statistika.</p></div></div>
@@ -636,6 +692,11 @@
     wireNotif(app, null);
     app.querySelectorAll('[data-res]').forEach((b) => { b.onclick = () => resultModal(S2.res[b.dataset.res]); });
   }
+  function placeTag(as) {
+    const l = as.board && as.board.on && as.board.list; if (!l || !l.length) return '';
+    const i = l.findIndex((x) => x.u === A().user.uid); if (i < 0) return '';
+    return `<p class="ex-place">${MEDAL[i] || '🏅'} <b>${i + 1}-o'rin</b> <span class="ex-mut">· ${l.length} kishidan</span></p>`;
+  }
   function resultModal(r) {
     if (!r) return; const as = S2.assigns.find((x) => x.id === r.aid); const qs = as ? QS(as, r.v) : [];
     const g = grade(r.pct);
@@ -643,6 +704,7 @@
       <div class="ex-big ex-${g[1]}"><b>${r.pct}%</b><span>${g[0]}</span></div>
       <div class="ex-cards sm"><div class="ex-kpi"><b>${r.total}</b><span>Jami</span></div><div class="ex-kpi"><b>${r.answered}</b><span>Ishlangan</span></div><div class="ex-kpi ok"><b>${r.correct}</b><span>To'g'ri</span></div><div class="ex-kpi bad"><b>${r.wrong}</b><span>Noto'g'ri</span></div><div class="ex-kpi"><b>${r.blank}</b><span>Javobsiz</span></div><div class="ex-kpi"><b>${fmtT(r.spent)}</b><span>Vaqt</span></div></div>
       <p class="ex-mut">${r.v + 1}-variant · ${(LV[r.level] || LV.m)[0]}</p>
+      ${as && as.board && as.board.on ? `<section class="ex-board sm"><h4>🏆 Reyting</h4>${boardHtml(as.board.list, A().user.uid)}</section>` : ''}
       ${r.reveal ? `<div class="ex-scroll">${qs.map((q, i) => { const d = (r.detail || []).find((x) => x.id === q.id) || {}; return qView(q, i + 1, q.o.map((_, j) => j), d.a, { c: d.c, ro: true }); }).join('')}</div>` : '<p class="ex-warn">To\'g\'ri javoblar o\'qituvchi ruxsat bergandan keyin ochiladi.</p>'}`);
   }
 
@@ -679,7 +741,7 @@
       if (!app.isConnected) return;
       if (ended) { app.innerHTML = `<div class="wrap ex-wrap"><div class="panel ex-done"><h2>✅ Test yakunlandi</h2><p>«${esc(as.title)}» — javoblaringiz saqlandi (${Object.keys(ans).length}/${qs.length}).</p><p class="ex-mut">Natija o'qituvchi tekshirgach «Mening testlarim» bo'limida chiqadi.</p><a class="btn" href="#exams">Mening testlarim</a></div></div>`; return; }
       const qi = order[cur], q = qs[qi];
-      app.innerHTML = `<div class="ex-run"><div class="ex-run-top"><div><b>${esc(as.title)}</b><span class="ex-mut">${cur + 1} / ${qs.length} · Javob berildi: ${Object.keys(ans).length}</span></div><div class="ex-timer" id="exTm" role="timer" aria-live="off"></div></div>
+      app.innerHTML = `<div class="ex-run"><div class="ex-run-top"><div><b>${esc(as.title)}</b><span class="ex-mut">${cur + 1} / ${qs.length} · Javob berildi: ${Object.keys(ans).length}</span>${/^#s\/[\w-]+\/\d+\/\d+\/\d+$/.test(as.ref || '') ? `<a class="ex-ref" href="${esc(as.ref)}" target="_blank" rel="noopener">📖 Matnni ochish</a>` : ''}</div><div class="ex-timer" id="exTm" role="timer" aria-live="off"></div></div>
         <div class="ex-pal" aria-label="Savollar">${order.map((x, i) => `<button type="button" class="${i === cur ? 'cur' : ''} ${ans[qs[x].id] != null ? 'ans' : ''}" data-k="${i}" aria-label="${i + 1}-savol${ans[qs[x].id] != null ? ', javob berilgan' : ''}">${i + 1}</button>`).join('')}</div>
         <div class="wrap ex-wrap">${qView(q, cur + 1, optOrd[qi], ans[q.id])}
         <div class="ex-nav"><button class="btn sec" id="exPrev" ${cur ? '' : 'disabled'}>← Oldingi</button><button class="btn sec" id="exSkip">Javobsizlarga o'tish</button><button class="btn sec" id="exNext" ${cur < qs.length - 1 ? '' : 'disabled'}>Keyingi →</button></div>

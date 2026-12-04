@@ -4,6 +4,13 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Test reytingi: tez va to'g'ri yechganlar (2026-12-04)
+- O'qituvchi yuborgan testda «🏆 Reyting»: ko'p to'g'ri javob bergan yuqorida, teng bo'lsa — tezroq yechgan. Birinchi uchtalik shohsupada (🥇🥈🥉), qolganlar ro'yxatda, har birida to'g'ri javoblar soni va sarflangan vaqt.
+- Test yuborishda «Reytingni o'quvchilarga ko'rsatish» (standart yoqilgan); monitoringda istalgan payt «O'quvchilardan yashirish / ko'rsatish». O'quvchi natijasida o'z o'rni («Siz 5-o'rindasiz, 7 kishidan») va reyting; test kartasida medal va o'rin.
+- Reyting o'qituvchi sahifani ochganda (yoki fon rejimida) natijalar baholanishi bilan yangilanadi; urinishlar bir nechta bo'lsa eng yaxshisi olinadi.
+- Mavzu (hikoya) sahifasida xodimlar uchun «🏆 Sinfga musobaqa — Test tuzib yuborish»: shu mavzu savollaridan 10 talik test (oson/o'rtacha/qiyin) tuziladi va darhol yuborish oynasi ochiladi. Test ishlayotgan o'quvchida «📖 Matnni ochish» havolasi (hikoyani yangi oynada o'qish).
+- Test oynalari (modal) orqasidagi sahifa endi ko'rinmaydi.
+
 ### Panelda qidiruv (2026-12-03)
 - O'qituvchi/admin panelidagi o'quvchilar ro'yxati (Natijalar, Arizalar, Obunalar) va o'qituvchilar ro'yxati tepasida qidiruv maydoni: ism, login, sinf (o'qituvchilarda — biriktirilgan fan) bo'yicha yozilganda ro'yxat darhol saralanadi.
 - Bir nechta so'z bilan qidirish mumkin, katta-kichik harf va tutuq belgisi (ʻ ’ ') farq qilmaydi; nechta topilgani ko'rsatiladi, hech kim topilmasa xabar chiqadi; Esc — tozalash. Yozilgan so'z bo'lim almashtirilganda ham saqlanadi.
