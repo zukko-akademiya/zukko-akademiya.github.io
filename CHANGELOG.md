@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Bosqichlar: boshlang'ich (1–4) va yuqori (5–11) sinflar (2026-12-04)
+- Fan sahifasidagi sinf tanlagich ikki guruhda: «Boshlang'ich sinflar (1–4)» va «Yuqori sinflar (5–11)». A/B/C darajali kitoblar (masalan, Turk tili A1, A2) yuqori sinflar qatorida.
+- Fan ochilgandagi «Qaysi sinf?» oynasida sinflar shu ikki bo'limda.
+- O'qituvchi panelida (Natijalar, Obunalar) sinf filtrlari yonida «Boshlang'ich» va «Yuqori» tugmalari — bir bosishda butun bosqich (ikkalasidan ham o'quvchi bo'lsa chiqadi).
+- Test yuborishda sinflar ro'yxati guruhlangan.
+
 ### Test reytingi: tez va to'g'ri yechganlar (2026-12-04)
 - O'qituvchi yuborgan testda «🏆 Reyting»: ko'p to'g'ri javob bergan yuqorida, teng bo'lsa — tezroq yechgan. Birinchi uchtalik shohsupada (🥇🥈🥉), qolganlar ro'yxatda, har birida to'g'ri javoblar soni va sarflangan vaqt.
 - Test yuborishda «Reytingni o'quvchilarga ko'rsatish» (standart yoqilgan); monitoringda istalgan payt «O'quvchilardan yashirish / ko'rsatish». O'quvchi natijasida o'z o'rni («Siz 5-o'rindasiz, 7 kishidan») va reyting; test kartasida medal va o'rin.

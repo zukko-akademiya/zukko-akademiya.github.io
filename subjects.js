@@ -569,6 +569,10 @@
     book: (id, grade, part) => ((byId[id] && byId[id].books) || []).find((b) => b.grade === grade && b.part === part) || null,
     ids: LIST.map((s) => s.id),
     // Daraja yozuvi: Turk tili — «A1», boshqa fanlar — «3-sinf» (lang: uz | ru | en); short — faqat «A1» yoki «3»
+    // Bosqich: 1–4-sinf — boshlang'ich ('pri'); 5–11-sinf va A/B/C darajali kitoblar (A1, A2, B1…) — yuqori ('up')
+    stage: (id, g) => (byId[id] && byId[id].glabels && byId[id].glabels[g] ? 'up' : +g <= 4 ? 'pri' : 'up'),
+    clsStage: (cls) => { const c = String(cls || '').trim(); const m = c.match(/^(\d{1,2})/); if (m) { const n = +m[1]; return n >= 1 && n <= 4 ? 'pri' : n >= 5 && n <= 11 ? 'up' : null; } return /^[ABC][12]?\b/i.test(c) ? 'up' : null; },
+    stageName: (st, lang, short) => (st === 'pri' ? (lang === 'ru' ? (short ? 'Начальные' : 'Начальные классы (1–4)') : lang === 'en' ? (short ? 'Primary' : 'Primary (grades 1–4)') : (short ? 'Boshlang‘ich' : 'Boshlang‘ich sinflar (1–4)')) : (lang === 'ru' ? (short ? 'Старшие' : 'Старшие классы (5–11)') : lang === 'en' ? (short ? 'Upper' : 'Upper grades (5–11)') : (short ? 'Yuqori' : 'Yuqori sinflar (5–11)'))),
     glabel: (id, g, lang, short) => { const x = byId[id] && byId[id].glabels && byId[id].glabels[g]; if (x) return x; if (short) return String(g); return lang === 'ru' ? `${g} класс` : lang === 'en' ? `Grade ${g}` : `${g}-sinf`; },
   };
   if (typeof module === 'object' && module.exports) module.exports = api;
