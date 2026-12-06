@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Jonli test (2026-12-06)
+- O'qituvchi «Testlarim»dagi istalgan test kartasida «🎮 Jonli» → sinf va har savolga vaqt (10–60 s) → doska (proyektor) ekrani: o'quvchilar qo'shilishini kutish (ismlar chiqadi), «To'liq ekran».
+- Savol doskada 4 rangli variant bilan, taymer va «Javob berdi: N / M»; hamma javob bergach yoki vaqt tugagach — to'g'ri javob, variantlar bo'yicha diagramma va top-5 reyting. Oxirida shohsupa va maqtov yorliqlari.
+- O'quvchi telefonida har sahifada «🎮 Jonli test — Qo'shilish» tasmasi; katta rangli tugmalar; javobdan keyin «To'g'ri! +870 ball» yoki to'g'ri javob, jami ball va o'rni.
+- Ball: to'g'ri javob 500–1000 (tezroq — ko'proq), vaqt server vaqti bo'yicha o'lchanadi. Yakunda natijalar oddiy test natijasi sifatida saqlanadi (haftalik reytingga ham kiradi). Firestore qoidalari o'zgarmadi.
+
 ### Bosqichlar bo'yicha haftalik reyting (2026-12-06)
 - Ball — shu hafta (dushanbadan yakshanbagacha) o'qituvchi testlari va uy vazifalarida to'plangan to'g'ri javoblar; har bir test/vazifadan eng yaxshi urinish olinadi. Barcha fanlar hisoblanadi.
 - Kichiklar (1–4-sinf) o'zaro, kattalar (5–11, A/B/C) o'zaro: «⭐ Haftaning eng faol o'quvchisi», «🏫 Haftaning eng faol sinfi» (o'quvchi boshiga o'rtacha ball), top-10 o'quvchi va top-5 sinf.
