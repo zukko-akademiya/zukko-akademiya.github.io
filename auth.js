@@ -160,7 +160,7 @@
         tick(); const iv = setInterval(tick, 1200); return () => { stop = true; clearInterval(iv); };
       },
     };
-    function match(v, field, op, val) { if (!field) return true; if (field === '__id') return false; const x = v[field]; return op === 'array-contains' ? Array.isArray(x) && x.includes(val) : x === val; }
+    function match(v, field, op, val) { if (!field) return true; if (field === '__id') return false; const x = v[field]; return op === 'array-contains' ? Array.isArray(x) && x.includes(val) : op === '>=' ? x >= val : x === val; }
   }
   // Sinov rejimi: server vaqti o'rniga brauzer vaqti; Date — millisekund
   const MOCK_NOW = { __now: 1 };
