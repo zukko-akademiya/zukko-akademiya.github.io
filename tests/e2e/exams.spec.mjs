@@ -115,6 +115,13 @@ test('test tizimi: to\'liq jarayon (o\'qituvchi → o\'quvchi → baholash → n
   await expect(page.locator('.ex-board .ex-pod.p2')).toContainText('Malika Karimova');
   await expect(page.locator('#exBoard')).toContainText('yashirish');
   await expect.poll(async () => { const a = (await db(page)).examAssign[aid]; return a.board && a.board.on && a.board.list.map((x) => x.u).join(','); }).toBe('s1,s2');
+  // Maqtov yorliqlari: 1–2-o'rin (2 kishi) — chop etiladigan varaqlar
+  await page.locator('#exCert').click();
+  await expect(page.locator('.zk-cert')).toHaveCount(2);
+  await expect(page.locator('.zk-cert').first()).toContainText('Vali Aliyev');
+  await expect(page.locator('.zk-cert').first()).toContainText('1-o‘rin');
+  await page.locator('.zk-cert-wrap [data-close]').click();
+  await expect(page.locator('.zk-cert-wrap')).toHaveCount(0);
 
   // ---- O'quvchi: natija (qizil, 50%), to'g'ri javoblar hali yopiq ----
   await as(page, 's1', 'exams');
