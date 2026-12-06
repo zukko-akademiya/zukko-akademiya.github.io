@@ -4,6 +4,13 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Profil va dars effektlari (2026-12-06)
+- «Mening yutuqlarim» tepasida o‘quvchi profili: tanlanadigan avatar, «Zukko N-daraja» va XP chizig‘i, 🔥 ketma-ket kunlar va oxirgi 7 kun, nishon medallari.
+- Darajalar nomi barcha fanlarga mos: Yangi zukko → Izlanuvchi → Bilimdon → Zukko → Donishmand → Ustoz → Akademik.
+- Fan mavzusi testlari (rus, ingliz, ona tili…) ham XP beradi; 3 ta yangi nishon (Fan yulduzi, So‘z ovchisi, Zukko o‘quvchi).
+- Dars sahifasida aylanadigan so‘z kartochkalari (bosilsa — tarjimasi), «Hammasini aylantirish».
+- Testda to‘g‘ri javobga yulduzcha portlashi va «ketma-ket» belgisi, noto‘g‘ri javobga yengil silkinish. Yengil rejimda effektlar o‘chadi.
+
 ### Rus tili 2-sinf: 5 qism (2026-12-06)
 - «Zukko Russian Pathway 2» darsligi: 5 qism, 250 mavzu — oila, odobli so‘zlar, halollik, mehribonlik, do‘stlik, mas’uliyat, sog‘lom turmush, tabiat, O‘zbekiston, o‘zini rivojlantirish.
 - Mavzu nomlari kitobdagidek (ruscha) va tarjimalari (uz/en); 3-qism (149–150) va 5-qism (205) dagi almashgan sahifalar to‘g‘ri juftlandi.

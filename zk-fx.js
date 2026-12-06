@@ -1,0 +1,213 @@
+/* Zukko Akademiyasi — profil va dars effektlari (2026-12-06).
+   1) «Mening yutuqlarim» tepasida o'quvchi profili: avatar (tanlanadi), «Zukko N-daraja», XP chizig'i, 🔥 seriya va hafta, nishon medallari.
+   2) Dars sahifasida aylanadigan so'z kartochkalari (old tomoni — so'z, orqasi — tarjima).
+   3) Test javobida: to'g'ri — yulduzcha portlashi va «ketma-ket» belgisi, noto'g'ri — yengil silkinish.
+   Hammasi faqat brauzerda; avatar XP holati (zk_prog) ichida saqlanadi va natijalar bilan birga serverga sinxronlanadi.
+   «Harakatni kamaytirish» yoki yengil rejimda (html.zk-lite) animatsiyalar o'chadi. */
+(function () {
+  'use strict';
+  const lang = () => { const l = document.documentElement.lang; return l === 'en' || l === 'ru' ? l : 'uz'; };
+  const L3 = (uz, ru, en) => ({ uz, ru, en })[lang()];
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const calm = () => document.documentElement.classList.contains('zk-lite') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const AV = ['🦊', '🐼', '🦁', '🐯', '🐨', '🐸', '🦉', '🐬', '🦄', '🐻', '🐧', '🐝', '🐙', '🦖', '⚽', '🎨'];
+  const day = (d) => d.toLocaleDateString('sv');
+
+  /* ---------- CSS (bir marta) ---------- */
+  const CSS = `
+.zkp{position:relative;padding:34px 0 8px;overflow:hidden}
+.zkp-in{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;padding:26px 28px;border-radius:28px;border:1px solid var(--k-line,rgba(0,0,0,.1));
+  background:radial-gradient(120% 140% at 0% 0%,rgba(126,245,218,.22),transparent 55%),radial-gradient(90% 120% at 100% 100%,rgba(255,180,60,.16),transparent 60%),var(--k-glass-2,#fff);
+  box-shadow:var(--zk-lift,0 20px 40px -20px rgba(0,0,0,.3));position:relative}
+.zkp-in::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 45%,transparent 60%);background-size:250% 100%;animation:zkpSheen 7s ease-in-out infinite}
+@keyframes zkpSheen{0%,60%{background-position:120% 0}100%{background-position:-120% 0}}
+.zkp-av{position:relative;width:132px;height:132px;border-radius:50%;border:0;padding:0;cursor:pointer;background:none;display:grid;place-items:center}
+.zkp-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--k-mint,#7ef5da) calc(var(--p)*1%),rgba(var(--k-w,0 45 50)/.12) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));filter:drop-shadow(0 0 10px rgba(126,245,218,.55))}
+.zkp-emo{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;font-size:58px;line-height:1;background:linear-gradient(145deg,#1b4b50,#0b2427);box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 14px 30px -12px rgba(0,0,0,.6);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+html:not([data-theme="dark"]) .zkp-emo{background:linear-gradient(145deg,#d9fbf3,#a9efe0)}
+.zkp-av:hover .zkp-emo{transform:scale(1.06) rotate(-4deg)}
+.zkp-lv{position:absolute;right:2px;bottom:6px;min-width:38px;height:38px;padding:0 8px;border-radius:19px;display:grid;place-items:center;font:700 16px var(--fh);color:#04201c;background:linear-gradient(135deg,#ffd75e,#ff9f1a);box-shadow:0 6px 14px -4px rgba(255,150,20,.7);border:3px solid var(--k-node,#fff)}
+.zkp-edit{position:absolute;left:4px;bottom:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:var(--k-glass-2,#fff);border:1px solid var(--k-line);color:var(--zk-ink)}
+.zkp-id small.zk-hand{font-size:22px;color:var(--k-acc,#0a7a68);display:block;line-height:1}
+.zkp-id h1{margin:4px 0 10px;font:700 clamp(26px,3.6vw,42px)/1.08 var(--fh);color:var(--zk-ink)}
+.zkp-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.zkp-chips span{padding:6px 12px;border-radius:999px;font-weight:700;font-size:13.5px;border:1px solid var(--k-line);background:rgba(var(--k-w,0 45 50)/.06);color:var(--zk-ink)}
+.zkp-chips .zkp-rank{background:linear-gradient(135deg,rgba(126,245,218,.35),rgba(56,189,248,.25));border-color:rgba(126,245,218,.5)}
+.zkp-bar{height:12px;border-radius:8px;background:rgba(var(--k-w,0 45 50)/.1);overflow:hidden;max-width:460px}
+.zkp-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#38bdf8,var(--k-mint,#7ef5da),#ffd75e);background-size:200% 100%;animation:zkpFlow 3s linear infinite;box-shadow:0 0 14px rgba(126,245,218,.6)}
+@keyframes zkpFlow{to{background-position:-200% 0}}
+.zkp-xp small{display:block;margin-top:7px;color:var(--zk-muted);font-weight:600}
+.zkp-streak{text-align:center;padding:14px 18px;border-radius:22px;background:rgba(var(--k-w,0 45 50)/.05);border:1px solid var(--k-line);min-width:220px}
+.zkp-flame{display:inline-flex;align-items:center;gap:6px;font-size:44px;line-height:1}
+.zkp-flame b{font:700 40px var(--fh);color:var(--zk-ink)}
+.zkp-flame span{display:inline-block;transform-origin:50% 90%;animation:zkpFlick 1.6s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(255,120,20,.7))}
+.zkp-streak.off .zkp-flame span{filter:grayscale(1) opacity(.5);animation:none}
+@keyframes zkpFlick{0%,100%{transform:scale(1) rotate(-2deg)}30%{transform:scale(1.08,1.12) rotate(2deg)}60%{transform:scale(.97,1.04) rotate(-1deg)}}
+.zkp-streak > small{display:block;color:var(--zk-muted);font-weight:700;margin:2px 0 10px}
+.zkp-week{display:flex;gap:6px;justify-content:center;list-style:none;margin:0;padding:0}
+.zkp-week li{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--zk-muted)}
+.zkp-week i{width:24px;height:24px;border-radius:50%;border:2px dashed rgba(var(--k-w,0 45 50)/.25);display:grid;place-items:center;font-style:normal;font-size:12px}
+.zkp-week li.on i{border:0;background:linear-gradient(135deg,#ffb33a,#ff6a1a);box-shadow:0 4px 12px -3px rgba(255,110,20,.7)}
+.zkp-week li.on i::after{content:"✓";color:#fff;font-weight:800}
+.zkp-week li.today{color:var(--zk-ink)}
+.zkp-week li.today i{outline:2px solid var(--k-mint);outline-offset:2px}
+.zkp-meds{margin-top:16px;padding:18px 22px;border-radius:24px;border:1px solid var(--k-line);background:var(--k-glass,rgba(255,255,255,.7))}
+.zkp-meds h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:18px}
+.zkp-meds h3 small{color:var(--zk-muted);font:600 14px var(--f)}
+.zkp-meds h3 a{margin-left:auto;font:700 14px var(--f);color:var(--k-acc)}
+.zkp-row{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.zkp-med{flex:0 0 auto;width:96px;text-align:center}
+.zkp-med i{position:relative;display:grid;place-items:center;width:72px;height:72px;margin:0 auto 8px;border-radius:50%;font-style:normal;font-size:34px;overflow:hidden;
+  background:radial-gradient(circle at 35% 30%,#fff6c9,#ffd75e 40%,#e8a317 75%,#b97a0c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.6),0 10px 20px -8px rgba(232,163,23,.8);border:3px solid #fff3c4}
+.zkp-med i::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-120%);animation:zkpShine 4.5s ease-in-out infinite;animation-delay:calc(var(--i)*.35s)}
+@keyframes zkpShine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.zkp-med b{display:block;font-size:12.5px;line-height:1.2;color:var(--zk-ink)}
+.zkp-med.off i{background:rgba(var(--k-w,0 45 50)/.08);border:2px dashed rgba(var(--k-w,0 45 50)/.25);box-shadow:none;filter:grayscale(1);opacity:.55}
+.zkp-med.off i::after{display:none}
+.zkp-med.off b{color:var(--zk-muted);font-weight:600}
+.zkp-pick{position:absolute;z-index:30;top:calc(100% - 6px);left:16px;display:grid;grid-template-columns:repeat(4,52px);gap:8px;padding:14px;border-radius:20px;background:var(--k-glass-2,#fff);border:1px solid var(--k-line);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);backdrop-filter:blur(16px)}
+.zkp-pick[hidden]{display:none}
+.zkp-pick p{grid-column:1/-1;margin:0 0 4px;font-weight:700;color:var(--zk-ink)}
+.zkp-pick button{width:52px;height:52px;border-radius:16px;border:1px solid var(--k-line);background:rgba(var(--k-w,0 45 50)/.05);font-size:28px;cursor:pointer;transition:transform .2s}
+.zkp-pick button:hover{transform:scale(1.12) rotate(-6deg)}
+.zkp-pick button[aria-pressed="true"]{outline:3px solid var(--k-mint);background:rgba(126,245,218,.2)}
+.zkp + .page-h.me{display:none}
+@media (max-width:820px){.zkp-in{grid-template-columns:auto 1fr;padding:20px}.zkp-streak{grid-column:1/-1}.zkp-av{width:104px;height:104px}.zkp-emo{width:82px;height:82px;font-size:46px}}
+@media (max-width:520px){.zkp-in{grid-template-columns:1fr;text-align:center;justify-items:center}.zkp-chips{justify-content:center}.zkp-bar{margin:0 auto}}
+
+/* So'z kartochkalari */
+.zk-wpanel h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.zk-fcount{margin-left:auto;font:700 13px var(--f);padding:4px 10px;border-radius:999px;background:rgba(126,245,218,.2);color:var(--zk-ink)}
+.zk-wpanel h3 .zk-flipall{font:700 13px var(--f);letter-spacing:0;min-height:0;padding:7px 14px;border-radius:999px}
+.zk-word.zk-flip{padding:0;border:0;background:none;perspective:900px;min-height:178px;display:block}
+.zk-flipbtn{position:absolute;inset:0;z-index:1;width:100%;border:0;background:transparent;border-radius:18px;cursor:pointer}
+.zk-fin{position:relative;z-index:2;height:100%;min-height:178px;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.35,.5,1);pointer-events:none}
+.zk-flip.on .zk-fin{transform:rotateY(180deg)}
+.zk-ff,.zk-fb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 10px;border-radius:18px;border:1px solid var(--zk-hair,var(--k-line));background:var(--zk-surface,#fff);-webkit-backface-visibility:hidden;backface-visibility:hidden;text-align:center}
+.zk-ff .zk-sayw,.zk-ff .zk-say{pointer-events:auto;position:relative;z-index:3}
+.zk-flip.on .zk-ff .zk-say{pointer-events:none}
+.zk-fhint{font-size:11.5px;color:var(--zk-muted);font-weight:600;opacity:.8}
+.zk-fb{transform:rotateY(180deg);background:linear-gradient(150deg,rgba(126,245,218,.28),rgba(56,189,248,.18)),var(--zk-surface,#fff);border-color:rgba(126,245,218,.55);box-shadow:0 0 0 1px rgba(126,245,218,.2),0 18px 30px -18px rgba(14,165,233,.6)}
+.zk-fb .zk-ftr{font:700 20px var(--fh);color:var(--zk-ink)}
+.zk-fb small{color:var(--zk-muted);font-weight:600}
+.zk-flip:hover .zk-ff{border-color:rgba(126,245,218,.6);box-shadow:0 14px 26px -16px rgba(14,165,233,.55)}
+.zk-flipbtn:focus-visible + .zk-fin .zk-ff{outline:3px solid var(--k-mint);outline-offset:2px}
+.zk-wpanel.all-done .zk-fcount{background:linear-gradient(135deg,#ffd75e,#ff9f1a);color:#3a2300}
+
+/* Test effektlari */
+.zk-burst{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:9999}
+.zk-burst span{position:absolute;left:0;top:0;width:var(--s,18px);height:var(--s,18px);background:var(--c);filter:drop-shadow(0 0 6px var(--c));clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:zkBurst .9s cubic-bezier(.2,.7,.3,1) forwards}
+.zk-burst span.dot{clip-path:circle(50%);width:calc(var(--s)*.55);height:calc(var(--s)*.55)}
+@keyframes zkBurst{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}65%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--r));opacity:0}}
+.tr-opts button.ok.zk-pop{animation:zkPop .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes zkPop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+.zk-shake{animation:zkShake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes zkShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.zk-combo{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:3px 12px;border-radius:999px;font-weight:800;color:#3a1800;background:linear-gradient(135deg,#ffd75e,#ff8a1a);box-shadow:0 6px 16px -6px rgba(255,120,20,.8);animation:zkPop .5s cubic-bezier(.3,1.8,.5,1)}
+html.zk-lite .zkp-in::after,html.zk-lite .zkp-bar i,html.zk-lite .zkp-flame span,html.zk-lite .zkp-med i::after{animation:none}
+@media (prefers-reduced-motion:reduce){.zkp-in::after,.zkp-bar i,.zkp-flame span,.zkp-med i::after,.zk-fin,.zk-shake,.zk-pop,.zk-combo{animation:none!important;transition:none!important}}
+`;
+  function css() { if (document.getElementById('zkFxCss')) return; const s = document.createElement('style'); s.id = 'zkFxCss'; s.textContent = CSS; document.head.appendChild(s); }
+
+  /* ---------- Profil ---------- */
+  function avOf(s, u) { if (s.av && AV.includes(s.av)) return s.av; const n = String((u && (u.login || u.name)) || 'z'); let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AV[h % AV.length]; }
+  function profile(app) {
+    const X = window.XP; if (!X || !X.s || !app) return; css();
+    const s = X.s, lv = X.level(s.xp), sk = X.streak(), u = (window.ZKAuth && ZKAuth.user) || null;
+    const name = (u && u.name) || L3('Zukko o‘quvchi', 'Ученик Zukko', 'Zukko learner');
+    const p = Math.round(lv.p * 100), left = Math.max(0, lv.b - s.xp);
+    const wd = { uz: ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'], ru: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], en: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] }[lang()];
+    const now = new Date(), week = [];
+    for (let i = 6; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); week.push({ on: !!((s.days[day(d)] || {}).xp), w: wd[d.getDay()], today: i === 0 }); }
+    const ach = X.ACH || [], got = ach.filter((a) => s.ach[a.id]).sort((a, b) => (s.ach[b.id] || 0) - (s.ach[a.id] || 0)), next = ach.filter((a) => !s.ach[a.id]).slice(0, Math.max(2, 7 - got.length));
+    const nm = (a) => (a[lang()] || a.uz);
+    const med = (a, i, on) => `<div class="zkp-med${on ? '' : ' off'}" style="--i:${i}" title="${esc(nm(a)[1])}"><i aria-hidden="true">${a.ic}</i><b>${esc(nm(a)[0])}</b></div>`;
+    const cls = u && u.cls ? `<span>🏫 ${esc(u.cls)} ${L3('sinf', 'класс', 'class')}</span>` : '';
+    const av = avOf(s, u);
+    const html = `<section class="zkp" aria-label="${L3('Mening profilim', 'Мой профиль', 'My profile')}"><div class="wrap">
+      <div class="zkp-in" style="--p:${p}">
+        <div style="position:relative"><button type="button" class="zkp-av zk-keep-emoji" id="zkpAv" aria-haspopup="true" aria-expanded="false" aria-label="${L3('Avatarni almashtirish', 'Сменить аватар', 'Change avatar')}"><span class="zkp-ring"></span><span class="zkp-emo" aria-hidden="true">${av}</span><span class="zkp-lv" aria-hidden="true">${lv.L}</span><span class="zkp-edit" aria-hidden="true">✎</span></button>
+          <div class="zkp-pick zk-keep-emoji" id="zkpPick" hidden role="group" aria-label="${L3('Avatar tanlang', 'Выберите аватар', 'Choose an avatar')}"><p>${L3('Avataringni tanla', 'Выбери аватар', 'Pick your avatar')}</p>${AV.map((a) => `<button type="button" data-av="${a}" aria-pressed="${a === av}">${a}</button>`).join('')}</div></div>
+        <div class="zkp-id"><small class="zk-hand">${L3('Mening profilim', 'Мой профиль', 'My profile')}</small><h1>${esc(name)}</h1>
+          <div class="zkp-chips"><span class="zkp-rank">🏅 ${L3(`Zukko ${lv.L}-daraja`, `Zukko · уровень ${lv.L}`, `Zukko level ${lv.L}`)} · ${esc(X.rank(lv.L))}</span>${cls}<span>🎖 ${got.length}/${ach.length}</span></div>
+          <div class="zkp-xp"><div class="zkp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="${L3('Keyingi darajagacha', 'До следующего уровня', 'To next level')}"><i style="width:${Math.max(3, p)}%"></i></div>
+          <small>⚡ ${s.xp} XP · ${L3(`${lv.L + 1}-darajagacha ${left} XP qoldi`, `до уровня ${lv.L + 1}: ${left} XP`, `${left} XP to level ${lv.L + 1}`)}</small></div></div>
+        <div class="zkp-streak zk-keep-emoji${sk ? '' : ' off'}"><div class="zkp-flame"><span aria-hidden="true">🔥</span><b>${sk}</b></div>
+          <small>${sk ? L3('kun ketma-ket o‘qiyapsan!', 'дней подряд — так держать!', 'days in a row — keep going!') : L3('Bugun o‘qib, seriyani boshla', 'Начни серию сегодня', 'Start a streak today')}</small>
+          <ol class="zkp-week" aria-label="${L3('Oxirgi 7 kun', 'Последние 7 дней', 'Last 7 days')}">${week.map((d) => `<li class="${d.on ? 'on' : ''}${d.today ? ' today' : ''}"><i aria-hidden="true"></i>${d.w}</li>`).join('')}</ol></div>
+      </div>
+      <div class="zkp-meds"><h3>🎖 ${L3('Nishonlarim', 'Мои значки', 'My badges')} <small>${got.length}/${ach.length}</small><a href="#zkAch">${L3('Barchasi', 'Все', 'All')} ↓</a></h3>
+        <div class="zkp-row zk-keep-emoji">${got.map((a, i) => med(a, i, true)).join('')}${next.map((a, i) => med(a, i, false)).join('')}</div></div>
+    </div></section>`;
+    const ph = app.querySelector('.page-h.me');
+    if (ph) ph.insertAdjacentHTML('beforebegin', html); else app.insertAdjacentHTML('afterbegin', html);
+    const achs = app.querySelector('.achs'); if (achs && achs.closest('.panel')) achs.closest('.panel').id = 'zkAch';
+    const all = app.querySelector('.zkp-meds a'); if (all) all.onclick = (e) => { e.preventDefault(); const t = document.getElementById('zkAch'); if (t) t.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); };
+    const btn = app.querySelector('#zkpAv'), pick = app.querySelector('#zkpPick');
+    const close = () => { pick.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    btn.onclick = () => { const o = pick.hidden; pick.hidden = !o; btn.setAttribute('aria-expanded', String(o)); if (o) { const c = pick.querySelector('[aria-pressed="true"]') || pick.querySelector('button'); c.focus(); } };
+    pick.onkeydown = (e) => { if (e.key === 'Escape') { close(); btn.focus(); } };
+    pick.querySelectorAll('button').forEach((b) => (b.onclick = () => {
+      X.setAv(b.dataset.av); app.querySelector('.zkp-emo').textContent = b.dataset.av;
+      pick.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); close(); btn.focus();
+      burst(btn, 14);
+    }));
+    document.addEventListener('click', function off(e) { if (!pick.isConnected) { document.removeEventListener('click', off); return; } if (!pick.hidden && !pick.contains(e.target) && !btn.contains(e.target)) close(); });
+  }
+
+  /* ---------- Yulduzcha portlashi ---------- */
+  function burst(el, n, wide) {
+    if (!el || calm()) return; css();
+    const r = el.getBoundingClientRect(), box = document.createElement('div'); box.className = 'zk-burst';
+    box.style.left = r.left + r.width / 2 + 'px'; box.style.top = r.top + r.height / 2 + 'px';
+    const cols = ['#ffd75e', '#7ef5da', '#ff9f1a', '#38bdf8', '#f472b6'];
+    const R = wide ? 150 : 90;
+    for (let i = 0; i < (n || 12); i++) {
+      const a = (Math.PI * 2 * i) / (n || 12) + Math.random() * 0.5, d = R * (0.6 + Math.random() * 0.6), sp = document.createElement('span');
+      if (i % 3 === 2) sp.className = 'dot';
+      sp.style.cssText = `--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;--r:${(Math.random() - 0.5) * 220}deg;--c:${cols[i % cols.length]};--s:${16 + Math.random() * 16}px;animation-delay:${Math.random() * 60}ms`;
+      box.appendChild(sp);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 1000);
+  }
+
+  /* ---------- So'z kartochkalari ---------- */
+  function wireCards(host, key) {
+    const cs = [...host.querySelectorAll('.zk-flip')]; if (!cs.length) return; css();
+    const panel = cs[0].closest('.zk-wpanel'), cnt = panel && panel.querySelector('.zk-fcount'), all = panel && panel.querySelector('.zk-flipall');
+    const seen = new Set(); let done = false;
+    const upd = () => {
+      if (cnt) { cnt.hidden = false; cnt.textContent = `${seen.size}/${cs.length} ${L3('ochildi', 'открыто', 'flipped')}`; }
+      if (window.XP && XP.cards && key) XP.cards(key, seen.size);
+      if (!done && seen.size === cs.length) { done = true; if (panel) panel.classList.add('all-done'); burst(cnt || panel, 18); }
+    };
+    const flip = (c, on) => {
+      c.classList.toggle('on', on); const b = c.querySelector('.zk-flipbtn'); b.setAttribute('aria-pressed', String(on));
+      c.querySelector('.zk-fb').setAttribute('aria-hidden', String(!on));
+      if (on) seen.add(cs.indexOf(c));
+    };
+    cs.forEach((c) => (c.querySelector('.zk-flipbtn').onclick = () => { flip(c, !c.classList.contains('on')); upd(); }));
+    if (all) { all.hidden = false; all.onclick = () => { const on = !cs.every((c) => c.classList.contains('on')); cs.forEach((c) => flip(c, on)); upd(); }; }
+    upd();
+  }
+
+  /* ---------- Test javobi ---------- */
+  function answer(el, ok) {
+    if (!el) return; css();
+    el.__zkCombo = ok ? (el.__zkCombo || 0) + 1 : 0;
+    const b = el.querySelector(ok ? '.tr-opts button.ok' : '.tr-opts button.bad');
+    if (calm()) return;
+    if (ok) {
+      if (b) { b.classList.add('zk-pop'); burst(b, el.__zkCombo >= 3 ? 18 : 12, true); }
+      const fb = el.querySelector('.tr-fb'); const c = el.__zkCombo;
+      if (fb && c >= 3) fb.insertAdjacentHTML('beforeend', `<span class="zk-combo">🔥 ${L3(`${c} ta ketma-ket!`, `${c} подряд!`, `${c} in a row!`)}</span>`);
+      if (c > 0 && c % 5 === 0 && window.XP && XP.confetti) XP.confetti(90);
+    } else {
+      [b, el.querySelector('.tr-q')].forEach((x) => { if (x) { x.classList.remove('zk-shake'); void x.offsetWidth; x.classList.add('zk-shake'); } });
+      try { if (navigator.vibrate && matchMedia('(pointer:coarse)').matches) navigator.vibrate(60); } catch (e) { }
+    }
+  }
+
+  window.ZKFx = { profile, wireCards, answer, burst };
+})();
