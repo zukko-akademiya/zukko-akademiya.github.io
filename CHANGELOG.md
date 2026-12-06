@@ -4,6 +4,13 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Uy vazifasi (2026-12-06)
+- **O'qituvchi:** mavzu sahifasida «🏠 Uy vazifasi berish» (yoki «Testlar → 🏠 Uy vazifalari → Yangi uy vazifasi»: fan, darslik, mavzu). Darslik topshiriqlarining har biri uchun «Darsda / Uyga» tanlanadi — odatda oxirgi uchdan biri uyga (6 tadan 4 tasi darsda, 2 tasi uyga). Izoh, sinf (o'quvchilar), topshirish muddati, mashq vaqti va urinishlar soni.
+- **Saytdagi mashqlar (avtomatik baholanadi):** mavzudan 10 ta — test savollari, «Tushib qolgan harf» va «Gap tuzish» (aralash so'zlardan). «Ko'rib chiqish» va «Boshqa mashqlar».
+- **O'quvchi:** «Mening testlarim» sahifasi tepasida «🏠 Vazifalarim»: muddat (24 soatdan kam qolsa qizil), uyga berilgan darslik topshiriqlari, darsda bajarilganlar, mavzuni ochish havolasi, «Bajarish» va natija (masalan, «Bajarildi: 9/10»).
+- **Kuzatish:** uy vazifasi sahifasida topshiriqlar va jadval — kim bajargani, bali, vaqti; «Yuborilganlar» tabida faqat testlar qoladi.
+- Texnik: uy vazifasi `examAssign` hujjati (`hw` maydoni bilan) — javob kaliti yashirin, baholash o'qituvchi tomonida; Firestore qoidalari o'zgarmadi.
+
 ### Kichiklar rejimi, o'z bosqichi, maqtov yorlig'i (2026-12-04)
 - **Kichiklar rejimi (1–4-sinf):** sinfi 1–4 bo'lgan o'quvchida avtomatik yoqiladi — katta tugmalar va javob variantlari, yorqin ranglar (mavzular yo'lidagi rangli doiralar), tavsif va «non yo'li» matnlari yashirin. Test natijasida 3 tagacha yulduzcha (90%+ — 3, 70%+ — 2, 40%+ — 1) va maqtov («Barakalla! Sen zo'rsan!», «Ofarin!»…). Profilda «Kichiklar ko'rinishi»ni o'chirish/yoqish; `?kids=1` / `?kids=0`.
 - **Faqat o'z bosqichi:** 1–4-sinf o'quvchisiga fanlar halqasi va menyuda faqat boshlang'ich darsliklari bor fanlar (kimyo, Turk tili A1/A2 ko'rinmaydi), 5–11-sinfga — yuqori sinf fanlari. Admin sinfga alohida daraja biriktirgan fan baribir ko'rinadi.
