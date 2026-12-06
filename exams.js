@@ -79,7 +79,7 @@
     return `${i0 >= 0 ? `<p class="ex-bd-me">Siz <b>${i0 + 1}-o'rinda</b>siz (${list.length} kishidan)</p>` : ''}<ol class="ex-podium" aria-label="Eng yaxshi uchtalik">${pod}</ol>${rest ? `<ol class="ex-bd" start="4" aria-label="Qolgan o'rinlar">${rest}</ol>` : ''}`;
   }
   /* ---------- Maqtov yorlig'i: reytingdagi 1–3-o'rin uchun chop etiladigan (PDF) varaqlar ---------- */
-  function certSheets(as, top) {
+  function certSheets(as, top, live) {
     if (!top.length) return;
     const PL = [['1-o‘rin', '#d4a017', '#fff6d6'], ['2-o‘rin', '#8a9aa6', '#eef3f6'], ['3-o‘rin', '#b8733e', '#fbeee3']];
     const dd = new Date(), MON = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
@@ -91,7 +91,7 @@
           <div class="zk-cert-seal" aria-hidden="true"><span>${MEDAL[i]}</span></div>
           <p class="zk-cert-pl">${PL[i][0]}</p>
           <p class="zk-cert-nm">${esc(x.n)}</p>
-          <p class="zk-cert-tx">«${esc(as.title)}» musobaqasida ${x.c} ta to‘g‘ri javob (${x.t} tadan) va ${fmtT(x.s * 1000)} vaqt bilan <b>${PL[i][0]}ni</b> egallagani uchun taqdirlanadi.</p>
+          <p class="zk-cert-tx">${live ? `«${esc(as.title)}» jonli testida ${x.c} ball to‘plab` : `«${esc(as.title)}» musobaqasida ${x.c} ta to‘g‘ri javob (${x.t} tadan) va ${fmtT(x.s * 1000)} vaqt bilan`} <b>${PL[i][0]}ni</b> egallagani uchun taqdirlanadi.</p>
           <div class="zk-cert-ft"><div><span>${date}</span><small>Sana</small></div><div><span>${esc(as.ownerName || '')}</span><small>O‘qituvchi</small></div></div>
         </div></section>`;
     const w = document.createElement('div'); w.className = 'zk-cert-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Maqtov yorliqlari');
@@ -121,7 +121,7 @@
       const mine = await B().list('examAssign', 'owner', a.user.uid);
       let users = null;
       for (const as of mine) {
-        if (as.wk || Date.now() - as.end > 7 * 864e5) continue; const atts = await B().list('examAttempts', 'aid', as.id); if (!atts.length) continue; const rs = {}; (await B().list('examResults', 'aid', as.id)).forEach((r) => { rs[r.id] = r; });
+        if (as.wk || as.live || Date.now() - as.end > 7 * 864e5) continue; const atts = await B().list('examAttempts', 'aid', as.id); if (!atts.length) continue; const rs = {}; (await B().list('examResults', 'aid', as.id)).forEach((r) => { rs[r.id] = r; });
         const n = await gradeAll(as, atts, rs);
         if (as.board && as.board.on) { // reytingni yangilash
           if (!users) { users = {}; try { (await B().list('users', 'role', 'student')).forEach((x) => { users[x.id] = x; }); } catch (e) { } }
@@ -436,7 +436,7 @@
     let list = []; try { list = await B().list('examTests', 'owner', u.uid); } catch (e) { body.innerHTML = `<p class="ex-err">Testlar yuklanmadi: ${esc(e.code || e.message)}</p>`; return; }
     list.sort((a, b) => (b.updated || 0) - (a.updated || 0));
     if (!list.length) { body.innerHTML = `<div class="ex-empty"><p>Hali test yo'q.</p><button class="btn" id="exNew">➕ Birinchi testni yaratish</button></div>`; body.querySelector('#exNew').onclick = () => { st.tab = 'new'; st.edit = null; teacherPage(app); }; return; }
-    body.innerHTML = `<div class="ex-grid">${list.map((t) => { const nq = (t.vars[0] || { qs: [] }).qs.length; return `<article class="ex-tc" data-id="${t.id}"><div class="ex-tc-h"><b>${esc(t.title)}</b>${lvTag(t.level)}</div><p class="ex-mut">${esc(subjName(t.subj))}${t.topic ? ' · ' + esc(t.topic) : ''}</p><p class="ex-mut">${nq} ta savol · ${t.vars.length} variant</p><div class="ex-acts"><button class="btn sm" data-a="send">📤 Yuborish</button><button class="btn sec sm" data-a="edit">✏️ Tahrirlash</button><button class="btn sec sm" data-a="copy">⧉ Nusxa</button><button class="btn sec sm" data-a="view">👁 Ko'rish</button><button class="btn sec sm ex-danger" data-a="del">🗑</button></div></article>`; }).join('')}</div>`;
+    body.innerHTML = `<div class="ex-grid">${list.map((t) => { const nq = (t.vars[0] || { qs: [] }).qs.length; return `<article class="ex-tc" data-id="${t.id}"><div class="ex-tc-h"><b>${esc(t.title)}</b>${lvTag(t.level)}</div><p class="ex-mut">${esc(subjName(t.subj))}${t.topic ? ' · ' + esc(t.topic) : ''}</p><p class="ex-mut">${nq} ta savol · ${t.vars.length} variant</p><div class="ex-acts"><button class="btn sm" data-a="send">📤 Yuborish</button><button class="btn sm" data-a="live">🎮 Jonli</button><button class="btn sec sm" data-a="edit">✏️ Tahrirlash</button><button class="btn sec sm" data-a="copy">⧉ Nusxa</button><button class="btn sec sm" data-a="view">👁 Ko'rish</button><button class="btn sec sm ex-danger" data-a="del">🗑</button></div></article>`; }).join('')}</div>`;
     body.querySelectorAll('.ex-tc').forEach((c) => {
       const t = list.find((x) => x.id === c.dataset.id);
       c.querySelectorAll('[data-a]').forEach((b) => {
@@ -445,6 +445,7 @@
           if (a === 'edit') { st.tab = 'new'; st.edit = t; teacherPage(app); }
           else if (a === 'view') preview(t);
           else if (a === 'send') assignForm(t, app);
+          else if (a === 'live') liveForm(t, app);
           else if (a === 'copy') { const n = Object.assign({}, t, { title: t.title + ' (nusxa)', created: Date.now(), updated: Date.now() }); delete n.id; await B().set('examTests', rid(), n); toast('Nusxa yaratildi'); teacherPage(app); }
           else if (a === 'del') modal(`<h3>Testni o'chirish</h3><p>«${esc(t.title)}» test bazasidan o'chiriladi. Yuborilgan nusxalar va natijalar saqlanib qoladi.</p><div class="ex-acts"><button class="btn ex-danger" id="exDelOk">O'chirish</button><button class="btn sec" data-x>Bekor qilish</button></div>`, (w, close) => { w.querySelector('#exDelOk').onclick = async () => { await B().del('examTests', t.id); close(); toast("O'chirildi"); teacherPage(app); }; });
         };
@@ -598,7 +599,7 @@
     list.sort((a, b) => (b.created || 0) - (a.created || 0));
     if (!list.length) { body.innerHTML = '<div class="ex-empty"><p>Hali test yuborilmagan.</p></div>'; return; }
     const now = Date.now();
-    body.innerHTML = `<div class="ex-grid">${list.map((a) => `<a class="ex-tc" href="#exams/a/${a.id}"><div class="ex-tc-h"><b>${esc(a.title)}</b>${lvTag(a.level)}</div><p class="ex-mut">${esc(subjName(a.subj))} · ${esc(a.cls)} · ${a.uids.length} o'quvchi</p><p class="ex-mut">${a.nq} savol · ${a.dur} daq · ${fmtD(a.start)} — ${fmtD(a.end)}</p><span class="ex-st ${now > a.end ? 'off' : now < a.start ? 'wait' : 'on'}">${now > a.end ? 'Yakunlangan' : now < a.start ? 'Kutilmoqda' : 'Faol'}</span></a>`).join('')}</div>`;
+    body.innerHTML = `<div class="ex-grid">${list.map((a) => `<a class="ex-tc" href="#${isLive(a) ? 'live' : 'exams/a'}/${a.id}"><div class="ex-tc-h"><b>${isLive(a) ? '🎮 ' : ''}${esc(a.title)}</b>${lvTag(a.level)}</div><p class="ex-mut">${esc(subjName(a.subj))} · ${esc(a.cls)} · ${a.uids.length} o'quvchi</p><p class="ex-mut">${a.nq} savol · ${a.dur} daq · ${fmtD(a.start)} — ${fmtD(a.end)}</p><span class="ex-st ${now > a.end ? 'off' : now < a.start ? 'wait' : 'on'}">${now > a.end ? 'Yakunlangan' : now < a.start ? 'Kutilmoqda' : 'Faol'}</span></a>`).join('')}</div>`;
   }
   // Monitoring: real vaqt (urinishlar va natijalar kuzatiladi), baholash avtomatik
   let monStop = [];
@@ -848,8 +849,120 @@
     } catch (e) { console.warn('wkPublish', e); }
   }
 
+  /* ================= JONLI TEST (doskada savol, telefonda javob) =================
+     examAssign hujjati (live maydoni): o'qituvchi ekrani holatni boshqaradi (kutish → savol → javob → … → yakun).
+     O'quvchi telefoni examAttempts'ga javob yozadi; har yozuv vaqti — server vaqti (saved), shuning uchun
+     tezlik o'quvchi soatiga bog'liq emas. Javob kaliti faqat o'qituvchida; to'g'ri javob savol yopilgach e'lon qilinadi.
+     Ball: to'g'ri javob 500–1000 (qancha tez — shuncha ko'p), noto'g'ri — 0. Firestore qoidalari o'zgarmaydi. */
+  const isLive = (as) => !!(as && as.live);
+  const LCOL = [['#e21b3c', '▲'], ['#1368ce', '◆'], ['#d89e00', '●'], ['#26890c', '■']];
+  const livePts = (ms, lim) => Math.round(1000 * (1 - Math.min(1, Math.max(0, ms / (lim * 1000))) / 2));
+  async function liveForm(t, app) {
+    let users = []; try { users = (await B().list('users', 'role', 'student')).filter((u) => u.status !== 'pending' && !u.disabled); } catch (e) { toast("O'quvchilar ro'yxati yuklanmadi"); return; }
+    const classes = [...new Set(users.map((u) => u.cls || '—'))].sort();
+    modal(`<div class="ex-card-h"><h3>🎮 Jonli test: ${esc(t.title)}</h3><button class="ex-x" data-x aria-label="Yopish">✕</button></div>
+      <p class="ex-mut">Savollar doskada (proyektor yoki katta ekranda) chiqadi, o'quvchilar telefondan javob beradi. Kim to'g'ri va tez javob bersa, ko'proq ball oladi.</p>
+      <form class="ex-form" novalidate><div class="ex-row"><label>Sinf<select name="cls"><option value="">— tanlang —</option>${clsOpts(classes)}</select></label><label>Har savolga vaqt<select name="lim">${[10, 20, 30, 45, 60].map((n) => `<option value="${n}" ${n === 20 ? 'selected' : ''}>${n} soniya</option>`).join('')}</select></label></div>
+      <div id="exStu" class="ex-stu"><p class="ex-mut">Avval sinfni tanlang.</p></div>
+      <div class="ex-acts"><button type="submit" class="btn">🎮 Jonli testni ochish</button><button type="button" class="btn sec" data-x>Bekor qilish</button></div></form>`, (w, close) => {
+      const f = w.querySelector('form'), box = w.querySelector('#exStu');
+      f.cls.onchange = () => { const list = users.filter((u) => (u.cls || '—') === f.cls.value); box.innerHTML = list.length ? `<p class="ex-mut">${list.length} o'quvchi: ${list.map((u) => esc(u.name || u.login)).join(', ')}</p>` : '<p class="ex-mut">Bu sinfda o\'quvchi yo\'q.</p>'; };
+      f.onsubmit = async (e) => {
+        e.preventDefault();
+        const uids = users.filter((u) => (u.cls || '—') === f.cls.value).map((u) => u.id); if (!uids.length) { toast('Sinfni tanlang'); return; }
+        const qs = t.vars[0].qs, aid = rid(), me = A().user, lim = +f.lim.value;
+        const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: t.id || '', title: t.title, subj: t.subj, topic: t.topic || '', ref: t.ref || '', level: t.level || 'm', nq: qs.length, dur: 300, start: new Date(), end: new Date(Date.now() + 3 * 3600e3), tries: 1, cls: f.cls.value, uids, vmap: {},
+          vars: [{ qs: qs.map((q) => ({ id: q.id, t: q.t, img: q.img || '', o: q.o, l: q.l })) }], reveal: false, board: { on: false }, live: { st: 'lobby', i: -1, lim, sc: {}, top: [] }, created: B().NOW };
+        const sb = f.querySelector('[type=submit]'); sb.disabled = true;
+        try { await B().set('examKeys', aid, { owner: me.uid, keys: [{ k: qs.map((q) => q.a) }] }); await B().put('examAssign', aid, doc); close(); location.hash = '#live/' + aid; } catch (err) { sb.disabled = false; toast('Ochilmadi: ' + (err.code || err.message)); }
+      };
+    });
+  }
+  let liveStop = [];
+  const stopLive = () => { liveStop.forEach((f) => f()); liveStop = []; };
+  async function liveHost(app, aid) {
+    stopLive();
+    app.innerHTML = `<div class="wrap"><div class="zk-lazy" role="status"><span class="zk-lazy-spin"></span>Yuklanmoqda…</div></div>`;
+    const b = B(); const as = await b.getT('examAssign', aid); if (!as || !as.live) { app.innerHTML = '<div class="wrap"><p class="ex-err">Jonli test topilmadi.</p></div>'; return; } as.id = aid;
+    const key = await b.get('examKeys', aid); const K = KS(key || {}, 0), qs = QS(as, 0);
+    let users = {}; try { (await b.list('users', 'role', 'student')).forEach((x) => { users[x.id] = x; }); } catch (e) { }
+    const L = as.live; let atts = [], t0 = as.lt0 || 0, timer = 0;
+    const ansAt = {}; // uid → { qid: server vaqti (ms) } — javob birinchi ko'ringan saqlash vaqti
+    const nm = (u) => (users[u] && (users[u].name || users[u].login)) || "O'quvchi";
+    const joined = () => atts.map((x) => x.uid);
+    const save = async (patch, stamp) => { Object.assign(L, patch); const d = { live: L }; if (stamp) d.lt0 = b.NOW; await b.put('examAssign', aid, d, true); if (stamp) { const x = await b.getT('examAssign', aid); t0 = (x && x.lt0) || Date.now(); } };
+    const answersFor = (i) => { const q = qs[i]; const out = []; atts.forEach((a) => { const j = (a.ans || {})[q.id]; if (j == null) return; const at = (ansAt[a.uid] || {})[q.id]; out.push({ u: a.uid, j, ms: at != null ? Math.max(0, at - t0) : L.lim * 1000 }); }); return out; };
+    const score = (i) => { // savol yopilganda ballar
+      const q = qs[i], ok = {}, add = {};
+      answersFor(i).forEach((x) => { if (x.ms > L.lim * 1000 + 1500) return; const g = x.j === K[i]; ok[x.u] = g; if (g) add[x.u] = livePts(x.ms, L.lim); });
+      const sc = Object.assign({}, L.sc); Object.entries(add).forEach(([u, p]) => { sc[u] = (sc[u] || 0) + p; });
+      joined().forEach((u) => { if (sc[u] == null) sc[u] = 0; });
+      const top = Object.entries(sc).sort((a, c) => c[1] - a[1]).map(([u, p]) => ({ u, n: nm(u), p }));
+      return { sc, ok, top, add, q };
+    };
+    const open = async (i) => { await save({ st: 'q', i, c: null, ok: {}, add: {} }, true); draw(); clearInterval(timer); timer = setInterval(tick, 250); };
+    const reveal = async () => { if (L.st !== 'q') return; clearInterval(timer); const r = score(L.i); await save({ st: 'rv', c: K[L.i], ok: r.ok, add: r.add, sc: r.sc, top: r.top.slice(0, 50) }); draw(); };
+    const finish = async () => {
+      clearInterval(timer); await save({ st: 'end' });
+      // natijalar (haftalik reyting va o'quvchi statistikasi uchun) — oddiy test natijasi kabi
+      for (const a of atts) { try { const at = Object.assign({}, a, { startedAt: a.startedAt || Date.now(), done: true, doneAt: Date.now() }); const r = gradeAttempt(at, Object.assign({}, as, { end: Date.now(), dur: 300 }), key); r.live = L.sc[a.uid] || 0; await b.set('examResults', a.id, r); } catch (e) { console.warn('live res', e); } }
+      await b.put('examAssign', aid, { end: new Date() }, true).catch(() => { });
+      draw();
+    };
+    const tick = () => { const left = L.lim * 1000 - (Date.now() - (t0 || Date.now())); const el = app.querySelector('#lvTm'); if (el) el.textContent = Math.max(0, Math.ceil(left / 1000)); const n = answersFor(L.i).length, all = joined().length; const ac = app.querySelector('#lvAc'); if (ac) ac.textContent = `${n} / ${all}`; if (left <= 0 || (all && n >= all)) reveal(); };
+    const draw = () => {
+      if (!app.isConnected || location.hash !== '#live/' + aid) { stopLive(); clearInterval(timer); return; }
+      const top5 = (L.top || []).slice(0, 5);
+      let h = '';
+      if (L.st === 'lobby') h = `<div class="lv-lobby"><h1>🎮 ${esc(as.title)}</h1><p class="lv-join">O'quvchilar: telefonda saytga kiring → 🔔 → <b>«Qo'shilish»</b></p><div class="lv-ppl">${joined().map((u) => `<span>${esc(nm(u))}</span>`).join('') || '<span class="ex-mut">Hali hech kim qo\'shilmadi…</span>'}</div><p class="ex-mut">${joined().length} / ${as.uids.length} qo'shildi · ${qs.length} savol · har biriga ${L.lim} soniya</p><div class="ex-acts" style="justify-content:center"><button class="btn lv-big" id="lvGo" ${joined().length ? '' : 'disabled'}>▶ Boshlash</button>${document.fullscreenEnabled ? '<button class="btn sec" id="lvFs">⛶ To\'liq ekran (proyektor)</button>' : ''}</div></div>`;
+      else if (L.st === 'q') { const q = qs[L.i]; h = `<div class="lv-q"><div class="lv-top"><span>${L.i + 1} / ${qs.length}</span><span class="lv-tm" id="lvTm">${L.lim}</span><span>Javob berdi: <b id="lvAc">0</b></span></div><h2 class="lv-qt">${fx(q.t)}</h2>${q.img ? `<img class="lv-img" src="${q.img}" alt="">` : ''}<div class="lv-opts">${q.o.map((o, j) => `<div class="lv-o" style="--c:${LCOL[j][0]}"><span>${LCOL[j][1]}</span>${fx(o)}</div>`).join('')}</div><div class="ex-acts"><button class="btn sec" id="lvSkip">⏭ Vaqtni tugatish</button></div></div>`; }
+      else if (L.st === 'rv') { const q = qs[L.i], cnt = q.o.map((_, j) => answersFor(L.i).filter((x) => x.j === j).length), mx = Math.max(1, ...cnt); h = `<div class="lv-q"><div class="lv-top"><span>${L.i + 1} / ${qs.length}</span><span>To'g'ri javob</span><span></span></div><h2 class="lv-qt">${fx(q.t)}</h2><div class="lv-bars">${q.o.map((o, j) => `<div class="lv-bar ${j === L.c ? 'ok' : 'no'}" style="--c:${LCOL[j][0]}"><i style="height:${Math.round((cnt[j] / mx) * 100)}%"></i><b>${cnt[j]}</b><span>${LCOL[j][1]} ${fx(o)}${j === L.c ? ' ✔' : ''}</span></div>`).join('')}</div><ol class="lv-top5">${top5.map((x, k) => `<li><span>${MEDAL[k] || k + 1}</span><b>${esc(x.n)}</b><em>${x.p}</em></li>`).join('')}</ol><div class="ex-acts">${L.i + 1 < qs.length ? '<button class="btn lv-big" id="lvNext">Keyingi savol →</button>' : '<button class="btn lv-big" id="lvEnd">🏁 Yakunlash</button>'}</div></div>`; }
+      else h = `<div class="lv-lobby"><h1>🏁 ${esc(as.title)}</h1><ol class="ex-podium">${[1, 0, 2].filter((i) => (L.top || [])[i]).map((i) => { const x = L.top[i]; return `<li class="ex-pod p${i + 1}"><span class="ex-pod-m">${MEDAL[i]}</span><b>${esc(x.n)}</b><span class="ex-pod-s"><span>${x.p} ball</span></span><span class="ex-pod-n">${i + 1}-o'rin</span></li>`; }).join('')}</ol>${(L.top || []).length > 3 ? `<ol class="ex-bd" start="4">${L.top.slice(3).map((x, k) => `<li><span class="ex-bd-n">${k + 4}</span><span class="ex-bd-nm">${esc(x.n)}</span><span class="ex-bd-c">${x.p}</span></li>`).join('')}</ol>` : ''}<div class="ex-acts" style="justify-content:center">${(L.top || []).length ? '<button class="btn sec" id="lvCert">🎖 Maqtov yorliqlari</button>' : ''}<a class="btn sec" href="#exams">Testlarga qaytish</a></div></div>`;
+      app.innerHTML = `<div class="lv-wrap lv-s-${L.st}">${h}</div>`;
+      const on = (id, f) => { const el = app.querySelector('#' + id); if (el) el.onclick = f; };
+      on('lvGo', () => open(0)); on('lvFs', () => { const el = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen()).catch(() => { }); }); on('lvNext', () => open(L.i + 1)); on('lvSkip', reveal); on('lvEnd', finish);
+      on('lvCert', () => certSheets(Object.assign({}, as, { title: as.title }), (L.top || []).slice(0, 3).map((x) => ({ n: x.n, c: x.p, t: '', s: 0 })), true));
+      if (L.st === 'q') tick();
+    };
+    liveStop.push(b.watch('examAttempts', 'aid', '==', aid, (l) => {
+      l.forEach((a) => { const m = (ansAt[a.uid] = ansAt[a.uid] || {}); Object.keys(a.ans || {}).forEach((qid) => { if (m[qid] == null) m[qid] = typeof a.saved === 'number' ? a.saved : Date.now(); }); });
+      const before = atts.length; atts = l; if (L.st === 'lobby' && before !== l.length) draw(); else if (L.st === 'q') tick();
+    }));
+    liveStop.push(() => clearInterval(timer));
+    if (L.st === 'q') timer = setInterval(tick, 250);
+    draw();
+  }
+  // O'quvchi telefoni
+  async function livePlay(app, aid) {
+    stopLive(); startWatch();
+    const b = B(), uid = A().user.uid;
+    let as = S2.live.find((x) => x.id === aid) || await b.getT('examAssign', aid).catch(() => null);
+    if (!as || !as.live) { app.innerHTML = '<div class="wrap"><p class="ex-err">Jonli test topilmadi yoki sizga yuborilmagan.</p></div>'; return; }
+    as.id = aid; const id = `${aid}_${uid}_1`;
+    let at = await b.getT('examAttempts', id).catch(() => null);
+    if (!at && as.live.st !== 'end') { try { await b.put('examAttempts', id, { aid, uid, n: 1, v: 0, startedAt: b.NOW, ans: {}, done: false, doneAt: null, saved: b.NOW }); at = { ans: {} }; } catch (e) { app.innerHTML = `<div class="wrap"><p class="ex-err">Qo'shilib bo'lmadi: ${esc(e.code || e.message)}</p></div>`; return; } }
+    const ans = Object.assign({}, (at && at.ans) || {}); let qAt = 0, lastI = -2;
+    const draw = () => {
+      if (!app.isConnected || location.hash !== '#live/' + aid) { stopLive(); return; }
+      const L = as.live, qs = QS(as, 0), q = qs[L.i], me = A().user;
+      const place = (L.top || []).findIndex((x) => x.u === uid), pts = (L.sc || {})[uid] || 0;
+      if (L.i !== lastI) { lastI = L.i; qAt = Date.now(); }
+      let h;
+      if (L.st === 'lobby') h = `<div class="lv-me"><h2>✅ Siz qo'shildingiz!</h2><p>${esc(me.name || me.login)}, ismingiz doskada chiqdi.</p><p class="ex-mut">O'qituvchi boshlashini kuting…</p><div class="lv-dots"><i></i><i></i><i></i></div></div>`;
+      else if (L.st === 'q' && q) { const mine = ans[q.id]; h = mine != null ? `<div class="lv-me"><h2>⏳ Javob qabul qilindi</h2><p class="ex-mut">Boshqalarni kutamiz…</p></div>` : `<div class="lv-play"><p class="lv-pq">${L.i + 1}-savol · <span id="lvMy">${L.lim}</span> s</p><p class="lv-ptxt">${fx(q.t)}</p><div class="lv-pad">${q.o.map((o, j) => `<button type="button" class="lv-pb" data-j="${j}" style="--c:${LCOL[j][0]}"><span>${LCOL[j][1]}</span>${fx(o)}</button>`).join('')}</div></div>`; }
+      else if (L.st === 'rv' && q) { const mine = ans[q.id], ok = mine != null && mine === L.c; h = `<div class="lv-me ${ok ? 'ok' : 'no'}"><h2>${mine == null ? '⌛ Vaqt tugadi' : ok ? '🎉 To\'g\'ri!' : '❌ Noto\'g\'ri'}</h2>${ok ? `<p class="lv-plus">+${(L.add || {})[uid] || 0} ball</p>` : `<p>To'g'ri javob: <b>${LCOL[L.c] ? LCOL[L.c][1] : ''} ${fx(q.o[L.c])}</b></p>`}<p>Jami: <b>${pts}</b> ball${place >= 0 ? ` · <b>${place + 1}-o'rin</b>` : ''}</p></div>`; }
+      else h = `<div class="lv-me"><h2>🏁 Jonli test yakunlandi</h2>${place >= 0 ? `<p class="lv-plus">${MEDAL[place] || '🏅'} ${place + 1}-o'rin</p>` : ''}<p>Jami: <b>${pts}</b> ball</p><a class="btn" href="#exams">Mening testlarim</a></div>`;
+      app.innerHTML = `<div class="lv-wrap lv-phone">${h}</div>`;
+      app.querySelectorAll('.lv-pb').forEach((x) => { x.onclick = async () => { const j = +x.dataset.j; ans[q.id] = j; draw(); try { await b.put('examAttempts', id, { ans, saved: b.NOW }, true); } catch (e) { toast('Javob yuborilmadi — internetni tekshiring'); delete ans[q.id]; draw(); } }; });
+    };
+    const iv = setInterval(() => { const el = app.querySelector('#lvMy'); if (el) el.textContent = Math.max(0, Math.ceil((as.live.lim * 1000 - (Date.now() - qAt)) / 1000)); }, 250);
+    liveStop.push(() => clearInterval(iv));
+    liveStop.push(b.watch('examAssign', 'uids', 'array-contains', uid, (l) => { const x = l.find((y) => y.id === aid); if (x) { as = x; draw(); } }));
+    draw();
+  }
+
   /* ================= O'QUVCHI ================= */
-  const S2 = { assigns: [], wk: [], atts: [], res: {}, stops: [], seen: {} };
+  const S2 = { assigns: [], wk: [], live: [], atts: [], res: {}, stops: [], seen: {} };
   try { S2.seen = JSON.parse(localStorage.getItem('zk_ex_seen') || '{}'); } catch (e) { }
   function myLatest(aid) { let b = null; S2.atts.forEach((t) => { if (t.aid === aid && (!b || (t.n || 1) > (b.n || 1))) b = t; }); return b; }
   function stateOf(as) {
@@ -861,7 +974,7 @@
   function startWatch() {
     const a = A(); if (!a || !a.user || a.isStaff() || S2.stops.length) return;
     const b = B(), uid = a.user.uid;
-    S2.stops.push(b.watch('examAssign', 'uids', 'array-contains', uid, (l) => { S2.assigns = l.filter((x) => !x.wk); S2.wk = l.filter((x) => x.wk); bell(); rerender(); }));
+    S2.stops.push(b.watch('examAssign', 'uids', 'array-contains', uid, (l) => { S2.assigns = l.filter((x) => !x.wk && !x.live); S2.wk = l.filter((x) => x.wk); S2.live = l.filter((x) => x.live); bell(); rerender(); }));
     S2.stops.push(b.watch('examAttempts', 'uid', '==', uid, (l) => { S2.atts = l; bell(); rerender(); }));
     S2.stops.push(b.watch('examResults', 'uid', '==', uid, (l) => { S2.res = {}; l.forEach((r) => { S2.res[r.id] = r; }); rerender(); }));
   }
@@ -874,6 +987,11 @@
     const unseen = fresh.filter((as) => !S2.seen[as.id]).length;
     el.innerHTML = `🔔${fresh.length ? `<span class="ex-badge ${unseen ? 'pulse' : ''}">${fresh.length}</span>` : ''}`;
     el.setAttribute('aria-label', fresh.length ? `Yangi testlar: ${fresh.length}` : 'Bildirishnomalar');
+    // Jonli test ketayotgan bo'lsa — har sahifada «Qo'shilish» tasmasi
+    const lv = S2.live.find((x) => x.live.st !== 'end' && (x.end || 0) > Date.now());
+    let bn = document.getElementById('exLive');
+    if (lv && !location.hash.startsWith('#live/')) { if (!bn) { bn = document.createElement('a'); bn.id = 'exLive'; bn.className = 'ex-live-bn'; document.body.appendChild(bn); } bn.href = '#live/' + lv.id; bn.innerHTML = `🎮 <b>Jonli test:</b> ${esc(lv.title)} <span>Qo'shilish →</span>`; }
+    else if (bn) bn.remove();
   }
   function openBell() {
     const fresh = S2.assigns.filter((as) => ['new', 'work'].includes(stateOf(as))).sort((a, b) => (b.created || 0) - (a.created || 0));
@@ -1055,7 +1173,19 @@ html[data-theme=dark] .ex-g,body.dark .ex-g{background:rgba(22,163,74,.2);color:
 .wk-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:820px){.wk-two{grid-template-columns:1fr}}.wk-board{margin:14px 0}.wk-board h3{margin:0 0 6px}.wk-nav{gap:12px}
 .wk-stars{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0}.wk-star{position:relative;border-radius:14px;padding:12px 12px 12px 58px;background:linear-gradient(135deg,rgba(250,204,21,.22),rgba(250,204,21,.06));border:1px solid rgba(202,138,4,.35);display:flex;flex-direction:column;gap:2px}.wk-star.cls{background:linear-gradient(135deg,rgba(59,130,246,.18),rgba(59,130,246,.05));border-color:rgba(37,99,235,.3)}.wk-star small{color:var(--muted,#6b7280)}.wk-star b{font-size:1.08rem}.wk-star span:last-child{font-size:.88rem}.wk-ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:2rem}
 .wk-cols{display:grid;grid-template-columns:3fr 2fr;gap:14px}@media(max-width:640px){.wk-cols{grid-template-columns:1fr}}.wk-cols h4{margin:8px 0 4px}.wk-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.wk-l li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:var(--soft,rgba(0,0,0,.03))}.wk-l li.me{outline:2px solid var(--brand,#6d28d9)}.wk-n{width:28px;text-align:center;font-weight:800}.wk-nm{flex:1;min-width:0}.wk-nm small{color:var(--muted,#6b7280)}
-.wk-board.pri .wk-star{border-width:2px}.zk-kids .wk-board.pri .wk-l li{font-size:1.08rem;padding:9px 10px}`;
+.wk-board.pri .wk-star{border-width:2px}.zk-kids .wk-board.pri .wk-l li{font-size:1.08rem;padding:9px 10px}
+.ex-live-bn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:900;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff!important;text-decoration:none;padding:12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(124,58,237,.45);display:flex;gap:8px;align-items:center;max-width:92vw;animation:exP 1.6s infinite}.ex-live-bn span{background:rgba(255,255,255,.22);border-radius:999px;padding:3px 10px;font-weight:800;white-space:nowrap}@media(min-width:761px){.ex-live-bn{bottom:24px}}
+.lv-wrap{min-height:calc(100vh - 90px);padding:18px 14px 40px;box-sizing:border-box}.lv-lobby{max-width:900px;margin:0 auto;text-align:center}.lv-lobby h1{font-size:clamp(1.6rem,4vw,2.6rem)}.lv-join{font-size:1.25rem}
+.lv-ppl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0}.lv-ppl span{background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:999px;padding:8px 14px;font-weight:700;animation:lvIn .35s}@keyframes lvIn{from{transform:scale(.6);opacity:0}}
+.lv-big{font-size:1.2rem;padding:14px 28px}.lv-q .ex-acts{justify-content:center}.lv-q{max-width:1100px;margin:0 auto}.lv-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:1.1rem}.lv-tm{font-size:2.4rem;font-weight:900;background:#7c3aed;color:#fff;border-radius:50%;width:76px;height:76px;display:flex;align-items:center;justify-content:center}
+.lv-qt{font-size:clamp(1.3rem,3.2vw,2.3rem);text-align:center;margin:18px 0;line-height:1.3}.lv-img{display:block;max-height:34vh;max-width:100%;margin:0 auto 14px;border-radius:12px}
+.lv-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lv-o{background:var(--c);color:#fff;border-radius:14px;padding:22px 18px;font-size:clamp(1.05rem,2.2vw,1.6rem);font-weight:800;display:flex;gap:14px;align-items:center;min-height:84px}.lv-o span{font-size:1.6em}
+.lv-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end;height:240px;margin:10px 0 18px}.lv-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}.lv-bar i{display:block;width:70%;background:var(--c);border-radius:8px 8px 0 0;min-height:6px}.lv-bar.no{opacity:.4}.lv-bar b{font-size:1.3rem}.lv-bar span{font-weight:700;text-align:center;font-size:.95rem}
+.lv-top5{list-style:none;padding:0;margin:0 auto;max-width:560px;display:flex;flex-direction:column;gap:6px}.lv-top5 li{display:flex;gap:10px;align-items:center;background:var(--card,#fff);border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 14px;font-size:1.1rem}.lv-top5 b{flex:1}.lv-top5 em{font-style:normal;font-weight:900}
+.lv-phone{display:flex;align-items:center;justify-content:center}.lv-me{text-align:center;max-width:460px;font-size:1.1rem}.lv-me h2{font-size:1.8rem}.lv-me.ok h2{color:#16a34a}.lv-me.no h2{color:#dc2626}.lv-plus{font-size:2rem;font-weight:900}
+.lv-play{width:100%;max-width:560px}.lv-pq{text-align:center;font-weight:800}.lv-ptxt{text-align:center;font-size:1.1rem;margin:4px 0 12px}.lv-pad{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lv-pb{background:var(--c);color:#fff;border:0;border-radius:16px;min-height:120px;font:inherit;font-weight:800;font-size:1.05rem;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}.lv-pb span{font-size:2rem}.lv-pb:active{transform:scale(.97)}
+.lv-dots{display:flex;gap:8px;justify-content:center}.lv-dots i{width:12px;height:12px;border-radius:50%;background:#7c3aed;animation:exP 1s infinite}.lv-dots i:nth-child(2){animation-delay:.2s}.lv-dots i:nth-child(3){animation-delay:.4s}
+@media(max-width:640px){.lv-opts{grid-template-columns:1fr}.lv-bars{height:170px}}@media (prefers-reduced-motion:reduce){.ex-live-bn,.lv-dots i,.lv-ppl span{animation:none}}`;
     document.head.appendChild(s);
   }
 
@@ -1063,6 +1193,8 @@ html[data-theme=dark] .ex-g,body.dark .ex-g{background:rgba(22,163,74,.2);color:
   function render(app, route) {
     css();
     const a = A(); if (!a || !a.enabled || !a.user) { app.innerHTML = '<div class="wrap"><p class="ex-warn">Testlar bo\'limi uchun tizimga kiring.</p></div>'; return; }
+    if (route.startsWith('live/')) { const id = route.slice(5); const bn = document.getElementById('exLive'); if (bn) bn.remove(); return a.isStaff() ? liveHost(app, id) : livePlay(app, id); }
+    stopLive();
     if (route.startsWith('exam/')) { if (a.isStaff()) { location.hash = '#exams'; return; } return runPage(app, route.slice(5)); }
     const m = route.match(/^exams\/a\/(.+)$/);
     if (a.isStaff()) { if (m) return monitor(app, m[1]); stopMon(); return teacherPage(app); }
@@ -1076,6 +1208,7 @@ html[data-theme=dark] .ex-g,body.dark .ex-g{background:rgba(22,163,74,.2);color:
       if (nav && !document.getElementById('navExams')) { const l = document.createElement('a'); l.id = 'navExams'; l.href = '#exams'; l.dataset.nav = 'exams'; l.textContent = a.isStaff() ? '📝 Testlar (yuborish)' : '📝 Mening testlarim'; l.title = l.textContent.replace(/^\S+\s/, ''); nav.appendChild(l); }
       if (a.isStaff()) { if (!bgT) { bgT = setInterval(bgGrade, 60000); setTimeout(bgGrade, 5000); } }
       else { startWatch(); setTimeout(bell, 500); }
+      window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#live/')) stopLive(); if (!a.isStaff()) bell(); });
     }).catch(() => { });
   }
   window.ZKExam = { render, boot, _grade: gradeAttempt, _rng: rng, _fx: fx, _rows: rowsToQs, _csv: parseCsv, _toQ: toQ, _paras: parseTestParas, _pdf: readPdf };
