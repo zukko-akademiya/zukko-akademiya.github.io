@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Rus tili 2-sinf: 5 qism (2026-12-06)
+- «Zukko Russian Pathway 2» darsligi: 5 qism, 250 mavzu — oila, odobli so‘zlar, halollik, mehribonlik, do‘stlik, mas’uliyat, sog‘lom turmush, tabiat, O‘zbekiston, o‘zini rivojlantirish.
+- Mavzu nomlari kitobdagidek (ruscha) va tarjimalari (uz/en); 3-qism (149–150) va 5-qism (205) dagi almashgan sahifalar to‘g‘ri juftlandi.
+- Sahifa rasmlari admin paneldan asl PDF'lardan 1500 px enlikda yuklanadi.
+
 ### Kichiklar rejimi, o'z bosqichi, maqtov yorlig'i (2026-12-04)
 - **Kichiklar rejimi (1–4-sinf):** sinfi 1–4 bo'lgan o'quvchida avtomatik yoqiladi — katta tugmalar va javob variantlari, yorqin ranglar (mavzular yo'lidagi rangli doiralar), tavsif va «non yo'li» matnlari yashirin. Test natijasida 3 tagacha yulduzcha (90%+ — 3, 70%+ — 2, 40%+ — 1) va maqtov («Barakalla! Sen zo'rsan!», «Ofarin!»…). Profilda «Kichiklar ko'rinishi»ni o'chirish/yoqish; `?kids=1` / `?kids=0`.
 - **Faqat o'z bosqichi:** 1–4-sinf o'quvchisiga fanlar halqasi va menyuda faqat boshlang'ich darsliklari bor fanlar (kimyo, Turk tili A1/A2 ko'rinmaydi), 5–11-sinfga — yuqori sinf fanlari. Admin sinfga alohida daraja biriktirgan fan baribir ko'rinadi.

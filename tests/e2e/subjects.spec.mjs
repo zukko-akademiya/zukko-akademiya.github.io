@@ -125,3 +125,17 @@ test('rus tili 3-sinf: 5 qism, 250 mavzu, sahifalar kitobdagidek', async ({ page
   await expect(page.locator('.lesson-top .lnum')).toHaveText('151');
   await expect(page.locator('.zk-sjref')).toContainText('55, 56');
 });
+
+test('rus tili 2-sinf: 5 qism, 250 mavzu, sahifalar kitobdagidek, almashgan sahifalar to‘g‘ri', async ({ page }) => {
+  await page.goto('/index.html#s/rus/2'); await waitReady(page);
+  await expect(page.locator('.zk-sjparts button')).toHaveCount(5);
+  await expect(page.locator('.zk-sjtopic')).toHaveCount(250);
+  await expect(page.locator('a.zk-sjtopic[href="#s/rus/2/2/1"] .n')).toHaveText('51');
+  await expect(page.locator('a.zk-sjtopic[href="#s/rus/2/5/50"] .n')).toHaveText('250');
+  await page.evaluate(() => { location.hash = '#s/rus/2/1/1'; });
+  await expect(page.locator('.lesson-top .lnum')).toHaveText('1');
+  await expect(page.locator('.zk-sjref')).toContainText('5, 6');
+  await page.evaluate(() => { location.hash = '#s/rus/2/5/5'; });
+  await expect(page.locator('.lesson-top .lnum')).toHaveText('205');
+  await expect(page.locator('.zk-sjref')).toContainText('164, 163');
+});
