@@ -121,7 +121,7 @@
       const mine = await B().list('examAssign', 'owner', a.user.uid);
       let users = null;
       for (const as of mine) {
-        if (Date.now() - as.end > 7 * 864e5) continue; const atts = await B().list('examAttempts', 'aid', as.id); if (!atts.length) continue; const rs = {}; (await B().list('examResults', 'aid', as.id)).forEach((r) => { rs[r.id] = r; });
+        if (as.wk || Date.now() - as.end > 7 * 864e5) continue; const atts = await B().list('examAttempts', 'aid', as.id); if (!atts.length) continue; const rs = {}; (await B().list('examResults', 'aid', as.id)).forEach((r) => { rs[r.id] = r; });
         const n = await gradeAll(as, atts, rs);
         if (as.board && as.board.on) { // reytingni yangilash
           if (!users) { users = {}; try { (await B().list('users', 'role', 'student')).forEach((x) => { users[x.id] = x; }); } catch (e) { } }
@@ -130,6 +130,7 @@
         }
       }
     } catch (e) { console.warn('bgGrade', e); }
+    wkPublish(false);
   }
 
   /* ================= SAVOL IMPORTI: saytdagi testlar va Excel/CSV ================= */
@@ -422,12 +423,13 @@
     if (hpre && hpre.subj) { st.tab = 'hw'; setTimeout(() => hwForm(hpre, app), 0); }
     const u = A().user;
     app.innerHTML = `<div class="page-h"><div class="wrap"><div class="crumbs"><a href="#home">Bosh sahifa</a> / Testlar</div><h1>📝 Testlar va uy vazifalari</h1><p class="sub">Test yarating, uy vazifasi bering, sinfga yuboring va natijalarni real vaqtda kuzating.</p></div></div>
-      <div class="wrap ex-wrap"><div class="seg ex-tabs" role="tablist"><button data-t="tests" class="${st.tab === 'tests' ? 'on' : ''}">📚 Testlarim</button><button data-t="sent" class="${st.tab === 'sent' ? 'on' : ''}">📤 Yuborilganlar</button><button data-t="hw" class="${st.tab === 'hw' ? 'on' : ''}">🏠 Uy vazifalari</button><button data-t="new" class="${st.tab === 'new' ? 'on' : ''}">➕ Yangi test</button></div><div id="exBody" class="ex-body"><div class="zk-lazy" role="status"><span class="zk-lazy-spin"></span>Yuklanmoqda…</div></div></div>`;
+      <div class="wrap ex-wrap"><div class="seg ex-tabs" role="tablist"><button data-t="tests" class="${st.tab === 'tests' ? 'on' : ''}">📚 Testlarim</button><button data-t="sent" class="${st.tab === 'sent' ? 'on' : ''}">📤 Yuborilganlar</button><button data-t="hw" class="${st.tab === 'hw' ? 'on' : ''}">🏠 Uy vazifalari</button><button data-t="wk" class="${st.tab === 'wk' ? 'on' : ''}">🏆 Haftalik reyting</button><button data-t="new" class="${st.tab === 'new' ? 'on' : ''}">➕ Yangi test</button></div><div id="exBody" class="ex-body"><div class="zk-lazy" role="status"><span class="zk-lazy-spin"></span>Yuklanmoqda…</div></div></div>`;
     app.querySelectorAll('.ex-tabs button').forEach((b) => { b.onclick = () => { st.tab = b.dataset.t; if (st.tab === 'new') st.edit = null; teacherPage(app); }; });
     const body = app.querySelector('#exBody');
     if (st.tab === 'new') return editor(body, st.edit, app);
     if (st.tab === 'tests') return testList(body, app, u);
     if (st.tab === 'hw') return hwList(body, app, u);
+    if (st.tab === 'wk') { wkPublish(true); return wkTeacher(body); }
     return sentList(body, app, u);
   }
   async function testList(body, app, u) {
@@ -592,7 +594,7 @@
     });
   }
   async function sentList(body, app, u) {
-    let list = []; try { list = (await B().list('examAssign', 'owner', u.uid)).filter((a) => !isHw(a)); } catch (e) { body.innerHTML = `<p class="ex-err">Yuklanmadi: ${esc(e.code || e.message)}</p>`; return; }
+    let list = []; try { list = (await B().list('examAssign', 'owner', u.uid)).filter((a) => !isHw(a) && !isWk(a)); } catch (e) { body.innerHTML = `<p class="ex-err">Yuklanmadi: ${esc(e.code || e.message)}</p>`; return; }
     list.sort((a, b) => (b.created || 0) - (a.created || 0));
     if (!list.length) { body.innerHTML = '<div class="ex-empty"><p>Hali test yuborilmagan.</p></div>'; return; }
     const now = Date.now();
@@ -767,7 +769,7 @@
     });
   }
   async function hwList(body, app, u) {
-    let list = []; try { list = (await B().list('examAssign', 'owner', u.uid)).filter(isHw); } catch (e) { body.innerHTML = `<p class="ex-err">Yuklanmadi: ${esc(e.code || e.message)}</p>`; return; }
+    let list = []; try { list = (await B().list('examAssign', 'owner', u.uid)).filter((a) => isHw(a) && !isWk(a)); } catch (e) { body.innerHTML = `<p class="ex-err">Yuklanmadi: ${esc(e.code || e.message)}</p>`; return; }
     list.sort((a, b) => (b.created || 0) - (a.created || 0));
     const now = Date.now();
     body.innerHTML = `<div class="ex-acts"><button class="btn" id="hwNew">➕ Yangi uy vazifasi</button><span class="ex-mut">Yoki mavzu sahifasidagi «🏠 Uy vazifasi berish» tugmasi.</span></div>${list.length ? `<div class="ex-grid">${list.map((a) => `<a class="ex-tc" href="#exams/a/${a.id}"><div class="ex-tc-h"><b>🏠 ${esc(a.title)}</b></div><p class="ex-mut">${esc(subjName(a.subj))} · ${esc(a.cls)} · ${a.uids.length} o'quvchi</p><p class="ex-mut">${a.nq} mashq${a.hw.th.length ? ` · uyga ${a.hw.th.length} ta topshiriq` : ''}</p><p class="ex-mut">Muddat: ${fmtD(a.end)}</p><span class="ex-st ${now > a.end ? 'off' : 'on'}">${now > a.end ? 'Muddati tugagan' : 'Faol'}</span></a>`).join('')}</div>` : '<div class="ex-empty"><p>Hali uy vazifasi berilmagan.</p></div>'}`;
@@ -779,8 +781,75 @@
     return `${hw.th.length ? `<div class="hw-home"><b>📒 Uyga — darslikdan:</b><ol>${hw.th.map(li).join('')}</ol></div>` : ''}${hw.note ? `<p class="hw-note">💬 ${esc(hw.note)}</p>` : ''}${hw.tc.length ? `<details class="hw-cls" ${open ? 'open' : ''}><summary>Darsda bajarilgan topshiriqlar (${hw.tc.length})</summary><ol>${hw.tc.map(li).join('')}</ol></details>` : ''}${pages ? `<a class="hw-ref" href="${esc(pages)}">📖 Mavzuni ochish</a>` : ''}`;
   };
 
+  /* ================= HAFTALIK REYTING (bosqichlar bo'yicha) =================
+     Ball — shu haftada (dushanbadan) o'qituvchi testlari va uy vazifalarida to'plangan to'g'ri javoblar
+     (har bir test/vazifadan eng yaxshi urinish). Kichiklar (1–4) o'zaro, kattalar (5–11) o'zaro.
+     Hisoblash — xodim brauzerida (natijalarni faqat xodim o'qiy oladi); o'quvchilarga xulosa examAssign
+     hujjati (wk maydoni, javobsiz va savolsiz) orqali yetkaziladi — Firestore qoidalari o'zgarmaydi. */
+  const isWk = (as) => !!(as && as.wk);
+  const WEEK = 7 * 864e5;
+  const weekStart = (t) => { const d = new Date(t == null ? Date.now() : t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
+  const stageOf = (cls) => (window.ZKSubjects && ZKSubjects.clsStage ? ZKSubjects.clsStage(cls) : null);
+  function weeklyBoard(users, results, ws) {
+    const best = {}, we = ws + WEEK;
+    results.forEach((r) => { if (!r || !(r.at >= ws && r.at < we)) return; const k = r.aid + '|' + r.uid; if (!best[k] || r.correct > best[k].correct) best[k] = r; });
+    const pts = {}; Object.values(best).forEach((r) => { const p = (pts[r.uid] = pts[r.uid] || { c: 0, k: 0 }); p.c += r.correct || 0; p.k++; });
+    const out = { ws, pri: { top: [], cls: [] }, up: { top: [], cls: [] } };
+    const byCls = {};
+    users.forEach((u) => { if (u.role && u.role !== 'student') return; const st0 = stageOf(u.cls); if (!st0) return; const p = pts[u.id] || { c: 0, k: 0 };
+      if (p.c > 0) out[st0].top.push({ u: u.id, n: u.name || u.login || "O'quvchi", cl: u.cls || '', c: p.c, k: p.k });
+      const kk = st0 + '|' + u.cls; const b = (byCls[kk] = byCls[kk] || { st: st0, cl: u.cls, n: 0, a: 0, s: 0 }); b.n++; b.s += p.c; if (p.c > 0) b.a++; });
+    ['pri', 'up'].forEach((s) => { out[s].top.sort((a, b) => b.c - a.c || b.k - a.k || String(a.n).localeCompare(String(b.n))); out[s].top = out[s].top.slice(0, 10); });
+    Object.values(byCls).forEach((b) => { if (b.s > 0) out[b.st].cls.push({ cl: b.cl, avg: Math.round((b.s / b.n) * 10) / 10, a: b.a, n: b.n }); });
+    ['pri', 'up'].forEach((s) => { out[s].cls.sort((a, b) => b.avg - a.avg || b.a - a.a || String(a.cl).localeCompare(String(b.cl), undefined, { numeric: true })); out[s].cls = out[s].cls.slice(0, 5); });
+    return out;
+  }
+  const wkRange = (ws) => { const f = (t) => new Date(t).toLocaleDateString('uz-UZ', { day: '2-digit', month: '2-digit' }); return `${f(ws)} — ${f(ws + WEEK - 864e5)}`; };
+  function wkHtml(b, me, myCls) {
+    if (!b || (!b.top.length && !b.cls.length)) return `<p class="ex-mut">Bu hafta hali ball yo'q. O'qituvchi yuborgan test yoki uy vazifasini bajarib, birinchi bo'lib reytingga chiqing!</p>`;
+    const i0 = b.top.findIndex((x) => x.u === me);
+    const star = b.top[0], cs = b.cls[0];
+    return `<div class="wk-stars">${star ? `<div class="wk-star"><span class="wk-ic" aria-hidden="true">⭐</span><small>Haftaning eng faol o'quvchisi</small><b>${esc(star.n)}${star.u === me ? ' (siz)' : ''}</b><span>${esc(star.cl)} · ${star.c} ball</span></div>` : ''}${cs ? `<div class="wk-star cls"><span class="wk-ic" aria-hidden="true">🏫</span><small>Haftaning eng faol sinfi</small><b>${esc(cs.cl)}${cs.cl === myCls ? ' (sizning sinf)' : ''}</b><span>o'rtacha ${cs.avg} ball · ${cs.a}/${cs.n} faol</span></div>` : ''}</div>
+      ${i0 >= 0 ? `<p class="ex-bd-me">Siz <b>${i0 + 1}-o'rinda</b>siz</p>` : ''}
+      <div class="wk-cols"><div><h4>O'quvchilar</h4><ol class="wk-l">${b.top.map((x, i) => `<li class="${x.u === me ? 'me' : ''}"><span class="wk-n">${MEDAL[i] || i + 1}</span><span class="wk-nm">${esc(x.n)} <small>${esc(x.cl)}</small></span><b>${x.c}</b></li>`).join('')}</ol></div>
+      <div><h4>Sinflar</h4><ol class="wk-l">${b.cls.map((x, i) => `<li class="${x.cl === myCls ? 'me' : ''}"><span class="wk-n">${MEDAL[i] || i + 1}</span><span class="wk-nm">${esc(x.cl)} <small>${x.a}/${x.n} faol</small></span><b>${x.avg}</b></li>`).join('')}</ol></div></div>`;
+  }
+  const WKNOTE = "Ball — shu hafta (dushanbadan) o'qituvchi testlari va uy vazifalarida to'plangan to'g'ri javoblar; har bir testdan eng yaxshi urinish olinadi. Sinf — o'quvchi boshiga o'rtacha ball.";
+  // O'qituvchi: ikkala bosqich yonma-yon, o'tgan haftalarni ko'rish
+  async function wkTeacher(body, ws0) {
+    const ws = ws0 || weekStart();
+    let users = [], res = [];
+    try { users = await B().list('users', 'role', 'student'); res = await B().query('examResults', 'at', '>=', ws); } catch (e) { body.innerHTML = `<p class="ex-err">Yuklanmadi: ${esc(e.code || e.message)}</p>`; return; }
+    const bd = weeklyBoard(users.filter((u) => u.status !== 'pending' && !u.disabled), res, ws);
+    const SN = (s) => (window.ZKSubjects ? ZKSubjects.stageName(s, 'uz') : s);
+    body.innerHTML = `<div class="ex-acts wk-nav"><button class="btn sec sm" data-wk="-1">← Oldingi hafta</button><b>${wkRange(ws)}</b>${ws < weekStart() ? '<button class="btn sec sm" data-wk="1">Keyingi hafta →</button>' : '<span class="ex-st on">Joriy hafta</span>'}</div><p class="ex-mut">${WKNOTE} O'quvchilar o'z bosqichining reytingini «Mening testlarim» sahifasida ko'radi.</p>
+      <div class="wk-two">${['pri', 'up'].map((s) => `<section class="ex-board wk-board ${s}"><h3>${s === 'pri' ? '🌈' : '🎓'} ${esc(SN(s))}</h3>${wkHtml(bd[s], null, null)}</section>`).join('')}</div>`;
+    body.querySelectorAll('[data-wk]').forEach((b) => { b.onclick = () => wkTeacher(body, ws + (+b.dataset.wk) * WEEK); });
+  }
+  // Fon rejimida (xodim saytni ochib tursa) o'quvchilar uchun xulosani yangilash — har 10 daqiqada
+  let wkLast = Date.now() - 8 * 60000; // birinchi e'lon sayt ochilgandan ~2 daqiqa keyin
+  async function wkPublish(force) {
+    const a = A(); if (!a || !a.user || !a.isStaff()) return;
+    if (!force && Date.now() - wkLast < 10 * 60000) return; wkLast = Date.now();
+    try {
+      const users = (await B().list('users', 'role', 'student')).filter((u) => u.status !== 'pending' && !u.disabled);
+      const ws = weekStart(), res = await B().query('examResults', 'at', '>=', ws), bd = weeklyBoard(users, res, ws), me = a.user;
+      for (const s of ['pri', 'up']) {
+        const ids = users.filter((u) => stageOf(u.cls) === s).map((u) => u.id); if (!ids.length) continue;
+        const sig = JSON.stringify([bd[s].top, bd[s].cls]);
+        for (let c = 0; c * 300 < ids.length; c++) {
+          const id = `wk_${ws}_${s}_${c}_${me.uid}`, key = 'zk_wk_sig_' + id;
+          let old = ''; try { old = localStorage.getItem(key) || ''; } catch (e) { }
+          if (old === sig) continue;
+          await B().put('examAssign', id, { owner: me.uid, ownerName: me.name || me.login || '', title: 'Haftalik reyting', subj: '', topic: '', level: 'm', nq: 0, dur: 1, tries: 1, start: new Date(ws), end: new Date(ws + WEEK), cls: s, uids: ids.slice(c * 300, c * 300 + 300), vmap: {}, vars: [{ qs: [] }], reveal: false, board: { on: false }, wk: { ws, st: s, top: bd[s].top, cls: bd[s].cls, upd: Date.now() }, created: B().NOW });
+          try { localStorage.setItem(key, sig); } catch (e) { }
+        }
+      }
+    } catch (e) { console.warn('wkPublish', e); }
+  }
+
   /* ================= O'QUVCHI ================= */
-  const S2 = { assigns: [], atts: [], res: {}, stops: [], seen: {} };
+  const S2 = { assigns: [], wk: [], atts: [], res: {}, stops: [], seen: {} };
   try { S2.seen = JSON.parse(localStorage.getItem('zk_ex_seen') || '{}'); } catch (e) { }
   function myLatest(aid) { let b = null; S2.atts.forEach((t) => { if (t.aid === aid && (!b || (t.n || 1) > (b.n || 1))) b = t; }); return b; }
   function stateOf(as) {
@@ -792,7 +861,7 @@
   function startWatch() {
     const a = A(); if (!a || !a.user || a.isStaff() || S2.stops.length) return;
     const b = B(), uid = a.user.uid;
-    S2.stops.push(b.watch('examAssign', 'uids', 'array-contains', uid, (l) => { S2.assigns = l; bell(); rerender(); }));
+    S2.stops.push(b.watch('examAssign', 'uids', 'array-contains', uid, (l) => { S2.assigns = l.filter((x) => !x.wk); S2.wk = l.filter((x) => x.wk); bell(); rerender(); }));
     S2.stops.push(b.watch('examAttempts', 'uid', '==', uid, (l) => { S2.atts = l; bell(); rerender(); }));
     S2.stops.push(b.watch('examResults', 'uid', '==', uid, (l) => { S2.res = {}; l.forEach((r) => { S2.res[r.id] = r; }); rerender(); }));
   }
@@ -844,11 +913,15 @@
     const card = (x) => { const as = x.as, t = myLatest(as.id), r = t && S2.res[t.id]; return `<article class="ex-tc"><div class="ex-tc-h"><b>${esc(as.title)}</b>${lvTag(as.level)}</div><p class="ex-mut">${esc(subjName(as.subj))}${as.topic ? ' · ' + esc(as.topic) : ''} · ${as.nq} savol · ${as.dur} daq</p><p class="ex-mut">Muddat: ${fmtD(as.end)} gacha</p>${x.s === 'new' ? `<button class="btn sm" data-open="${as.id}">Ochish</button>` : x.s === 'work' ? `<button class="btn sm" data-go="${as.id}">▶️ Davom ettirish</button>` : x.s === 'soon' ? `<span class="ex-st wait">${fmtD(as.start)} da ochiladi</span>` : x.s === 'grading' ? '<span class="ex-st wait">Tekshirilmoqda — natija o\'qituvchi tekshirgach chiqadi</span>' : x.s === 'done' && r ? `<div class="ex-res">${pctTag(r.pct)}${bar(r.pct)}<span>${r.correct}/${r.total} to'g'ri</span></div>${placeTag(as)}<button class="btn sec sm" data-res="${t.id}">Batafsil</button>${as.tries > (t.n || 1) && Date.now() < as.end ? `<button class="btn sec sm" data-open="${as.id}">↺ Qayta ishlash (${as.tries - (t.n || 1)} ta qoldi)</button>` : ''}` : '<span class="ex-st off">Muddati o\'tgan</span>'}</article>`; };
     const sec = (h, l, e) => `<h2 class="ex-h2">${h} <small>${l.length}</small></h2>${l.length ? `<div class="ex-grid">${l.map(card).join('')}</div>` : `<p class="ex-mut">${e}</p>`}`;
     const wrongs = results.filter((r) => r.reveal && r.detail && r.detail.some((d) => !d.ok));
+    const myU = A().user, mySt = stageOf(myU.cls), cw = weekStart();
+    const wkDoc = S2.wk.filter((x) => x.wk.st === mySt && x.wk.ws === cw).sort((a, b) => (b.wk.upd || 0) - (a.wk.upd || 0))[0];
+    const wkStu = mySt ? `<section class="ex-board wk-board ${mySt}" id="wkMine"><div class="ex-board-h"><div><h3>🏆 Haftalik reyting — ${esc(window.ZKSubjects ? ZKSubjects.stageName(mySt, 'uz') : '')}</h3><p class="ex-mut">${wkRange(cw)} · ${WKNOTE}</p></div></div>${wkDoc ? wkHtml(wkDoc.wk, myU.uid, myU.cls) : wkHtml(null)}</section>` : '';
     app.innerHTML = `<div class="page-h" id="exStuPage"><div class="wrap"><div class="crumbs"><a href="#home">Bosh sahifa</a> / Mening testlarim</div><h1>📝 Mening testlarim</h1><p class="sub">O'qituvchi yuborgan testlar, uy vazifalari, natijalar va statistika.</p></div></div>
       <div class="wrap ex-wrap">
       ${H.length ? `<h2 class="ex-h2" id="hwMine">🏠 Vazifalarim <small>${H.filter((x) => ['new', 'work', 'soon'].includes(x.s)).length}</small></h2><div class="ex-grid hw-grid">${H.map(hwCard).join('')}</div>` : ''}
 <div class="ex-cards"><div class="ex-kpi"><b>${grp(['new']).length}</b><span>Yangi</span></div><div class="ex-kpi on"><b>${grp(['work']).length}</b><span>Jarayonda</span></div><div class="ex-kpi ok"><b>${results.length}</b><span>Yakunlangan</span></div><div class="ex-kpi"><b>${pcts.length ? pctTag(avg) : '—'}</b><span>O'rtacha natija</span></div></div>
       ${Object.keys(bySubj).length ? `<div class="panel ex-subj"><h3>Fanlar bo'yicha o'zlashtirish</h3>${Object.entries(bySubj).map(([s, l]) => { const p = Math.round(l.reduce((a, c) => a + c, 0) / l.length * 10) / 10; return `<div class="ex-sr"><span>${esc(subjName(s))}</span>${bar(p)}${pctTag(p)}</div>`; }).join('')}</div>` : ''}
+      ${wkStu}
       ${sec('🆕 Yangi testlar', grp(['new', 'soon']), "Yangi test yo'q.")}${sec('⏳ Jarayonda', grp(['work']), "Jarayondagi test yo'q.")}${sec('✅ Yakunlangan', grp(['done', 'grading']), 'Hali yakunlangan test yo\'q.')}
       ${wrongs.length ? `<h2 class="ex-h2">🧠 Xatolar ustida ishlash</h2><div class="ex-grid">${wrongs.map((r) => `<article class="ex-tc"><b>${esc(r.title)}</b><p class="ex-mut">${r.detail.filter((d) => !d.ok).length} ta xato</p><button class="btn sec sm" data-res="${r.id}">Ko'rish</button></article>`).join('')}</div>` : ''}
       ${grp(['missed']).length ? sec('Muddati o\'tgan', grp(['missed']), '') : ''}</div>`;
@@ -978,7 +1051,11 @@ html[data-theme=dark] .ex-g,body.dark .ex-g{background:rgba(22,163,74,.2);color:
 .hw-tl{margin:6px 0;padding-left:22px;display:flex;flex-direction:column;gap:6px}.hw-tl li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.hw-tt{flex:1;min-width:180px}.hw-tt small,.hw-home small,.hw-cls small{display:block;color:var(--muted,#6b7280)}
 .hw-seg{display:inline-flex;gap:0;border:1px solid var(--line,#d1d5db);border-radius:999px;overflow:hidden}.hw-seg label{flex-direction:row!important;align-items:center;gap:4px!important;padding:5px 12px;font-weight:600;cursor:pointer;min-width:0!important;flex:none}.hw-seg input{position:absolute;opacity:0;pointer-events:none}.hw-seg label:has(input:checked){background:var(--brand,#6d28d9);color:#fff}.hw-seg label:has(input:focus-visible){outline:2px solid var(--brand,#6d28d9)}
 .hw-home{background:rgba(217,119,6,.09);border-radius:10px;padding:8px 10px;margin:8px 0}.hw-home ol,.hw-cls ol{margin:4px 0;padding-left:20px}.hw-cls{font-size:.9rem;margin:6px 0}.hw-cls summary{cursor:pointer;color:var(--muted,#6b7280)}.hw-note{margin:6px 0;font-size:.92rem}
-.hw-ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line,#e5e7eb)}.hw-due{font-weight:700;margin:4px 0}.hw-due.soon{color:var(--ex-r)}.hw-ref{display:inline-block;margin-top:4px;font-size:.9rem}.hw-card.done{opacity:.92}.hw-k{background:#ede9fe;color:#5b21b6}.hw-panel{padding:14px;margin-bottom:12px}`;
+.hw-ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line,#e5e7eb)}.hw-due{font-weight:700;margin:4px 0}.hw-due.soon{color:var(--ex-r)}.hw-ref{display:inline-block;margin-top:4px;font-size:.9rem}.hw-card.done{opacity:.92}.hw-k{background:#ede9fe;color:#5b21b6}.hw-panel{padding:14px;margin-bottom:12px}
+.wk-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:820px){.wk-two{grid-template-columns:1fr}}.wk-board{margin:14px 0}.wk-board h3{margin:0 0 6px}.wk-nav{gap:12px}
+.wk-stars{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:8px 0}.wk-star{position:relative;border-radius:14px;padding:12px 12px 12px 58px;background:linear-gradient(135deg,rgba(250,204,21,.22),rgba(250,204,21,.06));border:1px solid rgba(202,138,4,.35);display:flex;flex-direction:column;gap:2px}.wk-star.cls{background:linear-gradient(135deg,rgba(59,130,246,.18),rgba(59,130,246,.05));border-color:rgba(37,99,235,.3)}.wk-star small{color:var(--muted,#6b7280)}.wk-star b{font-size:1.08rem}.wk-star span:last-child{font-size:.88rem}.wk-ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:2rem}
+.wk-cols{display:grid;grid-template-columns:3fr 2fr;gap:14px}@media(max-width:640px){.wk-cols{grid-template-columns:1fr}}.wk-cols h4{margin:8px 0 4px}.wk-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.wk-l li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:var(--soft,rgba(0,0,0,.03))}.wk-l li.me{outline:2px solid var(--brand,#6d28d9)}.wk-n{width:28px;text-align:center;font-weight:800}.wk-nm{flex:1;min-width:0}.wk-nm small{color:var(--muted,#6b7280)}
+.wk-board.pri .wk-star{border-width:2px}.zk-kids .wk-board.pri .wk-l li{font-size:1.08rem;padding:9px 10px}`;
     document.head.appendChild(s);
   }
 
