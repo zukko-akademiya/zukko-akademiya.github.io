@@ -758,14 +758,14 @@ button,a,.ptcell{touch-action:manipulation}
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const VER = '20261206-rus2-02';
+const VER = '20261206-fx-01';
 const load = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s + '?v=' + VER; e.onload = ok; e.onerror = no; document.body.appendChild(e); });
 // Tezlik (2026-11-17): birinchi kirishda faqat sahifani chizish uchun kerakli fayllar yuklanadi (parallel preload,
 // keyin tartib bilan). 3D (three.js + lab-exps), testlar bazasi, darslik tarjimasi, davriy jadval va
 // o'qituvchi/admin panellari — faqat kerak bo'lganda (window.ZKLazy). Sekin telefonda bosh sahifa ancha tez ochiladi.
 const LABS = ['lab-core.js', 'lab-exps1.js', 'lab-exps2.js', 'lab-exps3.js', 'lab-exps4.js', 'lab-exps5.js', 'lab-exps6.js', 'lab-exps7.js'];
 const CONTENT = ['subjects.js', 'data-g6.js', 'data-g7.js', 'data-g8.js', 'lab-meta.js'];
-const USER = ['progress.js', 'student-dashboard.js', 'lab-guide.js', 'certificate.js', 'tilt.js', 'exams.js', 'app.js', 'mobile.js'];
+const USER = ['progress.js', 'zk-fx.js', 'student-dashboard.js', 'lab-guide.js', 'certificate.js', 'tilt.js', 'exams.js', 'app.js', 'mobile.js'];
 const LAZY = {
   tests: ['tests.js', 'tests-g8.js'],
   tr: ['pages-tr.js'],

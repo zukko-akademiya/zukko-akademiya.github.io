@@ -630,8 +630,11 @@
     if (sm.length) h += `<div class="panel"><h3>💡 ${t('main_ideas')}</h3><ul class="pts">${sm.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
     const ws = arr(Ls.words), ps = arr(Ls.phrases);
     if (ed && (ws.length || ps.length)) h += `<div class="note zk-recnote" id="sjRecNote">🎙 <b>${L3('Ovoz yozish', 'Запись голоса', 'Voice recording')}:</b> ${L3('so‘z yonidagi 🎙 ni bosing, so‘zni ayting va ⏹ bilan to‘xtating. Tinglab ko‘rib, «Saqlash»ni bosing — o‘quvchilar 🔊 da shu ovozni eshitadi.', 'нажмите 🎙 рядом со словом, произнесите его и остановите ⏹. Прослушайте и нажмите «Сохранить» — ученики услышат вашу запись по 🔊.', 'press 🎙 next to a word, say it and stop with ⏹. Listen, then press “Save” — students will hear your recording on 🔊.')} <span class="zk-reccnt"></span></div>`;
-    if (ws.length) h += `<div class="panel"><h3>${isLang ? '🗣 ' + L3('Yangi so‘zlar', 'Новые слова', 'New words') : '📖 ' + L3('Asosiy tushunchalar', 'Основные понятия', 'Key ideas')}</h3>
-      <div class="zk-words">${ws.map((w) => `<div class="zk-word">${w.emoji ? `<span class="em" aria-hidden="true">${esc(w.emoji)}</span>` : ''}<b lang="${sp.slice(0, 2)}">${esc(w.w)}</b><span>${esc(sjL(w) === w.w ? '' : sjL(w))}</span>${say(w.w)}</div>`).join('')}</div></div>`;
+    if (ws.length) h += `<div class="panel zk-wpanel"><h3>${isLang ? '🗣 ' + L3('Yangi so‘zlar', 'Новые слова', 'New words') : '📖 ' + L3('Asosiy tushunchalar', 'Основные понятия', 'Key ideas')}<span class="zk-fcount" hidden></span><button type="button" class="btn sec sm zk-flipall" hidden>↻ ${L3('Hammasini aylantirish', 'Перевернуть все', 'Flip all')}</button></h3>
+      <div class="zk-words">${ws.map((w) => { const tw = sjL(w) === w.w ? '' : sjL(w), em = w.emoji ? `<span class="em" aria-hidden="true">${esc(w.emoji)}</span>` : '';
+        // Aylanadigan kartochka: old tomonda so'z, bosilsa orqada tarjima (o'qituvchi ovoz yozayotganda va tarjima bo'lmasa — oddiy kartochka)
+        if (!tw || ed) return `<div class="zk-word">${em}<b lang="${sp.slice(0, 2)}">${esc(w.w)}</b><span>${esc(tw)}</span>${say(w.w)}</div>`;
+        return `<div class="zk-word zk-flip"><button type="button" class="zk-flipbtn" aria-pressed="false" aria-label="${esc(L3('Kartochkani aylantirish: ', 'Перевернуть карточку: ', 'Flip card: ') + w.w)}"></button><div class="zk-fin"><div class="zk-ff">${em}<b lang="${sp.slice(0, 2)}">${esc(w.w)}</b><small class="zk-fhint" aria-hidden="true">${L3('bosing — tarjimasi', 'нажми — перевод', 'tap to translate')} ↻</small>${say(w.w)}</div><div class="zk-fb" aria-hidden="true">${em}<span class="zk-ftr">${esc(tw)}</span><small lang="${sp.slice(0, 2)}">${esc(w.w)}</small></div></div></div>`; }).join('')}</div></div>`;
     if (ps.length) h += `<div class="panel"><h3>💬 ${isLang ? L3('Gaplar', 'Фразы', 'Phrases') : L3('Eslab qoling', 'Запомни', 'Remember')}</h3><ul class="zk-phr">${ps.map((p) => `<li><div><b lang="${sp.slice(0, 2)}">${esc(p.t)}</b>${sjL(p) && sjL(p) !== p.t ? `<span>${esc(sjL(p))}</span>` : ''}</div>${say(p.t)}</li>`).join('')}</ul></div>`;
     if (canSp && (ws.length || ps.length)) h += `<p class="zk-novoice" id="sjNoVoice" hidden>🔇 ${L3('Bu qurilmada bu tilning ovozi o‘rnatilmagan, shuning uchun 🔊 faqat o‘qituvchi ovozi yozilgan so‘zlarda chiqadi.', 'На этом устройстве нет голоса для этого языка, поэтому 🔊 есть только у слов, записанных учителем.', 'This device has no voice for this language, so 🔊 appears only for words recorded by the teacher.')}</p>`;
     const tk = arr(Ls.tasks);
@@ -657,6 +660,7 @@
     if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', refresh, { once: true });
     loadSjAudio(sj, b, n).then((c) => { clips = c; refresh(); });
     if (ed) host.querySelectorAll('.zk-rec').forEach((rb) => (rb.onclick = () => sjRecord(rb, sj, b, n, () => clips, (c) => { clips = c; refresh(); })));
+    if (window.ZKFx) ZKFx.wireCards(host, key);
     const gq = document.getElementById('sjGoQuiz'); if (gq) gq.onclick = () => { subjectTopic(sj.id, b.grade, b.part, n, 'quiz'); window.scrollTo({ top: 0 }); };
   }
   // Bitta so'z/gapni yozish: 🎙 → ⏹ (eng ko'pi 10 soniya) → tinglash, «Saqlash» yoki «Bekor qilish»; yozuv bo'lsa — «O'chirish»
@@ -780,7 +784,7 @@
     const P = SJQ.pool(sj.id, Ls, null, sjAudioCache[auDoc(sj, b, n)]);
     host.innerHTML = `<div class="panel"><div id="quiz"></div></div><p class="zk-sjmore">${L3('Ko‘proq savol va bir nechta mavzu bo‘yicha test:', 'Больше вопросов и тест по нескольким темам:', 'More questions and tests across topics:')} <a href="#s/${sj.id}/${b.grade}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a></p>`;
     const run = () => { const items = SJQ.take(P, { easy: 3, medium: 4, hard: 3 }, sj.tongue === 'uz').map((x) => Object.assign(x, { g: 's', n, ttl, href }));
-      runTest(document.getElementById('quiz'), items, { mode: 'practice', compact: true, title: ttl, onNew: run, onFinish: (s, tot) => { sjBest(key, Math.round(100 * s / (tot || items.length || 1))); return 0; } }); };
+      runTest(document.getElementById('quiz'), items, { mode: 'practice', compact: true, title: ttl, onNew: run, onFinish: (s, tot) => { sjBest(key, Math.round(100 * s / (tot || items.length || 1))); return window.XP && XP.sjQuiz ? XP.sjQuiz(key, s, tot || items.length) : 0; } }); };
     if (sjAudioCache[auDoc(sj, b, n)] || sj.tongue === 'uz') run();
     else loadSjAudio(sj, b, n).then((c) => { if (!host.isConnected) return; const Q = SJQ.pool(sj.id, Ls, null, c); ['easy', 'medium', 'hard'].forEach((d) => (P[d] = Q[d])); run(); });
   }
@@ -1088,6 +1092,7 @@
       el.querySelectorAll('.tr-opts button').forEach((b) => (b.onclick = () => {
         if (b.getAttribute('aria-disabled') === 'true') return;
         st.ans[st.i] = +b.dataset.k; const was = st.i; if (exam && st.i < items.length - 1) { st.i++; } draw();
+        if (!exam && window.ZKFx) ZKFx.answer(el, st.ans[was] === items[was].a);
         if (!exam) { const fb = el.querySelector('.tr-fb'); if (fb) say(fb.textContent); const nx = el.querySelector('#qn,#qf'); if (nx) { nx.focus({ preventScroll: true }); if (nx.scrollIntoView) nx.scrollIntoView({ block: 'nearest' }); } }
         else if (st.i !== was) fq(); else { const o = el.querySelector(`.tr-opts [data-k="${st.ans[st.i]}"]`); if (o) o.focus({ preventScroll: true }); }
       }));
@@ -1456,7 +1461,7 @@
     else if ((m = h.match(/^ptable(?:-(\d+))?$/))) { if (window.PT) PT.render(app, { lang, t, tr, B, z: m[1] ? +m[1] : null }); else { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('pt', renderRoute); } navKey = 'pt'; }
     else if (h === 'me') { if (XPok()) { XP.page(app, { t, tr, B }); if (window.ZKDashboard) { const ph = app.querySelector('.page-h'); const dash = ZKDashboard.render({ lang, tr, B }); if (ph) ph.insertAdjacentHTML('afterend', dash); else app.insertAdjacentHTML('afterbegin', dash); } const sc = subCard(); if (sc) { const ph2 = app.querySelector('.page-h'); if (ph2) ph2.insertAdjacentHTML('afterend', sc); } if (window.ZKPwa) { const pc = ZKPwa.card(); if (pc) { app.insertAdjacentHTML('beforeend', `<div class="wrap zk-pwa-wrap">${pc}</div>`); ZKPwa.wire(app); } } /* profil oxirida: ilova sifatida o'rnatish */ { const u = window.ZKAuth && ZKAuth.user, pri = u && u.role === 'student' && SJ().clsStage && SJ().clsStage(u.cls) === 'pri'; let v = null; try { v = localStorage.getItem('zk_kids'); } catch (e) { }
         if (pri || v !== null) { const on = kidsOn(); app.insertAdjacentHTML('beforeend', `<div class="wrap zk-pwa-wrap"><section class="panel zk-kids-card"><div><h3>🧸 ${L3('Kichiklar ko‘rinishi', 'Режим для младших', 'Kids view')}</h3><p class="tc-mut">${L3('Katta tugmalar, yorqin ranglar, kamroq matn va yulduzchali natija.', 'Крупные кнопки, яркие цвета, меньше текста и звёзды за результат.', 'Big buttons, bright colours, less text and stars for results.')}</p></div><button type="button" class="btn ${on ? 'sec' : 'pri'}" id="kidsTg" aria-pressed="${on}">${on ? L3('O‘chirish', 'Выключить', 'Turn off') : L3('Yoqish', 'Включить', 'Turn on')}</button></section></div>`);
-          app.querySelector('#kidsTg').onclick = () => { try { localStorage.setItem('zk_kids', kidsOn() ? '0' : '1'); } catch (e) { } renderRoute(); }; } } } else home(); navKey = 'me'; }
+          app.querySelector('#kidsTg').onclick = () => { try { localStorage.setItem('zk_kids', kidsOn() ? '0' : '1'); } catch (e) { } renderRoute(); }; } } if (window.ZKFx) ZKFx.profile(app, { lang }); } else home(); navKey = 'me'; }
     else if (h === 'certificate') { if (window.ZKCertificate && XPok()) ZKCertificate.render(app, { lang, B }); else home(); navKey = 'me'; }
     else if (h === 'admin' && window.ZKAuth && ZKAuth.isAdmin()) { if (window.ZKA) ZKA.render(app, { t, tr, B, lang, GC }); else { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('staff', renderRoute); } navKey = 'admin'; }
     else if (h === 'teacher' && window.ZKAuth && ZKAuth.isStaff()) { if (window.ZKT) ZKT.render(app, { t, tr, B, lang, GC }); else { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('staff', renderRoute); } navKey = 'teacher'; }
