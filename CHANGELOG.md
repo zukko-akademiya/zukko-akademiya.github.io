@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Rus tili 2-sinf: 5 qism (2026-12-06)
+- «Zukko Russian Pathway 2» darsligi: 5 qism, 250 mavzu — oila, odobli so‘zlar, halollik, mehribonlik, do‘stlik, mas’uliyat, sog‘lom turmush, tabiat, O‘zbekiston, o‘zini rivojlantirish.
+- Mavzu nomlari kitobdagidek (ruscha) va tarjimalari (uz/en); 3-qism (149–150) va 5-qism (205) dagi almashgan sahifalar to‘g‘ri juftlandi.
+- Sahifa rasmlari admin paneldan asl PDF'lardan 1500 px enlikda yuklanadi.
+
 ### Jonli test (2026-12-06)
 - O'qituvchi «Testlarim»dagi istalgan test kartasida «🎮 Jonli» → sinf va har savolga vaqt (10–60 s) → doska (proyektor) ekrani: o'quvchilar qo'shilishini kutish (ismlar chiqadi), «To'liq ekran».
 - Savol doskada 4 rangli variant bilan, taymer va «Javob berdi: N / M»; hamma javob bergach yoki vaqt tugagach — to'g'ri javob, variantlar bo'yicha diagramma va top-5 reyting. Oxirida shohsupa va maqtov yorliqlari.
