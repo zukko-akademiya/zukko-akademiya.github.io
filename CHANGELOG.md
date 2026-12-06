@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Bosqichlar bo'yicha haftalik reyting (2026-12-06)
+- Ball — shu hafta (dushanbadan yakshanbagacha) o'qituvchi testlari va uy vazifalarida to'plangan to'g'ri javoblar; har bir test/vazifadan eng yaxshi urinish olinadi. Barcha fanlar hisoblanadi.
+- Kichiklar (1–4-sinf) o'zaro, kattalar (5–11, A/B/C) o'zaro: «⭐ Haftaning eng faol o'quvchisi», «🏫 Haftaning eng faol sinfi» (o'quvchi boshiga o'rtacha ball), top-10 o'quvchi va top-5 sinf.
+- O'qituvchi: «Testlar → 🏆 Haftalik reyting» — ikkala bosqich yonma-yon, oldingi haftalarni ko'rish. O'quvchi: «Mening testlarim» sahifasida faqat o'z bosqichi, o'z o'rni va sinfi belgilangan.
+- O'quvchilarga xulosa xodim saytni ochib turganda (har 10 daqiqada) yangilanadi; Firestore qoidalari o'zgarmadi.
+
 ### Uy vazifasi (2026-12-06)
 - **O'qituvchi:** mavzu sahifasida «🏠 Uy vazifasi berish» (yoki «Testlar → 🏠 Uy vazifalari → Yangi uy vazifasi»: fan, darslik, mavzu). Darslik topshiriqlarining har biri uchun «Darsda / Uyga» tanlanadi — odatda oxirgi uchdan biri uyga (6 tadan 4 tasi darsda, 2 tasi uyga). Izoh, sinf (o'quvchilar), topshirish muddati, mashq vaqti va urinishlar soni.
 - **Saytdagi mashqlar (avtomatik baholanadi):** mavzudan 10 ta — test savollari, «Tushib qolgan harf» va «Gap tuzish» (aralash so'zlardan). «Ko'rib chiqish» va «Boshqa mashqlar».
