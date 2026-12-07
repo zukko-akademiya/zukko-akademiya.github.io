@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Bugungi dars, fan ranglari, so'z o'yinlari (2026-12-07)
+- Fan sahifasida o‘quvchi uchun «Bugungi dars» kartasi: oxirgi to‘xtagan mavzu (bir bosishda davom ettirish), bajarilmagan uy vazifasi/testlar va muddati, haftalik reytingdagi o‘rin.
+- Har bir fan o‘z rangida: tugmalar, tablar, progress chiziqlari, mavzu raqamlari, so‘z kartochkalari va sahifa tepasidagi nur — fan rangida.
+- Dars sahifasida 2 ta so‘z o‘yini: «Juftini top» (so‘z ↔ tarjima) va «Tezkor so‘zlar» (60 soniya). Birinchi g‘alaba +5 XP, yangi nishon «O‘yin ustasi».
+
 ### Profil va dars effektlari (2026-12-06)
 - «Mening yutuqlarim» tepasida o‘quvchi profili: tanlanadigan avatar, «Zukko N-daraja» va XP chizig‘i, 🔥 ketma-ket kunlar va oxirgi 7 kun, nishon medallari.
 - Darajalar nomi barcha fanlarga mos: Yangi zukko → Izlanuvchi → Bilimdon → Zukko → Donishmand → Ustoz → Akademik.

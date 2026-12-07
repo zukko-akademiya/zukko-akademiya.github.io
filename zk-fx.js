@@ -105,6 +105,90 @@ html:not([data-theme="dark"]) .zkp-emo{background:linear-gradient(145deg,#d9fbf3
 .zk-shake{animation:zkShake .45s cubic-bezier(.36,.07,.19,.97)}
 @keyframes zkShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
 .zk-combo{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:3px 12px;border-radius:999px;font-weight:800;color:#3a1800;background:linear-gradient(135deg,#ffd75e,#ff8a1a);box-shadow:0 6px 16px -6px rgba(255,120,20,.8);animation:zkPop .5s cubic-bezier(.3,1.8,.5,1)}
+/* Bugungi dars */
+.zkt{margin:-6px auto 26px}
+.zkt-in{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:14px}
+.zkt-c{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px 20px;border-radius:24px;border:1px solid var(--k-line);background:var(--k-glass-2,#fff);box-shadow:var(--zk-lift);color:var(--zk-ink);text-decoration:none;overflow:hidden;min-height:150px;transition:transform .25s,box-shadow .25s}
+a.zkt-c:hover{transform:translateY(-3px)}
+.zkt-c > small{font:700 12px var(--f);letter-spacing:.06em;text-transform:uppercase;color:var(--zk-muted);display:flex;align-items:center;gap:6px}
+.zkt-c b.big{font:700 clamp(17px,1.8vw,21px)/1.25 var(--fh)}
+.zkt-c .mut{color:var(--zk-muted);font-weight:600;font-size:14px}
+.zkt-go{background:radial-gradient(120% 160% at 100% 0%,color-mix(in srgb,var(--sjc,#7ef5da) 38%,transparent),transparent 60%),var(--k-glass-2,#fff);border-color:color-mix(in srgb,var(--sjc,#7ef5da) 45%,transparent)}
+.zkt-go::after{content:"";position:absolute;right:-30px;bottom:-30px;width:130px;height:130px;border-radius:50%;background:var(--sjc,#7ef5da);opacity:.16;filter:blur(2px)}
+.zkt-play{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--sjc,#0a7a68),color-mix(in srgb,var(--sjc,#0a7a68) 60%,#38bdf8));box-shadow:0 10px 22px -10px var(--sjc,#0a7a68);position:relative;z-index:1}
+.zkt-play svg{width:14px;height:14px}
+.zkt-n{position:absolute;right:18px;top:14px;font:700 54px/1 var(--fh);color:var(--sjc,#0a7a68);opacity:.18}
+.zkt-bar{height:8px;border-radius:6px;background:rgba(var(--k-w,0 45 50)/.1);overflow:hidden;margin-top:4px;position:relative;z-index:1}
+.zkt-bar i{display:block;height:100%;background:var(--sjc,#7ef5da);border-radius:inherit}
+.zkt-num{font:700 38px/1 var(--fh);color:var(--zk-ink)}
+.zkt-num sup{font-size:16px;color:var(--zk-muted);margin-left:4px;vertical-align:top}
+.zkt-hw.has{border-color:rgba(255,159,26,.55);background:radial-gradient(120% 140% at 100% 0%,rgba(255,159,26,.22),transparent 60%),var(--k-glass-2,#fff)}
+.zkt-hw.has .zkt-num{color:#ff8a1a}
+.zkt-rk.top3{border-color:rgba(255,215,94,.6);background:radial-gradient(120% 140% at 100% 0%,rgba(255,215,94,.25),transparent 60%),var(--k-glass-2,#fff)}
+.zkt-skel{display:inline-block;width:70%;height:14px;border-radius:7px;background:rgba(var(--k-w,0 45 50)/.1)}
+@media (max-width:860px){.zkt-in{grid-template-columns:1fr 1fr}.zkt-go{grid-column:1/-1}}
+
+/* Fan rangi butun sahifada */
+html.zk-sjtheme #app :is(.btn.pri,.zk-sjgo){background:linear-gradient(135deg,var(--sjc),color-mix(in srgb,var(--sjc) 65%,#38bdf8))!important;color:#fff!important;border-color:transparent!important;box-shadow:0 12px 26px -14px var(--sjc)!important}
+html.zk-sjtheme #app .tabs button[aria-selected="true"],html.zk-sjtheme #app .tabs button.on{background:var(--sjc)!important;color:#fff!important;box-shadow:0 10px 24px -12px var(--sjc)!important}
+html.zk-sjtheme #app .panel h3::first-letter{color:var(--sjc)}
+html.zk-sjtheme #app :is(.panel,.zk-sjbook){border-color:color-mix(in srgb,var(--sjc) 22%,var(--k-line,rgba(0,0,0,.1)))}
+html.zk-sjtheme #app :is(.tr-prog > div,.xbar > div,.zk-sjring .fg){background:var(--sjc);stroke:var(--sjc)}
+html.zk-sjtheme #app .tr-pal button.cur{border-color:var(--sjc)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--sjc) 40%,transparent)}
+html.zk-sjtheme #app .seg button.on{background:var(--sjc)!important;color:#fff!important}
+html.zk-sjtheme #app a.zk-sjtopic.cur .tt{border-color:var(--sjc);box-shadow:0 0 0 2px color-mix(in srgb,var(--sjc) 35%,transparent)}
+html.zk-sjtheme #app a.zk-sjtopic .n{background:color-mix(in srgb,var(--sjc) 18%,transparent);color:var(--zk-ink)}
+html.zk-sjtheme #app a.zk-sjtopic.done .n{background:var(--sjc);color:#fff}
+html.zk-sjtheme #app .keyq,html.zk-sjtheme #app .fact{border-color:color-mix(in srgb,var(--sjc) 35%,transparent);background:color-mix(in srgb,var(--sjc) 9%,var(--k-glass-2,#fff))}
+html.zk-sjtheme #app .keyq .ic,html.zk-sjtheme #app .fact .ic{color:var(--sjc)}
+html.zk-sjtheme #app .zk-word:not(.zk-flip),html.zk-sjtheme #app .zk-ff{border-top:3px solid var(--sjc)}
+html.zk-sjtheme #app .zk-fb{background:linear-gradient(150deg,color-mix(in srgb,var(--sjc) 30%,transparent),color-mix(in srgb,var(--sjc) 10%,transparent)),var(--zk-surface,#fff);border-color:color-mix(in srgb,var(--sjc) 55%,transparent)}
+html.zk-sjtheme #app .crumbs a,html.zk-sjtheme #app .zk-sjmore a{color:color-mix(in srgb,var(--sjc) 75%,var(--zk-ink))}
+html.zk-sjtheme[data-theme="dark"] #app .crumbs a,html.zk-sjtheme[data-theme="dark"] #app .zk-sjmore a{color:color-mix(in srgb,var(--sjc) 45%,#fff)}
+html.zk-sjtheme body::after{content:"";position:fixed;left:0;right:0;top:0;height:3px;z-index:60;background:linear-gradient(90deg,transparent,var(--sjc),transparent);pointer-events:none}
+
+/* So'z o'yinlari */
+.zk-games h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.zkg-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.zkg-card{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:20px;border:1px solid var(--k-line);background:rgba(var(--k-w,0 45 50)/.04);cursor:pointer;text-align:left;color:var(--zk-ink);font:inherit;transition:transform .2s,border-color .2s}
+.zkg-card:hover{transform:translateY(-2px);border-color:var(--sjc,#7ef5da)}
+.zkg-card .gi{flex:0 0 auto;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:color-mix(in srgb,var(--sjc,#7ef5da) 22%,transparent)}
+.zkg-card b{display:block;font:700 16px var(--fh)}
+.zkg-card small{color:var(--zk-muted);font-weight:600}
+.zkg-card .best{display:inline-block;margin-top:4px;font-size:12px;font-weight:800;color:#ff8a1a}
+.zkg-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-weight:700;color:var(--zk-muted)}
+.zkg-top b{color:var(--zk-ink)}
+.zkg-top .btn{margin-left:auto}
+.zkg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;perspective:900px}
+.zkg-t{position:relative;aspect-ratio:4/3;border:0;padding:0;background:none;cursor:pointer;font:inherit}
+.zkg-t .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,1.35,.5,1)}
+.zkg-t.up .in,.zkg-t.ok .in{transform:rotateY(180deg)}
+.zkg-t .f,.zkg-t .b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:16px;-webkit-backface-visibility:hidden;backface-visibility:hidden;padding:6px;text-align:center}
+.zkg-t .f{background:linear-gradient(145deg,color-mix(in srgb,var(--sjc,#0a7a68) 80%,#000),color-mix(in srgb,var(--sjc,#0a7a68) 55%,#38bdf8));color:#fff;font:700 26px var(--fh);box-shadow:inset 0 2px 0 rgba(255,255,255,.2),0 10px 20px -12px rgba(0,0,0,.6)}
+.zkg-t .f::before{content:"?";opacity:.85}
+.zkg-t .b{transform:rotateY(180deg);background:var(--zk-surface,#fff);border:1px solid var(--k-line);color:var(--zk-ink);font:700 clamp(14px,1.6vw,18px)/1.15 var(--fh)}
+.zkg-t .b .em{font-size:24px;line-height:1}
+.zkg-t .b small{font:600 12px var(--f);color:var(--zk-muted)}
+.zkg-t.ok .b{border:2px solid #22c55e;background:color-mix(in srgb,#22c55e 14%,var(--zk-surface,#fff))}
+.zkg-t.bad .b{border:2px solid #ef4444}
+.zkg-t:focus-visible{outline:3px solid var(--k-mint);outline-offset:3px;border-radius:16px}
+.zkg-sp{display:grid;gap:14px;justify-items:center;text-align:center}
+.zkg-clock{position:relative;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--sjc,#7ef5da) calc(var(--p)*1%),rgba(var(--k-w,0 45 50)/.12) 0)}
+.zkg-clock::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--k-glass-2,#fff)}
+.zkg-clock b{position:relative;font:700 26px var(--fh);color:var(--zk-ink)}
+.zkg-clock.low b{color:#ef4444}
+.zkg-word{font:700 clamp(30px,5vw,46px)/1.1 var(--fh);color:var(--zk-ink)}
+.zkg-word .em{display:block;font-size:44px;margin-bottom:4px}
+.zkg-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:560px}
+.zkg-opts button{padding:16px 12px;border-radius:16px;border:1px solid var(--k-line);background:rgba(var(--k-w,0 45 50)/.05);color:var(--zk-ink);font:700 17px var(--f);cursor:pointer;transition:transform .15s}
+.zkg-opts button:hover{transform:translateY(-2px);border-color:var(--sjc,#7ef5da)}
+.zkg-opts button.ok{background:color-mix(in srgb,#22c55e 25%,transparent);border-color:#22c55e}
+.zkg-opts button.bad{background:color-mix(in srgb,#ef4444 22%,transparent);border-color:#ef4444}
+.zkg-res{text-align:center;display:grid;gap:8px;justify-items:center;padding:10px 0}
+.zkg-res .big{font:700 46px var(--fh);color:var(--zk-ink)}
+.zkg-res .zk-hand{font-size:26px;color:var(--k-acc)}
+@media (max-width:560px){.zkg-pick{grid-template-columns:1fr}.zkg-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.zkg-t .in{transition:none}}
 html.zk-lite .zkp-in::after,html.zk-lite .zkp-bar i,html.zk-lite .zkp-flame span,html.zk-lite .zkp-med i::after{animation:none}
 @media (prefers-reduced-motion:reduce){.zkp-in::after,.zkp-bar i,.zkp-flame span,.zkp-med i::after,.zk-fin,.zk-shake,.zk-pop,.zk-combo{animation:none!important;transition:none!important}}
 `;
@@ -209,5 +293,124 @@ html.zk-lite .zkp-in::after,html.zk-lite .zkp-bar i,html.zk-lite .zkp-flame span
     }
   }
 
-  window.ZKFx = { profile, wireCards, answer, burst };
+
+  /* ---------- Fan rangi ---------- */
+  function theme(color) {
+    const r = document.documentElement, ok = /^#[0-9a-f]{6}$/i.test(color || '');
+    r.classList.toggle('zk-sjtheme', ok);
+    if (ok) r.style.setProperty('--sjc', color); else r.style.removeProperty('--sjc');
+  }
+
+  /* ---------- «Bugungi dars» kartasi ---------- */
+  const ARR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  function today(o) {
+    const u = window.ZKAuth && ZKAuth.user; if (!u || u.role !== 'student' || !o || !o.sj) return '';
+    css();
+    const X = window.XP, last = X && X.s && X.s.ls ? X.s.ls[o.sj.id] : null;
+    const pre = '#s/' + o.sj.id + '/';
+    const cont = last && last.h && last.h.startsWith(pre) ? last : null;
+    const go = cont || o.next;
+    const pct = o.all ? Math.round((100 * o.done) / o.all) : 0;
+    const goH = go ? `<a class="zkt-c zkt-go" href="${esc(go.h)}"><small>${cont ? '▶ ' + L3('To‘xtagan joying', 'Ты остановился здесь', 'Pick up where you left off') : '✨ ' + L3('Bugungi dars', 'Урок на сегодня', 'Today’s lesson')}</small>${go.n ? `<span class="zkt-n" aria-hidden="true">${go.n}</span>` : ''}<b class="big">${esc(go.t)}</b><span class="mut">${esc(o.sj.name)} · ${esc(o.g)} · ${go.n ? L3(`${go.n}-mavzu`, `тема ${go.n}`, `topic ${go.n}`) : ''}</span><div class="zkt-bar" aria-hidden="true"><i style="width:${pct}%"></i></div><span class="mut">${L3(`${o.done}/${o.all} mavzu tugatilgan`, `Пройдено ${o.done} из ${o.all}`, `${o.done}/${o.all} topics done`)}</span><span class="zkt-play">${cont ? L3('Davom ettirish', 'Продолжить', 'Continue') : L3('Boshlash', 'Начать', 'Start')} ${ARR}</span></a>` : '';
+    return `<section class="wrap zkt" aria-label="${L3('Bugungi dars', 'Урок на сегодня', 'Today')}"><div class="zkt-in">${goH}
+      <a class="zkt-c zkt-hw" href="#exams" data-zkt="hw"><small>🏠 ${L3('Uy vazifasi va testlar', 'Домашка и тесты', 'Homework & tests')}</small><span class="zkt-skel"></span></a>
+      <a class="zkt-c zkt-rk" href="#exams" data-zkt="rk"><small>🏆 ${L3('Haftalik reyting', 'Рейтинг недели', 'Weekly ranking')}</small><span class="zkt-skel"></span></a></div></section>`;
+  }
+  function fillToday() {
+    const hw = document.querySelector('[data-zkt="hw"]'), rk = document.querySelector('[data-zkt="rk"]'); if (!hw || !rk) return;
+    const d = window.ZKExam && ZKExam.today ? ZKExam.today() : null;
+    const head = (el) => el.querySelector('small').outerHTML;
+    if (!d || !d.ready) { hw.innerHTML = head(hw) + `<span class="mut">${L3('Yuklanmoqda…', 'Загрузка…', 'Loading…')}</span>`; rk.innerHTML = head(rk) + `<span class="mut">${L3('Yuklanmoqda…', 'Загрузка…', 'Loading…')}</span>`; return; }
+    const n = d.todo.length, f = d.todo[0];
+    const dl = (t) => { if (!t) return ''; const h = Math.round((t - Date.now()) / 36e5); return h < 24 ? L3(`${Math.max(1, h)} soat qoldi`, `осталось ${Math.max(1, h)} ч`, `${Math.max(1, h)} h left`) : L3(`${Math.round(h / 24)} kun qoldi`, `осталось ${Math.round(h / 24)} дн.`, `${Math.round(h / 24)} days left`); };
+    hw.classList.toggle('has', n > 0);
+    hw.innerHTML = head(hw) + (n ? `<span class="zkt-num">${n}<sup>${L3('ta', 'шт.', n > 1 ? 'tasks' : 'task')}</sup></span><b>${f.hw ? '🏠' : '📝'} ${esc(f.title)}</b><span class="mut">⏳ ${dl(f.end)}</span>` : `<span class="zkt-num">🎉</span><b>${L3('Hammasi bajarilgan!', 'Всё сделано!', 'All done!')}</b><span class="mut">${L3('Yangi vazifa kelsa, shu yerda chiqadi', 'Новые задания появятся здесь', 'New tasks will show up here')}</span>`);
+    const r = d.rank;
+    rk.classList.toggle('top3', !!(r && r.i && r.i <= 3));
+    rk.innerHTML = head(rk) + (r && r.i ? `<span class="zkt-num">${['🥇', '🥈', '🥉'][r.i - 1] || ''}${r.i}<sup>${L3('-o‘rin', '-е место', r.i === 1 ? 'st' : r.i === 2 ? 'nd' : r.i === 3 ? 'rd' : 'th')}</sup></span><b>${r.c} ${L3('ball', 'баллов', 'points')}</b><span class="mut">${L3('Bu hafta, o‘z bosqichingda', 'на этой неделе, в своей ступени', 'this week, in your stage')}</span>`
+      : `<span class="zkt-num">🚀</span><b>${L3('Reytingga chiq!', 'Попади в рейтинг!', 'Get on the board!')}</b><span class="mut">${L3('O‘qituvchi testini yechib ball to‘pla', 'Решай тесты учителя и набирай баллы', 'Solve your teacher’s tests to score')}</span>`);
+  }
+  let todayBound = false;
+  function wireToday() { fillToday(); if (!todayBound) { todayBound = true; window.addEventListener('zk:exam', fillToday); } setTimeout(fillToday, 1500); }
+
+  /* ---------- So'z o'yinlari ---------- */
+  const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function games(host, key, words, ln) {
+    if (!host || !words || words.length < 3) return; css();
+    const G = () => (window.XP && XP.s && XP.s.G && XP.s.G[key]) || {};
+    const say = (w) => { try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w); u.lang = ({ ru: 'ru-RU', en: 'en-GB', tr: 'tr-TR' })[ln] || 'en-GB'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { } };
+    const menu = () => {
+      const g = G();
+      host.innerHTML = `<h3>🎮 ${L3('So‘z o‘yinlari', 'Игры со словами', 'Word games')}</h3><div class="zkg-pick">
+        <button type="button" class="zkg-card" data-g="m"><span class="gi zk-keep-emoji" aria-hidden="true">🧩</span><span><b>${L3('Juftini top', 'Найди пару', 'Find the pair')}</b><small>${L3('So‘z va tarjimasini juftlang', 'Соедини слово и перевод', 'Match each word with its translation')}</small>${g.m ? `<span class="best">✓ ${L3('Yutilgan', 'Пройдено', 'Won')}</span>` : ''}</span></button>
+        <button type="button" class="zkg-card" data-g="s"><span class="gi zk-keep-emoji" aria-hidden="true">⚡</span><span><b>${L3('Tezkor so‘zlar', 'Быстрые слова', 'Speed words')}</b><small>${L3('60 soniyada iloji boricha ko‘p toping', 'Угадай как можно больше за 60 секунд', 'Get as many as you can in 60 seconds')}</small>${g.sp ? `<span class="best">🏆 ${L3('Rekord', 'Рекорд', 'Best')}: ${g.sp}</span>` : ''}</span></button></div>`;
+      host.querySelector('[data-g="m"]').onclick = memory;
+      host.querySelector('[data-g="s"]').onclick = speed;
+    };
+    const top = (inner) => `<div class="zkg-top">${inner}<button type="button" class="btn sec sm" data-back>← ${L3('O‘yinlar', 'Игры', 'Games')}</button></div>`;
+    const bindBack = () => { const b = host.querySelector('[data-back]'); if (b) b.onclick = () => { stop(); menu(); }; };
+    let timer = null; const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+    function finish(kind, score, extra) {
+      stop();
+      const xp = window.XP && XP.game ? XP.game(key, kind, score) : 0, g = G();
+      host.innerHTML = `<h3>🎮 ${kind === 'm' ? L3('Juftini top', 'Найди пару', 'Find the pair') : L3('Tezkor so‘zlar', 'Быстрые слова', 'Speed words')}</h3><div class="zkg-res" role="status"><span class="zk-hand">${L3('Barakalla!', 'Молодец!', 'Well done!')}</span><span class="big">${kind === 'm' ? '🧩 ' + extra : '⚡ ' + score}</span><span class="mut">${kind === 'm' ? L3('ta urinishda topding', 'ходов', 'moves') : L3(`to‘g‘ri javob · rekord ${g.sp || score}`, `верных · рекорд ${g.sp || score}`, `correct · best ${g.sp || score}`)}${xp ? ` · <b style="color:#ff8a1a">⚡ +${xp} XP</b>` : ''}</span><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button type="button" class="btn pri" data-again>↻ ${L3('Yana o‘ynash', 'Ещё раз', 'Play again')}</button><button type="button" class="btn sec" data-back>← ${L3('O‘yinlar', 'Игры', 'Games')}</button></div></div>`;
+      host.querySelector('[data-again]').onclick = kind === 'm' ? memory : speed; bindBack();
+      burst(host.querySelector('.big'), 20, true); if (window.XP && XP.confetti) XP.confetti(110);
+    }
+    function memory() {
+      stop();
+      const pick = shuf(words).slice(0, Math.min(6, words.length));
+      const tiles = shuf([].concat(...pick.map((w, i) => [{ i, k: 'w', txt: w.w, em: '' }, { i, k: 't', txt: w.tr, em: w.em }])));
+      let open = [], found = 0, moves = 0, lock = false;
+      host.innerHTML = `<h3>🧩 ${L3('Juftini top', 'Найди пару', 'Find the pair')}</h3>${top(`<span>${L3('Urinish', 'Ходы', 'Moves')}: <b data-mv>0</b></span><span>${L3('Topildi', 'Найдено', 'Found')}: <b data-fd>0</b>/${pick.length}</span>`)}
+        <div class="zkg-grid zk-keep-emoji">${tiles.map((t, j) => `<button type="button" class="zkg-t" data-j="${j}" aria-label="${L3('Kartochka', 'Карточка', 'Card')} ${j + 1}"><span class="in"><span class="f" aria-hidden="true"></span><span class="b">${t.em ? `<span class="em" aria-hidden="true">${esc(t.em)}</span>` : ''}<span ${t.k === 'w' ? `lang="${esc(ln)}"` : ''}>${esc(t.txt)}</span></span></span></button>`).join('')}</div>`;
+      bindBack();
+      const btns = [...host.querySelectorAll('.zkg-t')];
+      btns.forEach((b) => (b.onclick = () => {
+        if (lock || b.classList.contains('up') || b.classList.contains('ok')) return;
+        const t = tiles[+b.dataset.j]; b.classList.add('up'); b.setAttribute('aria-label', t.txt); open.push(b);
+        if (t.k === 'w') say(t.txt);
+        if (open.length < 2) return;
+        moves++; host.querySelector('[data-mv]').textContent = moves;
+        const [a, c] = open, ta = tiles[+a.dataset.j], tc = tiles[+c.dataset.j]; open = [];
+        if (ta.i === tc.i && ta.k !== tc.k) {
+          [a, c].forEach((x) => { x.classList.remove('up'); x.classList.add('ok'); x.disabled = true; }); found++; host.querySelector('[data-fd]').textContent = found; burst(c, 10);
+          if (found === pick.length) setTimeout(() => finish('m', 1, moves), 650);
+        } else {
+          lock = true; [a, c].forEach((x) => x.classList.add('bad')); if (!calm()) [a, c].forEach((x) => { x.classList.remove('zk-shake'); void x.offsetWidth; x.classList.add('zk-shake'); });
+          setTimeout(() => { [a, c].forEach((x) => { x.classList.remove('up', 'bad'); x.setAttribute('aria-label', L3('Kartochka', 'Карточка', 'Card')); }); lock = false; }, 850);
+        }
+      }));
+    }
+    function speed() {
+      stop();
+      const T = 60; let left = T, score = 0, combo = 0, cur = null, last = null, busy = false;
+      host.innerHTML = `<h3>⚡ ${L3('Tezkor so‘zlar', 'Быстрые слова', 'Speed words')}</h3>${top(`<span>${L3('Ball', 'Очки', 'Score')}: <b data-sc>0</b></span>`)}<div class="zkg-sp zk-keep-emoji"><div class="zkg-clock" style="--p:100"><b data-tm>${T}</b></div><div class="zkg-word" data-w></div><div class="zkg-opts" data-o></div></div>`;
+      bindBack();
+      const wEl = host.querySelector('[data-w]'), oEl = host.querySelector('[data-o]'), clock = host.querySelector('.zkg-clock');
+      const next = () => {
+        let c; do { c = words[Math.floor(Math.random() * words.length)]; } while (words.length > 1 && c === last); last = cur = c;
+        const opts = shuf([c].concat(shuf(words.filter((x) => x !== c && x.tr !== c.tr)).slice(0, 3)));
+        wEl.innerHTML = `${c.em ? `<span class="em" aria-hidden="true">${esc(c.em)}</span>` : ''}<span lang="${esc(ln)}">${esc(c.w)}</span>`;
+        oEl.innerHTML = opts.map((o) => `<button type="button" data-ok="${o === c ? 1 : 0}">${esc(o.tr)}</button>`).join('');
+        oEl.querySelectorAll('button').forEach((b) => (b.onclick = () => {
+          if (busy || !timer) return; busy = true;
+          const ok = b.dataset.ok === '1';
+          b.classList.add(ok ? 'ok' : 'bad');
+          if (ok) { score++; combo++; host.querySelector('[data-sc]').textContent = score; burst(b, combo >= 3 ? 14 : 8); }
+          else { combo = 0; const r = oEl.querySelector('[data-ok="1"]'); if (r) r.classList.add('ok'); if (!calm()) { wEl.classList.remove('zk-shake'); void wEl.offsetWidth; wEl.classList.add('zk-shake'); } }
+          setTimeout(() => { busy = false; if (timer) next(); }, ok ? 280 : 700);
+        }));
+      };
+      next();
+      timer = setInterval(() => {
+        if (!host.isConnected) { stop(); return; }
+        left--; host.querySelector('[data-tm]').textContent = left; clock.style.setProperty('--p', Math.round((100 * left) / T)); clock.classList.toggle('low', left <= 10);
+        if (left <= 0) finish('s', score);
+      }, 1000);
+    }
+    menu();
+  }
+
+  window.ZKFx = { profile, wireCards, answer, burst, theme, today, wireToday, games };
 })();

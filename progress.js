@@ -3,7 +3,7 @@
   const KEY = 'zk_prog';
   const S = {
     uz: {
-      xp: 'XP', lvl: 'Daraja', streak: 'kun ketma-ket', today: 'Bugungi maqsad', lessons_w: 'dars', goal_done: '🎯 Kunlik maqsad bajarildi!', lvl_up: 'Yangi daraja!',
+      xp: 'XP', lvl: 'Daraja', streak: 'kun ketma-ket', today: 'Bugungi maqsad', lessons_w: 'dars', goal_done: '🎯 Kunlik maqsad bajarildi!', lvl_up: 'Yangi daraja!', game: 'So‘z o‘yini 🎮',
       visit: 'Darsni ochding', lab: 'Tajribani ko‘rib chiqding', quiz: 'Test natijasi', passed: 'Dars o‘zlashtirildi! ⭐', test: 'Test markazi',
       me: 'Mening yutuqlarim', me_p: 'XP to‘pla, darajangni oshir va nishonlarni qo‘lga kirit!', cont: 'Davom ettirish', start: 'Boshlash', your_path: 'Sening yo‘ling',
       next_lvl: 'keyingi darajagacha', done_l: 'o‘zlashtirilgan dars', labs_w: 'ko‘rilgan tajriba', best_streak: 'eng uzun seriya', total_xp: 'jami XP',
@@ -13,7 +13,7 @@
       ranks: ['Yangi zukko', 'Izlanuvchi', 'Bilimdon', 'Zukko', 'Donishmand', 'Ustoz', 'Akademik'], unlocked: 'Yangi nishon!', locked: 'Hali ochilmagan', prog_w: 'Natija',
     },
     en: {
-      xp: 'XP', lvl: 'Level', streak: 'day streak', today: 'Daily goal', lessons_w: 'lessons', goal_done: '🎯 Daily goal reached!', lvl_up: 'Level up!',
+      xp: 'XP', lvl: 'Level', streak: 'day streak', today: 'Daily goal', lessons_w: 'lessons', goal_done: '🎯 Daily goal reached!', lvl_up: 'Level up!', game: 'Word game 🎮',
       visit: 'Lesson opened', lab: 'Experiment watched', quiz: 'Quiz result', passed: 'Lesson mastered! ⭐', test: 'Test centre',
       me: 'My progress', me_p: 'Earn XP, level up and collect badges!', cont: 'Continue', start: 'Start', your_path: 'Your journey',
       next_lvl: 'to next level', done_l: 'lessons mastered', labs_w: 'experiments watched', best_streak: 'best streak', total_xp: 'total XP',
@@ -30,6 +30,7 @@
       lessons_w: "уроков",
       goal_done: "🎯 Цель на день выполнена!",
       lvl_up: "Новый уровень!",
+      game: "Игра в слова 🎮",
       visit: "Урок открыт",
       lab: "Опыт просмотрен",
       quiz: "Результат теста",
@@ -83,6 +84,7 @@
     { id: 'g8half', ic: '📙', uz: ['8-sinf yarmi', '8-sinfning yarmini o‘zlashtir'], en: ['Half of Grade 8', 'Master half of Grade 8'], ru: ["Половина 8 класса", "Освойте половину 8 класса"], ok: (s) => nDone(s, 'g8') >= 34 },
     { id: 'sj1', ic: '🌟', uz: ['Fan yulduzi', 'Fan mavzusi testidan 7/10'], en: ['Subject star', '7/10 in a subject topic quiz'], ru: ['Звезда предмета', '7/10 в тесте темы'], ok: (s) => nSj(s) >= 1 },
     { id: 'cards', ic: '🃏', uz: ['So‘z ovchisi', '20 ta so‘z kartochkasini och'], en: ['Word hunter', 'Flip 20 word cards'], ru: ['Охотник за словами', 'Переверните 20 карточек'], ok: (s) => nCards(s) >= 20 },
+    { id: 'game', ic: '🎮', uz: ['O‘yin ustasi', 'Tezkor so‘zlarda 10 ball'], en: ['Game master', '10 points in Speed words'], ru: ['Мастер игры', '10 очков в «Быстрых словах»'], ok: (s) => Object.values(s.G || {}).some((x) => x && x.sp >= 10) },
     { id: 'sj10', ic: '🎓', uz: ['Zukko o‘quvchi', '10 ta fan mavzusini o‘zlashtir'], en: ['Bright pupil', 'Master 10 subject topics'], ru: ['Умный ученик', 'Освойте 10 тем'], ok: (s) => nSj(s) >= 10 },
     { id: 'lvl5', ic: '👑', uz: ['5-daraja', '5-darajaga chiq'], en: ['Level 5', 'Reach level 5'], ru: ["Уровень 5", "Достигните 5 уровня"], ok: (s) => level(s.xp).L >= 5 },
   ];
@@ -94,7 +96,7 @@
   function nDone(s, g) { return Object.entries(s.L).filter(([k, v]) => v.done && (!g || k.startsWith(g + '-'))).length; }
   function load() {
     let s; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
-    s = s || {}; s.xp = s.xp || 0; s.L = s.L || {}; s.labs = s.labs || {}; s.days = s.days || {}; s.goal = s.goal || 2; s.ach = s.ach || {}; s.goalDone = s.goalDone || {}; s.S = s.S || {}; s.cards = s.cards || {};
+    s = s || {}; s.xp = s.xp || 0; s.L = s.L || {}; s.labs = s.labs || {}; s.days = s.days || {}; s.goal = s.goal || 2; s.ach = s.ach || {}; s.goalDone = s.goalDone || {}; s.S = s.S || {}; s.cards = s.cards || {}; s.ls = s.ls || {}; s.G = s.G || {};
     return s;
   }
   let st = load();
@@ -188,6 +190,14 @@
   }
   // So'z kartochkalari: har dars uchun ochilgan eng ko'p kartochka soni (qurilmalar birlashganda — kattasi)
   function cards(key, n) { const k = String(key).slice(0, 60); if (!(n > (Number(st.cards[k]) || 0))) return; st.cards[k] = n; save(); checkAch(); save(); }
+  // Fan bo'yicha oxirgi ochilgan mavzu («Bugungi dars» kartasi uchun)
+  function setLast(sj, o) { if (!sj || !o) return; const k = String(sj).slice(0, 12), old = st.ls[k]; if (old && old.h === o.h) { old.at = Date.now(); save(); return; } st.ls[k] = { h: String(o.h || '').slice(0, 60), t: String(o.t || '').slice(0, 120), n: Number(o.n) || 0, at: Date.now() }; save(); }
+  // So'z o'yinlari: dars bo'yicha eng yaxshi natija (juftini top — tugatildi, tezkor — ball); birinchi g'alaba +5 XP
+  function game(key, kind, score) {
+    const k = String(key).slice(0, 60), g = (st.G[k] = st.G[k] || {}), first = !g.m && !g.sp;
+    if (kind === 'm') g.m = 1; else g.sp = Math.max(Number(g.sp) || 0, Number(score) || 0);
+    save(); if (first) add(5, t('game')); checkAch(); save(); refresh(); return first ? 5 : 0;
+  }
   function setAv(v) { st.av = String(v || '').slice(0, 8); save(); }
   function test(score) { add(score, t('test') + ` ✅`); }
   window.addEventListener('zk:labdone', (e) => lab(e.detail.id));
@@ -234,5 +244,5 @@
     document.getElementById('xpReset').onclick = () => { if (confirm(t('reset_q'))) { st = { xp: 0, L: {}, labs: {}, days: {}, goal: 2, ach: {}, goalDone: {}, S: {}, cards: {} }; save(); page(app, ctx); refresh(); } };
   }
 
-  window.XP = { t, add, visit, lab, quiz, sjQuiz, cards, setAv, streak, best, ACH, nSj, nCards, test, state, grade, homeCard, page, refresh, toast, confetti, level, rank, get s() { return st; } };
+  window.XP = { t, add, visit, lab, quiz, sjQuiz, cards, setAv, setLast, game, streak, best, ACH, nSj, nCards, test, state, grade, homeCard, page, refresh, toast, confetti, level, rank, get s() { return st; } };
 })();
