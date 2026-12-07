@@ -4,6 +4,10 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Uy vazifasi: darslik mashqlari avtomatik tekshiriladi (2026-12-07)
+- O‘qituvchi uyga berilgan darslik topshirig‘i yoniga to‘g‘ri javobni yozadi (bir nechtasi bo‘lsa «;» bilan) yoki o‘zi yangi mashq qo‘shadi.
+- O‘quvchi javobni saytda yozadi; katta-kichik harf, ё/е, tinish belgilari hisobga olinmay avtomatik tekshiriladi. Javob kaliti o‘quvchiga ko‘rinmaydi (examKeys).
+
 ### Bugungi dars, fan ranglari, so'z o'yinlari (2026-12-07)
 - Fan sahifasida o‘quvchi uchun «Bugungi dars» kartasi: oxirgi to‘xtagan mavzu (bir bosishda davom ettirish), bajarilmagan uy vazifasi/testlar va muddati, haftalik reytingdagi o‘rin.
 - Har bir fan o‘z rangida: tugmalar, tablar, progress chiziqlari, mavzu raqamlari, so‘z kartochkalari va sahifa tepasidagi nur — fan rangida.
