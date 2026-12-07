@@ -62,3 +62,40 @@ test('so‘z kartochkasi aylanadi, «Hammasini aylantirish» va fan testi XP ber
   await expect.poll(() => page.evaluate(() => XP.s.xp)).toBeGreaterThan(xp0);
   expect(await page.evaluate(() => XP.s.S['rus-3-1-1'])).toBeGreaterThan(0);
 });
+
+test('«Bugungi dars» kartasi, fan rangi va so‘z o‘yinlari', async ({ page }) => {
+  await page.goto(MOCK + '#home');
+  await page.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem('zk_mock_db') || 'null');
+    const now = Date.now(); const ws = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); })();
+    window.__ex = { hw1: { owner: 't2', title: 'Uy vazifasi 1', subj: 'rus', level: 'm', nq: 4, dur: 20, tries: 2, start: now - 36e5, end: now + 30 * 36e5, cls: '3A', uids: ['s1'], vmap: {}, vars: [{ qs: [] }], reveal: true, board: { on: false }, hw: { th: [], tc: [], note: '' }, created: now },
+      wk1: { owner: 't2', title: 'Haftalik reyting', subj: '', start: ws, end: ws + 7 * 864e5, cls: 'pri', uids: ['s1'], vmap: {}, vars: [{ qs: [] }], board: { on: false }, nq: 0, wk: { ws, st: 'pri', top: [{ u: 'x', n: 'Malika', cl: '3B', c: 30, k: 3 }, { u: 's1', n: 'Vali', cl: '3A', c: 12, k: 1 }], cls: [], upd: now }, created: now } };
+  });
+  await page.evaluate(seed);
+  await page.evaluate(() => { const db = JSON.parse(localStorage.getItem('zk_mock_db')); db.col.examAssign = window.__ex; localStorage.setItem('zk_mock_db', JSON.stringify(db)); });
+  await open(page, 's/rus/3/1/1'); // oxirgi mavzu yoziladi
+  await expect(page.locator('html')).toHaveClass(/zk-sjtheme/);
+  // So'z o'yinlari: juftini top
+  const gm = page.locator('#sjGames');
+  await gm.locator('[data-g="m"]').click();
+  const tiles = gm.locator('.zkg-t'); await expect(tiles).toHaveCount(10);
+  const pairs = { 'дом': 'uy', 'мама': 'ona', 'папа': 'ota', 'кошка': 'mushuk', 'сад': "bog'" };
+  const txt = await tiles.evaluateAll((els) => els.map((e) => e.querySelector('.b > span:last-child').textContent));
+  for (const [w, tr] of Object.entries(pairs)) { await tiles.nth(txt.indexOf(w)).click(); await tiles.nth(txt.indexOf(tr)).click(); }
+  await expect(gm.locator('.zkg-res')).toContainText('5');
+  expect(await page.evaluate(() => XP.s.G['rus-3-1-1'].m)).toBe(1);
+  // Tezkor so'zlar: to'g'ri javob ball beradi
+  await gm.locator('[data-back]').click(); await gm.locator('[data-g="s"]').click();
+  await gm.locator('.zkg-opts [data-ok="1"]').click();
+  await expect(gm.locator('[data-sc]')).toHaveText('1');
+  // Fan sahifasi: «Bugungi dars»
+  await open(page, 's/rus');
+  const go = page.locator('.zkt-go');
+  await expect(go).toHaveAttribute('href', '#s/rus/3/1/1');
+  await expect(page.locator('[data-zkt="hw"]')).toContainText('Uy vazifasi 1');
+  await expect(page.locator('[data-zkt="rk"]')).toContainText('2');
+  await expect(page.locator('[data-zkt="rk"]')).toContainText('12 ball');
+  // Fan rangi kimyo/profil sahifasida yo'q
+  await open(page, 'me');
+  await expect(page.locator('html')).not.toHaveClass(/zk-sjtheme/);
+});

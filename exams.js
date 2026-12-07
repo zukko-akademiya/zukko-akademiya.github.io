@@ -987,6 +987,7 @@
     const unseen = fresh.filter((as) => !S2.seen[as.id]).length;
     el.innerHTML = `🔔${fresh.length ? `<span class="ex-badge ${unseen ? 'pulse' : ''}">${fresh.length}</span>` : ''}`;
     el.setAttribute('aria-label', fresh.length ? `Yangi testlar: ${fresh.length}` : 'Bildirishnomalar');
+    try { window.dispatchEvent(new Event('zk:exam')); } catch (e) { } // «Bugungi dars» kartasi yangilanadi
     // Jonli test ketayotgan bo'lsa — har sahifada «Qo'shilish» tasmasi
     const lv = S2.live.find((x) => x.live.st !== 'end' && (x.end || 0) > Date.now());
     let bn = document.getElementById('exLive');
@@ -1211,6 +1212,16 @@ html[data-theme=dark] .ex-g,body.dark .ex-g{background:rgba(22,163,74,.2);color:
       window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#live/')) stopLive(); if (!a.isStaff()) bell(); });
     }).catch(() => { });
   }
-  window.ZKExam = { render, boot, _grade: gradeAttempt, _rng: rng, _fx: fx, _rows: rowsToQs, _csv: parseCsv, _toQ: toQ, _paras: parseTestParas, _pdf: readPdf };
+  // «Bugungi dars» kartasi uchun: bajarilmagan test/uy vazifalari va haftalik reytingdagi o'rin (o'quvchi)
+  function today() {
+    const a = A(); if (!a || !a.user || a.isStaff()) return null;
+    const todo = S2.assigns.filter((as) => ['new', 'work'].includes(stateOf(as))).sort((x, y) => (x.end || 0) - (y.end || 0)).map((as) => ({ id: as.id, title: as.title || '', end: as.end || 0, hw: isHw(as) }));
+    const st = stageOf(a.user.cls), ws = weekStart(), uid = a.user.uid;
+    const ws0 = S2.wk.filter((x) => x.wk && x.wk.ws === ws && (!st || x.wk.st === st)).sort((x, y) => (y.wk.upd || 0) - (x.wk.upd || 0));
+    let rank = null; const w = ws0.find((x) => (x.wk.top || []).some((t) => t.u === uid)) || ws0[0];
+    if (w) { const top = w.wk.top || [], i = top.findIndex((t) => t.u === uid); rank = { i: i >= 0 ? i + 1 : 0, c: i >= 0 ? top[i].c : 0, n: top.length, st: w.wk.st }; }
+    return { todo, rank, ready: S2.stops.length > 0 };
+  }
+  window.ZKExam = { render, boot, today, _grade: gradeAttempt, _rng: rng, _fx: fx, _rows: rowsToQs, _csv: parseCsv, _toQ: toQ, _paras: parseTestParas, _pdf: readPdf };
   boot();
 })();
