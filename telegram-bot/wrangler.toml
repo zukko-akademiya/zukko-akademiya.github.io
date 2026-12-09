@@ -1,0 +1,5 @@
+# Ixtiyoriy: buyruq qatori orqali joylash uchun (npx wrangler deploy).
+# Token bu yerga YOZILMAYDI: npx wrangler secret put BOT_TOKEN
+name = "zukko-bot"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
