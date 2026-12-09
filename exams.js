@@ -47,10 +47,14 @@
   const QS = (as, v) => ((as.vars || [])[v] || {}).qs || [];
   const KS = (key, v) => ((key.keys || [])[v] || {}).k || [];
   /* ================= BAHOLASH (xodim brauzerida) ================= */
+  // Darslik mashqi (yozma javob): katta-kichik harf, ё/е, tinish belgilari va ortiqcha bo'shliq hisobga olinmaydi;
+  // o'qituvchi bir nechta to'g'ri javobni «;» bilan yozishi mumkin
+  const txtNorm = (x) => String(x == null ? '' : x).toLowerCase().replace(/ё/g, 'е').replace(/[‘’ʻʼ`´]/g, "'").replace(/[.,!?;:«»"“”()\-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+  const txtOk = (g, c) => { const a = txtNorm(g); return !!a && String(c == null ? '' : c).split(';').map(txtNorm).filter(Boolean).includes(a); };
   function gradeAttempt(at, as, key) {
     const v = at.v || 0, qs = QS(as, v), k = KS(key, v), ans = at.ans || {};
     let correct = 0, wrong = 0, blank = 0; const detail = [];
-    qs.forEach((q, i) => { const g = ans[q.id]; const c = k[i]; if (g == null) blank++; else if (g === c) correct++; else wrong++; const d = { id: q.id, a: g == null ? null : g, ok: g != null && g === c }; if (as.reveal) d.c = c; detail.push(d); });
+    qs.forEach((q, i) => { const g = ans[q.id]; const c = k[i]; const okk = g != null && (q.k === 'txt' ? txtOk(g, c) : g === c); if (g == null) blank++; else if (okk) correct++; else wrong++; const d = { id: q.id, a: g == null ? null : g, ok: okk }; if (as.reveal) d.c = c; detail.push(d); });
     const total = qs.length, end = Math.min(at.startedAt + as.dur * 60000, as.end);
     const pct = total ? Math.round((correct / total) * 1000) / 10 : 0;
     return { aid: as.id, uid: at.uid, n: at.n || 1, v, owner: as.owner, title: as.title, subj: as.subj, topic: as.topic || '', level: as.level || 'm', total, answered: correct + wrong, correct, wrong, blank, pct, spent: Math.max(0, (at.done && at.doneAt ? Math.min(at.doneAt, end) : end) - at.startedAt), reveal: !!as.reveal, detail, at: Date.now() };
@@ -539,6 +543,10 @@
     draw();
   }
   function qView(q, num, order, sel, opts) {
+    if (q.k === 'txt') { const c = opts && opts.c, ro = opts && opts.ro, ok = sel != null && c != null && txtOk(sel, c);
+      return `<div class="ex-qv" data-q="${esc(q.id)}"><div class="ex-qv-h"><b>${num}-savol</b><span class="ex-lv hw-k">${HWK.txt}</span></div><div class="ex-qt">${fx(q.t)}</div>${q.img ? `<img class="ex-qimg" src="${q.img}" alt="Savol rasmi">` : ''}
+        <div class="ex-txt">${ro ? (sel != null ? `<p class="ex-ta ${c != null ? (ok ? 'ok' : 'no') : ''}">${c != null ? (ok ? '✓' : '✗') : ''} ${sel === -1 ? '' : esc(sel)}</p>` : '') : `<label class="zk-sr" for="exTi">Javobingiz</label><textarea id="exTi" class="ex-ti" rows="2" maxlength="300" placeholder="Javobingizni shu yerga yozing">${esc(sel == null ? '' : sel)}</textarea><small class="ex-mut">Javobni yozing — saqlash avtomatik.</small>`}
+        ${c != null ? `<p class="ex-tc-ok">✓ To'g'ri javob: <b>${esc(String(c).split(';').map((x) => x.trim()).filter(Boolean).join(' / '))}</b></p>` : ''}</div></div>`; }
     return `<div class="ex-qv" data-q="${esc(q.id)}"><div class="ex-qv-h"><b>${num}-savol</b>${q.k && HWK[q.k] && q.k !== 'mcq' ? `<span class="ex-lv hw-k">${HWK[q.k]}</span>` : lvTag(q.l)}</div><div class="ex-qt">${fx(q.t)}</div>${q.img ? `<img class="ex-qimg" src="${q.img}" alt="Savol rasmi">` : ''}<div class="ex-ch">${order.map((j, k) => `<button type="button" class="ex-cb ${sel === j ? 'on' : ''} ${opts && opts.c === j ? 'ok' : ''} ${opts && opts.c != null && sel === j && sel !== opts.c ? 'no' : ''}" data-j="${j}" ${opts && opts.ro ? 'disabled' : ''} aria-pressed="${sel === j}"><b>${'ABCD'[k]}</b><span>${fx(q.o[j])}</span></button>`).join('')}</div></div>`;
   }
   function preview(t) {
@@ -666,7 +674,7 @@
      o'qituvchi qaysilari darsda, qaysilari uyga ekanini tanlaydi (masalan, 6 tadan 4 tasi darsda, 2 tasi uyga).
      Texnik jihatdan uy vazifasi — examAssign hujjati (hw maydoni bilan): muddat, yashirin javob kaliti va
      o'qituvchi tomonida baholash testlar bilan bir xil ishlaydi, qoidalarni o'zgartirish shart emas. */
-  const HWK = { mcq: '✅ Test', miss: '🧩 Tushib qolgan harf', order: '🔀 Gap tuzish' };
+  const HWK = { mcq: '✅ Test', miss: '🧩 Tushib qolgan harf', order: '🔀 Gap tuzish', txt: '📒 Darslik mashqi' };
   const isHw = (as) => !!(as && as.hw);
   const HV_C = 'аоуэыяеиюё', HV_L = 'aeiou', HC_C = 'бвгдклмнпрст', HC_L = 'bdgklmnprst';
   // So'zdagi bitta harf yashiriladi (avval unli), variantlar — shu yozuvdagi boshqa harflar
@@ -720,7 +728,8 @@
     modal(`<div class="ex-card-h"><h3>🏠 Uy vazifasi: ${esc(pre.title)}</h3><button class="ex-x" data-x aria-label="Yopish">✕</button></div>
       <form class="ex-form" novalidate>
       <div class="hw-sec"><h4>Saytda bajariladigan mashqlar — avtomatik baholanadi</h4><p class="ex-mut">${built.qs.length} ta: ${Object.entries(kinds).map(([k, v]) => `${HWK[k] || k} — ${v}`).join(', ')}</p><button type="button" class="btn sec sm" data-hwprev>👁 Ko'rib chiqish</button> <button type="button" class="btn sec sm" data-hwre>🔄 Boshqa mashqlar</button></div>
-      <div class="hw-sec"><h4>Darslik topshiriqlari</h4>${tasks.length ? `<p class="ex-mut">Har biri uchun tanlang: darsda bajariladi yoki uyga beriladi.</p><ol class="hw-tl">${tasks.map((x, i) => `<li><span class="hw-tt">${esc(x.t)}${x.o ? `<small>${esc(x.o)}</small>` : ''}</span><span class="seg hw-seg" role="radiogroup" aria-label="${i + 1}-topshiriq"><label><input type="radio" name="tk${i}" value="c" ${split[i] === 'c' ? 'checked' : ''}> Darsda</label><label><input type="radio" name="tk${i}" value="h" ${split[i] === 'h' ? 'checked' : ''}> Uyga</label></span></li>`).join('')}</ol><p class="ex-mut" id="hwCnt"></p>` : '<p class="ex-mut">Bu mavzuda darslik topshiriqlari kiritilmagan. Kerak bo\'lsa, quyidagi izohga yozing.</p>'}
+      <div class="hw-sec"><h4>Darslik topshiriqlari</h4>${tasks.length ? `<p class="ex-mut">Har biri uchun tanlang: darsda bajariladi yoki uyga beriladi.</p><ol class="hw-tl">${tasks.map((x, i) => `<li><span class="hw-tt">${esc(x.t)}${x.o ? `<small>${esc(x.o)}</small>` : ''}</span><span class="seg hw-seg" role="radiogroup" aria-label="${i + 1}-topshiriq"><label><input type="radio" name="tk${i}" value="c" ${split[i] === 'c' ? 'checked' : ''}> Darsda</label><label><input type="radio" name="tk${i}" value="h" ${split[i] === 'h' ? 'checked' : ''}> Uyga</label></span><input class="hw-ak" name="ak${i}" maxlength="300" placeholder="To'g'ri javob (ixtiyoriy) — yozilsa, o'quvchi saytda javob beradi va avtomatik tekshiriladi" aria-label="${i + 1}-topshiriq javobi"></li>`).join('')}</ol><p class="ex-mut" id="hwCnt"></p>` : '<p class="ex-mut">Bu mavzuda darslik topshiriqlari kiritilmagan. Kerak bo\'lsa, quyidagi izohga yozing.</p>'}
+      <div class="hw-extra"><h4>➕ Qo'shimcha darslik mashqlari <small class="ex-mut">— savol va to'g'ri javob; o'quvchi saytda yozadi, avtomatik tekshiriladi</small></h4><div class="hw-xl"></div><button type="button" class="btn sec sm" data-hwadd>➕ Mashq qo'shish</button><p class="ex-mut">Bir nechta to'g'ri javob bo'lsa, «;» bilan ajrating (masalan: <i>дома; в доме</i>). Katta-kichik harf va tinish belgilari hisobga olinmaydi.</p></div>
       <label>Izoh (ixtiyoriy)<textarea name="note" rows="2" maxlength="500" placeholder="Masalan: 45-betdagi 5 va 6-mashqni daftarga yozing"></textarea></label></div>
       <div class="ex-row"><label>Sinf<select name="cls"><option value="">— tanlang —</option>${clsOpts(classes)}</select></label><label>Topshirish muddati<input name="end" type="datetime-local" value="${dtLocal(tomorrow8())}"></label></div>
       <div id="exStu" class="ex-stu"><p class="ex-mut">Avval sinfni tanlang.</p></div>
@@ -729,6 +738,8 @@
       const f = w.querySelector('form'), box = w.querySelector('#exStu');
       const cnt = () => { const el = w.querySelector('#hwCnt'); if (!el) return; const h = tasks.filter((_, i) => (f['tk' + i] && f['tk' + i].value) === 'h').length; el.textContent = `Darsda: ${tasks.length - h} ta · Uyga: ${h} ta`; };
       f.addEventListener('change', cnt); cnt();
+      const xl = w.querySelector('.hw-xl');
+      w.querySelector('[data-hwadd]').onclick = () => { if (xl.children.length >= 20) { toast("Ko'pi bilan 20 ta mashq"); return; } const d = document.createElement('div'); d.className = 'hw-xr'; d.innerHTML = `<textarea rows="2" maxlength="600" placeholder="Mashq: masalan, «45-bet, 3-mashq. Gapni to'ldiring: Это мой ___ (uy)»" aria-label="Mashq matni"></textarea><input maxlength="300" placeholder="To'g'ri javob" aria-label="To'g'ri javob"><button type="button" class="ex-x" aria-label="O'chirish">✕</button>`; d.querySelector('button').onclick = () => d.remove(); xl.appendChild(d); d.querySelector('textarea').focus(); };
       w.querySelector('[data-hwprev]').onclick = () => preview({ title: pre.title, subj: pre.subj, topic: pre.title, level: 'm', vars: [{ qs: built.qs }] });
       w.querySelector('[data-hwre]').onclick = async () => { try { const nb = await hwBuild(pre.subj, +pre.g, +pre.part, +pre.n); if (nb.qs.length) { built.qs = nb.qs; toast('Yangi mashqlar tuzildi'); } } catch (e) { toast('Tuzilmadi'); } };
       f.cls.onchange = () => {
@@ -742,8 +753,12 @@
         const dur = Math.round(+f.dur.value), end = new Date(f.end.value).getTime();
         const bad = !f.cls.value ? 'Sinfni tanlang' : !uids.length ? "Kamida bitta o'quvchini tanlang" : !(dur >= 5 && dur <= 300) ? "Vaqt 5–300 daqiqa bo'lsin" : !(end > Date.now() + 60000) ? 'Muddat kelajakda bo\'lsin' : '';
         if (bad) { toast(bad); return; }
-        const tc = [], th = []; tasks.forEach((x, i) => ((f['tk' + i] && f['tk' + i].value) === 'h' ? th : tc).push(x));
-        const aid = rid(), me = A().user, qs = built.qs;
+        const tc = [], th = [], tq = []; tasks.forEach((x, i) => { const home = (f['tk' + i] && f['tk' + i].value) === 'h', ak = home && f['ak' + i] ? f['ak' + i].value.trim().slice(0, 300) : '';
+          if (home && ak) tq.push({ id: rid(), t: '📒 ' + x.t + (x.o ? '\n' + x.o : ''), img: '', o: [], l: 'm', k: 'txt', a: ak });
+          (home ? th : tc).push(ak ? Object.assign({}, x, { on: 1 }) : x); });
+        let xbad = ''; w.querySelectorAll('.hw-xr').forEach((r) => { const t = r.querySelector('textarea').value.trim().slice(0, 600), a = r.querySelector('input').value.trim().slice(0, 300); if (!t && !a) return; if (!t || !a) { xbad = "Qo'shimcha mashqda matn va javob ikkalasi ham bo'lsin"; return; } tq.push({ id: rid(), t: '📒 ' + t, img: '', o: [], l: 'm', k: 'txt', a }); });
+        if (xbad) { toast(xbad); return; }
+        const aid = rid(), me = A().user, qs = built.qs.concat(tq);
         const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: '', title: pre.title, subj: pre.subj, topic: pre.title, ref: pre.ref || '', level: 'm', nq: qs.length, dur, start: new Date(), end: new Date(end), tries: +f.tries.value, cls: f.cls.value, uids, vmap: {},
           vars: [{ qs: qs.map((q) => ({ id: q.id, t: q.t, img: q.img || '', o: q.o, l: q.l, k: q.k || 'mcq' })) }], reveal: false, board: { on: false },
           hw: { tc, th, note: f.note.value.trim().slice(0, 500), g: +pre.g, part: +pre.part, n: +pre.n }, created: B().NOW };
@@ -777,7 +792,7 @@
     body.querySelector('#hwNew').onclick = () => hwPick(app);
   }
   const hwTasksHtml = (hw, ref, open) => {
-    const li = (x) => `<li>${esc(x.t)}${x.o ? `<small>${esc(x.o)}</small>` : ''}</li>`;
+    const li = (x) => `<li>${esc(x.t)}${x.o ? `<small>${esc(x.o)}</small>` : ''}${x.on ? ' <span class="hw-on">✍️ javobni saytda yozing</span>' : ''}</li>`;
     const pages = /^#s\/[\w-]+\/\d+\/\d+\/\d+$/.test(ref || '') ? ref + '' : '';
     return `${hw.th.length ? `<div class="hw-home"><b>📒 Uyga — darslikdan:</b><ol>${hw.th.map(li).join('')}</ol></div>` : ''}${hw.note ? `<p class="hw-note">💬 ${esc(hw.note)}</p>` : ''}${hw.tc.length ? `<details class="hw-cls" ${open ? 'open' : ''}><summary>Darsda bajarilgan topshiriqlar (${hw.tc.length})</summary><ol>${hw.tc.map(li).join('')}</ol></details>` : ''}${pages ? `<a class="hw-ref" href="${esc(pages)}">📖 Mavzuni ochish</a>` : ''}`;
   };
@@ -1104,6 +1119,8 @@
         <div class="ex-acts"><button class="btn" id="exFin">🏁 Testni yakunlash</button><span class="ex-mut" id="exSave"></span></div></div></div>`;
       status(); tick();
       app.querySelectorAll('.ex-cb').forEach((c) => { c.onclick = () => { ans[q.id] = +c.dataset.j; save(); draw(); }; });
+      { const ti = app.querySelector('.ex-ti'); if (ti) { let tmo = null; const put = () => { const v = ti.value.trim().slice(0, 300); if (v) ans[q.id] = v; else delete ans[q.id]; const pb = app.querySelector(`.ex-pal [data-k="${cur}"]`); if (pb) pb.classList.toggle('ans', !!v); };
+        ti.oninput = () => { put(); clearTimeout(tmo); tmo = setTimeout(() => save(), 900); }; ti.onblur = () => { put(); clearTimeout(tmo); save(); }; } }
       app.querySelectorAll('[data-k]').forEach((c) => { c.onclick = () => { cur = +c.dataset.k; draw(); }; });
       app.querySelector('#exPrev').onclick = () => { cur--; draw(); };
       app.querySelector('#exNext').onclick = () => { cur++; draw(); };
@@ -1168,6 +1185,12 @@ html[data-theme=dark] .ex-g,body.dark .ex-g{background:rgba(22,163,74,.2);color:
 @media (prefers-reduced-motion:reduce){.ex-timer.low,.ex-badge.pulse{animation:none}}
 .hw-sec{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px 12px;margin-bottom:10px}.hw-sec h4{margin:0 0 4px}.hw-sec label{min-width:0}
 .hw-tl{margin:6px 0;padding-left:22px;display:flex;flex-direction:column;gap:6px}.hw-tl li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.hw-tt{flex:1;min-width:180px}.hw-tt small,.hw-home small,.hw-cls small{display:block;color:var(--muted,#6b7280)}
+.hw-ak{flex-basis:100%;padding:8px 12px;border-radius:10px;border:1px dashed var(--line,#d1d5db);background:transparent;color:inherit;font:inherit;font-size:14px}.hw-tl li:has(input[value=c]:checked) .hw-ak{display:none}
+.hw-extra{margin:10px 0}.hw-extra h4{margin:0 0 6px}.hw-xl{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}.hw-xr{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:start}.hw-xr textarea,.hw-xr input{padding:8px 10px;border-radius:10px;border:1px solid var(--line,#d1d5db);background:transparent;color:inherit;font:inherit}
+@media (max-width:620px){.hw-xr{grid-template-columns:1fr auto}.hw-xr input{grid-column:1}}
+.hw-on{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,159,26,.18);color:#c2620a}
+.ex-txt{margin-top:10px;display:grid;gap:6px}.ex-ti{width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line,#d1d5db);background:transparent;color:inherit;font:600 17px/1.4 var(--f,inherit);resize:vertical}.ex-ti:focus{outline:none;border-color:var(--brand,#6d28d9)}
+.ex-ta{margin:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#d1d5db);font-weight:600}.ex-ta.ok{border-color:#22c55e;background:rgba(34,197,94,.12)}.ex-ta.no{border-color:#ef4444;background:rgba(239,68,68,.1)}.ex-tc-ok{margin:0;color:#15803d;font-weight:600}
 .hw-seg{display:inline-flex;gap:0;border:1px solid var(--line,#d1d5db);border-radius:999px;overflow:hidden}.hw-seg label{flex-direction:row!important;align-items:center;gap:4px!important;padding:5px 12px;font-weight:600;cursor:pointer;min-width:0!important;flex:none}.hw-seg input{position:absolute;opacity:0;pointer-events:none}.hw-seg label:has(input:checked){background:var(--brand,#6d28d9);color:#fff}.hw-seg label:has(input:focus-visible){outline:2px solid var(--brand,#6d28d9)}
 .hw-home{background:rgba(217,119,6,.09);border-radius:10px;padding:8px 10px;margin:8px 0}.hw-home ol,.hw-cls ol{margin:4px 0;padding-left:20px}.hw-cls{font-size:.9rem;margin:6px 0}.hw-cls summary{cursor:pointer;color:var(--muted,#6b7280)}.hw-note{margin:6px 0;font-size:.92rem}
 .hw-ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line,#e5e7eb)}.hw-due{font-weight:700;margin:4px 0}.hw-due.soon{color:var(--ex-r)}.hw-ref{display:inline-block;margin-top:4px;font-size:.9rem}.hw-card.done{opacity:.92}.hw-k{background:#ede9fe;color:#5b21b6}.hw-panel{padding:14px;margin-bottom:12px}

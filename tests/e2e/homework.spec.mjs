@@ -116,3 +116,55 @@ test('uy vazifasi: «Yangi uy vazifasi» tugmasi orqali fan va mavzu tanlanadi',
   await expect(page.locator('.ex-card h3')).toContainText('Uy vazifasi:', { timeout: 15_000 });
   await expect(page.locator('.ex-card .hw-tl li')).toHaveCount(6);
 });
+
+test('uy vazifasi: darslik mashqiga javob yoziladi, o‘quvchi saytda javob beradi va avtomatik tekshiriladi', async ({ page }) => {
+  test.slow();
+  await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  await as(page, 't2', 's/rus/3/1/1');
+  await page.locator('#sjHw').click();
+  const m = page.locator('.ex-card');
+  await expect(m.locator('.hw-tl li')).toHaveCount(6, { timeout: 15_000 });
+  // «Darsda» topshiriqda javob maydoni yashirin, «Uyga» da ko'rinadi
+  await expect(m.locator('[name=ak0]')).toBeHidden();
+  await expect(m.locator('[name=ak4]')).toBeVisible();
+  await m.locator('[name=ak4]').fill('Это мой дом; это мой дом.');
+  await m.locator('[data-hwadd]').click();
+  await m.locator('.hw-xr textarea').fill('Gapni to‘ldiring: Моя ___ дома (ona)');
+  await m.locator('.hw-xr input').fill('мама');
+  await m.locator('[name=cls]').selectOption('5A');
+  await m.locator('[type=submit]').click();
+  await expect(page.locator('.ex-tabs [data-t=hw]')).toHaveClass(/on/);
+  await expect(page.locator('a.ex-tc')).toContainText('12 mashq');
+  const col = await db(page);
+  const aid = Object.keys(col.examAssign)[0], as0 = col.examAssign[aid];
+  const qs = as0.vars[0].qs, key = col.examKeys[aid].keys[0].k;
+  expect(qs).toHaveLength(12);
+  expect(qs.filter((q) => q.k === 'txt')).toHaveLength(2);
+  expect(JSON.stringify(as0.vars)).not.toContain('"a":'); // javob o'quvchi nusxasida yo'q
+  expect(key.filter((k) => typeof k === 'string')).toEqual(['Это мой дом; это мой дом.', 'мама']);
+  expect(as0.hw.th.find((x) => x.on)).toBeTruthy();
+
+  // ---- O'quvchi ----
+  await as(page, 's1', 'exams');
+  await expect(page.locator('.hw-card .hw-on')).toContainText('saytda');
+  await page.locator('.hw-card [data-open]').click();
+  await page.locator('.ex-card [data-start]').click();
+  await expect(page.locator('#exTm')).toBeVisible();
+  for (let i = 0; i < 12; i++) {
+    const qid = await page.locator('.ex-qv').getAttribute('data-q');
+    const qi = qs.findIndex((q) => q.id === qid), q = qs[qi];
+    if (q.k === 'txt') {
+      // katta harf, ё emas е, tinish belgisi — baribir to'g'ri
+      await page.locator('.ex-ti').fill(q.t.includes('ona') ? ' Мама! ' : 'ЭТО МОЙ ДОМ');
+      await page.locator('.ex-ti').blur();
+    } else await page.locator(`.ex-cb[data-j="${key[qi]}"]`).click();
+    if (i < 11) await page.locator('#exNext').click();
+  }
+  await page.locator('#exFin').click();
+  await page.locator('#exFinOk').click();
+  await expect(page.locator('.ex-done')).toContainText('12/12');
+
+  // ---- O'qituvchi: avtomatik baholash ----
+  await as(page, 't2', `exams/a/${aid}`);
+  await expect(page.locator('.ex-tbl tbody tr', { hasText: 'Vali' })).toContainText('100%', { timeout: 20_000 });
+});
