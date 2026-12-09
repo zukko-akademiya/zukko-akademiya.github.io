@@ -10,6 +10,8 @@
    Tanlov localStorage'da (zk_theme); tanlanmagan bo'lsa, qurilma sozlamasi (prefers-color-scheme) olinadi. */
 /* Kino daftar dizayni (2026-12-01): ?kino=0 — eski ko'rinish (solishtirish uchun) */
 try { if (!/[?&]kino=0\b/.test(location.search)) document.documentElement.classList.add('zk-kino'); } catch (e) {}
+/* Liquid glass dizayn (2026-12-09, design-v4.css): ?dz=0 — eski «Kino daftar» ko'rinishi */
+try { if (!/[?&]dz=0\b/.test(location.search) && document.documentElement.classList.contains('zk-kino')) document.documentElement.classList.add('zk-glass'); } catch (e) {}
 (function () {
   var root = document.documentElement, KEY = 'zk_theme', mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -63,7 +65,7 @@ try { if (!/[?&]kino=0\b/.test(location.search)) document.documentElement.classL
 <title>Zukko Akademiyasi — interaktiv o'quv sayti</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --navy:#0b2a5b; --blue:#1f5fd6; --sky:#e8f1fe; --green:#16a34a; --mint:#e7f8ee; --orange:#f59e0b; --purple:#7c3aed;
@@ -703,6 +705,7 @@ button,a,.ptcell{touch-action:manipulation}
 <link rel="stylesheet" href="theme-dark.css?v=20261117-a11y-01" />
 <link rel="stylesheet" href="theme.css?v=20261201-voice-01" />
 <link rel="stylesheet" href="kino.css?v=20261202-pwa-01" />
+<link rel="stylesheet" href="design-v4.css?v=20261209-glass-01" />
 </head>
 <body class="zk-v3">
 <button type="button" class="zk-skip" id="zkSkip">Asosiy qismga o‘tish</button>
