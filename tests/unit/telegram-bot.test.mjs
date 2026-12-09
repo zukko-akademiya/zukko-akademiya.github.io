@@ -28,8 +28,8 @@ test('/start sends menu with site links and escapes name', async () => {
   assert.equal(calls[0].method, 'sendMessage');
   assert.equal(calls[0].body.chat_id, 7);
   assert.match(calls[0].body.text, /&lt;Ali&gt;/);
-  const urls = calls[0].body.reply_markup.inline_keyboard.flat().map((b) => b.url);
-  assert.ok(urls.includes('https://zukko-akademiya.github.io/#exams'));
+  const urls = calls[0].body.reply_markup.inline_keyboard.flat().map((b) => b.web_app && b.web_app.url);
+  assert.ok(urls.includes('https://zukko-akademiya.github.io/#exams'), 'private chat opens Mini App');
 });
 
 test('groups: ignores plain text, answers commands', async () => {
@@ -38,6 +38,8 @@ test('groups: ignores plain text, answers commands', async () => {
   assert.equal(calls.length, 0);
   await post({ message: { chat: { id: -5, type: 'group' }, text: '/testlar@ZukkoBot' } });
   assert.equal(calls.length, 1);
+  const b = calls[0].body.reply_markup.inline_keyboard[0][0];
+  assert.ok(b.url && !b.web_app, 'groups get plain links');
 });
 
 test('callback menu button', async () => {
@@ -56,6 +58,8 @@ test('setup requires key and registers webhook with secret', async () => {
   assert.equal(hook.body.url, 'https://bot.example.workers.dev/');
   assert.equal(hook.body.secret_token, 's3cret');
   assert.ok(calls.some((c) => c.method === 'setMyCommands'));
+  const menu = calls.find((c) => c.method === 'setChatMenuButton');
+  assert.equal(menu.body.menu_button.web_app.url, 'https://zukko-akademiya.github.io/');
 });
 
 test('missing secrets -> 500', async () => {

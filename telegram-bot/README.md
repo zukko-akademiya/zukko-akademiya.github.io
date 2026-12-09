@@ -2,6 +2,8 @@
 
 **1-bosqich (hozir):** bot /start bosilganda sayt bo'limlarini tugmalar bilan ko'rsatadi
 (fanlar, testlar va uy vazifalari, jonli test, reyting, mening sahifam).
+Shaxsiy chatda tugmalar va pastdagi **Zukko** menyu tugmasi saytni Telegram ichida
+ilova (Mini App) sifatida ochadi. Guruhlarda oddiy havola bo'ladi.
 
 **Keyingi bosqichlar:** 2) yangi uy vazifasi/test haqida xabar, 3) haftalik reyting e'loni.
 

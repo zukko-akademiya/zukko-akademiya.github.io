@@ -1,16 +1,19 @@
-// Zukko Akademiyasi — Telegram bot (1-bosqich: menyu va havolalar).
+// Zukko Akademiyasi — Telegram bot (1-bosqich: menyu, havolalar va Mini App).
 // Cloudflare Workers'da ishlaydi. Token bu faylda YO'Q: u Cloudflare'da
 // maxfiy o'zgaruvchi sifatida saqlanadi (BOT_TOKEN, WEBHOOK_SECRET).
 // O'rnatish: telegram-bot/README.md
 
 const SITE = 'https://zukko-akademiya.github.io/';
 
-const LINKS = [
-  [{ text: '🌐 Saytni ochish', url: SITE }],
-  [{ text: '📚 Fanlar va darsliklar', url: SITE + '#fanlar' }, { text: '🧪 Laboratoriya', url: SITE + '#lab' }],
-  [{ text: '📝 Testlar va uy vazifalari', url: SITE + '#exams' }],
-  [{ text: '🎮 Jonli test', url: SITE + '#exams' }, { text: '🏆 Haftalik reyting', url: SITE + '#exams' }],
-  [{ text: '👤 Mening sahifam', url: SITE + '#me' }, { text: '⚛️ Davriy jadval', url: SITE + '#ptable' }],
+// Shaxsiy chatda tugmalar saytni Telegram ichida ilova (Mini App) sifatida ochadi;
+// guruhlarda web_app tugmalari ishlamaydi, u yerda oddiy havola.
+const btn = (text, hash, app) => (app ? { text, web_app: { url: SITE + hash } } : { text, url: SITE + hash });
+const links = (app) => [
+  [btn('🌐 Saytni ochish', '', app)],
+  [btn('📚 Fanlar va darsliklar', '#fanlar', app), btn('🧪 Laboratoriya', '#lab', app)],
+  [btn('📝 Testlar va uy vazifalari', '#exams', app)],
+  [btn('🎮 Jonli test', '#exams', app), btn('🏆 Haftalik reyting', '#exams', app)],
+  [btn('👤 Mening sahifam', '#me', app), btn('⚛️ Davriy jadval', '#ptable', app)],
 ];
 
 const COMMANDS = [
@@ -22,24 +25,24 @@ const COMMANDS = [
   { command: 'yordam', description: 'Bot haqida' },
 ];
 
-const one = (text, url) => ({ inline_keyboard: [[{ text, url }], [{ text: '📋 Bosh menyu', callback_data: 'menu' }]] });
+const one = (text, hash, app) => ({ inline_keyboard: [[btn(text, hash, app)], [{ text: '📋 Bosh menyu', callback_data: 'menu' }]] });
 
-function reply(cmd, name) {
+function reply(cmd, name, app) {
   switch (cmd) {
     case 'start':
-      return { text: `Assalomu alaykum${name ? ', ' + name : ''}! 👋\n\n<b>Zukko Akademiyasi</b> botiga xush kelibsiz. Quyidagi tugmalar orqali saytning kerakli bo'limini oching.`, kb: { inline_keyboard: LINKS } };
+      return { text: `Assalomu alaykum${name ? ', ' + name : ''}! 👋\n\n<b>Zukko Akademiyasi</b> botiga xush kelibsiz. Quyidagi tugmalar orqali saytning kerakli bo'limini oching.`, kb: { inline_keyboard: links(app) } };
     case 'menu':
-      return { text: '📋 <b>Sayt bo\'limlari</b>', kb: { inline_keyboard: LINKS } };
+      return { text: '📋 <b>Sayt bo\'limlari</b>', kb: { inline_keyboard: links(app) } };
     case 'fanlar':
-      return { text: '📚 Fanlar, mavzular va darsliklar shu yerda:', kb: one('📚 Fanlarni ochish', SITE + '#fanlar') };
+      return { text: '📚 Fanlar, mavzular va darsliklar shu yerda:', kb: one('📚 Fanlarni ochish', '#fanlar', app) };
     case 'testlar':
-      return { text: '📝 O\'qituvchi yuborgan testlar va uy vazifalari «Mening testlarim» bo\'limida. Avval saytga o\'z login-parolingiz bilan kiring.', kb: one('📝 Testlarim', SITE + '#exams') };
+      return { text: '📝 O\'qituvchi yuborgan testlar va uy vazifalari «Mening testlarim» bo\'limida. Avval saytga o\'z login-parolingiz bilan kiring.', kb: one('📝 Testlarim', '#exams', app) };
     case 'jonli':
-      return { text: '🎮 Jonli test boshlanganda saytda «Jonli test: Qo\'shilish» tugmasi chiqadi. Saytga kiring va o\'qituvchi belgisini kuting.', kb: one('🎮 Saytga kirish', SITE + '#exams') };
+      return { text: '🎮 Jonli test boshlanganda saytda «Jonli test: Qo\'shilish» tugmasi chiqadi. Saytga kiring va o\'qituvchi belgisini kuting.', kb: one('🎮 Saytga kirish', '#exams', app) };
     case 'yordam':
       return { text: 'ℹ️ Bu bot Zukko Akademiyasi saytining bo\'limlarini tez ochish uchun.\n\nBuyruqlar:\n/menu — sayt bo\'limlari\n/fanlar — fanlar va darsliklar\n/testlar — testlar va uy vazifalari\n/jonli — jonli test\n\nTez orada: yangi uy vazifasi va test haqida xabarlar, haftalik reyting.', kb: { inline_keyboard: [[{ text: '📋 Bosh menyu', callback_data: 'menu' }]] } };
     default:
-      return { text: 'Kerakli bo\'limni tanlang 👇', kb: { inline_keyboard: LINKS } };
+      return { text: 'Kerakli bo\'limni tanlang 👇', kb: { inline_keyboard: links(app) } };
   }
 }
 
@@ -64,14 +67,14 @@ export async function handleUpdate(update, env) {
     // Guruhlarda faqat buyruqlarga javob beramiz; shaxsiy chatda har qanday matnga menyu.
     const cmd = parseCommand(msg.text);
     if (!cmd && msg.chat.type !== 'private') return null;
-    const r = reply(cmd, esc(msg.from && msg.from.first_name));
+    const r = reply(cmd, esc(msg.from && msg.from.first_name), msg.chat.type === 'private');
     return tg(env, 'sendMessage', { chat_id: msg.chat.id, text: r.text, parse_mode: 'HTML', reply_markup: r.kb, disable_web_page_preview: true });
   }
   const cq = update.callback_query;
   if (cq) {
     await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
     if (cq.message) {
-      const r = reply(cq.data === 'menu' ? 'menu' : null);
+      const r = reply(cq.data === 'menu' ? 'menu' : null, '', cq.message.chat.type === 'private');
       return tg(env, 'sendMessage', { chat_id: cq.message.chat.id, text: r.text, parse_mode: 'HTML', reply_markup: r.kb });
     }
   }
@@ -90,8 +93,9 @@ export default {
       if (url.searchParams.get('key') !== env.WEBHOOK_SECRET) return json({ ok: false, error: 'Kalit noto\'g\'ri' }, 403);
       const hook = await tg(env, 'setWebhook', { url: url.origin + '/', secret_token: env.WEBHOOK_SECRET, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
       const cmds = await tg(env, 'setMyCommands', { commands: COMMANDS });
+      const menu = await tg(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: 'Zukko', web_app: { url: SITE } } });
       const me = await tg(env, 'getMe', {});
-      return json({ webhook: hook, commands: cmds, bot: me.ok ? '@' + me.result.username : me });
+      return json({ webhook: hook, commands: cmds, menu, bot: me.ok ? '@' + me.result.username : me });
     }
 
     if (request.method === 'POST' && url.pathname === '/') {
