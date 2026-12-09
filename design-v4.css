@@ -1,10 +1,9 @@
-/* Zukko Akademiyasi — «Liquid glass» dizayn namunalari, 3-urinish (2026-12-09). Faqat html.zk-dz-a / -b / -c bo'lsa (?dz=a|b|c).
-   Umumiy g'oya: sahifa orqasida sekin suzuvchi rangli nur dog'lari (Zukko mint/zumrad + fan rangi), ustida qalin xiralashtirilgan,
-   yaltiroq chetli shisha panellar; menyu va pastki panel — suzuvchi shisha «kapsula».
-   A — Kunduzgi shisha (och), B — Tungi shisha (to'q), C — Fan rangidagi shisha (har fan o'z rangida). */
-
+/* Zukko Akademiyasi — «Liquid glass» dizayn (2026-12-09). Oxirgi yuklanadigan qatlam; html.zk-glass da ishlaydi (?dz=0 — eski «Kino daftar»).
+   G'oya: sahifa orqasida sekin suzuvchi rangli nur dog'lari, ustida qalin xiralashtirilgan, yaltiroq chetli shisha panellar;
+   menyu va pastki panel — suzuvchi shisha «kapsula». Kunduzi butun sahifa tanlangan fan rangida tovlanadi (--sjc; fan bo'lmasa — zumrad),
+   tungi rejimda — to'q shisha, fan rangidagi nurlar bilan. */
 /* ================= 1. Shisha o'zgaruvchilari ================= */
-html.zk-dz {
+html.zk-glass {
   --fh: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; --f: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --g-blur: blur(28px) saturate(190%);
   --g-bg: linear-gradient(135deg, rgba(255,255,255,.62), rgba(255,255,255,.30));
@@ -16,9 +15,9 @@ html.zk-dz {
   --zk-ink: var(--g-ink); --k-ink: var(--g-ink); --zk-text: #1d2b35; --zk-muted: var(--g-mut); --k-dim: var(--g-mut); --k-mut: var(--g-mut);
   --k-glass: rgba(255,255,255,.5); --k-glass-2: rgba(255,255,255,.66); --zk-surface: rgba(255,255,255,.5); --zk-surface-2: rgba(255,255,255,.66);
   --k-line: rgba(255,255,255,.6); --zk-line: rgba(15,27,36,.08); --k-node: rgba(255,255,255,.7); --zk-lift: var(--g-hl), var(--g-sh);
-  --b1: #7ef5da; --b2: var(--sjc, #8b5cf6); --b3: #7cc4ff; --b4: #ffc3a0; --bbg: #eef4f6;
+  --b1: #7ef5da; --b2: var(--sjc, #0d9488); --b3: #7cc4ff; --b4: #ffc3a0; --bbg: #eef4f6;
 }
-html.zk-dz-b {
+html.zk-glass[data-theme="dark"] {
   --g-bg: linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
   --g-bg-2: linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.07));
   --g-bd: rgba(255,255,255,.16);
@@ -27,122 +26,140 @@ html.zk-dz-b {
   --g-ink: #eef6f7; --g-mut: rgba(238,246,247,.62); --zk-text: #d3e2e4;
   --k-glass: rgba(255,255,255,.07); --k-glass-2: rgba(255,255,255,.1); --zk-surface: rgba(255,255,255,.07); --zk-surface-2: rgba(255,255,255,.1);
   --k-line: rgba(255,255,255,.14); --zk-line: rgba(255,255,255,.12); --k-node: rgba(255,255,255,.1); --k-w: 255 255 255;
-  --b1: #0fb9a0; --b2: var(--sjc, #8b5cf6); --b3: #2563eb; --b4: #f472b6; --bbg: #050b10; color-scheme: dark;
+  --b1: #0fb9a0; --b2: var(--sjc, #0d9488); --b3: #2563eb; --b4: #f472b6; --bbg: #050b10; color-scheme: dark;
 }
-html.zk-dz-c {
-  --b1: var(--sjc, #8b5cf6); --b2: color-mix(in srgb, var(--sjc, #8b5cf6) 60%, #38bdf8); --b3: color-mix(in srgb, var(--sjc, #8b5cf6) 50%, #fff); --b4: color-mix(in srgb, var(--sjc, #8b5cf6) 55%, #ff9f9f);
-  --bbg: color-mix(in srgb, var(--sjc, #8b5cf6) 22%, #f4f2fb);
+html.zk-glass:not([data-theme="dark"]) {
+  --b1: var(--sjc, #0d9488); --b2: color-mix(in srgb, var(--sjc, #0d9488) 60%, #38bdf8); --b3: color-mix(in srgb, var(--sjc, #0d9488) 50%, #fff); --b4: color-mix(in srgb, var(--sjc, #0d9488) 55%, #ff9f9f);
+  --bbg: color-mix(in srgb, var(--sjc, #0d9488) 22%, #f4f2fb);
   --g-bg: linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.22));
 }
 
 /* ================= 2. Orqa fon: suzuvchi nur dog'lari ================= */
-@keyframes zkGl1 { 50% { transform: translate(8vw, 6vh) scale(1.12); } }
-@keyframes zkGl2 { 50% { transform: translate(-10vw, -4vh) scale(.92); } }
-html.zk-dz { background: var(--bbg) !important; }
-html.zk-dz body.zk-v3 { background: transparent !important; font-family: var(--f); color: var(--g-ink); -webkit-font-smoothing: antialiased; }
-html.zk-dz body.zk-v3 .zk-kbg { display: block; overflow: hidden; background:
+/* Fon dog'lari qimirlamaydi: orqa fon harakatlansa, har bir shisha panel har kadrda qayta xiralashadi (sekinlashadi). */
+html.zk-glass { background: var(--bbg) !important; }
+html.zk-glass body.zk-v3 { background: transparent !important; font-family: var(--f); color: var(--g-ink); -webkit-font-smoothing: antialiased; }
+html.zk-glass body.zk-v3 .zk-kbg { display: block; overflow: hidden; background:
   radial-gradient(38vw 38vw at 12% 8%, color-mix(in srgb, var(--b1) 70%, transparent), transparent 70%),
   radial-gradient(34vw 34vw at 92% 22%, color-mix(in srgb, var(--b2) 60%, transparent), transparent 70%),
   radial-gradient(40vw 40vw at 70% 96%, color-mix(in srgb, var(--b3) 55%, transparent), transparent 70%),
   radial-gradient(30vw 30vw at 8% 82%, color-mix(in srgb, var(--b4) 55%, transparent), transparent 70%), var(--bbg); }
-html.zk-dz body.zk-v3 .zk-kbg :is(canvas, .zk-kgrid, .zk-kline) { display: none; }
-html.zk-dz body.zk-v3 .zk-kbg::before, html.zk-dz body.zk-v3 .zk-kbg::after { content: ""; position: absolute; border-radius: 50%; filter: blur(60px); opacity: .7; }
-html.zk-dz body.zk-v3 .zk-kbg::before { width: 46vw; height: 46vw; left: 30%; top: 20%; background: var(--b2); opacity: .35; animation: zkGl1 22s ease-in-out infinite; }
-html.zk-dz body.zk-v3 .zk-kbg::after { width: 34vw; height: 34vw; left: -6%; top: 40%; background: var(--b1); opacity: .4; animation: zkGl2 26s ease-in-out infinite; }
-html.zk-dz-b body.zk-v3 .zk-kbg::before { opacity: .28; } html.zk-dz-b body.zk-v3 .zk-kbg::after { opacity: .22; }
-@media (prefers-reduced-motion: reduce) { html.zk-dz body.zk-v3 .zk-kbg::before, html.zk-dz body.zk-v3 .zk-kbg::after { animation: none; } }
-html.zk-dz body.zk-v3 :where(h1, h2, h3) { font-family: var(--fh); font-weight: 700; letter-spacing: -.035em; color: var(--g-ink); }
+html.zk-glass body.zk-v3 .zk-kbg :is(canvas, .zk-kgrid, .zk-kline) { display: none; }
+html.zk-glass body.zk-v3 .zk-kbg::before, html.zk-glass body.zk-v3 .zk-kbg::after { content: ""; position: absolute; border-radius: 50%; filter: blur(60px); opacity: .7; }
+html.zk-glass body.zk-v3 .zk-kbg::before { width: 46vw; height: 46vw; left: 30%; top: 20%; background: var(--b2); opacity: .35; }
+html.zk-glass body.zk-v3 .zk-kbg::after { width: 34vw; height: 34vw; left: -6%; top: 40%; background: var(--b1); opacity: .4; }
+html.zk-glass[data-theme="dark"] body.zk-v3 .zk-kbg::before { opacity: .28; } html.zk-glass[data-theme="dark"] body.zk-v3 .zk-kbg::after { opacity: .22; }
+html.zk-glass body.zk-v3 :where(h1, h2, h3) { font-family: var(--fh); font-weight: 700; letter-spacing: -.035em; color: var(--g-ink); }
 
 /* ================= 3. Shisha sirt (umumiy) ================= */
-html.zk-dz body.zk-v3 header.top .wrap,
-html.zk-dz body.zk-v3 #app :is(.zkt-c, .panel, .zk-sjparts button, .zkp-in, .tabs, a.zk-sjtopic .tt, .lnav),
-html.zk-dz body.zk-v3 .zk-mnav {
+html.zk-glass body.zk-v3 header.top .wrap,
+html.zk-glass body.zk-v3 #app :is(.zkt-c, .panel, .zk-sjparts button, .zkp-in, .tabs, a.zk-sjtopic .tt, .lnav),
+html.zk-glass body.zk-v3 .zk-mnav {
   background: var(--g-bg) !important; border: 1px solid var(--g-bd) !important; box-shadow: var(--g-hl), var(--g-sh) !important;
   backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); color: var(--g-ink);
 }
-html.zk-dz body.zk-v3 #app .panel .panel { box-shadow: var(--g-hl) !important; }
+html.zk-glass body.zk-v3 #app .panel .panel { box-shadow: var(--g-hl) !important; }
 
 /* ================= 4. Menyu — suzuvchi kapsula ================= */
-html.zk-dz body.zk-v3 header.top .wrap { border-radius: 999px; }
-html.zk-dz body.zk-v3 header.top :is(#nav a, .zk-ngrp-btn) { font-weight: 550; border-radius: 999px; color: var(--g-ink); }
-html.zk-dz body.zk-v3 header.top .zk-ngrp-btn.on { background: var(--g-bg-2) !important; color: var(--g-ink) !important; box-shadow: var(--g-hl), 0 6px 16px -8px rgba(0,0,0,.25) !important; }
-html.zk-dz body.zk-v3 header.top :is(.search, .search input, .xpw, .zk-theme, .lang, #exBell, .uchip > button) { background: rgba(255,255,255,.28) !important; border: 1px solid var(--g-bd) !important; box-shadow: var(--g-hl) !important; color: var(--g-ink) !important; }
-html.zk-dz-b body.zk-v3 header.top :is(.search, .search input, .xpw, .zk-theme, .lang, #exBell, .uchip > button) { background: rgba(255,255,255,.06) !important; }
-html.zk-dz-b body.zk-v3 header.top :is(.zk-subject, .zk-school-name *) { color: var(--g-ink); }
-html.zk-dz-b body.zk-v3 header.top .logo img { filter: brightness(0) invert(1); }
-html.zk-dz body.zk-v3 header.top :is(.zk-ngrp-menu, .uchip .mn, .sres) { background: var(--g-bg-2) !important; border: 1px solid var(--g-bd); box-shadow: var(--g-hl), var(--g-sh); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); border-radius: 24px; }
-html.zk-dz body.zk-v3 .zk-mnav { border-radius: 30px; margin: 0 10px 10px; }
+html.zk-glass body.zk-v3 header.top .wrap { border-radius: 999px; }
+html.zk-glass body.zk-v3 header.top :is(#nav a, .zk-ngrp-btn) { font-weight: 550; border-radius: 999px; color: var(--g-ink); }
+html.zk-glass body.zk-v3 header.top .zk-ngrp-btn.on { background: var(--g-bg-2) !important; color: var(--g-ink) !important; box-shadow: var(--g-hl), 0 6px 16px -8px rgba(0,0,0,.25) !important; }
+html.zk-glass body.zk-v3 header.top :is(.search input, .xpw, .zk-theme, .lang, #exBell, .uchip > button) { background: rgba(255,255,255,.28) !important; border: 1px solid var(--g-bd) !important; box-shadow: var(--g-hl) !important; color: var(--g-ink) !important; }
+html.zk-glass[data-theme="dark"] body.zk-v3 header.top :is(.search input, .xpw, .zk-theme, .lang, #exBell, .uchip > button) { background: rgba(255,255,255,.06) !important; }
+html.zk-glass[data-theme="dark"] body.zk-v3 header.top :is(.zk-subject, .zk-school-name *) { color: var(--g-ink); }
+html.zk-glass[data-theme="dark"] body.zk-v3 header.top .logo img { filter: brightness(0) invert(1); }
+html.zk-glass body.zk-v3 header.top :is(.zk-ngrp-menu, .uchip .mn, .sres) { background: var(--g-bg-2) !important; border: 1px solid var(--g-bd); box-shadow: var(--g-hl), var(--g-sh); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); border-radius: 24px; }
+html.zk-glass body.zk-v3 .zk-mnav { border-radius: 30px; }
 
 /* ================= 5. Banner: rangli suyuqlik solingan shisha ================= */
 @keyframes zkGlLiq { 0%,100% { transform: translate(0,0) scale(1); border-radius: 46% 54% 60% 40% / 50% 42% 58% 50%; } 50% { transform: translate(-30px, 18px) scale(1.08); border-radius: 58% 42% 40% 60% / 42% 58% 42% 58%; } }
-html.zk-dz body.zk-v3 #app .page-h.zk-sjhead { background: none !important; margin-bottom: 20px; }
-html.zk-dz body.zk-v3 #app .zk-sjhero { position: relative; overflow: hidden; isolation: isolate; padding: 48px 52px; border-radius: 40px;
+html.zk-glass body.zk-v3 #app .page-h.zk-sjhead { background: none !important; margin-bottom: 20px; }
+html.zk-glass body.zk-v3 #app .zk-sjhero { position: relative; overflow: hidden; isolation: isolate; padding: 48px 52px; border-radius: 40px;
   background: var(--g-bg); border: 1px solid var(--g-bd); box-shadow: var(--g-hl), var(--g-sh); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); }
-html.zk-dz body.zk-v3 #app .zk-sjhero::before { content: ""; position: absolute; z-index: -1; right: 8%; top: 8%; width: 300px; height: 260px;
-  background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--sjc, #8b5cf6) 85%, #fff), var(--sjc, #8b5cf6) 45%, color-mix(in srgb, var(--sjc, #8b5cf6) 50%, #38bdf8) 80%);
+html.zk-glass body.zk-v3 #app .zk-sjhero::before { content: ""; position: absolute; z-index: -1; right: 8%; top: 8%; width: 300px; height: 260px;
+  background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--sjc, #0d9488) 85%, #fff), var(--sjc, #0d9488) 45%, color-mix(in srgb, var(--sjc, #0d9488) 50%, #38bdf8) 80%);
   filter: blur(50px); opacity: .6; animation: zkGlLiq 14s ease-in-out infinite; }
-html.zk-dz body.zk-v3 #app .zk-sjhero::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none;
+html.zk-glass body.zk-v3 #app .zk-sjhero::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none;
   background: radial-gradient(120% 60% at 20% -10%, rgba(255,255,255,.55), transparent 50%), linear-gradient(180deg, transparent 70%, rgba(255,255,255,.18)); }
-html.zk-dz-b body.zk-v3 #app .zk-sjhero::after { background: radial-gradient(120% 60% at 20% -10%, rgba(255,255,255,.14), transparent 50%); }
-html.zk-dz body.zk-v3 #app .zk-sjhero h1 { font-size: clamp(40px, 5.6vw, 76px); font-weight: 700; letter-spacing: -.05em; line-height: 1; text-shadow: none; color: var(--g-ink); }
-html.zk-dz body.zk-v3 #app .zk-sjhero .zk-sj-ic { background: var(--g-bg-2) !important; border: 1px solid var(--g-bd) !important; box-shadow: var(--g-hl), 0 10px 24px -12px var(--sjc) !important; color: var(--sjc) !important; border-radius: 20px !important; }
-html.zk-dz body.zk-v3 #app .zk-sjring { background: var(--g-bg-2); border: 1px solid var(--g-bd); border-radius: 50%; box-shadow: var(--g-hl), var(--g-sh); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); }
-html.zk-dz body.zk-v3 #app .zk-sjring .tr { stroke: rgba(127,140,150,.18); }
-html.zk-dz body.zk-v3 #app .zk-sjring .fg { filter: none; }
-html.zk-dz body.zk-v3 #app .zk-sjring b { color: var(--g-ink); font-family: var(--fh); font-weight: 700; letter-spacing: -.04em; }
+html.zk-glass[data-theme="dark"] body.zk-v3 #app .zk-sjhero::after { background: radial-gradient(120% 60% at 20% -10%, rgba(255,255,255,.14), transparent 50%); }
+html.zk-glass body.zk-v3 #app .zk-sjhero h1 { font-size: clamp(40px, 5.6vw, 76px); font-weight: 700; letter-spacing: -.05em; line-height: 1; text-shadow: none; color: var(--g-ink); }
+html.zk-glass body.zk-v3 #app .zk-sjhero .zk-sj-ic { background: var(--g-bg-2) !important; border: 1px solid var(--g-bd) !important; box-shadow: var(--g-hl), 0 10px 24px -12px var(--sjc) !important; color: var(--sjc) !important; border-radius: 20px !important; }
+html.zk-glass body.zk-v3 #app .zk-sjring { background: var(--g-bg-2); border: 1px solid var(--g-bd); border-radius: 50%; box-shadow: var(--g-hl), var(--g-sh); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); }
+html.zk-glass body.zk-v3 #app .zk-sjring .tr { stroke: rgba(127,140,150,.18); }
+html.zk-glass body.zk-v3 #app .zk-sjring .fg { filter: none; }
+html.zk-glass body.zk-v3 #app .zk-sjring b { color: var(--g-ink); font-family: var(--fh); font-weight: 700; letter-spacing: -.04em; }
 
 /* ================= 6. Tugmalar — shisha kapsulalar ================= */
-html.zk-dz body.zk-v3 #app :is(.btn.pri, .zk-sjgo, .zkt-play) { border-radius: 999px !important; font-weight: 600 !important; color: #fff !important; border: 1px solid rgba(255,255,255,.35) !important;
+html.zk-glass body.zk-v3 #app :is(.btn.pri, .zk-sjgo, .zkt-play) { border-radius: 999px !important; font-weight: 600 !important; color: #fff !important; border: 1px solid rgba(255,255,255,.35) !important;
   background: linear-gradient(180deg, color-mix(in srgb, var(--g-acc) 80%, #fff), var(--g-acc)) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 6px rgba(0,0,0,.12), 0 12px 24px -12px var(--g-acc) !important; }
-html.zk-dz body.zk-v3 #app .btn:not(.pri) { border-radius: 999px; background: var(--g-bg-2); border: 1px solid var(--g-bd); box-shadow: var(--g-hl); color: var(--g-ink); backdrop-filter: var(--g-blur); }
-html.zk-dz body.zk-v3 #app :is(.btn.pri, .btn, .zk-sjgo, .zkt-play) { transition: transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .2s; }
-html.zk-dz body.zk-v3 #app :is(.btn, .zk-sjgo, .zkt-play):active { transform: scale(.96); }
+html.zk-glass body.zk-v3 #app .btn:not(.pri) { border-radius: 999px; background: var(--g-bg-2); border: 1px solid var(--g-bd); box-shadow: var(--g-hl); color: var(--g-ink); backdrop-filter: var(--g-blur); }
+html.zk-glass body.zk-v3 #app :is(.btn.pri, .btn, .zk-sjgo, .zkt-play) { transition: transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .2s; }
+html.zk-glass body.zk-v3 #app :is(.btn, .zk-sjgo, .zkt-play):active { transform: scale(.96); }
 
 /* ================= 7. Kartalar ================= */
-html.zk-dz body.zk-v3 #app :is(.zkt-c, .panel, .zkp-in) { border-radius: 30px; }
-html.zk-dz body.zk-v3 #app .zkt-c > small { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--g-mut); }
-html.zk-dz body.zk-v3 #app .zkt-go::after { display: none; }
-html.zk-dz body.zk-v3 #app .zkt-n { opacity: .08; color: var(--g-ink); }
-html.zk-dz body.zk-v3 #app .zkt-c b.big { font-weight: 700; letter-spacing: -.025em; font-size: 22px; }
-html.zk-dz body.zk-v3 #app .zkt-bar { background: rgba(127,140,150,.16); border-radius: 99px; } html.zk-dz body.zk-v3 #app .zkt-bar i { background: var(--g-acc); }
-html.zk-dz body.zk-v3 #app a.zkt-c:hover { transform: translateY(-3px); }
-html.zk-dz body.zk-v3 #app .zk-sjparts button { border-radius: 22px; font-weight: 600; }
-html.zk-dz body.zk-v3 #app .zk-sjparts button.on { background: var(--g-bg-2) !important; box-shadow: var(--g-hl), 0 0 0 2px color-mix(in srgb, var(--g-acc) 50%, transparent), var(--g-sh) !important; }
-html.zk-dz body.zk-v3 #app .zk-sjbook h2 { font-size: 28px; }
-html.zk-dz body.zk-v3 #app .zk-sjunit { font-family: var(--f); font-weight: 600; font-size: 15px; color: var(--g-mut); }
+html.zk-glass body.zk-v3 #app :is(.zkt-c, .panel, .zkp-in) { border-radius: 30px; }
+html.zk-glass body.zk-v3 #app .zkt-c > small { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--g-mut); }
+html.zk-glass body.zk-v3 #app .zkt-go::after { display: none; }
+html.zk-glass body.zk-v3 #app .zkt-n { opacity: .08; color: var(--g-ink); }
+html.zk-glass body.zk-v3 #app .zkt-c b.big { font-weight: 700; letter-spacing: -.025em; font-size: 22px; }
+html.zk-glass body.zk-v3 #app .zkt-bar { background: rgba(127,140,150,.16); border-radius: 99px; } html.zk-glass body.zk-v3 #app .zkt-bar i { background: var(--g-acc); }
+html.zk-glass body.zk-v3 #app a.zkt-c:hover { transform: translateY(-3px); }
+html.zk-glass body.zk-v3 #app .zk-sjparts button { border-radius: 22px; font-weight: 600; }
+html.zk-glass body.zk-v3 #app .zk-sjparts button.on { background: var(--g-bg-2) !important; box-shadow: var(--g-hl), 0 0 0 2px color-mix(in srgb, var(--g-acc) 50%, transparent), var(--g-sh) !important; }
+html.zk-glass body.zk-v3 #app .zk-sjbook h2 { font-size: 28px; }
+html.zk-glass body.zk-v3 #app .zk-sjunit { font-family: var(--f); font-weight: 600; font-size: 15px; color: var(--g-mut); }
 
 /* ================= 8. Mavzular ================= */
-html.zk-dz body.zk-v3 #app a.zk-sjtopic::before { background: linear-gradient(var(--g-bd), color-mix(in srgb, var(--g-acc) 40%, transparent)); box-shadow: none; }
-html.zk-dz body.zk-v3 #app a.zk-sjtopic .n { background: var(--g-bg-2); border: 1px solid var(--g-bd); box-shadow: var(--g-hl), 0 8px 18px -10px rgba(0,0,0,.3); font: 600 16px var(--f); color: var(--g-ink); animation: none; backdrop-filter: var(--g-blur); }
-html.zk-dz body.zk-v3 #app a.zk-sjtopic:is(.cur, .done) .n { background: linear-gradient(180deg, color-mix(in srgb, var(--g-acc) 75%, #fff), var(--g-acc)); color: #fff; border-color: rgba(255,255,255,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 10px 24px -8px var(--g-acc); }
-html.zk-dz body.zk-v3 #app a.zk-sjtopic .tt { border-radius: 22px; }
-html.zk-dz body.zk-v3 #app a.zk-sjtopic .tt b { font-weight: 600; color: var(--g-ink); }
-html.zk-dz body.zk-v3 #app a.zk-sjtopic:hover .tt { transform: translateX(4px); }
+html.zk-glass body.zk-v3 #app a.zk-sjtopic::before { background: linear-gradient(var(--g-bd), color-mix(in srgb, var(--g-acc) 40%, transparent)); box-shadow: none; }
+html.zk-glass body.zk-v3 #app a.zk-sjtopic .n { background: var(--g-bg-2); border: 1px solid var(--g-bd); box-shadow: var(--g-hl), 0 8px 18px -10px rgba(0,0,0,.3); font: 600 16px var(--f); color: var(--g-ink); animation: none; backdrop-filter: var(--g-blur); }
+html.zk-glass body.zk-v3 #app a.zk-sjtopic:is(.cur, .done) .n { background: linear-gradient(180deg, color-mix(in srgb, var(--g-acc) 75%, #fff), var(--g-acc)); color: #fff; border-color: rgba(255,255,255,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 10px 24px -8px var(--g-acc); }
+html.zk-glass body.zk-v3 #app a.zk-sjtopic .tt { border-radius: 22px; }
+html.zk-glass body.zk-v3 #app a.zk-sjtopic .tt b { font-weight: 600; color: var(--g-ink); }
+html.zk-glass body.zk-v3 #app a.zk-sjtopic:hover .tt { transform: translateX(4px); }
 
 /* ================= 9. Dars ================= */
-html.zk-dz body.zk-v3 #app .lesson-top h1 { font-weight: 700; letter-spacing: -.045em; color: var(--g-ink); }
-html.zk-dz body.zk-v3 #app .lesson-top :is(.zk-sjsub, .crumbs, .crumbs a) { color: var(--g-mut); }
-html.zk-dz body.zk-v3 #app .lhead .lnum { background: linear-gradient(180deg, color-mix(in srgb, var(--g-acc) 75%, #fff), var(--g-acc)) !important; color: #fff !important; border-radius: 18px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 10px 24px -10px var(--g-acc) !important; }
-html.zk-dz body.zk-v3 #app .tabs { border-radius: 999px; padding: 5px; }
-html.zk-dz body.zk-v3 #app .tabs button { color: var(--g-mut); font-weight: 600; border-radius: 999px !important; }
-html.zk-dz body.zk-v3 #app .tabs button.on { background: none !important; color: var(--g-ink) !important; box-shadow: none !important; }
-html.zk-dz body.zk-v3 #app .tabs .tthumb { background: var(--g-bg-2) !important; border: 1px solid var(--g-bd); border-radius: 999px !important; box-shadow: var(--g-hl), 0 8px 20px -10px rgba(0,0,0,.35) !important; }
-html.zk-dz body.zk-v3 #app .zk-flip :is(.zk-ff, .zk-fb) { background: var(--g-bg-2); border: 1px solid var(--g-bd); border-radius: 24px; box-shadow: var(--g-hl), 0 14px 30px -20px rgba(0,0,0,.35); backdrop-filter: var(--g-blur); color: var(--g-ink); }
-html.zk-dz body.zk-v3 #app .side .navl a { color: var(--g-ink); border-radius: 14px; }
-html.zk-dz body.zk-v3 #app .side .navl a.on { background: var(--g-bg-2) !important; box-shadow: var(--g-hl) !important; color: var(--g-ink) !important; }
-html.zk-dz body.zk-v3 #app .side .navl a i { background: rgba(127,140,150,.14) !important; color: var(--g-ink) !important; }
-html.zk-dz body.zk-v3 #app .side .navl a.on i { background: var(--g-acc) !important; color: #fff !important; }
-html.zk-dz body.zk-v3 #app :is(.panel h3, .panel h4, .panel b) { color: var(--g-ink); }
+html.zk-glass body.zk-v3 #app .lesson-top h1 { font-weight: 700; letter-spacing: -.045em; color: var(--g-ink); }
+html.zk-glass body.zk-v3 #app .lesson-top :is(.zk-sjsub, .crumbs, .crumbs a) { color: var(--g-mut); }
+html.zk-glass body.zk-v3 #app .lhead .lnum { border-radius: 18px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 10px 24px -10px var(--g-acc) !important; }
+html.zk-glass body.zk-v3 #app .tabs { border-radius: 999px; padding: 5px; }
+html.zk-glass body.zk-v3 #app .tabs button { color: var(--g-mut); font-weight: 600; border-radius: 999px !important; }
+html.zk-glass body.zk-v3 #app .tabs button.on { background: none !important; color: var(--g-ink) !important; box-shadow: none !important; }
+html.zk-glass body.zk-v3 #app .tabs .tthumb { background: var(--g-bg-2) !important; border: 1px solid var(--g-bd); border-radius: 999px !important; box-shadow: var(--g-hl), 0 8px 20px -10px rgba(0,0,0,.35) !important; }
+html.zk-glass body.zk-v3 #app .zk-flip :is(.zk-ff, .zk-fb) { background: var(--g-bg-2); border: 1px solid var(--g-bd); border-radius: 24px; box-shadow: var(--g-hl), 0 14px 30px -20px rgba(0,0,0,.35); backdrop-filter: var(--g-blur); color: var(--g-ink); }
+html.zk-glass body.zk-v3 #app .side .navl a { color: var(--g-ink); border-radius: 14px; }
+html.zk-glass body.zk-v3 #app .side .navl a.on { background: var(--g-bg-2) !important; box-shadow: var(--g-hl) !important; color: var(--g-ink) !important; }
+html.zk-glass body.zk-v3 #app .side .navl a i { background: rgba(127,140,150,.14) !important; color: var(--g-ink) !important; }
+html.zk-glass body.zk-v3 #app .side .navl a.on i { background: var(--g-acc) !important; color: #fff !important; }
+html.zk-glass body.zk-v3 #app :is(.panel h3, .panel h4, .panel b) { color: var(--g-ink); }
 
 /* ================= 10. Telefon ================= */
 @media (max-width: 760px) {
-  html.zk-dz body.zk-v3 #app .zk-sjhero { padding: 26px 22px 24px; border-radius: 30px; }
-  html.zk-dz body.zk-v3 #app .zk-sjhero h1 { font-size: 34px; margin-right: 70px; }
-  html.zk-dz body.zk-v3 #app .zk-sjring { position: absolute; right: 14px; top: 16px; transform: scale(.48); transform-origin: top right; }
-  html.zk-dz body.zk-v3 #app .zk-sjact { display: flex; flex-wrap: wrap; gap: 10px; }
-  html.zk-dz body.zk-v3 #app .zk-sjact .btn { flex: 1 1 auto; }
-  html.zk-dz body.zk-v3 #app .zk-sjhero::before { width: 200px; height: 200px; right: -40px; top: auto; bottom: -60px; }
+  html.zk-glass body.zk-v3 #app .zk-sjhero { padding: 26px 22px 24px; border-radius: 30px; }
+  html.zk-glass body.zk-v3 #app .zk-sjhero h1 { font-size: 34px; margin-right: 70px; }
+  html.zk-glass body.zk-v3 #app .zk-sjring { position: absolute; right: 14px; top: 16px; transform: scale(.48); transform-origin: top right; }
+  html.zk-glass body.zk-v3 #app .zk-sjact { display: flex; flex-wrap: wrap; gap: 10px; }
+  html.zk-glass body.zk-v3 #app .zk-sjact .btn { flex: 1 1 auto; }
+  html.zk-glass body.zk-v3 #app .zk-sjhero::before { width: 200px; height: 200px; right: -40px; top: auto; bottom: -60px; }
 }
-html.zk-dz body.zk-v3 header.top .search { background: none !important; border: 0 !important; box-shadow: none !important; }
-html.zk-dz body.zk-v3 header.top .search input { border-radius: 999px !important; }
+html.zk-glass body.zk-v3 header.top .search { background: none !important; border: 0 !important; box-shadow: none !important; }
+html.zk-glass body.zk-v3 header.top .search input { border-radius: 999px !important; }
+
+/* ================= 11. Telefon: yuqori menyu ekranga sig'adi (burger chiqib ketmaydi) ================= */
+@media (max-width: 440px) {
+  html.zk-glass body.zk-v3 header.top .wrap { gap: 3px; padding-left: 8px; padding-right: 6px; }
+  html.zk-glass body.zk-v3 header.top .lang { padding: 2px !important; gap: 0 !important; }
+  html.zk-glass body.zk-v3 header.top .lang button { min-width: 0 !important; width: 24px; padding: 0 !important; font-size: 11px; }
+  html.zk-glass body.zk-v3 header.top .logo { gap: 6px; }
+}
+@media (max-width: 360px) {
+  html.zk-glass body.zk-v3 header.top :is(#exBell, .search input) { width: 32px !important; height: 32px !important; min-width: 32px; padding: 0 !important; }
+}
+
+/* ================= 12. Yengil rejim (zaif qurilmalar, html.zk-lite) va kamroq harakat ================= */
+html.zk-glass.zk-lite body.zk-v3 *, html.zk-glass.zk-lite body.zk-v3 *::before { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.zk-glass.zk-lite:not([data-theme="dark"]) { --g-bg: linear-gradient(135deg, rgba(255,255,255,.9), rgba(255,255,255,.78)); }
+html.zk-glass.zk-lite[data-theme="dark"] { --g-bg: linear-gradient(135deg, #17212a, #10181f); }
+html.zk-glass.zk-lite body.zk-v3 #app .zk-sjhero::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { html.zk-glass body.zk-v3 #app .zk-sjhero::before { animation: none; } }
+/* profil avatar tanlagichi keyingi kartalar ustida turadi (shisha yangi qatlam hosil qiladi) */
+html.zk-glass body.zk-v3 #app .zkp-in { position: relative; z-index: 5; }

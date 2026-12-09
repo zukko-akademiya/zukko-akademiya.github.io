@@ -19,7 +19,7 @@ test('dark mode: toggle switches theme, remembers the choice and survives reload
   await expect(btn).toHaveAttribute('aria-pressed', 'true');
   await expect(btn).toHaveAttribute('aria-label', 'Kunduzgi rejimga o‘tish');
   expect(await page.evaluate(() => localStorage.getItem('zk_theme'))).toBe('dark');
-  await expect.poll(() => bg(page)).toBe('rgb(3, 8, 10)');
+  await expect.poll(() => bg(page)).toBe('rgb(5, 11, 16)'); // Liquid glass (2026-12-09): tungi fon
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#061315');
   // qayta yuklanganda ham tungi — mavzu sahifa chizilishidan oldin qo'yiladi
   await page.reload();
@@ -36,7 +36,7 @@ test('dark mode follows the device setting when nothing is saved', async ({ page
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   // matn o'qiladi: sarlavha och, fon to'q
   const c = await page.evaluate(() => getComputedStyle(document.querySelector('.zk-hero-v3 h1')).color);
-  expect(c).toBe('rgb(231, 245, 243)');
+  expect(c).toBe('rgb(238, 246, 247)'); // Liquid glass: tungi rejimda och sarlavha
 });
 
 test('dark mode leaves no white cards on the lesson page', async ({ page }) => {

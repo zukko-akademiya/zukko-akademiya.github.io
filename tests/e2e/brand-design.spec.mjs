@@ -17,10 +17,10 @@ test('brand layer is loaded: teal hero, serif headings; login (brand-entry.css) 
   }));
   expect(s.css).toBe(true);
   expect(s.theme).toBe(true);
-  // Kino daftar (2026-12): bosh blok shaffof, sarlavha to'q teal-qora, sarlavhalar shrifti Unbounded.
+  // Liquid glass (2026-12-09): bosh blok shaffof, sarlavha to'q ko'k-qora, sarlavhalar shrifti Inter.
   expect(s.hero).toBe('rgba(0, 0, 0, 0)');
-  expect(s.h1).toBe('rgb(13, 35, 38)');
-  expect(s.h2).toMatch(/Unbounded/);
+  expect(s.h1).toBe('rgb(15, 27, 36)');
+  expect(s.h2).toMatch(/Inter/);
 });
 
 test('interface emojis are replaced by SVG icons (headings, quick links, bottom nav)', async ({ page }) => {
