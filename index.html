@@ -11,7 +11,7 @@
 /* Kino daftar dizayni (2026-12-01): ?kino=0 — eski ko'rinish (solishtirish uchun) */
 try { if (!/[?&]kino=0\b/.test(location.search)) document.documentElement.classList.add('zk-kino'); } catch (e) {}
 /* Yangi dizayn namunalari (2026-12-09): ?dz=a|b|c — solishtirish uchun (design-v4.css) */
-try { var zkDz = (location.search.match(/[?&]dz=([abc])\b/) || [])[1]; if (zkDz) { document.documentElement.classList.add('zk-dz', 'zk-dz-' + zkDz); var zf = { a: 'Nunito:wght@500;600;700;800;900', b: 'Inter:wght@400;500;600;700;800' }[zkDz]; if (zf) document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=' + zf + '&display=swap">'); } } catch (e) {}
+try { var zkDz = (location.search.match(/[?&]dz=([abc])\b/) || [])[1]; if (zkDz) { document.documentElement.classList.add('zk-dz', 'zk-dz-' + zkDz); var zf = { a: 'Playfair+Display:ital,wght@0,500;0,600;1,500&family=Golos+Text:wght@400;500;600', b: 'Onest:wght@400;500;600;700;800', c: 'Inter+Tight:wght@400;500;600;700' }[zkDz]; if (zf) document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=' + zf + '&display=swap">'); } } catch (e) {}
 (function () {
   var root = document.documentElement, KEY = 'zk_theme', mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
