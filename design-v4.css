@@ -5,7 +5,7 @@
 /* ================= 1. Shisha o'zgaruvchilari ================= */
 html.zk-glass {
   --fh: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; --f: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --g-blur: blur(28px) saturate(190%);
+  --g-blur: blur(18px) saturate(180%);
   --g-bg: linear-gradient(135deg, rgba(255,255,255,.62), rgba(255,255,255,.30));
   --g-bg-2: linear-gradient(135deg, rgba(255,255,255,.78), rgba(255,255,255,.48));
   --g-bd: rgba(255,255,255,.65);
@@ -52,7 +52,7 @@ html.zk-glass body.zk-v3 :where(h1, h2, h3) { font-family: var(--fh); font-weigh
 
 /* ================= 3. Shisha sirt (umumiy) ================= */
 html.zk-glass body.zk-v3 header.top .wrap,
-html.zk-glass body.zk-v3 #app :is(.zkt-c, .panel, .zk-sjparts button, .zkp-in, .tabs, a.zk-sjtopic .tt, .lnav),
+html.zk-glass body.zk-v3 #app :is(.zkt-c, .panel, .zkp-in, .tabs),
 html.zk-glass body.zk-v3 .zk-mnav {
   background: var(--g-bg) !important; border: 1px solid var(--g-bd) !important; box-shadow: var(--g-hl), var(--g-sh) !important;
   backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); color: var(--g-ink);
@@ -154,6 +154,13 @@ html.zk-glass body.zk-v3 header.top .search input { border-radius: 999px !import
 @media (max-width: 360px) {
   html.zk-glass body.zk-v3 header.top :is(#exBell, .search input) { width: 32px !important; height: 32px !important; min-width: 32px; padding: 0 !important; }
 }
+
+/* ================= 13. Tezlik: xiralashtirish faqat yirik panellarda ================= */
+/* Ko'p takrorlanadigan elementlar (250 ta mavzu, so'z kartalari, tugmalar) xiralashtirilmaydi — yarim shaffof fon yetarli.
+   Aks holda zaif qurilmada (va testlar serverida) har kadr juda qimmatga tushadi. */
+html.zk-glass body.zk-v3 #app :is(a.zk-sjtopic .tt, a.zk-sjtopic .n, .zk-sjparts button, .lnav, .zk-flip .zk-ff, .zk-flip .zk-fb, .btn, .zk-sj-ic, .zk-sjring) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.zk-glass body.zk-v3 #app :is(a.zk-sjtopic .tt, .zk-sjparts button, .lnav) { background: var(--g-bg-2) !important; border: 1px solid var(--g-bd) !important; box-shadow: var(--g-hl), 0 10px 26px -20px rgba(16,40,60,.35) !important; }
+html.zk-glass body.zk-v3 #app .panel .panel { backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 /* ================= 12. Yengil rejim (zaif qurilmalar, html.zk-lite) va kamroq harakat ================= */
 html.zk-glass.zk-lite body.zk-v3 *, html.zk-glass.zk-lite body.zk-v3 *::before { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
