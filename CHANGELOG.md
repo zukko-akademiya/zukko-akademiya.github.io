@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Test boshlash: «permission-denied» xatosi tuzatildi (2026-12-10)
+- Sabab: o‘qituvchi yoki o‘quvchi qurilmasining soati server vaqtidan farq qilsa, test boshlanish/tugash vaqti noto‘g‘ri tekshirilib, Firestore urinishni rad etardi.
+- Uy vazifasi, jonli test va «hozir» boshlanadigan testlarning boshlanish vaqti endi server vaqti bilan yoziladi.
+- O‘quvchi tomonida holat va taymer server vaqti bo‘yicha (sayt serveri «Date» sarlavhasidan farq olinadi).
+- Urinish avval yaratilgan bo‘lsa — davom ettiriladi; rad etilsa, sababi tushunarli o‘zbekcha yoziladi.
+
 ### Uy vazifasi: darslik mashqlari avtomatik tekshiriladi (2026-12-07)
 - O‘qituvchi uyga berilgan darslik topshirig‘i yoniga to‘g‘ri javobni yozadi (bir nechtasi bo‘lsa «;» bilan) yoki o‘zi yangi mashq qo‘shadi.
 - O‘quvchi javobni saytda yozadi; katta-kichik harf, ё/е, tinish belgilari hisobga olinmay avtomatik tekshiriladi. Javob kaliti o‘quvchiga ko‘rinmaydi (examKeys).
