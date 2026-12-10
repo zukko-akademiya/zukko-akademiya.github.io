@@ -598,7 +598,7 @@
         const keys = t.vars.map((v) => ({ k: v.qs.map((q) => q.a) }));
         const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: t.id, title: t.title, subj: t.subj, topic: t.topic || '', ref: t.ref || '', level: t.level, nq: vars[0].qs.length, dur, start: new Date(start), end: new Date(end), tries: +f.tries.value, cls: f.cls.value === '__sub' ? subjName(t.subj) + ' obunachilari' : f.cls.value, uids, vmap, vars, reveal: false, board: f.board.checked ? { on: true, list: [], sig: '', upd: 0 } : { on: false }, created: B().NOW };
         const sb = f.querySelector('[type=submit]'); sb.disabled = true;
-        try { await B().set('examKeys', aid, { owner: me.uid, keys }); await B().put('examAssign', aid, doc); close(); toast(`Yuborildi: ${uids.length} o'quvchi`); st.tab = 'sent'; teacherPage(app); } catch (err) { sb.disabled = false; toast('Yuborilmadi: ' + (err.code || err.message)); }
+        try { await B().set('examKeys', aid, { owner: me.uid, keys }); await B().put('examAssign', aid, doc); if (window.ZKTg) ZKTg.notify(aid); close(); toast(`Yuborildi: ${uids.length} o'quvchi`); st.tab = 'sent'; teacherPage(app); } catch (err) { sb.disabled = false; toast('Yuborilmadi: ' + (err.code || err.message)); }
       };
     });
   }
@@ -763,7 +763,7 @@
           vars: [{ qs: qs.map((q) => ({ id: q.id, t: q.t, img: q.img || '', o: q.o, l: q.l, k: q.k || 'mcq' })) }], reveal: false, board: { on: false },
           hw: { tc, th, note: f.note.value.trim().slice(0, 500), g: +pre.g, part: +pre.part, n: +pre.n }, created: B().NOW };
         const sb = f.querySelector('[type=submit]'); sb.disabled = true;
-        try { await B().set('examKeys', aid, { owner: me.uid, keys: [{ k: qs.map((q) => q.a) }] }); await B().put('examAssign', aid, doc); close(); toast(`Uy vazifasi berildi: ${uids.length} o'quvchi`); st.tab = 'hw'; teacherPage(app); } catch (err) { sb.disabled = false; toast('Berilmadi: ' + (err.code || err.message)); }
+        try { await B().set('examKeys', aid, { owner: me.uid, keys: [{ k: qs.map((q) => q.a) }] }); await B().put('examAssign', aid, doc); if (window.ZKTg) ZKTg.notify(aid); close(); toast(`Uy vazifasi berildi: ${uids.length} o'quvchi`); st.tab = 'hw'; teacherPage(app); } catch (err) { sb.disabled = false; toast('Berilmadi: ' + (err.code || err.message)); }
       };
     });
   }
@@ -889,7 +889,7 @@
         const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: t.id || '', title: t.title, subj: t.subj, topic: t.topic || '', ref: t.ref || '', level: t.level || 'm', nq: qs.length, dur: 300, start: new Date(), end: new Date(Date.now() + 3 * 3600e3), tries: 1, cls: f.cls.value, uids, vmap: {},
           vars: [{ qs: qs.map((q) => ({ id: q.id, t: q.t, img: q.img || '', o: q.o, l: q.l })) }], reveal: false, board: { on: false }, live: { st: 'lobby', i: -1, lim, sc: {}, top: [] }, created: B().NOW };
         const sb = f.querySelector('[type=submit]'); sb.disabled = true;
-        try { await B().set('examKeys', aid, { owner: me.uid, keys: [{ k: qs.map((q) => q.a) }] }); await B().put('examAssign', aid, doc); close(); location.hash = '#live/' + aid; } catch (err) { sb.disabled = false; toast('Ochilmadi: ' + (err.code || err.message)); }
+        try { await B().set('examKeys', aid, { owner: me.uid, keys: [{ k: qs.map((q) => q.a) }] }); await B().put('examAssign', aid, doc); if (window.ZKTg) ZKTg.notify(aid); close(); location.hash = '#live/' + aid; } catch (err) { sb.disabled = false; toast('Ochilmadi: ' + (err.code || err.message)); }
       };
     });
   }
