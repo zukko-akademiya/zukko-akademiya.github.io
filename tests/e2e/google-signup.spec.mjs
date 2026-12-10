@@ -69,3 +69,19 @@ test('Google: o\'qituvchi so\'rovi → admin fanlarni tasdiqlaydi → o\'qituvch
   await waitReady(page);
   expect(await page.evaluate(() => [ZKAuth.user.role, ZKAuth.mySubjects()])).toEqual(['teacher', ['rus']]);
 });
+
+test('Google: Telegram ichida — Google oynasi o\'rniga «Brauzerda ochish» taklifi', async ({ page }) => {
+  await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  await page.goto(MOCK + '#tgWebAppData=x&tgWebAppPlatform=android'); await page.reload();
+  await expect(page.locator('.zk-gate form')).toBeVisible();
+  await page.evaluate(() => { window.__tg = []; window.TelegramWebviewProxy = { postEvent: (t, d) => window.__tg.push([t, JSON.parse(d)]) }; });
+  await google(page, 'tg.user@gmail.com', 'Tg User');
+  await page.locator('[data-google]').click();
+  const box = page.locator('.zk-inapp');
+  await expect(box).toContainText('Telegram');
+  await expect(page.locator('.zk-prof')).toHaveCount(0);
+  await box.locator('[data-out]').click();
+  const ev = await page.evaluate(() => window.__tg);
+  expect(ev[0][0]).toBe('web_app_open_link');
+  expect(ev[0][1].url).toMatch(/^http/);
+});
