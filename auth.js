@@ -164,7 +164,7 @@
   }
   // Sinov rejimi: server vaqti o'rniga brauzer vaqti; Date — millisekund
   const MOCK_NOW = { __now: 1 };
-  function mockVals(o) { const r = {}; for (const k in o) { const v = o[k]; r[k] = v === MOCK_NOW ? Date.now() : v instanceof Date ? v.getTime() : v; } return r; }
+  function mockVals(o) { const r = {}; for (const k in o) { const v = o[k]; r[k] = v === MOCK_NOW ? Date.now() + (+window.ZK_MOCK_SKEW || 0) : v instanceof Date ? v.getTime() : v; } return r; }
 
   function firebaseBackend() {
     let A, F, app, auth, fs, sec, secAuth;
