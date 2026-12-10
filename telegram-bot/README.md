@@ -5,7 +5,16 @@
 Shaxsiy chatda tugmalar va pastdagi **Zukko** menyu tugmasi saytni Telegram ichida
 ilova (Mini App) sifatida ochadi. Guruhlarda oddiy havola bo'ladi.
 
-**Keyingi bosqichlar:** 2) yangi uy vazifasi/test haqida xabar, 3) haftalik reyting e'loni.
+**2-bosqich (bildirishnomalar):** o'quvchi saytda «Mening sahifam» → **Telegram'ni ulash** tugmasini
+bosadi, bot ochiladi va bir martalik kod bilan hisobga bog'lanadi. Keyin bot yozadi:
+- o'qituvchi uy vazifasi, test yoki jonli test yuborganda (sayt `tg.js` → `POST /notify`);
+- muddat tugashiga 24 soatdan kam qolganda (Cron, har 15 daqiqada).
+
+Bot topshiriqni Firestore'dan **o'qituvchining o'z tokeni bilan** o'qiydi va egasini tekshiradi,
+shuning uchun begona odam soxta xabar yubora olmaydi. Firestore qoidalari o'zgarmagan.
+/stop — xabarlarni o'chirish.
+
+**Keyingi bosqich:** 3) haftalik reyting e'loni.
 
 Bot bepul **Cloudflare Workers**'da ishlaydi (kuniga 100 000 so'rovgacha bepul).
 Sayt GitHub Pages'da qoladi, unga hech narsa o'zgarmaydi.
@@ -45,6 +54,12 @@ https://zukko-bot.<sizning-nomingiz>.workers.dev/setup?key=<WEBHOOK_SECRET>
 
 Javobda `"webhook": { "ok": true ... }` va bot username ko'rinsa — tayyor.
 Telegram'da botga `/start` yozib tekshiring.
+
+### 5. Bildirishnomalar uchun (2-bosqich)
+1. **Storage & databases → Workers KV → Create** → nomi `zukko-bot-kv`.
+2. Worker → **Bindings → Add binding → KV namespace**: nomi `ZK`, namespace `zukko-bot-kv`.
+3. Worker → **Settings → Trigger events → Cron triggers → Add**: `*/15 * * * *`.
+4. Yangi kodni joylab, `/setup?key=...` ni yana bir marta oching (yangi /stop buyrug'i uchun).
 
 ## Kod yangilansa
 Repo'dagi `worker.mjs` o'zgarganda 2.3-qadamni takrorlang (kodni qayta qo'yib **Deploy**).
