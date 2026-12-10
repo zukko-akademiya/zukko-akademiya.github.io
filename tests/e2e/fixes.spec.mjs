@@ -1,5 +1,5 @@
 // Ko'rinadigan xatolar tuzatishlari (2026-11-16): planshet header, imtihon taymeri, telefonda sakrash, 3D tozalash.
-import { test, expect, waitReady } from './fixtures.mjs';
+import { test, expect, waitReady, pickLang } from './fixtures.mjs';
 
 test('planshet kengligida (761–960px) header ekrandan chiqmaydi', async ({ page }) => {
   for (const w of [761, 768, 834, 960]) {
@@ -23,7 +23,7 @@ test('imtihonda javob berilganda taymer "--:--" ko\'rsatmaydi', async ({ page })
 test('dars sahifasida til almashganda sahifa pastga sakramaydi', async ({ page }) => {
   await page.goto('/index.html#g6-30'); await waitReady(page);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.locator('header .lang button[data-lang="en"]').click();
+  await pickLang(page, 'en');
   await page.waitForTimeout(400);
   expect(await page.evaluate(() => scrollY)).toBeLessThan(50);
 });

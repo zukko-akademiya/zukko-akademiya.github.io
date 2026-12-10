@@ -1,5 +1,5 @@
 // Saytning asosiy sahifalari ochiladi, JavaScript xatosi yo'q, telefonda gorizontal siljish yo'q.
-import { test, expect, waitReady } from './fixtures.mjs';
+import { test, expect, waitReady, pickLang } from './fixtures.mjs';
 
 test.describe('loginsiz (ochiq) rejim', () => {
   // ?mock'siz ochilganda va config bo'sh bo'lsa login so'ralmaydi
@@ -22,7 +22,7 @@ test.describe('loginsiz (ochiq) rejim', () => {
 
   test('til almashtirish ishlaydi', async ({ page }) => {
     await page.goto('/index.html#home'); await waitReady(page);
-    await page.locator('header .lang button[data-lang=en]').click();
+    await pickLang(page, 'en');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 });

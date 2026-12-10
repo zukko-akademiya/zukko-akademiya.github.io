@@ -708,7 +708,7 @@ button,a,.ptcell{touch-action:manipulation}
 <link rel="stylesheet" href="theme-dark.css?v=20261117-a11y-01" />
 <link rel="stylesheet" href="theme.css?v=20261201-voice-01" />
 <link rel="stylesheet" href="kino.css?v=20261202-pwa-01" />
-<link rel="stylesheet" href="design-v4.css?v=20261209-glass-01" />
+<link rel="stylesheet" href="design-v4.css?v=20261210-hdr-01" />
 </head>
 <body class="zk-v3">
 <button type="button" class="zk-skip" id="zkSkip">Asosiy qismga o‘tish</button>
@@ -737,7 +737,7 @@ button,a,.ptcell{touch-action:manipulation}
     <div class="spacer"></div>
     <div class="search" role="search"><input id="q" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sres" aria-expanded="false" aria-label="Mavzu yoki dars raqamini qidirish"><div class="sres" id="sres" tabindex="-1" role="listbox" aria-label="Qidiruv natijalari"></div></div>
     <a class="xpw" id="xpw" href="#me"></a>
-    <div class="lang"><button data-lang="uz">UZ</button><button data-lang="ru">RU</button><button data-lang="en">EN</button></div>
+    <div class="lang zk-lang" id="langDD"><button type="button" class="zk-lang-btn" id="langBtn" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" aria-label="Til / Язык / Language"><svg class="zi zk-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="zk-lang-cur" id="langCur">UZ</span><svg class="zi zk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="zk-lang-menu" id="langMenu" role="group" hidden><button type="button" data-lang="uz"><b>UZ</b><span>O‘zbekcha</span></button><button type="button" data-lang="ru"><b>RU</b><span>Русский</span></button><button type="button" data-lang="en"><b>EN</b><span>English</span></button></div></div>
     <button type="button" class="zk-theme" id="themeBtn" aria-pressed="false" aria-label="Tungi rejimga o‘tish"><svg class="zk-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="zk-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <button class="burger" id="burger" type="button" aria-label="Menyu" aria-expanded="false" aria-controls="nav"><svg class="zi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
@@ -764,7 +764,7 @@ button,a,.ptcell{touch-action:manipulation}
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const VER = '20261210-tg-02';
+const VER = '20261210-hdr-01';
 const load = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s + '?v=' + VER; e.onload = ok; e.onerror = no; document.body.appendChild(e); });
 // Tezlik (2026-11-17): birinchi kirishda faqat sahifani chizish uchun kerakli fayllar yuklanadi (parallel preload,
 // keyin tartib bilan). 3D (three.js + lab-exps), testlar bazasi, darslik tarjimasi, davriy jadval va
