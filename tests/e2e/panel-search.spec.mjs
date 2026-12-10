@@ -84,7 +84,8 @@ test('1–4-sinf o\'quvchisi: kichiklar rejimi avtomatik, faqat boshlang\'ich fa
   await expect(page.locator('html')).toHaveClass(/zk-kids/);
   await expect(page.locator('.zk-pcard', { hasText: 'Kimyo' })).toHaveCount(0); // 6–8-sinf
   await expect(page.locator('.zk-pcard', { hasText: 'Turk tili' })).toHaveCount(0); // A1, A2 — yuqori
-  await expect(page.locator('.zk-pcard', { hasText: 'Matematika' })).toHaveCount(1);
+  await expect(page.locator('.zk-pcard', { hasText: 'Rus tili' })).toHaveCount(1); // 2-sinf darsligi bor
+  await expect(page.locator('.zk-pcard', { hasText: 'Matematika' })).toHaveCount(0); // faqat 1-sinf darsligi bor — 2-sinfga ko'rinmaydi
   await go(page, 'me');
   await page.locator('#kidsTg').click();
   await expect(page.locator('html')).not.toHaveClass(/zk-kids/);
@@ -94,5 +95,5 @@ test('1–4-sinf o\'quvchisi: kichiklar rejimi avtomatik, faqat boshlang\'ich fa
   await go(page, 'pick');
   await expect(page.locator('html')).not.toHaveClass(/zk-kids/);
   await expect(page.locator('.zk-pcard', { hasText: 'Kimyo' })).toHaveCount(1);
-  await expect(page.locator('.zk-pcard', { hasText: 'Matematika' })).toHaveCount(1);
+  await expect(page.locator('.zk-pcard', { hasText: 'Matematika' })).toHaveCount(0); // 7-sinf matematika darsligi hali yo'q — faqat o'z sinfi fanlari
 });

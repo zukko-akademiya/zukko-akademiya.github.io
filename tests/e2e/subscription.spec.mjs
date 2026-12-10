@@ -21,22 +21,22 @@ test('obunasiz o\'quvchi: har sinfda dastlabki 3 mavzu ochiq, qolganlari yopiq',
   await waitReady(page);
 
   // Bepul mavzu: barcha tablari ochiq
-  await go(page, 'g6-1');
+  await go(page, 'g7-1');
   await expect(page.locator('.lesson-top h1')).toBeVisible();
   for (const tab of ['pages', 'quiz']) { await page.click('#ltab-' + tab); await expect(page.locator('#lpanel .zk-pay')).toHaveCount(0); }
   await go(page, 'g7-3');
   await expect(page.locator('.lesson-top h1')).toBeVisible();
   await expect(page.locator('.zk-pay')).toHaveCount(0);
   // 4-mavzudan boshlab — obuna bilan
-  await go(page, 'g6-4');
+  await go(page, 'g7-4');
   await expect(page.locator('.zk-pay h2')).toContainText(/dars/i);
   await expect(page.locator('.zk-pay')).toContainText(/dastlabki 3 ta mavzu/);
-  await go(page, 'g8-10');
+  await go(page, 'g7-10');
   await expect(page.locator('.zk-pay h2')).toBeVisible();
   // Ro'yxatda qulf belgisi
-  await go(page, 'g6');
-  await expect(page.locator('a.lcard[href="#g6-4"].locked')).toHaveCount(1);
-  await expect(page.locator('a.lcard[href="#g6-2"].locked')).toHaveCount(0);
+  await go(page, 'g7');
+  await expect(page.locator('a.lcard[href="#g7-4"].locked')).toHaveCount(1);
+  await expect(page.locator('a.lcard[href="#g7-2"].locked')).toHaveCount(0);
 
   // 3D: bepul darsga bog'langan tajriba ochiq, boshqasi yopiq
   const ids = await page.evaluate(() => {
@@ -52,11 +52,11 @@ test('obunasiz o\'quvchi: har sinfda dastlabki 3 mavzu ochiq, qolganlari yopiq',
   // Testlar: faqat bepul mavzular tanlanadi
   await go(page, 'tests');
   await expect(page.locator('.zk-lock-note')).toBeVisible();
-  await expect(page.locator('.tl input[data-k="g6-4"]')).toBeDisabled();
-  await expect(page.locator('.tl input[data-k="g6-2"]')).toBeEnabled();
+  await expect(page.locator('.tl input[data-k="g7-4"]')).toBeDisabled();
+  await expect(page.locator('.tl input[data-k="g7-2"]')).toBeEnabled();
 
   // Darslik: bepul mavzular sahifalaridan keyingisi yopiq
-  await go(page, 'book-g6');
+  await go(page, 'book-g7');
   await expect(page.locator('.spread img').first()).toBeVisible();
   await page.fill('#bi', '40'); await page.press('#bi', 'Enter');
   await expect(page.locator('.zk-pay h2')).toContainText(/Darslik/);
@@ -110,13 +110,13 @@ test('yopiq darsda narx va to\'lov ma\'lumoti; admin bepul mavzular sonini o\'zg
   await logout(page);
   await login(page, 'ali.s', 'secret9');
   await waitReady(page);
-  await go(page, 'g6-3');
+  await go(page, 'g7-3');
   await expect(page.locator('.zk-pay')).toContainText('50 000 so‘m');
   await expect(page.locator('.zk-pay')).toContainText('Maktab kassasi, 2-qavat');
   await expect(page.locator('.zk-pay')).toContainText(/dastlabki 2 ta mavzu/);
   await expect(page.locator('.zk-pay-exp')).toContainText(/tugagan/);
   expect(await page.locator('#pp').count(), 'narx matni HTML sifatida chiqmaydi').toBe(0);
-  await go(page, 'g6-2');
+  await go(page, 'g7-2');
   await expect(page.locator('.lesson-top h1')).toBeVisible();
   await expect(page.locator('.zk-pay')).toHaveCount(0);
 });
