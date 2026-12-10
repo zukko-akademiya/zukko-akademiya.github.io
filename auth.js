@@ -348,6 +348,7 @@
 .zk-gate .go{width:100%;margin-top:16px;border:0;border-radius:16px;padding:14px;font:900 17px var(--f,Nunito,system-ui);color:#fff;background:#ff7a1a;box-shadow:0 5px 0 #d9560b;cursor:pointer;transition:transform .1s,box-shadow .1s}
 .zk-gate .go:active{transform:translateY(3px);box-shadow:0 2px 0 #d9560b}.zk-gate .go[disabled]{opacity:.6;cursor:wait}
 .zk-gate .zk-or{display:flex;align-items:center;gap:10px;margin:14px 0 2px;color:#8a8f98;font-size:13px}.zk-gate .zk-or::before,.zk-gate .zk-or::after{content:"";flex:1;height:1px;background:rgba(127,127,127,.3)}
+.zk-gate .zk-inapp{margin-top:10px;padding:12px;border-radius:14px;background:rgba(255,170,40,.12);border:1px solid rgba(255,150,30,.35);font-size:13.5px;line-height:1.45}.zk-gate .zk-inapp p{margin:0 0 8px}.zk-gate .zk-inapp .go{width:100%;margin:0 0 6px}.zk-gate .zk-inapp .u{font-size:12px;opacity:.75;word-break:break-all}
 .zk-gate .zk-gbtn{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1.5px solid rgba(127,127,127,.35);border-radius:16px;background:#fff;color:#1f1f1f;font:800 15px var(--f,Nunito,system-ui);cursor:pointer}.zk-gate .zk-gbtn:hover{background:#f6f7f9}.zk-gate .zk-gbtn[disabled]{opacity:.6;cursor:wait}.zk-gate .zk-gbtn:focus-visible{outline:3px solid #ff7a1a;outline-offset:2px}
 .zk-gate .zk-role{border:0;padding:0;margin:14px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.zk-gate .zk-role legend{font-weight:800;margin-bottom:6px;padding:0}.zk-gate .zk-role label{display:flex;align-items:center;gap:8px;border:1.5px solid rgba(127,127,127,.35);border-radius:14px;padding:12px;cursor:pointer;font-weight:700;min-height:48px}.zk-gate .zk-role label.on{border-color:#ff7a1a;background:rgba(255,122,26,.08)}
 .zk-gate .zk-prof select{width:100%;border:0;background:transparent;font:inherit;padding:12px 4px;color:inherit}.zk-gate .zk-sjs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.zk-gate .zk-sjs label{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;background:rgba(127,127,127,.08);min-height:44px}
@@ -448,9 +449,38 @@
     // ---------- Google orqali kirish va birinchi kirishdagi anketa ----------
     const gIcon = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.6 28.6A14.6 14.6 0 0 1 9.5 24c0-1.6.3-3.2.8-4.6l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
     const gBtn = () => `<div class="zk-or"><span>${L3('yoki', 'или', 'or')}</span></div><button type="button" class="zk-gbtn" data-google>${gIcon}<span>${L3('Google (Gmail) bilan kirish', 'Войти через Google (Gmail)', 'Continue with Google (Gmail)')}</span></button>`;
+    // Ilova ichidagi brauzer (Telegram, Instagram, Facebook...): Google bunday oynalarda kirishni taqiqlaydi (403 disallowed_useragent)
+    const inApp = () => {
+      let tg = false; try { tg = sessionStorage.getItem('zk_tg') === '1'; } catch (e) { }
+      if (tg || window.TelegramWebviewProxy || /Telegram/i.test(navigator.userAgent)) return 'tg';
+      return /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent) ? 'app' : '';
+    };
+    const siteUrl = () => location.origin + location.pathname;
+    // Telegram Mini App'dan havolani tashqi brauzerda ochish (telegram-web-app.js ishlatadigan usul)
+    const openOutside = (url) => {
+      const ev = { eventType: 'web_app_open_link', eventData: { url } };
+      try { if (window.TelegramWebviewProxy) { window.TelegramWebviewProxy.postEvent(ev.eventType, JSON.stringify(ev.eventData)); return true; } } catch (e) { }
+      try { if (window.external && 'notify' in window.external) { window.external.notify(JSON.stringify(ev)); return true; } } catch (e) { }
+      try { if (window.parent !== window) { window.parent.postMessage(JSON.stringify(ev), '*'); return true; } } catch (e) { }
+      if (/Android/i.test(navigator.userAgent)) { location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end'; return true; }
+      return false;
+    };
+    const showInApp = (b, kind) => {
+      let box = el.querySelector('.zk-inapp'); if (box) { box.remove(); return; }
+      box = document.createElement('div'); box.className = 'zk-inapp'; box.setAttribute('role', 'alert');
+      box.innerHTML = `<p>${kind === 'tg'
+        ? L3('Google Telegram ichida kirishga ruxsat bermaydi. Saytni Chrome yoki Safari brauzerida oching va o‘sha yerda «Google bilan kirish»ni bosing.', 'Google не разрешает вход внутри Telegram. Откройте сайт в Chrome или Safari и нажмите «Войти через Google» там.', 'Google does not allow sign-in inside Telegram. Open the site in Chrome or Safari and tap “Continue with Google” there.')
+        : L3('Google bu ilova ichidagi brauzerda kirishga ruxsat bermaydi. Saytni Chrome yoki Safari brauzerida oching.', 'Google не разрешает вход во встроенном браузере приложения. Откройте сайт в Chrome или Safari.', 'Google does not allow sign-in in this in-app browser. Open the site in Chrome or Safari.')}</p>
+        <button type="button" class="go" data-out>${L3('Brauzerda ochish', 'Открыть в браузере', 'Open in browser')}</button>
+        <button type="button" class="lnk" data-copy>${L3('Havolani nusxalash', 'Скопировать ссылку', 'Copy link')}</button> <span class="u">${esc(siteUrl())}</span>`;
+      b.insertAdjacentElement('afterend', box);
+      box.querySelector('[data-out]').onclick = () => { if (!openOutside(siteUrl())) box.querySelector('[data-copy]').click(); };
+      box.querySelector('[data-copy]').onclick = async (e) => { try { await navigator.clipboard.writeText(siteUrl()); e.currentTarget.textContent = L3('Nusxalandi ✓', 'Скопировано ✓', 'Copied ✓'); } catch (er) { const r = document.createRange(); r.selectNodeContents(box.querySelector('.u')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } };
+    };
     const wireG = (showErr) => {
       const b = el.querySelector('[data-google]'); if (!b) return;
       b.onclick = async () => {
+        const kind = inApp(); if (kind) { showErr(''); return showInApp(b, kind); }
         showErr(''); b.disabled = true;
         try {
           if (!B.signInGoogle) throw Object.assign(new Error('google'), { code: 'auth/operation-not-allowed' });
