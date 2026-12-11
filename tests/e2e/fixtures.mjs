@@ -60,3 +60,10 @@ export async function logout(page) {
   await page.locator('[data-out]').click();
   await expect(page.locator('.zk-gate form')).toBeVisible({ timeout: 30_000 });
 }
+// Til tanlash: yuqoridagi «UZ ▾» menyusini ochib, kerakli tilni bosadi (menyu ochilish animatsiyasi tugashini kutadi)
+export async function pickLang(page, l) {
+  const menu = page.locator('#langMenu');
+  if (await menu.isHidden()) await page.locator('#langBtn').click();
+  await menu.evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
+  await menu.locator(`button[data-lang="${l}"]`).click();
+}

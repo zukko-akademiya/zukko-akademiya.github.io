@@ -1,5 +1,5 @@
 // Uch tilli sayt: rus tiliga o'tish asosiy sahifalarni ruscha ko'rsatadi, tanlov saqlanadi.
-import { test, expect, waitReady } from './fixtures.mjs';
+import { test, expect, waitReady, pickLang } from './fixtures.mjs';
 
 const go = (page, h) => page.evaluate((h) => { location.hash = '#' + h; }, h);
 const latinOnly = (s) => /[a-z]/i.test(s) && !/[а-яё]/i.test(s);
@@ -7,13 +7,13 @@ const latinOnly = (s) => /[a-z]/i.test(s) && !/[а-яё]/i.test(s);
 test('RU tugmasi: html lang=ru, menyu va sahifalar ruscha, qayta yuklanganda saqlanadi', async ({ page }) => {
   const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/index.html#home'); await waitReady(page);
-  await page.locator('header .lang button[data-lang=ru]').click();
+  await pickLang(page, 'ru');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.locator('header .lang button[data-lang=ru]')).toHaveClass(/on/);
 
   // asosiy sahifa sarlavhasida kirillcha matn
-  const h = await page.locator('#app').innerText();
-  expect(/[а-яё]/i.test(h), 'asosiy sahifada ruscha matn bo\'lishi kerak').toBe(true);
+  // til tanlangach sahifa qayta chiziladi — matn ruschaga o'tguncha kutiladi (bir martalik o'qish beqaror edi)
+  await expect(page.locator('#app'), 'asosiy sahifada ruscha matn bo\'lishi kerak').toContainText(/[а-яё]/i);
 
   // fanlar ruscha nomlar bilan
   await go(page, 'fanlar');

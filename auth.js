@@ -164,7 +164,7 @@
   }
   // Sinov rejimi: server vaqti o'rniga brauzer vaqti; Date — millisekund
   const MOCK_NOW = { __now: 1 };
-  function mockVals(o) { const r = {}; for (const k in o) { const v = o[k]; r[k] = v === MOCK_NOW ? Date.now() : v instanceof Date ? v.getTime() : v; } return r; }
+  function mockVals(o) { const r = {}; for (const k in o) { const v = o[k]; r[k] = v === MOCK_NOW ? Date.now() + (+window.ZK_MOCK_SKEW || 0) : v instanceof Date ? v.getTime() : v; } return r; }
 
   function firebaseBackend() {
     let A, F, app, auth, fs, sec, secAuth;
@@ -191,6 +191,8 @@
       },
       async signIn(email, pw, remember) { await load(); await A.setPersistence(auth, remember ? A.browserLocalPersistence : A.browserSessionPersistence); const c = await A.signInWithEmailAndPassword(auth, email, pw); return user(c.user); },
       async signOut() { await load(); await A.signOut(auth); },
+      // Telegram bot (tg.js) uchun: kirgan foydalanuvchining Firebase ID tokeni
+      async idToken() { await load(); return auth.currentUser ? auth.currentUser.getIdToken() : null; },
       async createSelf(email, pw) { await load(); const c = await A.createUserWithEmailAndPassword(auth, email, pw); return user(c.user); },
       async changeOwnPassword(oldPw, newPw) { await load(); const u = auth.currentUser; if (!u) throw Object.assign(new Error('not signed in'), { code: 'auth/requires-recent-login' }); await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, oldPw)); await A.updatePassword(u, newPw); return true; },
       async deleteSelf() { await load(); if (auth.currentUser) await A.deleteUser(auth.currentUser); },

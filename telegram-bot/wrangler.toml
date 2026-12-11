@@ -3,3 +3,12 @@
 name = "zukko-bot"
 main = "worker.mjs"
 compatibility_date = "2026-12-01"
+
+# 2-bosqich: o'quvchi ↔ Telegram bog'lanishlari va xabar navbati
+[[kv_namespaces]]
+binding = "ZK"
+id = "<Cloudflare'dagi KV namespace id>"
+
+# Navbatdagi xabarlar va muddat eslatmalari (har 15 daqiqada)
+[triggers]
+crons = ["*/15 * * * *"]

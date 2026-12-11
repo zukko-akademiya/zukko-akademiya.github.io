@@ -1,6 +1,6 @@
 // 1-sinf fanlari: kimyo darsi kabi "Dars mazmuni / Darslik / Test". Admin dars mazmuni JSON'ini yuklaydi (Firebase),
 // o'quvchi bepul mavzuni o'qiydi va test yechadi, pullik mavzuga obuna kerak. Haqiqiy dars matni testda ishlatilmaydi.
-import { test, expect, bootstrapAdmin, login, logout, waitReady } from './fixtures.mjs';
+import { test, expect, bootstrapAdmin, login, logout, waitReady, pickLang } from './fixtures.mjs';
 const go = (page, h) => page.evaluate((h) => { location.hash = '#' + h; }, h);
 
 const T3 = (s) => ({ uz: s + ' (uz)', ru: s + ' (ru)', en: s + ' (en)' });
@@ -104,11 +104,11 @@ test('admin dars mazmunini yuklaydi; o\'quvchi bepul mavzuni o\'qiydi va test ye
   await expect(page.locator('#terr')).not.toBeEmpty();
 
   // rus tilida mazmun ruscha
-  await page.locator('header .lang button[data-lang=ru]').click();
+  await pickLang(page, 'ru');
   await go(page, 's/eng/1/1/1');
   await expect(page.locator('#sjBody .keyq')).toContainText('Maqsad 1 (ru)');
   await expect(page.locator('#sjBody .zk-word').first()).toContainText('мама');
-  await page.locator('header .lang button[data-lang=uz]').click();
+  await pickLang(page, 'uz');
 
   // pullik mavzu
   await go(page, 's/eng/1/1/4');

@@ -4,6 +4,21 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Testlar barqarorligi va CI yangilanishi (2026-12-11)
+- GitHub Actions qadamlari Node 24 versiyalariga yangilandi (checkout, setup-node, setup-java, upload-artifact v5): eskirgan Node 20 ogohlantirishlari olib tashlandi.
+- Ikki beqaror e2e test mustahkamlandi: darslik sahifasini klaviatura bilan kattalashtirish (sahifa qayta chizilsa qayta urinadi) va rus tiliga o'tish (matn ruschaga o'tguncha kutadi). Sayt kodi o'zgarmadi.
+
+### Ingliz tili 2-sinf: Zukko English Pathway 2 (2026-12-11)
+- «Zukko English Pathway 2» darsligi: 1, 3, 4, 5-qism (200 mavzu) — oila, odobli so‘zlar, do‘stlik, mas’uliyat, sog‘lom turmush, tabiat, O‘zbekiston, o‘zini rivojlantirish. 2-qism (51–100) PDF kelgach qo‘shiladi.
+- Mavzu nomlari kitobdagidek (inglizcha), uz/ru tarjimalari; almashgan sahifa yo‘q.
+- Sahifa rasmlari admin paneldan asl PDF'lardan yuklanadi.
+
+### Test boshlash: «permission-denied» xatosi tuzatildi (2026-12-10)
+- Sabab: o‘qituvchi yoki o‘quvchi qurilmasining soati server vaqtidan farq qilsa, test boshlanish/tugash vaqti noto‘g‘ri tekshirilib, Firestore urinishni rad etardi.
+- Uy vazifasi, jonli test va «hozir» boshlanadigan testlarning boshlanish vaqti endi server vaqti bilan yoziladi.
+- O‘quvchi tomonida holat va taymer server vaqti bo‘yicha (sayt serveri «Date» sarlavhasidan farq olinadi).
+- Urinish avval yaratilgan bo‘lsa — davom ettiriladi; rad etilsa, sababi tushunarli o‘zbekcha yoziladi.
+
 ### Uy vazifasi: darslik mashqlari avtomatik tekshiriladi (2026-12-07)
 - O‘qituvchi uyga berilgan darslik topshirig‘i yoniga to‘g‘ri javobni yozadi (bir nechtasi bo‘lsa «;» bilan) yoki o‘zi yangi mashq qo‘shadi.
 - O‘quvchi javobni saytda yozadi; katta-kichik harf, ё/е, tinish belgilari hisobga olinmay avtomatik tekshiriladi. Javob kaliti o‘quvchiga ko‘rinmaydi (examKeys).

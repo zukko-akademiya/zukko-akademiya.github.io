@@ -18,6 +18,14 @@
   const fmtT = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const fmtD = (ms) => { if (!ms) return '—'; const d = new Date(ms); return d.toLocaleDateString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' + d.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' }); };
   const rid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  // Server vaqti: qurilma soati noto'g'ri bo'lsa ham (Firestore qoidalari server vaqtini tekshiradi) — sayt serveri «Date» sarlavhasidan farq olinadi
+  let skew = 0, skewP = null;
+  const srvNow = () => Date.now() + skew;
+  function syncClock() {
+    if (skewP) return skewP;
+    skewP = (async () => { try { const t0 = Date.now(); const r = await fetch('manifest.webmanifest?clk=' + t0, { method: 'HEAD', cache: 'no-store' }); const t1 = Date.now(), d = Date.parse(r.headers.get('date') || ''); if (d) { const k = d + 500 - (t0 + t1) / 2; skew = Math.abs(k) > 3000 ? k : 0; } } catch (e) { } return skew; })();
+    return skewP;
+  }
   const subjName = (id) => { if (id === 'chem') return 'Kimyo'; const s = window.ZKSubjects && ZKSubjects.get(id); return s ? (s.name && (s.name.uz || s.name)) || id : id || '—'; };
   const allSubjects = () => { const l = [['chem', 'Kimyo']]; try { (ZKSubjects.list || []).forEach((s) => l.push([s.id, subjName(s.id)])); } catch (e) { } const seen = {}; return l.filter(([id]) => (seen[id] ? 0 : (seen[id] = 1))); };
   const subjects = () => { const a = A(); const l = allSubjects(); if (!a || !a.user || a.isAdmin() || !a.mySubjects) return l; const mine = a.mySubjects(); const f = l.filter(([id]) => mine.includes(id)); return f.length ? f : l; };
@@ -596,9 +604,9 @@
         const aid = rid(), me = A().user;
         const vars = t.vars.map((v) => ({ qs: v.qs.map((q) => ({ id: q.id, t: q.t, img: q.img || '', o: q.o, l: q.l })) }));
         const keys = t.vars.map((v) => ({ k: v.qs.map((q) => q.a) }));
-        const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: t.id, title: t.title, subj: t.subj, topic: t.topic || '', ref: t.ref || '', level: t.level, nq: vars[0].qs.length, dur, start: new Date(start), end: new Date(end), tries: +f.tries.value, cls: f.cls.value === '__sub' ? subjName(t.subj) + ' obunachilari' : f.cls.value, uids, vmap, vars, reveal: false, board: f.board.checked ? { on: true, list: [], sig: '', upd: 0 } : { on: false }, created: B().NOW };
+        const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: t.id, title: t.title, subj: t.subj, topic: t.topic || '', ref: t.ref || '', level: t.level, nq: vars[0].qs.length, dur, start: start <= Date.now() + 120000 ? B().NOW : new Date(start), end: new Date(end), tries: +f.tries.value, cls: f.cls.value === '__sub' ? subjName(t.subj) + ' obunachilari' : f.cls.value, uids, vmap, vars, reveal: false, board: f.board.checked ? { on: true, list: [], sig: '', upd: 0 } : { on: false }, created: B().NOW };
         const sb = f.querySelector('[type=submit]'); sb.disabled = true;
-        try { await B().set('examKeys', aid, { owner: me.uid, keys }); await B().put('examAssign', aid, doc); close(); toast(`Yuborildi: ${uids.length} o'quvchi`); st.tab = 'sent'; teacherPage(app); } catch (err) { sb.disabled = false; toast('Yuborilmadi: ' + (err.code || err.message)); }
+        try { await B().set('examKeys', aid, { owner: me.uid, keys }); await B().put('examAssign', aid, doc); if (window.ZKTg) ZKTg.notify(aid); close(); toast(`Yuborildi: ${uids.length} o'quvchi`); st.tab = 'sent'; teacherPage(app); } catch (err) { sb.disabled = false; toast('Yuborilmadi: ' + (err.code || err.message)); }
       };
     });
   }
@@ -759,11 +767,11 @@
         let xbad = ''; w.querySelectorAll('.hw-xr').forEach((r) => { const t = r.querySelector('textarea').value.trim().slice(0, 600), a = r.querySelector('input').value.trim().slice(0, 300); if (!t && !a) return; if (!t || !a) { xbad = "Qo'shimcha mashqda matn va javob ikkalasi ham bo'lsin"; return; } tq.push({ id: rid(), t: '📒 ' + t, img: '', o: [], l: 'm', k: 'txt', a }); });
         if (xbad) { toast(xbad); return; }
         const aid = rid(), me = A().user, qs = built.qs.concat(tq);
-        const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: '', title: pre.title, subj: pre.subj, topic: pre.title, ref: pre.ref || '', level: 'm', nq: qs.length, dur, start: new Date(), end: new Date(end), tries: +f.tries.value, cls: f.cls.value, uids, vmap: {},
+        const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: '', title: pre.title, subj: pre.subj, topic: pre.title, ref: pre.ref || '', level: 'm', nq: qs.length, dur, start: B().NOW, end: new Date(end), tries: +f.tries.value, cls: f.cls.value, uids, vmap: {},
           vars: [{ qs: qs.map((q) => ({ id: q.id, t: q.t, img: q.img || '', o: q.o, l: q.l, k: q.k || 'mcq' })) }], reveal: false, board: { on: false },
           hw: { tc, th, note: f.note.value.trim().slice(0, 500), g: +pre.g, part: +pre.part, n: +pre.n }, created: B().NOW };
         const sb = f.querySelector('[type=submit]'); sb.disabled = true;
-        try { await B().set('examKeys', aid, { owner: me.uid, keys: [{ k: qs.map((q) => q.a) }] }); await B().put('examAssign', aid, doc); close(); toast(`Uy vazifasi berildi: ${uids.length} o'quvchi`); st.tab = 'hw'; teacherPage(app); } catch (err) { sb.disabled = false; toast('Berilmadi: ' + (err.code || err.message)); }
+        try { await B().set('examKeys', aid, { owner: me.uid, keys: [{ k: qs.map((q) => q.a) }] }); await B().put('examAssign', aid, doc); if (window.ZKTg) ZKTg.notify(aid); close(); toast(`Uy vazifasi berildi: ${uids.length} o'quvchi`); st.tab = 'hw'; teacherPage(app); } catch (err) { sb.disabled = false; toast('Berilmadi: ' + (err.code || err.message)); }
       };
     });
   }
@@ -886,10 +894,10 @@
         e.preventDefault();
         const uids = users.filter((u) => (u.cls || '—') === f.cls.value).map((u) => u.id); if (!uids.length) { toast('Sinfni tanlang'); return; }
         const qs = t.vars[0].qs, aid = rid(), me = A().user, lim = +f.lim.value;
-        const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: t.id || '', title: t.title, subj: t.subj, topic: t.topic || '', ref: t.ref || '', level: t.level || 'm', nq: qs.length, dur: 300, start: new Date(), end: new Date(Date.now() + 3 * 3600e3), tries: 1, cls: f.cls.value, uids, vmap: {},
+        const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: t.id || '', title: t.title, subj: t.subj, topic: t.topic || '', ref: t.ref || '', level: t.level || 'm', nq: qs.length, dur: 300, start: B().NOW, end: new Date(Date.now() + 3 * 3600e3), tries: 1, cls: f.cls.value, uids, vmap: {},
           vars: [{ qs: qs.map((q) => ({ id: q.id, t: q.t, img: q.img || '', o: q.o, l: q.l })) }], reveal: false, board: { on: false }, live: { st: 'lobby', i: -1, lim, sc: {}, top: [] }, created: B().NOW };
         const sb = f.querySelector('[type=submit]'); sb.disabled = true;
-        try { await B().set('examKeys', aid, { owner: me.uid, keys: [{ k: qs.map((q) => q.a) }] }); await B().put('examAssign', aid, doc); close(); location.hash = '#live/' + aid; } catch (err) { sb.disabled = false; toast('Ochilmadi: ' + (err.code || err.message)); }
+        try { await B().set('examKeys', aid, { owner: me.uid, keys: [{ k: qs.map((q) => q.a) }] }); await B().put('examAssign', aid, doc); if (window.ZKTg) ZKTg.notify(aid); close(); location.hash = '#live/' + aid; } catch (err) { sb.disabled = false; toast('Ochilmadi: ' + (err.code || err.message)); }
       };
     });
   }
@@ -981,13 +989,14 @@
   try { S2.seen = JSON.parse(localStorage.getItem('zk_ex_seen') || '{}'); } catch (e) { }
   function myLatest(aid) { let b = null; S2.atts.forEach((t) => { if (t.aid === aid && (!b || (t.n || 1) > (b.n || 1))) b = t; }); return b; }
   function stateOf(as) {
-    const now = Date.now(), t = myLatest(as.id), r = t && S2.res[t.id];
+    const now = srvNow(), t = myLatest(as.id), r = t && S2.res[t.id];
     if (t && !finished(t, as, now)) return 'work';
     if (t) return r ? 'done' : 'grading';
     if (now < as.start) return 'soon'; if (now > as.end) return 'missed'; return 'new';
   }
   function startWatch() {
     const a = A(); if (!a || !a.user || a.isStaff() || S2.stops.length) return;
+    syncClock().then(() => { if (skew) { bell(); rerender(); } });
     const b = B(), uid = a.user.uid;
     S2.stops.push(b.watch('examAssign', 'uids', 'array-contains', uid, (l) => { S2.assigns = l.filter((x) => !x.wk && !x.live); S2.wk = l.filter((x) => x.wk); S2.live = l.filter((x) => x.live); bell(); rerender(); }));
     S2.stops.push(b.watch('examAttempts', 'uid', '==', uid, (l) => { S2.atts = l; bell(); rerender(); }));
@@ -1004,7 +1013,7 @@
     el.setAttribute('aria-label', fresh.length ? `Yangi testlar: ${fresh.length}` : 'Bildirishnomalar');
     try { window.dispatchEvent(new Event('zk:exam')); } catch (e) { } // «Bugungi dars» kartasi yangilanadi
     // Jonli test ketayotgan bo'lsa — har sahifada «Qo'shilish» tasmasi
-    const lv = S2.live.find((x) => x.live.st !== 'end' && (x.end || 0) > Date.now());
+    const lv = S2.live.find((x) => x.live.st !== 'end' && (x.end || 0) > srvNow());
     let bn = document.getElementById('exLive');
     if (lv && !location.hash.startsWith('#live/')) { if (!bn) { bn = document.createElement('a'); bn.id = 'exLive'; bn.className = 'ex-live-bn'; document.body.appendChild(bn); } bn.href = '#live/' + lv.id; bn.innerHTML = `🎮 <b>Jonli test:</b> ${esc(lv.title)} <span>Qo'shilish →</span>`; }
     else if (bn) bn.remove();
@@ -1025,26 +1034,35 @@
   }
   async function startAttempt(aid) {
     const as = S2.assigns.find((x) => x.id === aid); if (!as) return false;
-    const now = Date.now(); if (now < as.start) { toast('Test hali boshlanmagan'); return false; } if (now > as.end) { toast("Test muddati tugagan"); return false; }
+    await syncClock();
+    const now = srvNow(); if (now < as.start) { toast(`Test hali boshlanmagan — ${fmtD(as.start)} da ochiladi`); return false; } if (now > as.end) { toast("Test muddati tugagan"); return false; }
     const prev = myLatest(aid), n = prev ? (prev.n || 1) + 1 : 1;
     if (prev && !finished(prev, as, now)) return true;
     if (n > as.tries) { toast('Urinishlar tugagan'); return false; }
     const uid = A().user.uid, id = `${aid}_${uid}_${n}`;
     try { await B().put('examAttempts', id, { aid, uid, n, v: (as.vmap && as.vmap[uid]) || 0, startedAt: B().NOW, ans: {}, done: false, doneAt: null, saved: B().NOW }); return true; }
-    catch (e) { toast('Test boshlanmadi: ' + (e.code || e.message)); return false; }
+    catch (e) {
+      // Urinish allaqachon yaratilgan bo'lsa (masalan, boshqa qurilmada yoki sahifa yangilanmay qolgan) — davom ettiramiz
+      try { const ex = await B().getT('examAttempts', id); if (ex) { if (!S2.atts.some((t) => t.id === id)) S2.atts.push(Object.assign(ex, { id })); if (!finished(ex, as, srvNow())) return true; toast('Bu urinish allaqachon yakunlangan'); return false; } } catch (e2) { }
+      if (e && e.code === 'permission-denied') {
+        skewP = null; await syncClock(); const t = srvNow();
+        toast(t < as.start + 60000 ? "Test hali ochilmagan (server vaqti bo'yicha). 1–2 daqiqadan keyin qayta bosing; qurilma soatini ham tekshiring." : t > as.end - 60000 ? 'Test muddati tugagan (server vaqti bo\'yicha)' : "Test boshlanmadi: ruxsat yo'q. O'qituvchidan testni qayta yuborishini so'rang.");
+      } else toast('Test boshlanmadi: ' + ((e && (e.code || e.message)) || 'xato'));
+      return false;
+    }
   }
   function studentPage(app) {
     startWatch();
     const L = S2.assigns.filter((as) => !isHw(as)).map((as) => ({ as, s: stateOf(as) }));
     const H = S2.assigns.filter(isHw).map((as) => ({ as, s: stateOf(as) })).sort((a, b) => (['new', 'work'].includes(b.s) - ['new', 'work'].includes(a.s)) || (a.as.end || 0) - (b.as.end || 0));
-    const hwCard = (x) => { const as = x.as, t = myLatest(as.id), r = t && S2.res[t.id], left = (as.end || 0) - Date.now();
+    const hwCard = (x) => { const as = x.as, t = myLatest(as.id), r = t && S2.res[t.id], left = (as.end || 0) - srvNow();
       return `<article class="ex-tc hw-card ${x.s}"><div class="ex-tc-h"><b>🏠 ${esc(as.title)}</b>${x.s === 'done' && r ? pctTag(r.pct) : ''}</div><p class="ex-mut">${esc(subjName(as.subj))} · ${esc(as.ownerName || '')}</p><p class="hw-due ${left > 0 && left < 864e5 && !['done', 'grading'].includes(x.s) ? 'soon' : ''}">⏰ Muddat: ${fmtD(as.end)}</p>${hwTasksHtml(as.hw, as.ref, false)}
-        <div class="hw-ex"><b>💻 Saytdagi mashqlar:</b> ${as.nq} ta, ${as.dur} daqiqa${x.s === 'new' ? `<button class="btn sm" data-open="${as.id}">▶️ Bajarish</button>` : x.s === 'work' ? `<button class="btn sm" data-go="${as.id}">▶️ Davom ettirish</button>` : x.s === 'soon' ? `<span class="ex-st wait">${fmtD(as.start)} da ochiladi</span>` : x.s === 'grading' ? '<span class="ex-st wait">✅ Topshirildi — tekshirilmoqda</span>' : x.s === 'done' && r ? `<span class="ex-st ok">✅ Bajarildi: ${r.correct}/${r.total}</span><button class="btn sec sm" data-res="${t.id}">Batafsil</button>${as.tries > (t.n || 1) && Date.now() < as.end ? `<button class="btn sec sm" data-open="${as.id}">↺ Qayta (${as.tries - (t.n || 1)})</button>` : ''}` : '<span class="ex-st off">Muddati o\'tgan</span>'}</div></article>`; };
+        <div class="hw-ex"><b>💻 Saytdagi mashqlar:</b> ${as.nq} ta, ${as.dur} daqiqa${x.s === 'new' ? `<button class="btn sm" data-open="${as.id}">▶️ Bajarish</button>` : x.s === 'work' ? `<button class="btn sm" data-go="${as.id}">▶️ Davom ettirish</button>` : x.s === 'soon' ? `<span class="ex-st wait">${fmtD(as.start)} da ochiladi</span>` : x.s === 'grading' ? '<span class="ex-st wait">✅ Topshirildi — tekshirilmoqda</span>' : x.s === 'done' && r ? `<span class="ex-st ok">✅ Bajarildi: ${r.correct}/${r.total}</span><button class="btn sec sm" data-res="${t.id}">Batafsil</button>${as.tries > (t.n || 1) && srvNow() < as.end ? `<button class="btn sec sm" data-open="${as.id}">↺ Qayta (${as.tries - (t.n || 1)})</button>` : ''}` : '<span class="ex-st off">Muddati o\'tgan</span>'}</div></article>`; };
     const grp = (k) => L.filter((x) => k.includes(x.s)).sort((a, b) => (b.as.created || 0) - (a.as.created || 0));
     const results = Object.values(S2.res).sort((a, b) => (b.at || 0) - (a.at || 0));
     const pcts = results.map((r) => r.pct), avg = pcts.length ? Math.round(pcts.reduce((a, c) => a + c, 0) / pcts.length * 10) / 10 : 0;
     const bySubj = {}; results.forEach((r) => { (bySubj[r.subj] = bySubj[r.subj] || []).push(r.pct); });
-    const card = (x) => { const as = x.as, t = myLatest(as.id), r = t && S2.res[t.id]; return `<article class="ex-tc"><div class="ex-tc-h"><b>${esc(as.title)}</b>${lvTag(as.level)}</div><p class="ex-mut">${esc(subjName(as.subj))}${as.topic ? ' · ' + esc(as.topic) : ''} · ${as.nq} savol · ${as.dur} daq</p><p class="ex-mut">Muddat: ${fmtD(as.end)} gacha</p>${x.s === 'new' ? `<button class="btn sm" data-open="${as.id}">Ochish</button>` : x.s === 'work' ? `<button class="btn sm" data-go="${as.id}">▶️ Davom ettirish</button>` : x.s === 'soon' ? `<span class="ex-st wait">${fmtD(as.start)} da ochiladi</span>` : x.s === 'grading' ? '<span class="ex-st wait">Tekshirilmoqda — natija o\'qituvchi tekshirgach chiqadi</span>' : x.s === 'done' && r ? `<div class="ex-res">${pctTag(r.pct)}${bar(r.pct)}<span>${r.correct}/${r.total} to'g'ri</span></div>${placeTag(as)}<button class="btn sec sm" data-res="${t.id}">Batafsil</button>${as.tries > (t.n || 1) && Date.now() < as.end ? `<button class="btn sec sm" data-open="${as.id}">↺ Qayta ishlash (${as.tries - (t.n || 1)} ta qoldi)</button>` : ''}` : '<span class="ex-st off">Muddati o\'tgan</span>'}</article>`; };
+    const card = (x) => { const as = x.as, t = myLatest(as.id), r = t && S2.res[t.id]; return `<article class="ex-tc"><div class="ex-tc-h"><b>${esc(as.title)}</b>${lvTag(as.level)}</div><p class="ex-mut">${esc(subjName(as.subj))}${as.topic ? ' · ' + esc(as.topic) : ''} · ${as.nq} savol · ${as.dur} daq</p><p class="ex-mut">Muddat: ${fmtD(as.end)} gacha</p>${x.s === 'new' ? `<button class="btn sm" data-open="${as.id}">Ochish</button>` : x.s === 'work' ? `<button class="btn sm" data-go="${as.id}">▶️ Davom ettirish</button>` : x.s === 'soon' ? `<span class="ex-st wait">${fmtD(as.start)} da ochiladi</span>` : x.s === 'grading' ? '<span class="ex-st wait">Tekshirilmoqda — natija o\'qituvchi tekshirgach chiqadi</span>' : x.s === 'done' && r ? `<div class="ex-res">${pctTag(r.pct)}${bar(r.pct)}<span>${r.correct}/${r.total} to'g'ri</span></div>${placeTag(as)}<button class="btn sec sm" data-res="${t.id}">Batafsil</button>${as.tries > (t.n || 1) && srvNow() < as.end ? `<button class="btn sec sm" data-open="${as.id}">↺ Qayta ishlash (${as.tries - (t.n || 1)} ta qoldi)</button>` : ''}` : '<span class="ex-st off">Muddati o\'tgan</span>'}</article>`; };
     const sec = (h, l, e) => `<h2 class="ex-h2">${h} <small>${l.length}</small></h2>${l.length ? `<div class="ex-grid">${l.map(card).join('')}</div>` : `<p class="ex-mut">${e}</p>`}`;
     const wrongs = results.filter((r) => r.reveal && r.detail && r.detail.some((d) => !d.ok));
     const myU = A().user, mySt = stageOf(myU.cls), cw = weekStart();
@@ -1098,10 +1116,10 @@
     const order = shuffled(qs.length, r), optOrd = qs.map((q) => shuffled(q.o.length, r));
     const deadline = Math.min(at.startedAt + as.dur * 60000, as.end);
     const LS = 'zk_ex_ans_' + id; let ans = Object.assign({}, at.ans || {}); try { Object.assign(ans, JSON.parse(localStorage.getItem(LS) || '{}')); } catch (e) { }
-    let cur = 0, ended = at.done || Date.now() > deadline + 20000, saving = 0, pending = false, net = navigator.onLine;
+    let cur = 0, ended = at.done || srvNow() > deadline + 20000, saving = 0, pending = false, net = navigator.onLine;
     const save = (final) => {
       try { localStorage.setItem(LS, JSON.stringify(ans)); } catch (e) { }
-      if (Date.now() > deadline + 20000) return Promise.resolve();
+      if (srvNow() > deadline + 20000) return Promise.resolve();
       const data = { ans, saved: b.NOW }; if (final) Object.assign(data, { done: true, doneAt: b.NOW });
       pending = true; status();
       return b.put('examAttempts', id, data, true).then(() => { pending = false; status(); }).catch((e) => { pending = true; status(e); });
@@ -1127,7 +1145,7 @@
       app.querySelector('#exSkip').onclick = () => { const k = order.findIndex((x, i) => i > cur && ans[qs[x].id] == null); const k2 = k >= 0 ? k : order.findIndex((x) => ans[qs[x].id] == null); if (k2 >= 0) { cur = k2; draw(); } else toast('Hamma savolga javob berilgan'); };
       app.querySelector('#exFin').onclick = () => { const left = qs.length - Object.keys(ans).length; modal(`<h3>Testni yakunlaysizmi?</h3>${left ? `<p class="ex-warn">${left} ta savolga javob berilmagan.</p>` : '<p>Barcha savollarga javob berdingiz.</p>'}<p>Yakunlagandan keyin javoblarni o'zgartirib bo'lmaydi.</p><div class="ex-acts"><button class="btn" id="exFinOk">Yakunlash</button><button class="btn sec" data-x>Davom etish</button></div>`, (w, close) => { w.querySelector('#exFinOk').onclick = () => { close(); finish(false); }; }); };
     };
-    const tick = () => { const el = document.getElementById('exTm'); const left = deadline - Date.now(); if (el) { el.textContent = '⏱ ' + fmtT(left); el.classList.toggle('low', left < 60000); } if (left <= 0) finish(true); };
+    const tick = () => { const el = document.getElementById('exTm'); const left = deadline - srvNow(); if (el) { el.textContent = '⏱ ' + fmtT(left); el.classList.toggle('low', left < 60000); } if (left <= 0) finish(true); };
     const tm = setInterval(tick, 1000);
     const on = () => { status(); if (navigator.onLine && pending) save(); };
     window.addEventListener('online', on); window.addEventListener('offline', on);

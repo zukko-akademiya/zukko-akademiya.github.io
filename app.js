@@ -109,7 +109,8 @@
   function setLang(l) {
     lang = l; showOrig = false; bookFlip = false; Lab.lang = l; try { localStorage.setItem('zk_lang', l); } catch (e) { }
     document.documentElement.lang = l;
-    document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.lang === l));
+    document.querySelectorAll('.lang button[data-lang]').forEach((b) => b.classList.toggle('on', b.dataset.lang === l));
+    { const lc = document.getElementById('langCur'); if (lc) lc.textContent = l.toUpperCase(); }
     document.querySelectorAll('[data-i]').forEach((el) => (el.innerHTML = t(el.dataset.i)));
     buildSubjMenu();
     document.getElementById('q').placeholder = t('search');
@@ -118,7 +119,7 @@
     setA('zoom', L3('Darslik sahifasi', 'Страница учебника', 'Textbook page')); setA('sres', L3('Qidiruv natijalari', 'Результаты поиска', 'Search results'));
     setA('q', L3('Mavzu yoki dars raqamini qidirish', 'Поиск по темам или номеру урока', 'Search topics or lesson number'));
     setA('burger', L3('Menyu', 'Меню', 'Menu')); setA('bnav', L3('Pastki menyu', 'Нижнее меню', 'Bottom navigation')); setA('nav', L3('Asosiy menyu', 'Главное меню', 'Main menu'));
-    document.querySelectorAll('.lang button').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.lang === l)); b.setAttribute('lang', b.dataset.lang); });
+    document.querySelectorAll('.lang button[data-lang]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.lang === l)); b.setAttribute('lang', b.dataset.lang); });
     const sk = document.getElementById('zkSkip'); if (sk) sk.textContent = L3('Asosiy qismga o‘tish', 'Перейти к основному содержимому', 'Skip to main content');
     if (window.ZKAuth && ZKAuth.user) ZKAuth.chip();
     route();
@@ -1481,7 +1482,7 @@
     else if ((m = h.match(/^(g[678])-(\d+)$/))) { if (lastRoute.split('-')[0] !== m[1] || !lastRoute.match(/-\d+$/)) curTab = 'content'; lesson(m[1], +m[2], curTab); navKey = m[1]; }
     else if (h === 'tests') { testsPage(); navKey = 'tests'; }
     else if ((m = h.match(/^ptable(?:-(\d+))?$/))) { if (window.PT) PT.render(app, { lang, t, tr, B, z: m[1] ? +m[1] : null }); else { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('pt', renderRoute); } navKey = 'pt'; }
-    else if (h === 'me') { if (XPok()) { XP.page(app, { t, tr, B }); if (window.ZKDashboard) { const ph = app.querySelector('.page-h'); const dash = ZKDashboard.render({ lang, tr, B }); if (ph) ph.insertAdjacentHTML('afterend', dash); else app.insertAdjacentHTML('afterbegin', dash); } const sc = subCard(); if (sc) { const ph2 = app.querySelector('.page-h'); if (ph2) ph2.insertAdjacentHTML('afterend', sc); } if (window.ZKPwa) { const pc = ZKPwa.card(); if (pc) { app.insertAdjacentHTML('beforeend', `<div class="wrap zk-pwa-wrap">${pc}</div>`); ZKPwa.wire(app); } } /* profil oxirida: ilova sifatida o'rnatish */ { const u = window.ZKAuth && ZKAuth.user, pri = u && u.role === 'student' && SJ().clsStage && SJ().clsStage(u.cls) === 'pri'; let v = null; try { v = localStorage.getItem('zk_kids'); } catch (e) { }
+    else if (h === 'me') { if (XPok()) { XP.page(app, { t, tr, B }); if (window.ZKDashboard) { const ph = app.querySelector('.page-h'); const dash = ZKDashboard.render({ lang, tr, B }); if (ph) ph.insertAdjacentHTML('afterend', dash); else app.insertAdjacentHTML('afterbegin', dash); } const sc = subCard(); if (sc) { const ph2 = app.querySelector('.page-h'); if (ph2) ph2.insertAdjacentHTML('afterend', sc); } if (window.ZKPwa) { const pc = ZKPwa.card(); if (pc) { app.insertAdjacentHTML('beforeend', `<div class="wrap zk-pwa-wrap">${pc}</div>`); ZKPwa.wire(app); } } /* profil oxirida: ilova sifatida o'rnatish */ if (window.ZKTg) ZKTg.mount(app); { const u = window.ZKAuth && ZKAuth.user, pri = u && u.role === 'student' && SJ().clsStage && SJ().clsStage(u.cls) === 'pri'; let v = null; try { v = localStorage.getItem('zk_kids'); } catch (e) { }
         if (pri || v !== null) { const on = kidsOn(); app.insertAdjacentHTML('beforeend', `<div class="wrap zk-pwa-wrap"><section class="panel zk-kids-card"><div><h3>🧸 ${L3('Kichiklar ko‘rinishi', 'Режим для младших', 'Kids view')}</h3><p class="tc-mut">${L3('Katta tugmalar, yorqin ranglar, kamroq matn va yulduzchali natija.', 'Крупные кнопки, яркие цвета, меньше текста и звёзды за результат.', 'Big buttons, bright colours, less text and stars for results.')}</p></div><button type="button" class="btn ${on ? 'sec' : 'pri'}" id="kidsTg" aria-pressed="${on}">${on ? L3('O‘chirish', 'Выключить', 'Turn off') : L3('Yoqish', 'Включить', 'Turn on')}</button></section></div>`);
           app.querySelector('#kidsTg').onclick = () => { try { localStorage.setItem('zk_kids', kidsOn() ? '0' : '1'); } catch (e) { } renderRoute(); }; } } if (window.ZKFx) ZKFx.profile(app, { lang }); } else home(); navKey = 'me'; }
     else if (h === 'certificate') { if (window.ZKCertificate && XPok()) ZKCertificate.render(app, { lang, B }); else home(); navKey = 'me'; }
@@ -1510,7 +1511,27 @@
     app.classList.remove('enter'); if (!document.documentElement.classList.contains('zk-vt')) { void app.offsetWidth; app.classList.add('enter'); }
   }
   window.addEventListener('hashchange', route);
-  document.querySelectorAll('.lang button').forEach((b) => (b.onclick = () => setLang(b.dataset.lang)));
+  document.querySelectorAll('.lang button[data-lang]').forEach((b) => (b.onclick = () => { const inMenu = !!b.closest('#langMenu'); if (inMenu) { langMenu(false); const lb = document.getElementById('langBtn'); if (lb) lb.focus({ preventScroll: true }); } setLang(b.dataset.lang); }));
+  // Til tanlash — pastga ochiladigan menyu (UZ / RU / EN)
+  function langMenu(open) {
+    const dd = document.getElementById('langDD'), btn = document.getElementById('langBtn'), menu = document.getElementById('langMenu');
+    if (!dd || !btn || !menu) return;
+    menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); dd.classList.toggle('open', open);
+  }
+  {
+    const dd = document.getElementById('langDD'), btn = document.getElementById('langBtn'), menu = document.getElementById('langMenu');
+    if (dd && btn && menu) {
+      btn.onclick = (e) => { e.stopPropagation(); const open = menu.hidden; langMenu(open); if (open) (menu.querySelector('.on') || menu.querySelector('button')).focus({ preventScroll: true }); };
+      document.addEventListener('click', (e) => { if (!menu.hidden && !dd.contains(e.target)) langMenu(false); });
+      dd.addEventListener('focusout', (e) => { if (!menu.hidden && e.relatedTarget && !dd.contains(e.relatedTarget)) langMenu(false); });
+      dd.addEventListener('keydown', (e) => {
+        const Ls = [...menu.querySelectorAll('button')], i = Ls.indexOf(document.activeElement);
+        if (e.key === 'Escape' && !menu.hidden) { e.preventDefault(); e.stopPropagation(); langMenu(false); btn.focus(); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); if (menu.hidden) langMenu(true); Ls[(i + 1) % Ls.length].focus(); }
+        else if (e.key === 'ArrowUp' && !menu.hidden) { e.preventDefault(); Ls[(i - 1 + Ls.length) % Ls.length].focus(); }
+      });
+    }
+  }
   document.getElementById('burger').onclick = () => { const nv = document.getElementById('nav'), o = nv.classList.toggle('open'); document.getElementById('burger').setAttribute('aria-expanded', String(o)); if (o) { const f = nv.querySelector('a[href],button'); if (f) setTimeout(() => f.focus(), 30); } };
   document.getElementById('burger').addEventListener('keydown', (e) => { const nv = document.getElementById('nav'); if (e.key === 'Escape' && nv.classList.contains('open')) { nv.classList.remove('open'); e.currentTarget.setAttribute('aria-expanded', 'false'); } });
   document.getElementById('nav').addEventListener('keydown', (e) => { const nv = e.currentTarget; if (e.key === 'Escape' && nv.classList.contains('open')) { nv.classList.remove('open'); const bg = document.getElementById('burger'); bg.setAttribute('aria-expanded', 'false'); bg.focus(); } });
