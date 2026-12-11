@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Ingliz tili 2-sinf: Zukko English Pathway 2 (2026-12-11)
+- «Zukko English Pathway 2» darsligi: 1, 3, 4, 5-qism (200 mavzu) — oila, odobli so‘zlar, do‘stlik, mas’uliyat, sog‘lom turmush, tabiat, O‘zbekiston, o‘zini rivojlantirish. 2-qism (51–100) PDF kelgach qo‘shiladi.
+- Mavzu nomlari kitobdagidek (inglizcha), uz/ru tarjimalari; almashgan sahifa yo‘q.
+- Sahifa rasmlari admin paneldan asl PDF'lardan yuklanadi.
+
 ### Test boshlash: «permission-denied» xatosi tuzatildi (2026-12-10)
 - Sabab: o‘qituvchi yoki o‘quvchi qurilmasining soati server vaqtidan farq qilsa, test boshlanish/tugash vaqti noto‘g‘ri tekshirilib, Firestore urinishni rad etardi.
 - Uy vazifasi, jonli test va «hozir» boshlanadigan testlarning boshlanish vaqti endi server vaqti bilan yoziladi.
