@@ -12,8 +12,8 @@ test('RU tugmasi: html lang=ru, menyu va sahifalar ruscha, qayta yuklanganda saq
   await expect(page.locator('header .lang button[data-lang=ru]')).toHaveClass(/on/);
 
   // asosiy sahifa sarlavhasida kirillcha matn
-  const h = await page.locator('#app').innerText();
-  expect(/[а-яё]/i.test(h), 'asosiy sahifada ruscha matn bo\'lishi kerak').toBe(true);
+  // til tanlangach sahifa qayta chiziladi — matn ruschaga o'tguncha kutiladi (bir martalik o'qish beqaror edi)
+  await expect(page.locator('#app'), 'asosiy sahifada ruscha matn bo\'lishi kerak').toContainText(/[а-яё]/i);
 
   // fanlar ruscha nomlar bilan
   await go(page, 'fanlar');

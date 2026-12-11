@@ -73,8 +73,12 @@ test('darslik sahifasi kattalashtirish: klaviatura bilan ochiladi, Escape fokusn
   await page.locator('#ltab-pages').click();
   const img = page.locator('.pages img[role=button]').first();
   await expect(img).toBeVisible();
-  await img.focus(); await page.keyboard.press('Enter');
-  await expect(page.locator('#zoom[role=dialog]')).toBeVisible();
+  // Dars sahifasi yuklangandan keyin bir marta qayta chizilishi mumkin (rasm elementi almashadi) —
+  // fokus + Enter yangi elementda qayta uriniladi (CI'da 2026-12-09 da shu sabab bilan beqaror bo'lgan).
+  await expect(async () => {
+    await img.focus(); await page.keyboard.press('Enter');
+    await expect(page.locator('#zoom[role=dialog]')).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
   await expect(page.locator('#zoomX')).toBeFocused();
   await expect(page.locator('#app')).toHaveAttribute('inert', '');
   await page.keyboard.press('Tab');
