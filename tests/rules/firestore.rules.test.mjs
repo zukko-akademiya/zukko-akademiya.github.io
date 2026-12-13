@@ -370,6 +370,16 @@ test('ona tili va o\'qish savodxonligi: sahifa, dars, obuna, o\'qituvchi (10 ta 
   await assertFails(setDoc(doc(admin(), 'content/kaz-2-3-6'), { ...PAGE(1), s: 'kaz', g: 2, p: 6 }));
 });
 
+// ---------- 2-sinf: Texnologiya (11-fan) ----------
+test('texnologiya: sahifa, dars, obuna, o\'qituvchi (11 ta fan)', async () => {
+  const S = { plan: 'month', until: Date.now() + 86400000 };
+  await assertSucceeds(setDoc(doc(admin(), 'content/tech-2-1-3'), { ...PAGE(1), s: 'tech', g: 2, p: 3 }));
+  await assertSucceeds(setDoc(doc(admin(), 'lessons/tech-2-1-1'), { s: 'tech', g: 2, part: 1, n: 1, j: '{}', at: 1, by: 'admin1' }));
+  await assertSucceeds(setDoc(doc(admin(), 'users/stu1'), { subs: { tech: S } }, { merge: true }));
+  await assertSucceeds(setDoc(doc(admin(), 'users/teach1'), { subjects: ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish'] }, { merge: true }));
+  await assertFails(setDoc(doc(admin(), 'users/teach1'), { subjects: ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'kaz'] }, { merge: true }));
+});
+
 // ---------- talaffuz yozuvlari (audio) ----------
 test('audio: admin va shu fan o\'qituvchisi yozadi, obunachi o\'qiydi, boshqalar yozolmaydi', async () => {
   const S = { plan: 'month', until: Date.now() + 86400000 };
