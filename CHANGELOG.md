@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### 2-sinf darsliklari: San'at olami, Hayot saboqlari, Texnologiya ustaxonasi (2026-12-13)
+- Tasviriy san'at va Tarbiya fanlariga 2-sinf kitoblari (har biri 4 bob, 40 mavzu × 2 sahifa; PDF sahifa = bosma + 2). San'at olamida 3–4-mavzu sahifalari aralash (fix).
+- Yangi fan «Texnologiya» (🛠️, id `tech`): 2-sinf «Texnologiya ustaxonasi», 40 mavzu. Firestore qoidalariga `tech` qo'shildi (o'qituvchi fanlari — eng ko'pi 12).
+- Sport olami 2-sinf PDF qo'shilmadi: ichidagi sahifalar 1-sinf darslari (9–40-dars, 9–16 ikki marta).
+
 ### Testlar barqarorligi va CI yangilanishi (2026-12-11)
 - GitHub Actions qadamlari Node 24 versiyalariga yangilandi (checkout, setup-node, setup-java, upload-artifact v5): eskirgan Node 20 ogohlantirishlari olib tashlandi.
 - Ikki beqaror e2e test mustahkamlandi: darslik sahifasini klaviatura bilan kattalashtirish (sahifa qayta chizilsa qayta urinadi) va rus tiliga o'tish (matn ruschaga o'tguncha kutadi). Sayt kodi o'zgarmadi.

@@ -455,6 +455,101 @@
     "A book is my best friend", "Good deeds and doing kindness", "I spend my summer holiday well", "My achievements during the year",
   ], 1);
 
+  // ---------- 2-sinf: Zukko San’at olami 2, Hayot saboqlari 2, Texnologiya ustaxonasi 2 (har biri 40 mavzu × 2 sahifa; PDF sahifa = bosma + 2) ----------
+  const U4 = (a) => a.map(([t, from]) => ({ t: { orig: t, uz: t }, from }));
+  const ART2U = U4([["1-bob. Ranglar, buyumlar va kuz manzaralari", 1], ["2-bob. Naqshlar va ertaklar olami", 11], ["3-bob. Qish, jonivorlar va bayram kompozitsiyalari", 21], ["4-bob. Mening atrofim va ijodiy hikoyalar", 31]]);
+  const ART2_UZ = [
+    "Ranglar va ularning tuslari", "Issiq va sovuq ranglar", "Rang-barang mevalar", "Mevalar likopchasi", "Yaqin va uzoqdagi manzara",
+    "“Oltin kuz” manzarasi", "Kuzgi mehnat", "Ustozimga tabriknoma", "Ertak qahramoni Bo‘g‘irsoq", "1-bobni takrorlash: “Kuz ranglari ko‘rgazmasi”",
+    "O‘zbek xalq amaliy san’ati", "Naqshning sehrli bo‘laklari", "Yo‘lsimon naqsh yaratamiz", "Ranglar uyg‘unligidagi naqsh", "Doira ichidagi naqsh",
+    "Milliy sopol idish bezagi", "Akvariumdagi baliq", "“Tulki bilan bo‘ri” ertagi", "Qishki bayram bezaklari", "2-bobni takrorlash: “Naqsh va ertak ustaxonasi”",
+    "Oppoq qish manzarasi", "Qishloqdagi qish", "Kuchli yuk mashinasi", "Daraxt shoxidagi qush", "Hayvon haykalchasini yasaymiz",
+    "Hayvonlar oilasi", "Mehr va minnatdorlik tabriknomasi", "Navro‘z ranglari", "“Navro‘z keldi!” jamoaviy pannosi", "3-bobni takrorlash: “Qishdan bahorga”",
+    "Mening maktabim", "Maktabdagi quvonchli kun", "Daraxt bargini kuzatamiz", "Bahorgi daraxt", "“Sholg‘om” ertagi qahramonlari",
+    "Sahro kemasi — tuya", "“Bobomning bog‘i” manzarasi", "Bog‘dagi qushlar", "“Uch jo‘ja va o‘rdakcha”", "4-bob va yilni takrorlash: “Men ijodkor rassomman!”",
+  ];
+  const ART2 = mk(ART2_UZ, ART2_UZ, [
+    "Цвета и их оттенки", "Тёплые и холодные цвета", "Разноцветные фрукты", "Тарелка с фруктами", "Близкий и далёкий пейзаж",
+    "Пейзаж «Золотая осень»", "Осенний труд", "Открытка для учителя", "Сказочный герой Колобок", "Повторение главы 1: «Выставка осенних красок»",
+    "Узбекское народное прикладное искусство", "Волшебные элементы узора", "Создаём ленточный узор", "Узор в гармонии цветов", "Узор в круге",
+    "Украшение национальной керамической посуды", "Рыбка в аквариуме", "Сказка «Лиса и волк»", "Зимние праздничные украшения", "Повторение главы 2: «Мастерская узоров и сказок»",
+    "Белоснежный зимний пейзаж", "Зима в деревне", "Мощный грузовик", "Птица на ветке дерева", "Лепим фигурку животного",
+    "Семья животных", "Открытка любви и благодарности", "Краски Навруза", "Коллективное панно «Навруз пришёл!»", "Повторение главы 3: «От зимы к весне»",
+    "Моя школа", "Радостный день в школе", "Наблюдаем за листом дерева", "Весеннее дерево", "Герои сказки «Репка»",
+    "Корабль пустыни — верблюд", "Пейзаж «Сад моего дедушки»", "Птицы в саду", "«Три цыплёнка и утёнок»", "Повторение главы 4 и года: «Я — юный художник!»",
+  ], [
+    "Colours and their shades", "Warm and cool colours", "Colourful fruits", "A plate of fruit", "Near and far landscape",
+    "“Golden autumn” landscape", "Autumn work", "A card for my teacher", "Fairy-tale hero Kolobok", "Chapter 1 review: “Autumn colours exhibition”",
+    "Uzbek folk applied art", "The magic parts of a pattern", "Making a border pattern", "A pattern in colour harmony", "A pattern inside a circle",
+    "Decorating a national clay pot", "A fish in the aquarium", "The tale “The Fox and the Wolf”", "Winter holiday decorations", "Chapter 2 review: “Pattern and fairy-tale workshop”",
+    "Snow-white winter landscape", "Winter in the village", "A strong truck", "A bird on a tree branch", "Making an animal figurine",
+    "An animal family", "A card of love and thanks", "Colours of Navruz", "“Navruz has come!” group panel", "Chapter 3 review: “From winter to spring”",
+    "My school", "A happy day at school", "Observing a tree leaf", "A spring tree", "Heroes of the tale “The Turnip”",
+    "Ship of the desert — the camel", "“My grandfather’s garden” landscape", "Birds in the garden", "“Three chicks and a duckling”", "Chapter 4 and year review: “I am a creative artist!”",
+  ], 1, { 3: [5, 7], 4: [6, 8] }); // darslikda 3–4-mavzu sahifalari aralash (PDF 8 ↔ 9)
+
+  const LIFE2U = U4([["1-bob. Men va mening mahallam", 1], ["2-bob. Jamoada yashash va do‘stlik odobi", 11], ["3-bob. Sog‘lom ong va atrof-muhit", 21], ["4-bob. Mehnatsevarlik va milliy an’analarimiz", 31]]);
+  const LIFE2_UZ = [
+    "Mening mahallam — mening ikkinchi oilam", "Qo‘shnichilik odobi va o‘zaro yordam", "Ko‘chada va jamoat joylarida o‘zini tutish", "Kattalarga salom berish va izzat-ikrom", "Mahallamiz keksalaridan saboq olamiz",
+    "Jamoat mulkini va o‘yingohlarni asrash", "Boshqalarga xalaqit bermaslik odobi", "Mehmon va mezbon odobi", "Hashar — ahillik va birdamlik ramzi", "1-bob amaliy loyihasi: “Mening mahallam xaritasi va ozodalik burchagi”",
+    "Haqiqiy do‘st qanday bo‘ladi?", "Halollik va to‘g‘riso‘zlik — do‘stlik poydevori", "Va’daga vafo qilish va mas’uliyat", "Boshqalarning fikrini tinglay bilish", "Arazlashmaslik va yarashish odobi",
+    "Bahslashish va muammoni tinch yo‘l bilan hal qilish", "Jamoada ishlash va bir-birini qo‘llash", "Saxiylik va xasislikdan qochish", "Boshqalarning yutug‘iga quvonish (Hasaddan yiroq bo‘lish)", "2-bob amaliy loyihasi: “Sinfimiz do‘stlik daraxti”",
+    "Kun tartibi — muvaffaqiyat kaliti", "Shaxsiy va jamoat gigiyenasi", "To‘g‘ri ovqatlanish va dasturxon odobi", "Jismoniy mashqlar va shijoat", "Ko‘cha va transportda xavfsizlik",
+    "Suv va elektr energiyasini tejash", "Chiqindilarni saralash va tozalik", "O‘simliklar va tabiatni asrash", "Uy hayvonlariga g‘amxo‘rlik qilish", "3-bob amaliy loyihasi: “Yashil makon va men” (Eko-kundalik)",
+    "Mehnat insonni ulug‘laydi", "Hunar — oqmas buloq", "Kattalar mehnatini qadrlash", "Nonni e’zozlash va tejamkorlik", "Milliy bayramlarimiz va qadriyatlarimiz",
+    "Tarixiy obidalar va qadamjolar", "Kitobxonlik va bilimsizlikdan qochish", "O‘z xatolaridan to‘g‘ri xulosa chiqarish", "Yozgi ta’tilda kitob mutolaasi va mehnat", "4-bob amaliy loyihasi: “Men egallamoqchi bo‘lgan kasb”",
+  ];
+  const LIFE2 = mk(LIFE2_UZ, LIFE2_UZ, [
+    "Моя махалля — моя вторая семья", "Добрососедство и взаимопомощь", "Поведение на улице и в общественных местах", "Приветствие и уважение к старшим", "Учимся у старейшин нашей махалли",
+    "Бережём общественное имущество и игровые площадки", "Правило: не мешать другим", "Этикет гостя и хозяина", "Хашар — символ сплочённости и единства", "Проект главы 1: «Карта моей махалли и уголок чистоты»",
+    "Каким бывает настоящий друг?", "Честность и правдивость — основа дружбы", "Верность слову и ответственность", "Умение выслушать мнение других", "Не обижаться и уметь мириться",
+    "Спорим и решаем проблемы мирно", "Работа в команде и взаимная поддержка", "Щедрость и как не быть жадным", "Радоваться успехам других (без зависти)", "Проект главы 2: «Дерево дружбы нашего класса»",
+    "Режим дня — ключ к успеху", "Личная и общественная гигиена", "Правильное питание и застольный этикет", "Физические упражнения и бодрость", "Безопасность на улице и в транспорте",
+    "Экономим воду и электроэнергию", "Сортировка мусора и чистота", "Бережём растения и природу", "Забота о домашних животных", "Проект главы 3: «Зелёный мир и я» (эко-дневник)",
+    "Труд возвышает человека", "Ремесло — неиссякаемый родник", "Ценим труд взрослых", "Бережём хлеб и учимся экономить", "Наши национальные праздники и ценности",
+    "Исторические памятники и святые места", "Любовь к чтению и стремление к знаниям", "Делаем правильные выводы из своих ошибок", "Чтение книг и труд на летних каникулах", "Проект главы 4: «Профессия, которую я хочу освоить»",
+  ], [
+    "My neighbourhood is my second family", "Good neighbourliness and helping each other", "Behaving in the street and public places", "Greeting and respecting elders", "Learning from the elders of our neighbourhood",
+    "Taking care of public property and playgrounds", "Manners: not disturbing others", "Manners for guests and hosts", "Hashar — a symbol of unity and togetherness", "Chapter 1 project: “Map of my neighbourhood and a clean corner”",
+    "What is a true friend like?", "Honesty and truthfulness — the base of friendship", "Keeping promises and responsibility", "Being able to listen to others", "Not sulking and making up",
+    "Arguing and solving problems peacefully", "Working in a team and supporting each other", "Being generous, not greedy", "Being happy for others’ success (without envy)", "Chapter 2 project: “Our class friendship tree”",
+    "A daily routine is the key to success", "Personal and public hygiene", "Healthy eating and table manners", "Physical exercise and energy", "Safety in the street and on transport",
+    "Saving water and electricity", "Sorting rubbish and keeping clean", "Protecting plants and nature", "Caring for pets", "Chapter 3 project: “Green world and me” (eco-diary)",
+    "Work makes a person great", "A craft is a never-ending spring", "Valuing the work of adults", "Respecting bread and being thrifty", "Our national holidays and values",
+    "Historical monuments and sacred places", "Loving books and avoiding ignorance", "Learning the right lessons from my mistakes", "Reading and helping out in the summer holiday", "Chapter 4 project: “The job I want to have”",
+  ], 1);
+
+  const TECH2U = U4([["1-bob. Tabiiy materiallar va hajmli shakllar", 1], ["2-bob. Qog‘oz, applikatsiya va mozaika", 11], ["3-bob. Dizayn, modellashtirish va bayram bezaklari", 21], ["4-bob. Robotlar, gazlama va ip bilan ishlash", 31]]);
+  const TECH2_UZ = [
+    "Texnologiya darsida xavfsiz ishlash", "Ish joyini rejalashtiramiz", "Urug‘lardan kuzgi gullar", "Tabiiy materiallardan jonivor", "Tabiiy materiallardan parranda",
+    "“Tabiat” manzarasi", "Hajmli o‘yinchoq uchun asos", "Po‘choqdan hajmli o‘yinchoq", "Plastilindan syujetli kompozitsiya", "1-bobni takrorlash: “Tabiat ixtirochilari”",
+    "Qog‘ozni vazifasiga ko‘ra tanlaymiz", "Nilufar gulining qismlari", "Hajmli nilufar guli", "Applikatsiyada naqsh", "Mozaika texnikasi",
+    "Mozaikada jonivor", "Mozaikada ertak qahramoni", "Archa bezagi uchun eskiz", "Rangli qog‘ozdan archa bezaklari", "2-bobni takrorlash: “Qog‘oz va mozaika festivali”",
+    "Dizayner qanday ishlaydi?", "Applikatsiya usulida tabriknoma", "Bahorgi tabriknoma", "Navro‘z uchun bezak", "Bahorgi guldasta qismlari",
+    "“Bahorgi guldasta” kompozitsiyasi", "Kichik mebelni rejalashtiramiz", "Qog‘ozdan kichik mebel modeli", "Yumshoq simdan konturli shakl", "3-bobni takrorlash: “Yosh dizaynerlar ko‘rgazmasi”",
+    "Robot nima va u qanday yordam beradi?", "Robot uchun eskiz", "Geometrik shakllardan robot", "Hajmli robot modeli", "Tikuvchilik kasbi va gazlama",
+    "Ip, tugma va xavfsiz chok", "Gazlamaga tugma qadaymiz", "Iplardan o‘yinchoq", "Gazlama bo‘laklaridan gul", "4-bob va yilni takrorlash: “Men yosh dizaynerman!”",
+  ];
+  const TECH2 = mk(TECH2_UZ, TECH2_UZ, [
+    "Безопасная работа на уроке технологии", "Планируем рабочее место", "Осенние цветы из семян", "Животное из природных материалов", "Птица из природных материалов",
+    "Пейзаж «Природа»", "Основа для объёмной игрушки", "Объёмная игрушка из скорлупы", "Сюжетная композиция из пластилина", "Повторение главы 1: «Изобретатели природы»",
+    "Выбираем бумагу по назначению", "Части цветка лотоса", "Объёмный цветок лотоса", "Узор в аппликации", "Техника мозаики",
+    "Животное в мозаике", "Сказочный герой в мозаике", "Эскиз ёлочного украшения", "Ёлочные украшения из цветной бумаги", "Повторение главы 2: «Фестиваль бумаги и мозаики»",
+    "Как работает дизайнер?", "Открытка в технике аппликации", "Весенняя открытка", "Украшение к Наврузу", "Части весеннего букета",
+    "Композиция «Весенний букет»", "Планируем маленькую мебель", "Модель маленькой мебели из бумаги", "Контурная фигура из мягкой проволоки", "Повторение главы 3: «Выставка юных дизайнеров»",
+    "Что такое робот и как он помогает?", "Эскиз робота", "Робот из геометрических фигур", "Объёмная модель робота", "Профессия швеи и ткань",
+    "Нитка, пуговица и безопасный шов", "Пришиваем пуговицу к ткани", "Игрушка из ниток", "Цветок из лоскутов ткани", "Повторение главы 4 и года: «Я — юный дизайнер!»",
+  ], [
+    "Working safely in technology lessons", "Planning the workplace", "Autumn flowers from seeds", "An animal from natural materials", "A bird from natural materials",
+    "“Nature” landscape", "A base for a 3D toy", "A 3D toy from shells", "A story scene from plasticine", "Chapter 1 review: “Nature inventors”",
+    "Choosing paper for its purpose", "Parts of a lotus flower", "A 3D lotus flower", "A pattern in appliqué", "Mosaic technique",
+    "An animal in mosaic", "A fairy-tale hero in mosaic", "A sketch for a tree decoration", "Tree decorations from coloured paper", "Chapter 2 review: “Paper and mosaic festival”",
+    "How does a designer work?", "An appliqué greeting card", "A spring greeting card", "A decoration for Navruz", "Parts of a spring bouquet",
+    "“Spring bouquet” composition", "Planning small furniture", "A small paper furniture model", "An outline shape from soft wire", "Chapter 3 review: “Young designers’ exhibition”",
+    "What is a robot and how does it help?", "A sketch for a robot", "A robot from geometric shapes", "A 3D robot model", "The tailor’s job and fabric",
+    "Thread, button and a safe stitch", "Sewing a button onto fabric", "A toy made of threads", "A flower from fabric pieces", "Chapter 4 and year review: “I am a young designer!”",
+  ], 1);
+
   // ---------- 2-sinf, 3-qism: O'qish savodxonligi (27 mavzu) va Ona tili (13–20-mavzular). Sahifa: bosma raqam (PDF sahifasi = bosma + 1) ----------
   const T4 = (rows) => rows.map(([uz, ru, en, a, b]) => ({ t: uz, uz, ru, en, p: Array.from({ length: (b || a) - a + 1 }, (_, i) => a + i) }));
   const OQ2_3U = [
@@ -571,12 +666,17 @@
     // O'zbek tilidagi fanlar (tongue: 'uz'): dars mazmuni o'zbekcha, test savollari darslikdan (3 oson / 4 o'rtacha / 3 qiyin)
     { id: 'art', name: { uz: 'Tasviriy san’at', en: 'Art', ru: 'Изобразительное искусство' }, color: '#db2777', icon: '🎨', grades: G(1, 11), tongue: 'uz', books: [
       { grade: 1, part: 1, lang: 'uz', title: 'Zukko San’at olami · 1-sinf', file: '1-sinf_Sanat_Olami.pdf', offset: -2, units: ART1U, topics: ART1 },
+      { grade: 2, part: 1, lang: 'uz', title: 'Zukko San’at olami · 2-sinf', file: '2-sinf Sanat Olami.pdf', offset: -2, units: ART2U, topics: ART2 },
     ] },
     { id: 'sport', name: { uz: 'Jismoniy tarbiya', en: 'Physical education', ru: 'Физкультура' }, color: '#ea580c', icon: '⚽', grades: G(1, 11), tongue: 'uz', books: [
       { grade: 1, part: 1, lang: 'uz', title: 'Zukko Sport olami · 1-sinf', file: '1-sinf_Sport_Olami.pdf', offset: 0, units: SPORT1U, topics: SPORT1 },
     ] },
     { id: 'life', name: { uz: 'Tarbiya', en: 'Life skills', ru: 'Воспитание' }, color: '#16a34a', icon: '🌱', grades: G(1, 11), tongue: 'uz', books: [
       { grade: 1, part: 1, lang: 'uz', title: 'Zukko Hayot saboqlari · 1-sinf', file: '1-sinf_Hayot_Saboqlari.pdf', offset: -2, units: LIFE1U, topics: LIFE1 },
+      { grade: 2, part: 1, lang: 'uz', title: 'Zukko Hayot saboqlari · 2-sinf', file: '2-sinf Hayot Saboqlari.pdf', offset: -2, units: LIFE2U, topics: LIFE2 },
+    ] },
+    { id: 'tech', name: { uz: 'Texnologiya', en: 'Technology', ru: 'Технология' }, color: '#4f46e5', icon: '🛠️', grades: G(1, 11), tongue: 'uz', books: [
+      { grade: 2, part: 1, lang: 'uz', title: 'Zukko Texnologiya ustaxonasi · 2-sinf', file: '2-sinf Texnologiya Ustaxonasi.pdf', offset: -2, units: TECH2U, topics: TECH2 },
     ] },
     // 2-sinf: Ona tili va O'qish savodxonligi (3-qism)
     { id: 'ona', name: { uz: 'Ona tili', en: 'Uzbek language', ru: 'Родной язык' }, color: '#d97706', icon: '📝', grades: G(1, 11), tongue: 'uz', books: [

@@ -152,3 +152,16 @@ test('2-sinf: Ona tili (13–20-mavzular) va O\'qish savodxonligi (27 mavzu) 3-q
   await as(page, 'a1', 's/oqish/2/3/12');
   await expect(page.locator('h1')).toContainText('Mirzo Ulug‘bek');
 });
+
+test('2-sinf: San’at olami, Hayot saboqlari va Texnologiya ustaxonasi (40 mavzudan)', async ({ page }) => {
+  await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  await as(page, 'a1', 's/tech');
+  const S = await page.evaluate(() => { const Z = window.ZKSubjects; return ['art', 'life', 'tech'].map((id) => { const b = Z.book(id, 2, 1); return [id, b.topics.length, b.offset, b.topics[2].p.join(), b.topics[3].p.join(), Z.get(id).tongue]; }); });
+  expect(S).toEqual([['art', 40, -2, '5,7', '6,8', 'uz'], ['life', 40, -2, '5,6', '7,8', 'uz'], ['tech', 40, -2, '5,6', '7,8', 'uz']]);
+  await as(page, 'a1', 's/tech/2/1/33');
+  await expect(page.locator('h1')).toContainText('Geometrik shakllardan robot');
+  await as(page, 'a1', 's/art/2/1/18');
+  await expect(page.locator('h1')).toContainText('Tulki bilan bo‘ri');
+  await as(page, 'a1', 's/life/2/1/11');
+  await expect(page.locator('h1')).toContainText('Haqiqiy do‘st qanday bo‘ladi?');
+});
