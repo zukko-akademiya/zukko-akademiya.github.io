@@ -152,3 +152,17 @@ test('2-sinf: Ona tili (13–20-mavzular) va O\'qish savodxonligi (27 mavzu) 3-q
   await as(page, 'a1', 's/oqish/2/3/12');
   await expect(page.locator('h1')).toContainText('Mirzo Ulug‘bek');
 });
+
+test('2-sinf: San’at olami, Hayot saboqlari va Texnologiya ustaxonasi (har biri 40 mavzu)', async ({ page }) => {
+  await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  const S = await page.evaluate(() => { const Z = window.ZKSubjects; return ['art', 'life', 'tech'].map((id) => { const b = Z.book(id, 2, 1); return [id, b.topics.length, b.units.length, b.offset, b.topics[0].p, b.topics[2].p, b.topics[39].p, Z.get(id).tongue]; }); });
+  expect(S).toEqual([
+    ['art', 40, 4, -2, [1, 2], [5, 7], [79, 80], 'uz'],
+    ['life', 40, 4, -2, [1, 2], [5, 6], [79, 80], 'uz'],
+    ['tech', 40, 4, -2, [1, 2], [5, 6], [79, 80], 'uz'],
+  ]);
+  await as(page, 'a1', 's/tech/2/1/31');
+  await expect(page.locator('h1')).toContainText('Robot nima');
+  await as(page, 'a1', 's/life/2/1/1');
+  await expect(page.locator('h1')).toContainText('Mening mahallam');
+});
