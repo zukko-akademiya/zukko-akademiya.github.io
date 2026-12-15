@@ -4,6 +4,15 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Ingliz tili: 2-sinf 2-qism va 3-sinf (5 qism) (2026-12-14)
+- «Zukko English Pathway 2» 2-qism (51–100-mavzu): «Honesty Is My Superpower» va «Kindness Changes the World» bo‘limlari. 2-sinf endi to‘liq — 5 qism, 250 mavzu.
+- «Zukko English Pathway 3»: 1–5-qism, 250 mavzu — oila va odob, halollik va mehribonlik, mahalla va o‘zbek an’analari, til va madaniy meros, tabiat va Vatan.
+- Mavzu nomlari kitobdagidek (inglizcha), uz/ru tarjimalari Rus tili darsliklaridagi mos mavzulardan.
+- 3-sinf 1-qism PDF'ida: 11-mavzuning 2-sahifasi va 14-mavzuning 1-sahifasi yo‘q (o‘rnida boshqa sahifa nusxasi) — bu mavzularda bittadan sahifa ko‘rsatiladi; 23–24-mavzularning almashgan sahifalari to‘g‘ri tartibda bog‘landi. Tuzatilgan PDF kelsa, sahifalar qayta bog‘lanadi.
+- 3-sinf 3-qismda 6-bo‘lim kitobda yana 5-sahifadan boshlanadi; saytda 255–304 deb yuritiladi (Rus tili 3-qismdagidek).
+- Yangi unit test: barcha darsliklarning sahifalari takrorlanmasligi, PDF ichida bo‘lishi va tarjimalar to‘liqligi.
+- Sahifa rasmlari admin paneldan («Darsliklar» → shu kitob → PDF tanlash) asl PDF'lardan yuklanadi. Firestore qoidalari o‘zgarmadi.
+
 ### 2-sinf darsliklari: San'at olami, Hayot saboqlari, Texnologiya ustaxonasi (2026-12-13)
 - Tasviriy san'at (art) va Tarbiya (life) fanlariga 2-sinf kitoblari: har biri 4 bob, 40 mavzu (har mavzu 2 sahifa).
 - Yangi fan «Texnologiya» (tech, 🛠️): 2-sinf «Texnologiya ustaxonasi», 4 bob, 40 mavzu.

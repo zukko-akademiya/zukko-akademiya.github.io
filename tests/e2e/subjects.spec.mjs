@@ -140,16 +140,33 @@ test('rus tili 2-sinf: 5 qism, 250 mavzu, sahifalar kitobdagidek, almashgan sahi
   await expect(page.locator('.zk-sjref')).toContainText('164, 163');
 });
 
-test('ingliz tili 2-sinf: 1, 3, 4, 5-qism, 200 mavzu, raqam va sahifalar kitobdagidek', async ({ page }) => {
+test('ingliz tili 2-sinf: 5 qism, 250 mavzu, raqam va sahifalar kitobdagidek', async ({ page }) => {
   await page.goto('/index.html#s/eng/2'); await waitReady(page);
-  await expect(page.locator('.zk-sjparts button')).toHaveCount(4);
-  await expect(page.locator('.zk-sjtopic')).toHaveCount(200);
+  await expect(page.locator('.zk-sjparts button')).toHaveCount(5);
+  await expect(page.locator('.zk-sjtopic')).toHaveCount(250);
+  await expect(page.locator('a.zk-sjtopic[href="#s/eng/2/2/1"] .n')).toHaveText('51');
   await expect(page.locator('a.zk-sjtopic[href="#s/eng/2/3/1"] .n')).toHaveText('101');
   await expect(page.locator('a.zk-sjtopic[href="#s/eng/2/5/50"] .n')).toHaveText('250');
   await page.evaluate(() => { location.hash = '#s/eng/2/1/1'; });
   await expect(page.locator('.lesson-top .lnum')).toHaveText('1');
   await expect(page.locator('.zk-sjref')).toContainText('5, 6');
+  await page.evaluate(() => { location.hash = '#s/eng/2/2/1'; });
+  await expect(page.locator('.lesson-top .lnum')).toHaveText('51');
+  await expect(page.locator('.zk-sjref')).toContainText('105, 106');
   await page.evaluate(() => { location.hash = '#s/eng/2/4/1'; });
+  await expect(page.locator('.lesson-top .lnum')).toHaveText('151');
+  await expect(page.locator('.zk-sjref')).toContainText('55, 56');
+});
+
+test('ingliz tili 3-sinf: 5 qism, 250 mavzu; almashgan sahifalar to‘g‘ri tartibda', async ({ page }) => {
+  await page.goto('/index.html#s/eng/3'); await waitReady(page);
+  await expect(page.locator('.zk-sjparts button')).toHaveCount(5);
+  await expect(page.locator('.zk-sjtopic')).toHaveCount(250);
+  await expect(page.locator('a.zk-sjtopic[href="#s/eng/3/5/50"] .n')).toHaveText('250');
+  await page.evaluate(() => { location.hash = '#s/eng/3/1/23'; });
+  await expect(page.locator('.lesson-top .lnum')).toHaveText('23');
+  await expect(page.locator('.zk-sjref')).toContainText('50, 49');
+  await page.evaluate(() => { location.hash = '#s/eng/3/4/1'; });
   await expect(page.locator('.lesson-top .lnum')).toHaveText('151');
   await expect(page.locator('.zk-sjref')).toContainText('55, 56');
 });
