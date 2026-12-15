@@ -47,3 +47,19 @@ test('Ingliz tili: 1–3-sinf qismlari', () => {
     b.topics.forEach((t) => assert.ok(t.ru && t.en, `eng-${g}-${b.part}: ${t.t} tarjimasi`));
   });
 });
+
+test('informatika: 1–8-sinf, har sinfda 66 dars, sahifalar 1–2 ta va o\'sib boradi', () => {
+  for (let g = 1; g <= 8; g++) {
+    const b = S.book('info', g, 1);
+    assert.ok(b, `info ${g}-sinf kitobi yo'q`);
+    assert.equal(b.topics.length, 66);
+    assert.equal(b.units.length, 4);
+    assert.equal(b.units[0].from, 1);
+    let prev = 0;
+    for (const t of b.topics) {
+      assert.ok(t.p.length >= 1 && t.p.length <= 2, `${g}-sinf: ${t.uz}`);
+      assert.ok(t.p[0] > prev, `${g}-sinf: sahifa tartibi buzilgan (${t.uz})`);
+      prev = t.p[0];
+    }
+  }
+});

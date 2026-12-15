@@ -380,6 +380,16 @@ test('texnologiya: sahifa, dars, obuna, o\'qituvchi (11 ta fan)', async () => {
   await assertFails(setDoc(doc(admin(), 'users/teach1'), { subjects: ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'kaz'] }, { merge: true }));
 });
 
+// ---------- Informatika (12-fan) ----------
+test('informatika: sahifa, dars, obuna, o\'qituvchi (12 ta fan)', async () => {
+  const S = { plan: 'month', until: Date.now() + 86400000 };
+  await assertSucceeds(setDoc(doc(admin(), 'content/info-7-1-148'), { ...PAGE(1), s: 'info', g: 7, p: 148 }));
+  await assertSucceeds(setDoc(doc(admin(), 'lessons/info-7-1-66'), { s: 'info', g: 7, part: 1, n: 66, j: '{}', at: 1, by: 'admin1' }));
+  await assertSucceeds(setDoc(doc(admin(), 'users/stu1'), { subs: { info: S } }, { merge: true }));
+  await assertSucceeds(setDoc(doc(admin(), 'users/teach1'), { subjects: ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info'] }, { merge: true }));
+  await assertFails(setDoc(doc(admin(), 'users/teach1'), { subjects: ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info', 'kaz'] }, { merge: true }));
+});
+
 // ---------- talaffuz yozuvlari (audio) ----------
 test('audio: admin va shu fan o\'qituvchisi yozadi, obunachi o\'qiydi, boshqalar yozolmaydi', async () => {
   const S = { plan: 'month', until: Date.now() + 86400000 };

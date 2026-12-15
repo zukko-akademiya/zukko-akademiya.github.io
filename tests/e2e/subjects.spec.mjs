@@ -170,3 +170,13 @@ test('ingliz tili 3-sinf: 5 qism, 250 mavzu; almashgan sahifalar to‘g‘ri tar
   await expect(page.locator('.lesson-top .lnum')).toHaveText('151');
   await expect(page.locator('.zk-sjref')).toContainText('55, 56');
 });
+
+test('informatika: 1–8-sinf, har sinfda 66 mavzu, sahifalar kitobdagidek', async ({ page }) => {
+  await page.goto('/index.html#s/info/1'); await waitReady(page);
+  await expect(page.locator('.zk-sjtopic')).toHaveCount(66);
+  await page.goto('/index.html#s/info/7'); await waitReady(page);
+  await expect(page.locator('.zk-sjtopic')).toHaveCount(66);
+  await page.evaluate(() => { location.hash = '#s/info/7/1/2'; });
+  await expect(page.locator('.lesson-top .lnum')).toHaveText('2');
+  await expect(page.locator('.zk-sjref')).toContainText('10, 11');
+});
