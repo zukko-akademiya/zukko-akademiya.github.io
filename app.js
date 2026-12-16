@@ -314,6 +314,8 @@
   // ---------- Fan tanlash (ADR-0008, 4-bosqich) ----------
   // Kirgandan keyin foydalanuvchi o'z fanini tanlaydi va «Davom etish» bilan tasdiqlaydi; bosh sahifa, menyu va sarlavha shu fanga moslashadi.
   // Tanlov shu qurilmada saqlanadi (zk_subj). O'qituvchi faqat o'ziga biriktirilgan fanlardan tanlaydi.
+  // Admin bergan daraja: raqam (masalan 3) yoki 'all' — shu fanning barcha darsliklari (o'quvchi darajani o'zi tanlaydi)
+  const lvOn = (v) => +v >= 1 || v === 'all';
   function pickable() {
     const A = window.ZKAuth, all = SJ().ids;
     if (A && A.isStaff && A.isStaff() && !A.isAdmin() && A.mySubjects) { const mine = A.mySubjects().filter((x) => all.includes(x)); return mine.length ? mine : all; }
@@ -329,14 +331,16 @@
       if (st) {
         let L = {}; try { L = JSON.parse((A.site && A.site.levels) || '{}') || {}; } catch (e) { }
         const lv = L[u.cls || ''] || {};
-        const f = base.filter((id) => { const sj = SJ().list.find((x) => x.id === id); return !!(+lv[id]) || (sj && sj.grades.some((g) => SJ().stage(id, g) === st)); });
+        const f = base.filter((id) => { const sj = SJ().list.find((x) => x.id === id); return lvOn(lv[id]) || (sj && sj.grades.some((g) => SJ().stage(id, g) === st)); });
         if (f.length) base = f;
         // Undan ham aniqroq: faqat o'quvchining o'z sinfiga darsligi bor fanlar (yoki admin daraja biriktirgan fan)
         const g = parseInt(String(u.cls || ''), 10);
         if (g >= 1 && g <= 11) {
-          const f2 = base.filter((id) => { const sj = SJ().get(id); if (!sj) return false; if (+lv[id]) return true; return sj.native ? sj.grades.includes(g) : SJ().books(id, g).length > 0; });
+          const f2 = base.filter((id) => { const sj = SJ().get(id); if (!sj) return false; if (lvOn(lv[id])) return true; return sj.native ? sj.grades.includes(g) : SJ().books(id, g).length > 0; });
           if (f2.length) base = f2;
         }
+        // Raqamsiz sinf (A/B/C-level): admin darslik biriktirgan bo'lsa — faqat o'sha fanlar (masalan B-LEVEL → kimyo 7 + turk tili)
+        else { const f3 = base.filter((id) => lvOn(lv[id])); if (f3.length) base = f3; }
       }
     }
     return base;
@@ -490,7 +494,7 @@
   // Fan bo'yicha darslik darajasi (admin belgilaydi, settings/site.levels): masalan «5-SINF → rus tili 3-sinf darsligi»
   function myGrade(id) {
     const u = window.ZKAuth && ZKAuth.user; if (!u || u.role !== 'student') return null;
-    if (id) { let L = null; try { L = JSON.parse((ZKAuth.site && ZKAuth.site.levels) || '{}'); } catch (e) { } const x = L && L[u.cls || ''] && +L[u.cls || ''][id]; if (x >= 1 && x <= 11) return x; }
+    if (id) { let L = null; try { L = JSON.parse((ZKAuth.site && ZKAuth.site.levels) || '{}'); } catch (e) { } const r = L && L[u.cls || ''] && L[u.cls || ''][id]; if (r === 'all') return null; const x = +r; if (x >= 1 && x <= 11) return x; }
     const g = parseInt(String(u.cls || ''), 10); return g >= 1 && g <= 11 ? g : null;
   }
   const sjPick = {}; // xodim tanlagan sinf (fan bo'yicha)

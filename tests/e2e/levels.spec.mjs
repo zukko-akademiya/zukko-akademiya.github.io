@@ -166,3 +166,23 @@ test('2-sinf: San’at olami, Hayot saboqlari va Texnologiya ustaxonasi (har bir
   await as(page, 'a1', 's/life/2/1/1');
   await expect(page.locator('h1')).toContainText('Mening mahallam');
 });
+
+test('B-LEVEL: admin kimyo 7-sinf va Turk tili «Barcha darsliklar» belgilaydi — o\'quvchiga faqat shu fanlar, turk tilida A1/A2 tanlovi', async ({ page }) => {
+  await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('zk_mock_db')); d.auth.s4 = { email: 'bl@zukko-kimyo.uz', pw: 'x' }; d.col.users.s4 = { login: 'bl', name: 'Abdulloh Ahmadjonov', role: 'student', cls: 'B-LEVEL' }; localStorage.setItem('zk_mock_db', JSON.stringify(d)); });
+  await as(page, 'a1', 'admin');
+  const ch = page.locator('#adLevels select[data-lc="B-LEVEL"][data-ls="chem"]');
+  const tu = page.locator('#adLevels select[data-lc="B-LEVEL"][data-ls="tur"]');
+  await ch.selectOption('7'); await tu.selectOption('all');
+  await page.locator('#adLvSave').click();
+  await expect(page.locator('#adLvMsg')).toHaveClass(/ok/);
+  const lv = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('zk_mock_db')).col.settings.site.levels));
+  expect(lv['B-LEVEL']).toEqual({ chem: 7, tur: 'all' });
+  await as(page, 's4', 's/tur');
+  await expect(page.locator('#navSubjMenu a[data-nav="fanlar"]')).toHaveCount(2);
+  await expect(page.locator('.zk-sjpick a')).toHaveText(['A1', 'A2']);
+  await page.locator('.zk-sjpick a', { hasText: 'A2' }).click();
+  await expect(page.locator('h1')).toContainText('Turk tili · A2');
+  await page.goto(MOCK + '#g6'); await waitReady(page);
+  await expect(page).toHaveURL(/#g7/);
+});
