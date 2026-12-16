@@ -26,10 +26,10 @@ test('7-sinf o\'quvchisi: faqat 7-sinf kimyosi, boshqa sinflar yashirin va yo\'n
   await expect(page).toHaveURL(/#g7$/);
   await page.goto(MOCK + '#book-g6'); await waitReady(page);
   await expect(page).toHaveURL(/#book-g7$/);
-  // fan tanlashda — faqat kimyo (7-sinfga boshqa fanlar darsligi hali yo'q)
+  // fan tanlashda — faqat 7-sinfga darsligi bor fanlar: kimyo va informatika (boshqa fanlarda 7-sinf darsligi hali yo'q)
   await page.goto(MOCK + '#pick'); await waitReady(page);
-  await expect(page.locator('.zk-pcard')).toHaveCount(1);
-  expect(await pick(page)).toEqual(['chem']);
+  await expect(page.locator('.zk-pcard')).toHaveCount(2);
+  expect((await pick(page)).sort()).toEqual(['chem', 'info']);
 });
 
 test('1-sinf o\'quvchisi kimyoni ko\'rmaydi; 5-sinfga admin bergan rus tili (3-sinf) saqlanadi', async ({ page }) => {

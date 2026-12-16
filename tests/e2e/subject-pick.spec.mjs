@@ -7,7 +7,7 @@ test('fan tanlanmagan: halqa → Matematika → sinf → bosh sahifa va menyu ma
   await page.evaluate(() => localStorage.setItem('zk_subj', '-'));
   await page.reload(); await waitReady(page);
   await expect(page.locator('.zk-pick h1')).toBeVisible();
-  await expect(page.locator('.zk-pcard')).toHaveCount(11); // + Turk tili, Ona tili, O'qish savodxonligi, Texnologiya
+  await expect(page.locator('.zk-pcard')).toHaveCount(12); // + Turk tili, Ona tili, O'qish savodxonligi, Texnologiya, Informatika
   await expect(page.locator('header.top .zk-subject')).toBeHidden();
   await expect(page.locator('nav.main a[href="#lab"]')).toBeHidden();
   // kartada sinf va mavzular soni yozilmaydi — ular fan ochilgandan keyin

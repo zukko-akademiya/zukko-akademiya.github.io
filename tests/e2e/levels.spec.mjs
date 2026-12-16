@@ -40,7 +40,7 @@ test('admin 5-SINF uchun rus tilida 3-sinf darsligini belgilaydi — o\'quvchiga
 
 test('o\'quvchiga faqat obuna berilgan fanlar ko\'rinadi; obunasiz o\'quvchi — hamma fanlar', async ({ page }) => {
   await page.goto(MOCK + '#home'); await page.evaluate(seed);
-  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('zk_mock_db')); d.auth.s2 = { email: 'madina@zukko-kimyo.uz', pw: 'x' }; d.col.users.s2 = { login: 'madina', name: 'Madinaxon', role: 'student', cls: '5-SINF' }; localStorage.setItem('zk_mock_db', JSON.stringify(d)); });
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('zk_mock_db')); d.auth.s2 = { email: 'madina@zukko-kimyo.uz', pw: 'x' }; d.col.users.s2 = { login: 'madina', name: 'Madinaxon', role: 'student', cls: '9-SINF' }; localStorage.setItem('zk_mock_db', JSON.stringify(d)); }); // 9-sinfga darslik yo'q — hamma fanlar ko'rinadi (5-sinfga informatika bor, u faqat shuni ko'radi)
   await as(page, 's1', 'home');
   await expect(page.locator('#navSubjMenu a[data-nav="fanlar"]')).toHaveCount(1);
   await expect(page.locator('#navSubjMenu a[data-nav="fanlar"]')).toContainText('Rus tili');
