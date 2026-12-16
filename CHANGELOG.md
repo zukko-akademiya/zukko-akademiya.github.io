@@ -4,6 +4,13 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Informatika — yangi fan, 1–8-sinf (2026-12-15)
+- 12-fan «Informatika» (id: `info`): «Zukko Informatika» darsliklari, 1–8-sinf, har sinfda 66 dars (jami 528 mavzu), 4 chorak.
+- Mavzu nomlari uz, ru va en tillarida; har dars 1–2 sahifa (kitob sahifasi = PDF sahifasi). Mavzular kitob mundarijasidan olingan.
+- `firestore.rules`: `info` fani obuna (`subs`), o‘qituvchi biriktirish (`subjects`, endi 12 tagacha), sahifa va dars yozuvlariga qo‘shildi.
+- Testlar: birlik (66 dars, chorak va sahifa tartibi), e2e (1- va 7-sinf), qoidalar (`info` yozuvlari).
+- PDF fayllar va dars mazmuni repoga qo‘shilmaydi: admin panelda «Darsliklar» orqali yuklanadi.
+
 ### Ingliz tili: 2-sinf 2-qism va 3-sinf (5 qism) (2026-12-14)
 - «Zukko English Pathway 2» 2-qism (51–100-mavzu): «Honesty Is My Superpower» va «Kindness Changes the World» bo‘limlari. 2-sinf endi to‘liq — 5 qism, 250 mavzu.
 - «Zukko English Pathway 3»: 1–5-qism, 250 mavzu — oila va odob, halollik va mehribonlik, mahalla va o‘zbek an’analari, til va madaniy meros, tabiat va Vatan.

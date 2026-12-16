@@ -4,11 +4,11 @@ const go = (page, h) => page.evaluate((h) => { location.hash = '#' + h; }, h);
 
 test('fanlar menyusi: har fanning o\'z oynasi, bitta tanlangan sinf; sarlavhada fan nomi', async ({ page }) => {
   await bootstrapAdmin(page);
-  await expect(page.locator('.zk-sj-sec .zk-sjcard')).toHaveCount(11); // + Turk tili, Ona tili, O'qish savodxonligi, Texnologiya
+  await expect(page.locator('.zk-sj-sec .zk-sjcard')).toHaveCount(12); // + Turk tili, Ona tili, O'qish savodxonligi, Texnologiya, Informatika
   const desktop = await page.evaluate(() => innerWidth > 900);
   if (desktop) {
     await page.click('#navSubjBtn');
-    await expect(page.locator('#navSubjMenu a[data-nav=fanlar]')).toHaveCount(11);
+    await expect(page.locator('#navSubjMenu a[data-nav=fanlar]')).toHaveCount(12);
     await page.locator('#navSubjMenu a', { hasText: 'Rus tili' }).click();
   } else await go(page, 's/rus');
   await expect(page.locator('header.top .zk-subject')).toHaveText('RUS TILI');
@@ -169,4 +169,14 @@ test('ingliz tili 3-sinf: 5 qism, 250 mavzu; almashgan sahifalar to‘g‘ri tar
   await page.evaluate(() => { location.hash = '#s/eng/3/4/1'; });
   await expect(page.locator('.lesson-top .lnum')).toHaveText('151');
   await expect(page.locator('.zk-sjref')).toContainText('55, 56');
+});
+
+test('informatika: 1–8-sinf, har sinfda 66 mavzu, sahifalar kitobdagidek', async ({ page }) => {
+  await page.goto('/index.html#s/info/1'); await waitReady(page);
+  await expect(page.locator('.zk-sjtopic')).toHaveCount(66);
+  await page.goto('/index.html#s/info/7'); await waitReady(page);
+  await expect(page.locator('.zk-sjtopic')).toHaveCount(66);
+  await page.evaluate(() => { location.hash = '#s/info/7/1/2'; });
+  await expect(page.locator('.lesson-top .lnum')).toHaveText('2');
+  await expect(page.locator('.zk-sjref')).toContainText('10, 11');
 });

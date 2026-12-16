@@ -383,6 +383,7 @@
       tech: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L4 16.7 7.3 20l5.3-5.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
       ona: '<path d="M4 20l4.2-1L19 8.2 15.8 5 5 15.8z"/><path d="M13.8 7l3.2 3.2M4 20h16"/>',
       oqish: '<path d="M3 6.2c3-1 6-.8 9 1.3 3-2.1 6-2.3 9-1.3v12.2c-3-1-6-.8-9 1.3-3-2.1-6-2.3-9-1.3z"/><path d="M12 7.5v12"/>',
+      info: '<rect x="3" y="4.5" width="18" height="12" rx="1.8"/><path d="M8 20h8M12 16.5V20M7.5 9.5l2.2 2-2.2 2M11.5 13.5h4"/>',
     };
     const def = '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>';
     return (id, w) => `<svg class="zk-sji" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="${w || 1.6}" stroke-linecap="round" stroke-linejoin="round">${P[id] || def}</svg>`;
