@@ -13,6 +13,7 @@
   const questionNo = n => l3(n + '-savol', 'Вопрос ' + n, 'Question ' + n);
   const versionNo = n => l3(n + '-variant', 'Вариант ' + n, 'Version ' + n);
   const opensAt = ms => { const at = fmtD(ms); return l3(at + ' da ochiladi', 'Начало: ' + at, 'Opens at ' + at); };
+  // Kalit o‘zbekcha matn, qiymatlar mos ravishda ruscha va inglizcha.
   const labels = {
     "Oson": ["Лёгкий","Easy"],
     "O'rtacha": ["Средний","Medium"],
@@ -208,6 +209,252 @@
     "Variantlar:": ["Варианты:","Versions:"],
     "Yuklanmadi:": ["Ошибка загрузки:","Could not load:"],
     "Saqlanmadi:": ["Ошибка сохранения:","Could not save:"],
+    "O'quvchi": ["Ученик","Student"],
+    "1-o‘rin": ["1-е место","1st place"],
+    "2-o‘rin": ["2-е место","2nd place"],
+    "3-o‘rin": ["3-е место","3rd place"],
+    "» jonli testida": ["» — живой тест,","» — live quiz,"],
+    "ball to‘plab": ["балл.","points"],
+    "» musobaqasida": ["» — конкурс,","» — competition,"],
+    "ta to‘g‘ri javob (": ["верных ответов (из","correct answers (out of"],
+    "tadan) va": ["), время","), time"],
+    "vaqt bilan": ["",""],
+    "Zukko Akademiyasi": ["Академия Zukko","Zukko Academy"],
+    "Zukko Xalqaro Maktabi": ["Международная школа Zukko","Zukko International School"],
+    "Maqtov yorlig‘i": ["Почётная грамота","Certificate of achievement"],
+    "ni": ["",""],
+    "egallagani uchun taqdirlanadi.": ["",""],
+    "Sana": ["Дата","Date"],
+    "O‘qituvchi": ["Учитель","Teacher"],
+    "Maqtov yorliqlari": ["Грамоты","Certificates"],
+    "🎖 Maqtov yorliqlari —": ["🎖 Грамоты —","🎖 Certificates —"],
+    "Chop etish oynasida «PDF sifatida saqlash»ni tanlash mumkin.": ["В окне печати выберите «Сохранить как PDF».","Choose “Save as PDF” in the print dialog."],
+    "🖨 Chop etish / PDF": ["🖨 Печать / PDF","🖨 Print / PDF"],
+    "savol matni yo'q": ["нет текста вопроса","missing question text"],
+    "javoblardan biri bo'sh (kamida A va B kerak, oraliqda bo'sh qoldirmang)": ["пустой ответ (заполните хотя бы A и B без пропусков)","empty option (fill at least A and B without gaps)"],
+    "to'g'ri javob ko'rsatilmagan (A, B, C yoki D yozing)": ["не указан верный ответ (A, B, C или D)","missing correct answer (A, B, C or D)"],
+    "» — savolsiz javob qatori": ["» — ответ без вопроса","» — answer without a question"],
+    ": savol matni yo'q": [": нет текста вопроса",": missing question text"],
+    ": javob variantlari topilmadi": [": нет вариантов ответа",": no answer choices"],
+    ": javoblardan biri bo'sh": [": пустой вариант ответа",": blank answer choice"],
+    "Sizga biriktirilgan fanlarda tayyor test yo'q": ["По вашим предметам нет готовых тестов","No tests available for your subjects"],
+    "📚 Saytdagi testlardan qo'shish": ["📚 Добавить вопросы с сайта","📚 Add questions from the site"],
+    "Hammasini belgilash": ["Выбрать все","Select all"],
+    "1 va 2-variantga (har biriga alohida savollar)": ["В оба варианта (разные вопросы)","Both versions (different questions)"],
+    "➕ Qo'shish": ["➕ Добавить","➕ Add"],
+    "Mavzu yo'q.": ["Нет тем.","No topics."],
+    "Kamida bitta mavzuni belgilang": ["Выберите хотя бы одну тему","Select at least one topic"],
+    "Savollar sonini kiriting": ["Укажите количество вопросов","Enter the number of questions"],
+    "Savollar tayyorlanmoqda…": ["Подготовка вопросов…","Preparing questions…"],
+    "Tanlangan mavzularning dars mazmuni hali yuklanmagan — savol topilmadi.": ["Материалы ещё не загружены. Нет вопросов.","Lesson content has not been uploaded. No questions found."],
+    "Bu mavzularda mos savol topilmadi.": ["Нет подходящих вопросов.","No matching questions."],
+    "(mavzularda savol kamroq ekan)": ["(нашлось меньше вопросов)","(fewer questions available)"],
+    "ta mavzu hali yuklanmagan": ["тем ещё не загружено","topics not yet uploaded"],
+    "ta savol qo'shildi": ["вопр. добавлено","questions added"],
+    "Tanlangan mavzularning darslari ochilmadi: ular hali yuklanmagan yoki fan sizga biriktirilmagan. Boshqa qism yoki mavzuni tanlab ko'ring.": ["Материалы не загружены или предмет вам не назначен. Выберите другую часть или тему.","Lessons are unavailable or the subject is not assigned to you. Try another part or topic."],
+    "Savollar yuklanmadi:": ["Не удалось загрузить вопросы:","Could not load questions:"],
+    "Bu mavzuda test savollari topilmadi (dars mazmuni hali yuklanmagan bo'lishi mumkin)": ["В этой теме нет вопросов. Возможно, материалы ещё не загружены.","No questions for this topic. The lesson may not be available yet."],
+    "ta savolli test tuzildi": ["вопр. в новом тесте","questions in the new test"],
+    "Bu mavzu sizga biriktirilmagan fanga tegishli": ["Этот предмет вам не назначен","This subject is not assigned to you"],
+    "Test tuzilmadi:": ["Не удалось создать тест:","Could not create test:"],
+    "(nusxa)": ["(копия)","(copy)"],
+    "Nusxa yaratildi": ["Копия создана","Copy created"],
+    "Testni o'chirish": ["Удалить тест","Delete test"],
+    "» test bazasidan o'chiriladi. Yuborilgan nusxalar va natijalar saqlanib qoladi.": ["» будет удалён из банка тестов. Отправленные копии и результаты сохранятся.","» will be deleted from the test bank. Assigned copies and results will be kept."],
+    "O'chirildi": ["Удалено","Deleted"],
+    "➕ 2-variant qo'shish": ["➕ Добавить второй вариант","➕ Add version 2"],
+    "2-variantni olib tashlash": ["Убрать второй вариант","Remove version 2"],
+    "⚠️ To'g'ri javobni belgilang": ["⚠️ Укажите правильный ответ","⚠️ Select the correct answer"],
+    "Rasmni olib tashlash": ["Убрать изображение","Remove image"],
+    "🖼 Rasm qo'shish": ["🖼 Добавить изображение","🖼 Add image"],
+    "javob": ["ответ","answer"],
+    "javobni olib tashlash": ["удалить ответ","remove answer"],
+    "Savol darajasi": ["Сложность вопроса","Question difficulty"],
+    "Yuqoriga": ["Вверх","Move up"],
+    "Nusxa": ["Копировать","Duplicate"],
+    "Savol matni": ["Текст вопроса","Question text"],
+    "Test nomi": ["Название теста","Test title"],
+    "Test darajasi": ["Сложность теста","Test difficulty"],
+    "Formula yozish:": ["Запись формул:","Formula notation:"],
+    ". Diagramma yoki chizma — rasm sifatida qo'shing.": [". Добавьте диаграмму как изображение.",". Add diagrams as images."],
+    "➕ Savol qo'shish": ["➕ Добавить вопрос","➕ Add question"],
+    "📚 Saytdagi testlardan": ["📚 Из тестов сайта","📚 From the test bank"],
+    "📄 Word, PDF, Excel yoki CSV dan": ["📄 Из Word, PDF, Excel или CSV","📄 From Word, PDF, Excel or CSV"],
+    "📋 Matndan joylash": ["📋 Вставить текст","📋 Paste text"],
+    "⬇️ Excel namunasi": ["⬇️ Шаблон Excel","⬇️ Excel template"],
+    "Word: «1. Savol» va «A) … B) … C) … D) …» ko'rinishida; to'g'ri javob — oxiridagi «Javoblar: 1-A, 2-C…» kaliti, javob oldidagi * yoki +, yoxud qalin/rangli/belgilangan javob. Excel ustunlari: Savol · A · B · C · D · To'g'ri javob (A–D) · Daraja · Variant (1 yoki 2). PDF — faqat matnli (Word'dan saqlangan); skanerlangan PDF o'qilmaydi. Eski .doc/.xls faylni avval .docx/.xlsx qilib saqlang.": ["Word: «1. Вопрос» и «A) … B) … C) … D) …». Укажите ключ «Javoblar: 1-A, 2-C…» в конце, поставьте * или + перед ответом или выделите ответ жирным шрифтом или цветом. Столбцы Excel: вопрос · A · B · C · D · верный ответ (A–D) · сложность · вариант (1 или 2). Подходят текстовые PDF. Сканы не читаются. Сначала сохраните .doc и .xls как .docx и .xlsx.","Word: use “1. Question” and “A) … B) … C) … D) …”. Add “Javoblar: 1-A, 2-C…” at the end, mark the correct answer with * or +, or use bold, color or highlighting. Excel columns: question · A · B · C · D · correct answer (A–D) · difficulty · version (1 or 2). Use text PDFs only. Scans cannot be read. Save .doc and .xls as .docx and .xlsx first."],
+    "💾 Saqlash": ["💾 Сохранить","💾 Save"],
+    "👁 Ko'rib chiqish": ["👁 Предпросмотр","👁 Preview"],
+    "ta savolda to'g'ri javob topilmadi — ular ⚠️ bilan belgilandi, saqlashdan oldin to'g'ri javobni tanlang.": ["вопр. без правильного ответа отмечено ⚠️. Укажите ответ перед сохранением.","questions marked ⚠️ have no correct answer. Select one before saving."],
+    "… va yana": ["… и ещё","… and another"],
+    "ta qator o'tkazib yuborildi:": ["строк пропущено:","rows skipped:"],
+    "Tushunarli": ["Понятно","Got it"],
+    "Savol topilmadi": ["Вопросы не найдены","No questions found"],
+    "Word'da har savol «1. Savol matni», javoblar «A) …», «B) …» ko'rinishida bo'lsin. Excel uchun «⬇️ Excel namunasi»ni yuklab oling.": ["В Word используйте «1. Текст вопроса» и «A) …», «B) …». В Excel используйте шаблон.","In Word, use “1. Question text” and “A) …”, “B) …”. For Excel, use the template."],
+    "Matnda test savollari aniqlanmadi.": ["В тексте нет вопросов.","No questions found in the text."],
+    "PDF o'qilmadi (internet sekin bo'lishi mumkin) — qayta urinib ko'ring": ["Не удалось прочитать PDF. Проверьте подключение и повторите попытку.","Could not read PDF. Check your connection and try again."],
+    "PDF ichida matn yo'q": ["В PDF нет текста","No text in PDF"],
+    "Bu PDF skanerlangan yoki rasmga olingan — undagi yozuvlar rasm ko'rinishida. Testni Word faylga ko'chiring yoki «📋 Matndan joylash» orqali kiriting.": ["Этот PDF содержит только изображения. Скопируйте тест в Word или распознайте текст и вставьте его.","This PDF contains only images. Copy the test into Word or use text recognition and paste the text."],
+    "Eski .doc/.xls format o'qilmaydi — faylni .docx yoki .xlsx qilib saqlang": ["Сохраните файлы .doc и .xls как .docx и .xlsx.","Save old .doc or .xls files as .docx or .xlsx."],
+    "Faylda to'g'ri to'ldirilgan qator yo'q.": ["Нет правильно заполненных строк.","No valid rows found."],
+    "Fayl o'qilmadi. .docx, .pdf, .xlsx yoki .csv faylni tanlang": ["Не удалось прочитать файл. Выберите .docx, .pdf, .xlsx или .csv","Could not read file. Select a .docx, .pdf, .xlsx or .csv file"],
+    "1. Suvning formulasi qaysi?&#10;A) H2O&#10;B) CO2&#10;C) O2&#10;D) NaCl&#10;&#10;Javoblar: 1-A": ["1. Формула воды?&#10;A) H2O&#10;B) CO2&#10;C) O2&#10;D) NaCl&#10;&#10;Javoblar: 1-A","1. What is the formula of water?&#10;A) H2O&#10;B) CO2&#10;C) O2&#10;D) NaCl&#10;&#10;Javoblar: 1-A"],
+    "Word yoki boshqa joydan testni nusxalab shu yerga joylang. To'g'ri javobni oxirida «Javoblar: 1-A, 2-B…» ko'rinishida yoki javob oldiga * qo'yib ko'rsating.": ["Вставьте тест. Укажите ключ «Javoblar: 1-A, 2-B…» в конце или поставьте * перед верным ответом.","Paste your test here. Add “Javoblar: 1-A, 2-B…” at the end or put * before each correct answer."],
+    "Matn joylang": ["Вставьте текст","Paste text"],
+    "Rasm o'qilmadi": ["Не удалось прочитать изображение","Could not read image"],
+    "Test nomini kiriting": ["Укажите название теста","Enter a test title"],
+    "ta savolda to'g'ri javob belgilanmagan (⚠️ belgili savollar)": ["вопр. без верного ответа (⚠️)","questions have no correct answer (⚠️)"],
+    "Har bir savolga matn yoki rasm kiriting": ["Добавьте текст или изображение к каждому вопросу","Add text or an image for each question"],
+    "Barcha javob variantlarini to'ldiring": ["Заполните все варианты ответа","Fill in all answer choices"],
+    "Test juda katta (rasmlar ko'p). Rasmlarni kamaytiring yoki testni ikkiga bo'ling": ["Тест слишком большой. Уменьшите число изображений или разделите тест.","The test is too large. Remove some images or split it into two tests."],
+    "O'quvchilar ro'yxati yuklanmadi": ["Не удалось загрузить список учеников","Could not load students"],
+    "obunachilari (": ["подписчики (","subscribers ("],
+    "1 (qayta ishlash yo'q)": ["1 (без повторов)","1 (no retries)"],
+    "Hammasiga 2-variant": ["Всем второй вариант","Version 2 for everyone"],
+    "O'qituvchi tanlaydi": ["Выбирает учитель","Teacher chooses"],
+    "» ni yuborish": ["» — отправка","» — send"],
+    "— tanlang —": ["— выберите —","— select —"],
+    "Vaqt (daqiqa)": ["Время (мин)","Time (minutes)"],
+    "Avval sinfni tanlang.": ["Сначала выберите класс.","Choose a class first."],
+    "Boshlanishi": ["Начало","Start"],
+    "Yakunlanishi": ["Окончание","End"],
+    "Urinishlar soni": ["Число попыток","Attempts"],
+    "Variantlar": ["Варианты","Versions"],
+    "Avtomatik (navbat bilan)": ["Автоматически (по очереди)","Automatic (alternating)"],
+    "Hammasiga 1-variant": ["Всем первый вариант","Version 1 for everyone"],
+    "🏆 Reytingni o'quvchilarga ko'rsatish — kim ko'p to'g'ri va tez yechgani (yakunlaganlar ro'yxati)": ["🏆 Показать ученикам рейтинг по точности и скорости среди завершивших тест","🏆 Show students the ranking by correct answers and speed among those who finish"],
+    "⚠️ Yuborilgan test — alohida nusxa: keyinroq testni tahrirlasangiz, yuborilgan nusxa o'zgarmaydi.": ["⚠️ Отправленная копия теста не изменится при дальнейших правках.","⚠️ Students receive a separate copy. Later edits won’t change it."],
+    "Bu sinfda o'quvchi yo'q.": ["В этом классе нет учеников.","No students in this class."],
+    "Butun sinf (": ["Весь класс (","Entire class ("],
+    "Kamida bitta o'quvchini tanlang": ["Выберите хотя бы одного ученика","Select at least one student"],
+    "Vaqt 1–300 daqiqa bo'lsin": ["Укажите от 1 до 300 минут","Enter 1 to 300 minutes"],
+    "Yakunlanish vaqti boshlanishdan keyin bo'lsin": ["Время окончания должно быть позже начала","End time must be after the start"],
+    "Yakunlanish vaqti o'tib ketgan": ["Время окончания уже прошло","The end time has passed"],
+    "o'quvchi": ["уч.","students"],
+    "Hali test yuborilmagan.": ["Ещё нет отправленных тестов.","No tests sent yet."],
+    "Kutilmoqda": ["Ожидается","Pending"],
+    "Faol": ["Активен","Active"],
+    "daq ·": ["мин ·","min ·"],
+    "Test topilmadi.": ["Тест не найден.","Test not found."],
+    "-v,": ["-й вар.,",","],
+    "ta xato:": ["ошибок:","errors:"],
+    "-variant: o'rtacha": ["-й вариант, среднее",", average"],
+    "ta)": [")",")"],
+    "Boshlamagan": ["Не начали","Not started"],
+    "Ishlayapti": ["Выполняют","In progress"],
+    "Tekshirilmoqda": ["На проверке","Being graded"],
+    "Yakunlagan": ["Завершили","Finished"],
+    "Qatnashmadi": ["Не участвовали","Absent"],
+    "Monitoring": ["Мониторинг","Monitoring"],
+    "🏠 Uy vazifasi · muddat": ["🏠 Домашнее задание · срок","🏠 Homework · due"],
+    "Saytdagi": ["На сайте","Online"],
+    "ta mashq avtomatik baholanadi; quyidagi jadvalda kim bajargani va bali.": ["упр. проверяются автоматически. В таблице указаны результаты учеников.","exercises are graded automatically. See the table for scores."],
+    "O'quvchilar ham ko'radi.": ["Ученики тоже видят рейтинг.","Students can also see it."],
+    "Hozir faqat siz ko'rasiz.": ["Видно только вам.","Only you can see it."],
+    "🎖 Maqtov yorliqlari (1–": ["🎖 Грамоты (места 1–","🎖 Certificates (places 1–"],
+    "-o'rin)": [")",")"],
+    "🙈 O'quvchilardan yashirish": ["🙈 Скрыть от учеников","🙈 Hide from students"],
+    "📣 O'quvchilarga ko'rsatish": ["📣 Показать ученикам","📣 Show students"],
+    "🔒 To'g'ri javoblarni yopish": ["🔒 Скрыть правильные ответы","🔒 Hide correct answers"],
+    "🔓 To'g'ri javoblarni o'quvchilarga ochish": ["🔓 Открыть правильные ответы ученикам","🔓 Show correct answers to students"],
+    "Urinishni bekor qilib, qayta ishlashga ruxsat": ["Сбросить попытку и разрешить повтор","Reset attempt and allow a retry"],
+    "Eng ko'p xato qilingan savollar": ["Вопросы с наибольшим числом ошибок","Most frequently missed questions"],
+    "daqiqa ·": ["мин ·","min ·"],
+    "Sinf o'rtachasi": ["Среднее по классу","Class average"],
+    "Eng yuqori / past": ["Максимум / минимум","Highest / lowest"],
+    "Ko'p to'g'ri javob bergan yuqorida; teng bo'lsa — tezroq yechgan.": ["Больше правильных ответов — выше место. При равенстве побеждает самый быстрый.","More correct answers rank higher. Faster times break ties."],
+    "⬇️ Excel (CSV)": ["⬇️ Excel (CSV)","⬇️ Excel (CSV)"],
+    "🖨 PDF": ["🖨 PDF","🖨 PDF"],
+    "⏹ Testni hozir yopish": ["⏹ Закрыть тест сейчас","⏹ Close test now"],
+    "Holat": ["Статус","Status"],
+    "Variant": ["Вариант","Version"],
+    "To'g'ri javoblar ochildi": ["Правильные ответы открыты","Correct answers released"],
+    "Yopildi": ["Закрыто","Closed"],
+    "Testni yopish": ["Закрыть тест","Close test"],
+    "Yakunlanish vaqti hozirga o'zgartiriladi. Ishlayotgan o'quvchilarning saqlangan javoblari baholanadi.": ["Тест завершится сейчас. Сохранённые ответы будут оценены.","The test will end now. Saved answers will be graded."],
+    "Reyting o'quvchilarga ko'rsatildi": ["Рейтинг виден ученикам","Leaderboard shared with students"],
+    "Reyting yashirildi": ["Рейтинг скрыт","Leaderboard hidden"],
+    "Qayta ishlashga ruxsat": ["Разрешить повтор","Allow a retry"],
+    "Bu o'quvchining urinishi va natijasi o'chiriladi, u testni qaytadan ishlashi mumkin bo'ladi.": ["Попытка и результат ученика будут удалены, и ученик сможет пройти тест заново.","The student’s attempt and result will be deleted so they can retry."],
+    "Ruxsat berish": ["Разрешить","Allow"],
+    "Ruxsat berildi": ["Разрешено","Allowed"],
+    ", o'rtacha": [", средний",", medium"],
+    ", past": [", низкий",", low"],
+    "Yaxshi (80–100%):": ["Хорошо (80–100%):","Good (80–100%):"],
+    "O'rtacha (70–79%):": ["Средний (70–79%):","Medium (70–79%):"],
+    "Past (&lt;70%):": ["Низкий (&lt;70%):","Low (&lt;70%):"],
+    "Natija %": ["Результат %","Score %"],
+    "Daraja": ["Уровень","Level"],
+    "Sarflangan vaqt": ["Затраченное время","Time spent"],
+    "Hajm:": ["Размер:","Size:"],
+    "Yuborildi:": ["Отправлено:","Sent:"],
+    "Yuborilmadi:": ["Не отправлено:","Sending failed:"],
+    "Mashqlar tayyorlanmoqda…": ["Готовим упражнения…","Preparing exercises…"],
+    "Mashqlar tuzilmadi:": ["Не удалось создать упражнения:","Could not create exercises:"],
+    "Bu mavzuda mashq tuzib bo'lmadi (dars mazmuni hali yuklanmagan bo'lishi mumkin)": ["Не удалось создать упражнения. Возможно, материал ещё не загружен.","Could not create exercises. The lesson may not be available yet."],
+    "Darsda": ["В классе","In class"],
+    "Uyga": ["На дом","At home"],
+    "To'g'ri javob (ixtiyoriy) — yozilsa, o'quvchi saytda javob beradi va avtomatik tekshiriladi": ["Правильный ответ (необязательно). С ним ученик сможет ответить на сайте с автоматической проверкой.","Correct answer (optional). Add one to let students answer online with automatic grading."],
+    "Har biri uchun tanlang: darsda bajariladi yoki uyga beriladi.": ["Выберите для каждого задания, выполняется оно в классе или дома.","Choose classwork or homework for each task."],
+    "Bu mavzuda darslik topshiriqlari kiritilmagan. Kerak bo'lsa, quyidagi izohga yozing.": ["Заданий из учебника нет. При необходимости добавьте их в примечание.","No textbook tasks. Add them in the note if needed."],
+    "Saytda bajariladigan mashqlar — avtomatik baholanadi": ["Упражнения на сайте с автоматической проверкой","Automatically graded online exercises"],
+    "🔄 Boshqa mashqlar": ["🔄 Другие упражнения","🔄 Different exercises"],
+    "Darslik topshiriqlari": ["Задания из учебника","Textbook tasks"],
+    "Masalan: 45-betdagi 5 va 6-mashqni daftarga yozing": ["Например, выполните в тетради упражнения 5 и 6 на странице 45","For example, do exercises 5 and 6 on page 45 in your notebook"],
+    "➕ Qo'shimcha darslik mashqlari": ["➕ Дополнительные упражнения из учебника","➕ Extra textbook exercises"],
+    "— savol va to'g'ri javob; o'quvchi saytda yozadi, avtomatik tekshiriladi": ["— вопрос и верный ответ. Ответ на сайте проверяется автоматически.","— question and correct answer. Online answers are graded automatically."],
+    "➕ Mashq qo'shish": ["➕ Добавить упражнение","➕ Add exercise"],
+    "Bir nechta to'g'ri javob bo'lsa, «;» bilan ajrating (masalan:": ["Разделяйте допустимые ответы знаком «;» (например,","Separate accepted answers with “;” (for example,"],
+    "). Katta-kichik harf va tinish belgilari hisobga olinmaydi.": ["). Регистр и знаки препинания не учитываются.","). Case and punctuation are ignored."],
+    "Izoh (ixtiyoriy)": ["Примечание (необязательно)","Note (optional)"],
+    "Topshirish muddati": ["Срок сдачи","Due date"],
+    "Mashqlarga vaqt (daqiqa)": ["Время на упражнения (мин)","Exercise time (minutes)"],
+    "🏠 Uy vazifasini berish": ["🏠 Задать домашнюю работу","🏠 Assign homework"],
+    "ta · Uyga:": ["· На дом:","· Homework:"],
+    "Ko'pi bilan 20 ta mashq": ["Максимум 20 упражнений","Up to 20 exercises"],
+    "Mashq: masalan, «45-bet, 3-mashq. Gapni to'ldiring: Это мой ___ (uy)»": ["Например, «Стр. 45, упр. 3. Дополните предложение: Это мой ___ (дом)»","Example: “Page 45, exercise 3. Complete the sentence: Это мой ___ (house)”"],
+    "Mashq matni": ["Текст упражнения","Exercise text"],
+    "To'g'ri javob": ["Правильный ответ","Correct answer"],
+    "Yangi mashqlar tuzildi": ["Созданы новые упражнения","New exercises created"],
+    "Tuzilmadi": ["Не удалось создать","Could not create"],
+    "Sinfni tanlang": ["Выберите класс","Choose a class"],
+    "Vaqt 5–300 daqiqa bo'lsin": ["Укажите от 5 до 300 минут","Enter 5 to 300 minutes"],
+    "Muddat kelajakda bo'lsin": ["Укажите срок в будущем","The deadline must be in the future"],
+    "Qo'shimcha mashqda matn va javob ikkalasi ham bo'lsin": ["Заполните текст и ответ дополнительного упражнения","Provide both text and answer for the extra exercise"],
+    "Uy vazifasi berildi:": ["Домашнее задание выдано:","Homework assigned:"],
+    "🏠 Yangi uy vazifasi": ["🏠 Новое домашнее задание","🏠 New homework"],
+    "Darslik": ["Учебник","Textbook"],
+    "Davom etish →": ["Продолжить →","Continue →"],
+    "· uyga": ["· на дом","· homework"],
+    "ta topshiriq": ["зад.","tasks"],
+    "Muddati tugagan": ["Срок истёк","Expired"],
+    "mashq": ["упр.","exercises"],
+    "Hali uy vazifasi berilmagan.": ["Домашних заданий пока нет.","No homework assigned yet."],
+    "➕ Yangi uy vazifasi": ["➕ Новое домашнее задание","➕ New homework"],
+    "Yoki mavzu sahifasidagi «🏠 Uy vazifasi berish» tugmasi.": ["Или нажмите «🏠 Задать домашнюю работу» на странице темы.","Or choose “🏠 Assign homework” on the topic page."],
+    "soniya": ["сек.","sec"],
+    "🎮 Jonli test:": ["🎮 Живой тест:","🎮 Live quiz:"],
+    "Savollar doskada (proyektor yoki katta ekranda) chiqadi, o'quvchilar telefondan javob beradi. Kim to'g'ri va tez javob bersa, ko'proq ball oladi.": ["Вопросы появятся на большом экране. Ученики отвечают с телефонов. За быстрые правильные ответы начисляется больше баллов.","Show questions on a projector or large screen. Students answer on their phones. Faster correct answers earn more points."],
+    "Har savolga vaqt": ["Время на вопрос","Time per question"],
+    "🎮 Jonli testni ochish": ["🎮 Открыть живой тест","🎮 Open live quiz"],
+    "o'quvchi:": ["уч.:","students:"],
+    "Jonli test topilmadi.": ["Живой тест не найден.","Live quiz not found."],
+    "Hali hech kim qo'shilmadi…": ["Пока никто не подключился…","Nobody has joined yet…"],
+    "⛶ To'liq ekran (proyektor)": ["⛶ Полный экран (проектор)","⛶ Full screen (projector)"],
+    "O'quvchilar: telefonda saytga kiring → 🔔 →": ["Ученикам: откройте сайт на телефоне → 🔔 →","Students: open the site on your phone → 🔔 →"],
+    "«Qo'shilish»": ["«Присоединиться»","“Join”"],
+    "qo'shildi ·": ["подключились ·","joined ·"],
+    "savol · har biriga": ["вопр. · на каждый","questions · each"],
+    "▶ Boshlash": ["▶ Начать","▶ Start"],
+    "Javob berdi:": ["Ответили:","Answered:"],
+    "⏭ Vaqtni tugatish": ["⏭ Завершить отсчёт","⏭ End timer"],
+    "Keyingi savol →": ["Следующий вопрос →","Next question →"],
+    "🏁 Yakunlash": ["🏁 Завершить","🏁 Finish"],
+    "🎖 Maqtov yorliqlari": ["🎖 Грамоты","🎖 Certificates"],
+    "Testlarga qaytish": ["К тестам","Back to tests"],
+    "Darsda:": ["В классе:","In class:"],
+    "Berilmadi:": ["Не назначено:","Assignment failed:"],
+    "Ochilmadi:": ["Не удалось открыть:","Could not open:"],
   };
   function ui(uz) {
     const pair = labels[uz];
@@ -300,21 +547,21 @@
   /* ---------- Maqtov yorlig'i: reytingdagi 1–3-o'rin uchun chop etiladigan (PDF) varaqlar ---------- */
   function certSheets(as, top, live) {
     if (!top.length) return;
-    const PL = [['1-o‘rin', '#d4a017', '#fff6d6'], ['2-o‘rin', '#8a9aa6', '#eef3f6'], ['3-o‘rin', '#b8733e', '#fbeee3']];
+    const PL = [[ui("1-o‘rin"), '#d4a017', '#fff6d6'], [ui("2-o‘rin"), '#8a9aa6', '#eef3f6'], [ui("3-o‘rin"), '#b8733e', '#fbeee3']];
     const dd = new Date(), MON = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
     const date = lang() !== "uz" ? dd.toLocaleDateString(locale(), {day:"numeric", month:"long", year:"numeric"}) : `${dd.getFullYear()}-yil ${dd.getDate()}-${MON[dd.getMonth()]}`;
     const sheet = (x, i) => `<section class="zk-cert" style="--c:${PL[i][1]};--bg:${PL[i][2]}">
         <div class="zk-cert-in">
-          <div class="zk-cert-top"><img src="assets/zukko-mark.svg" alt=""><span>Zukko Akademiyasi<br><small>Zukko Xalqaro Maktabi</small></span></div>
-          <h1>Maqtov yorlig‘i</h1>
+          <div class="zk-cert-top"><img src="assets/zukko-mark.svg" alt=""><span>${ui("Zukko Akademiyasi")}<br><small>${ui("Zukko Xalqaro Maktabi")}</small></span></div>
+          <h1>${ui("Maqtov yorlig‘i")}</h1>
           <div class="zk-cert-seal" aria-hidden="true"><span>${MEDAL[i]}</span></div>
           <p class="zk-cert-pl">${PL[i][0]}</p>
           <p class="zk-cert-nm">${esc(x.n)}</p>
-          <p class="zk-cert-tx">${live ? `«${esc(as.title)}» jonli testida ${x.c} ball to‘plab` : `«${esc(as.title)}» musobaqasida ${x.c} ta to‘g‘ri javob (${x.t} tadan) va ${fmtT(x.s * 1000)} vaqt bilan`} <b>${PL[i][0]}ni</b> egallagani uchun taqdirlanadi.</p>
-          <div class="zk-cert-ft"><div><span>${date}</span><small>Sana</small></div><div><span>${esc(as.ownerName || '')}</span><small>O‘qituvchi</small></div></div>
+          <p class="zk-cert-tx">${live ? `«${esc(as.title)}${ui("» jonli testida")} ${x.c} ${ui("ball to‘plab")}` : `«${esc(as.title)}${ui("» musobaqasida")} ${x.c} ${ui("ta to‘g‘ri javob (")}${x.t} ${ui("tadan) va")} ${fmtT(x.s * 1000)} ${ui("vaqt bilan")}`} <b>${PL[i][0]}${ui("ni")}</b> ${ui("egallagani uchun taqdirlanadi.")}</p>
+          <div class="zk-cert-ft"><div><span>${date}</span><small>${ui("Sana")}</small></div><div><span>${esc(as.ownerName || '')}</span><small>${ui("O‘qituvchi")}</small></div></div>
         </div></section>`;
-    const w = document.createElement('div'); w.className = 'zk-cert-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Maqtov yorliqlari');
-    w.innerHTML = `<div class="zk-cert-bar"><b>🎖 Maqtov yorliqlari — ${top.length} ${ui("ta")}</b><span class="ex-mut">Chop etish oynasida «PDF sifatida saqlash»ni tanlash mumkin.</span><span class="sp"></span><button class="btn pri" data-print>🖨 Chop etish / PDF</button><button class="btn sec" data-close>${ui("Yopish")}</button></div><div class="zk-cert-list">${top.map(sheet).join('')}</div>`;
+    const w = document.createElement('div'); w.className = 'zk-cert-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', ui("Maqtov yorliqlari"));
+    w.innerHTML = `<div class="zk-cert-bar"><b>${ui("🎖 Maqtov yorliqlari —")} ${top.length} ${ui("ta")}</b><span class="ex-mut">${ui("Chop etish oynasida «PDF sifatida saqlash»ni tanlash mumkin.")}</span><span class="sp"></span><button class="btn pri" data-print>${ui("🖨 Chop etish / PDF")}</button><button class="btn sec" data-close>${ui("Yopish")}</button></div><div class="zk-cert-list">${top.map(sheet).join('')}</div>`;
     const close = () => { w.remove(); document.documentElement.classList.remove('zk-printing-cert'); document.removeEventListener('keydown', key); };
     const key = (e) => { if (e.key === 'Escape') close(); };
     w.querySelector('[data-close]').onclick = close;
@@ -428,7 +675,7 @@
       if (i === 0 && r.some((c) => /^(savol|savollar|question|вопрос|топшириқ|topshiriq)/i.test(c))) return;
       const [t, A1, B1, C1, D1, ans, lv, v] = r; let o = [A1 || '', B1 || '', C1 || '', D1 || '']; while (o.length > 2 && !o[o.length - 1]) o.pop(); const s = String(ans || '').trim();
       let a = /^[1-4]$/.test(s) ? +s - 1 : s.length === 1 && ANS[s.toUpperCase()] != null ? ANS[s.toUpperCase()] : o.findIndex((x) => x && x.toLowerCase() === s.toLowerCase());
-      const why = !t ? "savol matni yo'q" : o.some((x) => !x) ? "javoblardan biri bo'sh (kamida A va B kerak, oraliqda bo'sh qoldirmang)" : a < 0 || a >= o.length ? "to'g'ri javob ko'rsatilmagan (A, B, C yoki D yozing)" : '';
+      const why = !t ? ui("savol matni yo'q") : o.some((x) => !x) ? ui("javoblardan biri bo'sh (kamida A va B kerak, oraliqda bo'sh qoldirmang)") : a < 0 || a >= o.length ? ui("to'g'ri javob ko'rsatilmagan (A, B, C yoki D yozing)") : '';
       if (why) { bad.push(`${i + 1}-qator: ${why}`); return; }
       out.push({ q: { id: rid(), t: t.slice(0, 1500), img: '', o: o.map((x) => x.slice(0, 400)), a, l: lvOf(lv) || defLv }, v: String(v || '').trim() === '2' ? 1 : String(v || '').trim() === '1' ? 0 : null });
     });
@@ -554,7 +801,7 @@
       if (keyMode) { const m1 = !/\?\s*$/.test(text) && text.match(/^\s*(\d{1,3})\s*[-–.):=]?\s*([A-EА-Д])(?![A-Za-zА-Яа-я])/i); if (m1) { const ms = [...text.matchAll(KEYP)]; setKey(text.replace(KEYP, '').replace(/[\s,;.|]/g, '').length <= 6 ? ms : [m1]); continue; } if (!/^\s*\d{1,3}\s*[.)]/.test(text) && !/^\s*[A-EА-Д]\s*[).]/i.test(text)) continue; keyMode = false; }
       let opts = splitOpts(Object.assign({}, p, { text: p.text.replace(/ /g, ' ').trim(), st: p.st.slice(p.text.length - p.text.replace(/^[\s ]+/, '').length) }));
       if (!opts && p.num === 'let' && cur && !/\?$/.test(text)) { let tx = text, star = false; if (STAR.test(tx)) { star = true; tx = tx.replace(STAR, ''); } const seg = p.st.filter((_, j) => /\S/.test(p.text[j])); opts = [{ text: tx.trim(), star, b: seg.length > 0 && seg.every((f) => f & 1), hi: seg.some((f) => f & 2), col: seg.some((f) => f & 4), u: seg.length > 0 && seg.every((f) => f & 8) }]; }
-      if (opts) { if (!cur) { bad.push(`«${text.slice(0, 50)}» — savolsiz javob qatori`); continue; } opts.forEach((o) => cur.o.push(o)); if (!cur.img && p.imgs[0]) cur.img = p.imgs[0]; continue; }
+      if (opts) { if (!cur) { bad.push(`«${text.slice(0, 50)}${ui("» — savolsiz javob qatori")}`); continue; } opts.forEach((o) => cur.o.push(o)); if (!cur.img && p.imgs[0]) cur.img = p.imgs[0]; continue; }
       const m = text.match(/^\s*(\d{1,3})\s*[.)]\s*(?=\S)|^\s*(\d{1,3})\s+[-–]\s*/);
       if (m || p.num === 'dec' || !cur || cur.o.length >= 2) { close(); cur = { n: m ? +(m[1] || m[2]) : null, t: m ? text.slice(m[0].length) : text, o: [], img: p.imgs[0] || null, v }; }
       else if (!cur.o.length) { cur.t += '\n' + text; if (!cur.img && p.imgs[0]) cur.img = p.imgs[0]; }
@@ -563,14 +810,14 @@
     close();
     const out = []; let nokey = 0, auto = 0;
     qs.filter((q) => q.o.length).forEach((q, i) => { // javobsiz qatorlar (sarlavha, «Ism: ___») savol emas
-      const n = q.n || i + 1, label = `${n}-savol`;
-      if (!q.t.trim() && !q.img) { bad.push(`${label}: savol matni yo'q`); return; }
-      if (q.o.length < 2) { bad.push(`${label}: javob variantlari topilmadi`); return; }
+      const n = q.n || i + 1, label = questionNo(n);
+      if (!q.t.trim() && !q.img) { bad.push(`${label}${ui(": savol matni yo'q")}`); return; }
+      if (q.o.length < 2) { bad.push(`${label}${ui(": javob variantlari topilmadi")}`); return; }
       let a = key[`${q.v}:${n}`] ?? key[`null:${n}`] ?? key[`*:${n}`];
       if (a == null || a >= q.o.length) { a = null; for (const f of ['star', 'hi', 'col', 'b', 'u']) { const hit = q.o.map((o, j) => (o[f] ? j : -1)).filter((j) => j >= 0); if (hit.length === 1) { a = hit[0]; break; } } }
       let o = q.o.map((x) => x.text);
       if (o.length > 4) { const keep = [a == null ? 0 : a].concat(o.map((_, j) => j).filter((j) => j !== (a == null ? 0 : a)).slice(0, 3)).sort((x, y) => x - y); if (a != null) a = keep.indexOf(a); o = keep.map((j) => o[j]); }
-      if (o.some((x) => !x)) { bad.push(`${label}: javoblardan biri bo'sh`); return; }
+      if (o.some((x) => !x)) { bad.push(`${label}${ui(": javoblardan biri bo'sh")}`); return; }
       const tidy = (s) => s.replace(/\}_\{/g, '').replace(/\}\^\{/g, '').slice(0, 1500);
       const nk = a == null; if (nk) nokey++; else auto++;
       out.push({ q: { id: rid(), t: tidy(q.t.trim()), img: '', o: o.map((x) => tidy(x).slice(0, 400)), a: nk ? 0 : a, l: defLv, nk: nk || undefined }, v: q.v, imgRef: q.img });
@@ -583,38 +830,38 @@
   }
   function bankModal(t, vi, onAdd) {
     const mine = (A().mySubjects ? A().mySubjects() : ['chem']); const subs = subjects().filter(([id]) => mine.includes(id) && bankGrades(id).length);
-    if (!subs.length) { toast("Sizga biriktirilgan fanlarda tayyor test yo'q"); return; }
+    if (!subs.length) { toast(ui("Sizga biriktirilgan fanlarda tayyor test yo'q")); return; }
     const s0 = subs.find(([id]) => id === t.subj) ? t.subj : subs[0][0];
-    modal(`<div class="ex-card-h"><h3>📚 Saytdagi testlardan qo'shish</h3><button class="ex-x" data-x aria-label="${ui("Yopish")}">✕</button></div>
+    modal(`<div class="ex-card-h"><h3>${ui("📚 Saytdagi testlardan qo'shish")}</h3><button class="ex-x" data-x aria-label="${ui("Yopish")}">✕</button></div>
       <form class="ex-form" novalidate><div class="ex-row"><label>${ui("Fan")}<select name="s">${subs.map(([id, nm]) => `<option value="${id}" ${id === s0 ? 'selected' : ''}>${esc(nm)}</option>`).join('')}</select></label><label>${ui("Sinf")}<select name="g"></select></label><label class="ex-part">${ui("Qism")}<select name="p"></select></label></div>
-      <div class="ex-stu"><label class="ex-all"><input type="checkbox" id="exTAll"> Hammasini belgilash</label><div class="ex-stl ex-tpl" id="exTl"></div></div>
+      <div class="ex-stu"><label class="ex-all"><input type="checkbox" id="exTAll"> ${ui("Hammasini belgilash")}</label><div class="ex-stl ex-tpl" id="exTl"></div></div>
       <div class="ex-row ex-r3"><label>${ui("Oson")}<input name="ce" type="number" min="0" max="50" value="3"></label><label>${ui("O'rtacha")}<input name="cm" type="number" min="0" max="50" value="4"></label><label>${ui("Qiyin")}<input name="ch" type="number" min="0" max="50" value="3"></label></div>
-      <div class="ex-col"><label class="ex-all"><input type="radio" name="tv" value="cur" checked> ${vi + 1}-variantga qo'shish</label><label class="ex-all"><input type="radio" name="tv" value="both"> 1 va 2-variantga (har biriga alohida savollar)</label></div>
-      <p class="ex-mut" id="exBk"></p><div class="ex-acts"><button type="submit" class="btn">➕ Qo'shish</button><button type="button" class="btn sec" data-x>${ui("Bekor qilish")}</button></div></form>`, (w, close) => {
+      <div class="ex-col"><label class="ex-all"><input type="radio" name="tv" value="cur" checked> ${l3((vi + 1) + "-variantga qo'shish", "Добавить в вариант " + (vi + 1), "Add to version " + (vi + 1))}</label><label class="ex-all"><input type="radio" name="tv" value="both"> ${ui("1 va 2-variantga (har biriga alohida savollar)")}</label></div>
+      <p class="ex-mut" id="exBk"></p><div class="ex-acts"><button type="submit" class="btn">${ui("➕ Qo'shish")}</button><button type="button" class="btn sec" data-x>${ui("Bekor qilish")}</button></div></form>`, (w, close) => {
       const f = w.querySelector('form'), tl = w.querySelector('#exTl'), info = w.querySelector('#exBk');
       const fillG = () => { const gs = bankGrades(f.s.value); f.g.innerHTML = gs.map((g) => `<option value="${g}">${ZKSubjects.glabel(f.s.value, g, lang())}</option>`).join(''); fillP(); };
-      const fillP = () => { const chem = f.s.value === 'chem'; w.querySelector('.ex-part').hidden = chem; f.p.innerHTML = chem ? '<option value="1">1</option>' : ZKSubjects.books(f.s.value, +f.g.value).map((b) => `<option value="${b.part}">${b.part}-qism</option>`).join(''); fillT(); };
-      const fillT = () => { const tp = bankTopics(f.s.value, +f.g.value, +f.p.value); tl.innerHTML = tp.length ? tp.map((x) => `<label><input type="checkbox" value="${x.n}"> ${x.num}. ${esc(x.t)}</label>`).join('') : '<p class="ex-mut">Mavzu yo\'q.</p>'; w.querySelector('#exTAll').checked = false; };
+      const fillP = () => { const chem = f.s.value === 'chem'; w.querySelector('.ex-part').hidden = chem; f.p.innerHTML = chem ? '<option value="1">1</option>' : ZKSubjects.books(f.s.value, +f.g.value).map((b) => `<option value="${b.part}">${l3(b.part + "-qism", "Часть " + b.part, "Part " + b.part)}</option>`).join(''); fillT(); };
+      const fillT = () => { const tp = bankTopics(f.s.value, +f.g.value, +f.p.value); tl.innerHTML = tp.length ? tp.map((x) => `<label><input type="checkbox" value="${x.n}"> ${x.num}. ${esc(x.t)}</label>`).join('') : `<p class="ex-mut">${ui("Mavzu yo'q.")}</p>`; w.querySelector('#exTAll').checked = false; };
       f.s.onchange = fillG; f.g.onchange = fillP; f.p.onchange = fillT; fillG();
       w.querySelector('#exTAll').onchange = (e) => tl.querySelectorAll('input').forEach((c) => { c.checked = e.target.checked; });
       f.onsubmit = async (e) => {
         e.preventDefault();
         const ns = [...tl.querySelectorAll('input:checked')].map((c) => +c.value); const counts = { easy: Math.max(0, +f.ce.value | 0), medium: Math.max(0, +f.cm.value | 0), hard: Math.max(0, +f.ch.value | 0) };
-        if (!ns.length) { toast('Kamida bitta mavzuni belgilang'); return; } if (!(counts.easy + counts.medium + counts.hard)) { toast('Savollar sonini kiriting'); return; }
-        const sb = f.querySelector('[type=submit]'); sb.disabled = true; info.textContent = 'Savollar tayyorlanmoqda…';
+        if (!ns.length) { toast(ui("Kamida bitta mavzuni belgilang")); return; } if (!(counts.easy + counts.medium + counts.hard)) { toast(ui("Savollar sonini kiriting")); return; }
+        const sb = f.querySelector('[type=submit]'); sb.disabled = true; info.textContent = ui("Savollar tayyorlanmoqda…");
         try {
           const { P, missing } = await bankPool(f.s.value, +f.g.value, +f.p.value, ns);
           const used = new Set(); t.vars.forEach((v) => v.qs.forEach((q) => used.add(String(q.t).toLowerCase() + '|' + String(q.o[q.a] || '').toLowerCase())));
           const both = f.tv.value === 'both', want = counts.easy + counts.medium + counts.hard;
           const res = both ? [pickQs(P, counts, used), pickQs(P, counts, used)] : [pickQs(P, counts, used)];
           const got = res.reduce((a, l) => a + l.length, 0);
-          if (!got) { sb.disabled = false; info.textContent = missing ? "Tanlangan mavzularning dars mazmuni hali yuklanmagan — savol topilmadi." : "Bu mavzularda mos savol topilmadi."; return; }
+          if (!got) { sb.disabled = false; info.textContent = missing ? ui("Tanlangan mavzularning dars mazmuni hali yuklanmagan — savol topilmadi.") : ui("Bu mavzularda mos savol topilmadi."); return; }
           if (!t.subj || t.subj === 'chem') t.subj = f.s.value;
           onAdd(res, both);
           close();
           const short = res.some((l) => l.length < want);
-          toast(`${got} ta savol qo'shildi${short ? " (mavzularda savol kamroq ekan)" : ''}${missing ? ` · ${missing} ta mavzu hali yuklanmagan` : ''}`);
-        } catch (err) { sb.disabled = false; info.textContent = err.code === 'perm' ? "Tanlangan mavzularning darslari ochilmadi: ular hali yuklanmagan yoki fan sizga biriktirilmagan. Boshqa qism yoki mavzuni tanlab ko'ring." : 'Savollar yuklanmadi: ' + (err.code || err.message); }
+          toast(`${got} ${ui("ta savol qo'shildi")}${short ? ` ${ui("(mavzularda savol kamroq ekan)")}` : ''}${missing ? ` · ${missing} ${ui("ta mavzu hali yuklanmagan")}` : ''}`);
+        } catch (err) { sb.disabled = false; info.textContent = err.code === 'perm' ? ui("Tanlangan mavzularning darslari ochilmadi: ular hali yuklanmagan yoki fan sizga biriktirilmagan. Boshqa qism yoki mavzuni tanlab ko'ring.") : `${ui("Savollar yuklanmadi:")} ` + (err.code || err.message); }
       };
     });
   }
@@ -623,17 +870,17 @@
   const st = { tab: 'tests', edit: null };
   // Mavzu (hikoya) sahifasidagi «Test tuzib yuborish»: shu mavzu savollaridan 10 talik test → saqlash → yuborish oynasi
   async function fromTopic(pre, app) {
-    toast('Savollar tayyorlanmoqda…');
+    toast(ui("Savollar tayyorlanmoqda…"));
     try {
       const { P } = await bankPool(pre.subj, +pre.g, +pre.part, [+pre.n]);
       const qs = pickQs(P, { easy: 3, medium: 4, hard: 3 }, new Set());
-      if (!qs.length) { toast("Bu mavzuda test savollari topilmadi (dars mazmuni hali yuklanmagan bo'lishi mumkin)"); return; }
+      if (!qs.length) { toast(ui("Bu mavzuda test savollari topilmadi (dars mazmuni hali yuklanmagan bo'lishi mumkin)")); return; }
       const t = { owner: A().user.uid, title: pre.title, subj: pre.subj, topic: pre.title, level: 'm', ref: pre.ref || '', vars: [{ qs }], created: Date.now(), updated: Date.now() };
       const id = rid(); await B().set('examTests', id, t); t.id = id;
       st.tab = 'tests'; teacherPage(app);
-      toast(`${qs.length} ta savolli test tuzildi`);
+      toast(`${qs.length} ${ui("ta savolli test tuzildi")}`);
       assignForm(t, app);
-    } catch (e) { toast(e.code === 'perm' ? "Bu mavzu sizga biriktirilmagan fanga tegishli" : 'Test tuzilmadi: ' + (e.code || e.message)); }
+    } catch (e) { toast(e.code === 'perm' ? ui("Bu mavzu sizga biriktirilmagan fanga tegishli") : `${ui("Test tuzilmadi:")} ` + (e.code || e.message)); }
   }
   const drafts = new WeakMap();
   function teacherPage(app, draft) {
@@ -666,8 +913,8 @@
           else if (a === 'view') preview(t);
           else if (a === 'send') assignForm(t, app);
           else if (a === 'live') liveForm(t, app);
-          else if (a === 'copy') { const n = Object.assign({}, t, { title: t.title + ' (nusxa)', created: Date.now(), updated: Date.now() }); delete n.id; await B().set('examTests', rid(), n); toast('Nusxa yaratildi'); teacherPage(app); }
-          else if (a === 'del') modal(`<h3>Testni o'chirish</h3><p>«${esc(t.title)}» test bazasidan o'chiriladi. Yuborilgan nusxalar va natijalar saqlanib qoladi.</p><div class="ex-acts"><button class="btn ex-danger" id="exDelOk">${ui("O'chirish")}</button><button class="btn sec" data-x>${ui("Bekor qilish")}</button></div>`, (w, close) => { w.querySelector('#exDelOk').onclick = async () => { await B().del('examTests', t.id); close(); toast("O'chirildi"); teacherPage(app); }; });
+          else if (a === 'copy') { const n = Object.assign({}, t, { title: t.title + ` ${ui("(nusxa)")}`, created: Date.now(), updated: Date.now() }); delete n.id; await B().set('examTests', rid(), n); toast(ui("Nusxa yaratildi")); teacherPage(app); }
+          else if (a === 'del') modal(`<h3>${ui("Testni o'chirish")}</h3><p>«${esc(t.title)}${ui("» test bazasidan o'chiriladi. Yuborilgan nusxalar va natijalar saqlanib qoladi.")}</p><div class="ex-acts"><button class="btn ex-danger" id="exDelOk">${ui("O'chirish")}</button><button class="btn sec" data-x>${ui("Bekor qilish")}</button></div>`, (w, close) => { w.querySelector('#exDelOk').onclick = async () => { await B().del('examTests', t.id); close(); toast(ui("O'chirildi")); teacherPage(app); }; });
         };
       });
     });
@@ -680,19 +927,19 @@
       const qs = t.vars[vi].qs;
       drafts.set(body, { t, vi });
       body.innerHTML = `<form class="ex-form" novalidate>
-        <div class="ex-row"><label>Test nomi<input name="title" required maxlength="120" value="${esc(t.title)}"></label><label>${ui("Fan")}<select name="subj">${subjects().map(([id, nm]) => `<option value="${id}" ${t.subj === id ? 'selected' : ''}>${esc(nm)}</option>`).join('')}</select></label></div>
-        <div class="ex-row"><label>${ui("Mavzu")}<input name="topic" maxlength="120" value="${esc(t.topic)}"></label><label>Test darajasi<select name="level">${Object.entries(LV).map(([k, [n]]) => `<option value="${k}" ${t.level === k ? 'selected' : ''}>${ui(n)}</option>`).join('')}</select></label></div>
-        <div class="ex-vars"><span>${ui("Variantlar:")}</span>${t.vars.map((_, i) => `<button type="button" class="${i === vi ? 'on' : ''}" data-v="${i}">${versionNo(i + 1)} (${t.vars[i].qs.length})</button>`).join('')}${t.vars.length < 2 ? '<button type="button" data-addv>➕ 2-variant qo\'shish</button>' : '<button type="button" data-delv class="ex-danger">2-variantni olib tashlash</button>'}</div>
-        <p class="ex-hint">Formula yozish: <code>x^2</code> → x², <code>H_2O</code> → H₂O, <code>x^{10}</code>. Diagramma yoki chizma — rasm sifatida qo'shing.</p>
-        <ol class="ex-qs">${qs.map((q, i) => `<li class="ex-q" data-i="${i}"><div class="ex-q-h"><b>${questionNo(i + 1)}</b>${q.nk ? '<span class="ex-nk">⚠️ To\'g\'ri javobni belgilang</span>' : ''}<select data-f="l" aria-label="Savol darajasi">${Object.entries(LV).map(([k, [n]]) => `<option value="${k}" ${q.l === k ? 'selected' : ''}>${ui(n)}</option>`).join('')}</select><span class="ex-sp"></span><button type="button" data-q="up" title="Yuqoriga" ${i ? '' : 'disabled'}>↑</button><button type="button" data-q="dup" title="Nusxa">⧉</button><button type="button" data-q="del" title="${ui("O'chirish")}" class="ex-danger" ${qs.length > 1 ? '' : 'disabled'}>🗑</button></div>
-          <textarea data-f="t" rows="2" maxlength="1500" placeholder="Savol matni" aria-label="${questionNo(i + 1)} matni">${esc(q.t)}</textarea>
-          <div class="ex-img">${q.img ? `<img src="${q.img}" alt="${ui("Savol rasmi")}"><button type="button" data-q="noimg">Rasmni olib tashlash</button>` : `<label class="btn sec sm">🖼 Rasm qo'shish<input type="file" accept="image/*" data-q="img" hidden></label>`}</div>
-          <div class="ex-opts">${q.o.map((o, j) => `<label class="ex-opt ${q.a === j ? 'ok' : ''}"><input type="radio" name="a${i}" value="${j}" ${q.a === j ? 'checked' : ''} data-f="a" aria-label="${'ABCD'[j]} to'g'ri javob"><b>${'ABCD'[j]}</b><input data-f="o" data-j="${j}" maxlength="400" value="${esc(o)}" placeholder="${'ABCD'[j]} javob"></label>`).join('')}</div><div class="ex-optn">${q.o.length < 4 ? `<button type="button" data-q="addo">➕ ${'ABCD'[q.o.length]} javob</button>` : ''}${q.o.length > 2 ? `<button type="button" data-q="delo">➖ ${'ABCD'[q.o.length - 1]} javobni olib tashlash</button>` : ''}</div></li>`).join('')}</ol>
-        <div class="ex-acts"><button type="button" class="btn sec" data-addq>➕ Savol qo'shish</button><button type="button" class="btn sec" data-bank>📚 Saytdagi testlardan</button><label class="btn sec" tabindex="0">📄 Word, PDF, Excel yoki CSV dan<input type="file" accept=".docx,.pdf,.xlsx,.csv,.txt" data-xl hidden></label><button type="button" class="btn sec" data-paste>📋 Matndan joylash</button><button type="button" class="btn sec sm" data-tpl>⬇️ Excel namunasi</button></div>
-        <p class="ex-hint">Word: «1. Savol» va «A) … B) … C) … D) …» ko'rinishida; to'g'ri javob — oxiridagi «Javoblar: 1-A, 2-C…» kaliti, javob oldidagi * yoki +, yoxud qalin/rangli/belgilangan javob. Excel ustunlari: Savol · A · B · C · D · To'g'ri javob (A–D) · Daraja · Variant (1 yoki 2). PDF — faqat matnli (Word'dan saqlangan); skanerlangan PDF o'qilmaydi. Eski .doc/.xls faylni avval .docx/.xlsx qilib saqlang.</p>
-        <div class="ex-acts ex-sticky"><button type="submit" class="btn">💾 Saqlash</button><button type="button" class="btn sec" data-prev>👁 Ko'rib chiqish</button><span class="ex-mut" id="exSz"></span></div></form>`;
+        <div class="ex-row"><label>${ui("Test nomi")}<input name="title" required maxlength="120" value="${esc(t.title)}"></label><label>${ui("Fan")}<select name="subj">${subjects().map(([id, nm]) => `<option value="${id}" ${t.subj === id ? 'selected' : ''}>${esc(nm)}</option>`).join('')}</select></label></div>
+        <div class="ex-row"><label>${ui("Mavzu")}<input name="topic" maxlength="120" value="${esc(t.topic)}"></label><label>${ui("Test darajasi")}<select name="level">${Object.entries(LV).map(([k, [n]]) => `<option value="${k}" ${t.level === k ? 'selected' : ''}>${ui(n)}</option>`).join('')}</select></label></div>
+        <div class="ex-vars"><span>${ui("Variantlar:")}</span>${t.vars.map((_, i) => `<button type="button" class="${i === vi ? 'on' : ''}" data-v="${i}">${versionNo(i + 1)} (${t.vars[i].qs.length})</button>`).join('')}${t.vars.length < 2 ? `<button type="button" data-addv>${ui("➕ 2-variant qo'shish")}</button>` : `<button type="button" data-delv class="ex-danger">${ui("2-variantni olib tashlash")}</button>`}</div>
+        <p class="ex-hint">${ui("Formula yozish:")} <code>x^2</code> → x², <code>H_2O</code> → H₂O, <code>x^{10}</code>${ui(". Diagramma yoki chizma — rasm sifatida qo'shing.")}</p>
+        <ol class="ex-qs">${qs.map((q, i) => `<li class="ex-q" data-i="${i}"><div class="ex-q-h"><b>${questionNo(i + 1)}</b>${q.nk ? `<span class="ex-nk">${ui("⚠️ To'g'ri javobni belgilang")}</span>` : ''}<select data-f="l" aria-label="${ui("Savol darajasi")}">${Object.entries(LV).map(([k, [n]]) => `<option value="${k}" ${q.l === k ? 'selected' : ''}>${ui(n)}</option>`).join('')}</select><span class="ex-sp"></span><button type="button" data-q="up" title="${ui("Yuqoriga")}" ${i ? '' : 'disabled'}>↑</button><button type="button" data-q="dup" title="${ui("Nusxa")}">⧉</button><button type="button" data-q="del" title="${ui("O'chirish")}" class="ex-danger" ${qs.length > 1 ? '' : 'disabled'}>🗑</button></div>
+          <textarea data-f="t" rows="2" maxlength="1500" placeholder="${ui("Savol matni")}" aria-label="${questionNo(i + 1)} — ${ui("Savol matni")}">${esc(q.t)}</textarea>
+          <div class="ex-img">${q.img ? `<img src="${q.img}" alt="${ui("Savol rasmi")}"><button type="button" data-q="noimg">${ui("Rasmni olib tashlash")}</button>` : `<label class="btn sec sm">${ui("🖼 Rasm qo'shish")}<input type="file" accept="image/*" data-q="img" hidden></label>`}</div>
+          <div class="ex-opts">${q.o.map((o, j) => `<label class="ex-opt ${q.a === j ? 'ok' : ''}"><input type="radio" name="a${i}" value="${j}" ${q.a === j ? 'checked' : ''} data-f="a" aria-label="${'ABCD'[j]} — ${ui("To'g'ri javob")}"><b>${'ABCD'[j]}</b><input data-f="o" data-j="${j}" maxlength="400" value="${esc(o)}" placeholder="${'ABCD'[j]} ${ui("javob")}"></label>`).join('')}</div><div class="ex-optn">${q.o.length < 4 ? `<button type="button" data-q="addo">➕ ${'ABCD'[q.o.length]} ${ui("javob")}</button>` : ''}${q.o.length > 2 ? `<button type="button" data-q="delo">➖ ${'ABCD'[q.o.length - 1]} ${ui("javobni olib tashlash")}</button>` : ''}</div></li>`).join('')}</ol>
+        <div class="ex-acts"><button type="button" class="btn sec" data-addq>${ui("➕ Savol qo'shish")}</button><button type="button" class="btn sec" data-bank>${ui("📚 Saytdagi testlardan")}</button><label class="btn sec" tabindex="0">${ui("📄 Word, PDF, Excel yoki CSV dan")}<input type="file" accept=".docx,.pdf,.xlsx,.csv,.txt" data-xl hidden></label><button type="button" class="btn sec" data-paste>${ui("📋 Matndan joylash")}</button><button type="button" class="btn sec sm" data-tpl>${ui("⬇️ Excel namunasi")}</button></div>
+        <p class="ex-hint">${ui("Word: «1. Savol» va «A) … B) … C) … D) …» ko'rinishida; to'g'ri javob — oxiridagi «Javoblar: 1-A, 2-C…» kaliti, javob oldidagi * yoki +, yoxud qalin/rangli/belgilangan javob. Excel ustunlari: Savol · A · B · C · D · To'g'ri javob (A–D) · Daraja · Variant (1 yoki 2). PDF — faqat matnli (Word'dan saqlangan); skanerlangan PDF o'qilmaydi. Eski .doc/.xls faylni avval .docx/.xlsx qilib saqlang.")}</p>
+        <div class="ex-acts ex-sticky"><button type="submit" class="btn">${ui("💾 Saqlash")}</button><button type="button" class="btn sec" data-prev>${ui("👁 Ko'rib chiqish")}</button><span class="ex-mut" id="exSz"></span></div></form>`;
       const f = body.querySelector('form');
-      const sync = () => { t.title = f.title.value.trim(); t.subj = f.subj.value; t.topic = f.topic.value.trim(); t.level = f.level.value; f.querySelectorAll('.ex-q').forEach((el) => { const q = qs[+el.dataset.i]; q.t = el.querySelector('[data-f=t]').value; q.l = el.querySelector('[data-f=l]').value; el.querySelectorAll('[data-f=o]').forEach((x) => { q.o[+x.dataset.j] = x.value; }); const r = el.querySelector('[data-f=a]:checked'); q.a = r ? +r.value : 0; }); const sz = JSON.stringify(t).length; body.querySelector('#exSz').textContent = `Hajm: ${Math.round(sz / 1024)} KB / 900 KB`; return sz; };
+      const sync = () => { t.title = f.title.value.trim(); t.subj = f.subj.value; t.topic = f.topic.value.trim(); t.level = f.level.value; f.querySelectorAll('.ex-q').forEach((el) => { const q = qs[+el.dataset.i]; q.t = el.querySelector('[data-f=t]').value; q.l = el.querySelector('[data-f=l]').value; el.querySelectorAll('[data-f=o]').forEach((x) => { q.o[+x.dataset.j] = x.value; }); const r = el.querySelector('[data-f=a]:checked'); q.a = r ? +r.value : 0; }); const sz = JSON.stringify(t).length; body.querySelector('#exSz').textContent = `${ui("Hajm:")} ${Math.round(sz / 1024)} KB / 900 KB`; return sz; };
       f.addEventListener('input', sync); sync();
       f.querySelectorAll('[data-f=a]').forEach((r) => r.addEventListener('change', () => { const el = r.closest('.ex-q'), q = qs[+el.dataset.i]; if (q.nk) { delete q.nk; const w = el.querySelector('.ex-nk'); if (w) w.remove(); } }));
       f.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => { sync(); vi = +b.dataset.v; draw(); }; });
@@ -705,17 +952,17 @@
       f.querySelector('[data-tpl]').onclick = downloadTemplate;
       const xl = f.querySelector('[data-xl]'); xl.closest('label').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); xl.click(); } };
       const report = (n, bad, nokey) => {
-        const warn = nokey ? `<p class="ex-warn">⚠️ ${nokey} ta savolda to'g'ri javob topilmadi — ular ⚠️ bilan belgilandi, saqlashdan oldin to'g'ri javobni tanlang.</p>` : '';
-        if (bad.length || nokey) modal(`<h3>${n} ta savol qo'shildi</h3>${warn}${bad.length ? `<p>${bad.length} ta qator o'tkazib yuborildi:</p><ul class="ex-top">${bad.slice(0, 15).map((b) => `<li>${esc(b)}</li>`).join('')}</ul>${bad.length > 15 ? `<p class="ex-mut">… va yana ${bad.length - 15} ${ui("ta")}</p>` : ''}` : ''}<div class="ex-acts"><button class="btn" data-x>Tushunarli</button></div>`);
-        else toast(`${n} ta savol qo'shildi`);
+        const warn = nokey ? `<p class="ex-warn">⚠️ ${nokey} ${ui("ta savolda to'g'ri javob topilmadi — ular ⚠️ bilan belgilandi, saqlashdan oldin to'g'ri javobni tanlang.")}</p>` : '';
+        if (bad.length || nokey) modal(`<h3>${n} ${ui("ta savol qo'shildi")}</h3>${warn}${bad.length ? `<p>${bad.length} ${ui("ta qator o'tkazib yuborildi:")}</p><ul class="ex-top">${bad.slice(0, 15).map((b) => `<li>${esc(b)}</li>`).join('')}</ul>${bad.length > 15 ? `<p class="ex-mut">${ui("… va yana")} ${bad.length - 15} ${ui("ta")}</p>` : ''}` : ''}<div class="ex-acts"><button class="btn" data-x>${ui("Tushunarli")}</button></div>`);
+        else toast(`${n} ${ui("ta savol qo'shildi")}`);
       };
-      const none = (bad, what) => modal(`<h3>Savol topilmadi</h3><p>${what}</p>${bad.length ? `<ul class="ex-top">${bad.slice(0, 15).map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}<p class="ex-hint">Word'da har savol «1. Savol matni», javoblar «A) …», «B) …» ko'rinishida bo'lsin. Excel uchun «⬇️ Excel namunasi»ni yuklab oling.</p><div class="ex-acts"><button class="btn" data-x>Tushunarli</button></div>`);
+      const none = (bad, what) => modal(`<h3>${ui("Savol topilmadi")}</h3><p>${what}</p>${bad.length ? `<ul class="ex-top">${bad.slice(0, 15).map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}<p class="ex-hint">${ui("Word'da har savol «1. Savol matni», javoblar «A) …», «B) …» ko'rinishida bo'lsin. Excel uchun «⬇️ Excel namunasi»ni yuklab oling.")}</p><div class="ex-acts"><button class="btn" data-x>${ui("Tushunarli")}</button></div>`);
       const place = (out) => { [0, 1].forEach((v) => { const l = out.filter((x) => (x.v == null ? vi : x.v) === v).map((x) => x.q); if (l.length) addTo(v, l); }); draw(); };
       const fromParas = async (paras, grid, img) => {
         const r1 = parseTestParas(paras, t.level || 'm'), r2 = grid && grid.length ? rowsToQs(grid, t.level || 'm') : { out: [], bad: [] };
         if (img) for (const x of r1.out) if (x.imgRef) x.q.img = await img(x.imgRef);
         const out = r1.out.concat(r2.out), bad = r1.bad.concat(r2.bad);
-        if (!out.length) { none(bad, "Matnda test savollari aniqlanmadi."); return; }
+        if (!out.length) { none(bad, ui("Matnda test savollari aniqlanmadi.")); return; }
         place(out); report(out.length, bad, r1.nokey);
       };
       xl.onchange = async () => {
@@ -723,35 +970,35 @@
         try {
           const buf = await file.arrayBuffer(), h = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
           if (h[0] === 0x25 && h[1] === 0x50 && h[2] === 0x44 && h[3] === 0x46) { // %PDF
-            let r; try { r = await readPdf(buf); } catch (e) { toast("PDF o'qilmadi (internet sekin bo'lishi mumkin) — qayta urinib ko'ring"); return; }
-            if (r.chars < 20) { modal(`<h3>PDF ichida matn yo'q</h3><p>Bu PDF skanerlangan yoki rasmga olingan — undagi yozuvlar rasm ko'rinishida. Testni Word faylga ko'chiring yoki «📋 Matndan joylash» orqali kiriting.</p><div class="ex-acts"><button class="btn" data-x>Tushunarli</button></div>`); return; }
+            let r; try { r = await readPdf(buf); } catch (e) { toast(ui("PDF o'qilmadi (internet sekin bo'lishi mumkin) — qayta urinib ko'ring")); return; }
+            if (r.chars < 20) { modal(`<h3>${ui("PDF ichida matn yo'q")}</h3><p>${ui("Bu PDF skanerlangan yoki rasmga olingan — undagi yozuvlar rasm ko'rinishida. Testni Word faylga ko'chiring yoki «📋 Matndan joylash» orqali kiriting.")}</p><div class="ex-acts"><button class="btn" data-x>${ui("Tushunarli")}</button></div>`); return; }
             await fromParas(r.paras); return;
           }
-          if (h[0] === 0xd0 && h[1] === 0xcf) { toast("Eski .doc/.xls format o'qilmaydi — faylni .docx yoki .xlsx qilib saqlang"); return; }
+          if (h[0] === 0xd0 && h[1] === 0xcf) { toast(ui("Eski .doc/.xls format o'qilmaydi — faylni .docx yoki .xlsx qilib saqlang")); return; }
           if (h[0] === 0x50 && h[1] === 0x4b) {
             const z = await unzip(buf);
             if (z.names.includes('word/document.xml')) { const d = await readDocx(z); await fromParas(d.paras, d.grid, d.img); return; }
             const { out, bad } = rowsToQs(await readXlsx(buf), t.level || 'm');
-            if (!out.length) { none(bad, "Faylda to'g'ri to'ldirilgan qator yo'q."); return; }
+            if (!out.length) { none(bad, ui("Faylda to'g'ri to'ldirilgan qator yo'q.")); return; }
             place(out); report(out.length, bad, 0); return;
           }
           const txt = new TextDecoder().decode(buf), rows = parseCsv(txt);
           if (rows.filter((r) => r.length >= 6).length >= Math.max(1, rows.filter((r) => r.some((c) => c.trim())).length - 1)) { const { out, bad } = rowsToQs(rows, t.level || 'm'); if (out.length) { place(out); report(out.length, bad, 0); return; } }
           await fromParas(txt.split(/\r?\n/).map((l) => ({ text: l, st: [...l].map(() => 0), imgs: [], num: null })));
-        } catch (e) { console.warn('import', e); toast("Fayl o'qilmadi. .docx, .pdf, .xlsx yoki .csv faylni tanlang"); }
+        } catch (e) { console.warn('import', e); toast(ui("Fayl o'qilmadi. .docx, .pdf, .xlsx yoki .csv faylni tanlang")); }
         finally { xl.value = ''; }
       };
-      f.querySelector('[data-paste]').onclick = () => { sync(); modal(`<div class="ex-card-h"><h3>📋 Matndan joylash</h3><button class="ex-x" data-x aria-label="${ui("Yopish")}">✕</button></div><p class="ex-hint">Word yoki boshqa joydan testni nusxalab shu yerga joylang. To'g'ri javobni oxirida «Javoblar: 1-A, 2-B…» ko'rinishida yoki javob oldiga * qo'yib ko'rsating.</p><textarea id="exPaste" rows="12" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line,#d1d5db)" placeholder="1. Suvning formulasi qaysi?&#10;A) H2O&#10;B) CO2&#10;C) O2&#10;D) NaCl&#10;&#10;Javoblar: 1-A"></textarea><div class="ex-acts"><button class="btn" id="exPasteOk">➕ Qo'shish</button><button class="btn sec" data-x>${ui("Bekor qilish")}</button></div>`, (w, close) => { w.querySelector('#exPasteOk').onclick = async () => { const txt = w.querySelector('#exPaste').value; if (!txt.trim()) { toast('Matn joylang'); return; } close(); await fromParas(txt.split(/\r?\n/).map((l) => ({ text: l, st: [...l].map(() => 0), imgs: [], num: null }))); }; }); };
+      f.querySelector('[data-paste]').onclick = () => { sync(); modal(`<div class="ex-card-h"><h3>${ui("📋 Matndan joylash")}</h3><button class="ex-x" data-x aria-label="${ui("Yopish")}">✕</button></div><p class="ex-hint">${ui("Word yoki boshqa joydan testni nusxalab shu yerga joylang. To'g'ri javobni oxirida «Javoblar: 1-A, 2-B…» ko'rinishida yoki javob oldiga * qo'yib ko'rsating.")}</p><textarea id="exPaste" rows="12" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line,#d1d5db)" placeholder="${ui("1. Suvning formulasi qaysi?&#10;A) H2O&#10;B) CO2&#10;C) O2&#10;D) NaCl&#10;&#10;Javoblar: 1-A")}"></textarea><div class="ex-acts"><button class="btn" id="exPasteOk">${ui("➕ Qo'shish")}</button><button class="btn sec" data-x>${ui("Bekor qilish")}</button></div>`, (w, close) => { w.querySelector('#exPasteOk').onclick = async () => { const txt = w.querySelector('#exPaste').value; if (!txt.trim()) { toast(ui("Matn joylang")); return; } close(); await fromParas(txt.split(/\r?\n/).map((l) => ({ text: l, st: [...l].map(() => 0), imgs: [], num: null }))); }; }); };
       f.querySelectorAll('[data-q]').forEach((b) => {
         const i = +b.closest('.ex-q').dataset.i, k = b.dataset.q;
-        if (k === 'img') b.onchange = async () => { sync(); if (!b.files[0]) return; try { qs[i].img = await shrink(b.files[0]); draw(); } catch (e) { toast('Rasm o\'qilmadi'); } };
+        if (k === 'img') b.onchange = async () => { sync(); if (!b.files[0]) return; try { qs[i].img = await shrink(b.files[0]); draw(); } catch (e) { toast(ui("Rasm o'qilmadi")); } };
         else b.onclick = () => { sync(); if (k === 'up') [qs[i - 1], qs[i]] = [qs[i], qs[i - 1]]; else if (k === 'dup') qs.splice(i + 1, 0, Object.assign(JSON.parse(JSON.stringify(qs[i])), { id: rid() })); else if (k === 'del') qs.splice(i, 1); else if (k === 'noimg') qs[i].img = ''; else if (k === 'addo' && qs[i].o.length < 4) qs[i].o.push(''); else if (k === 'delo' && qs[i].o.length > 2) { qs[i].o.pop(); if (qs[i].a >= qs[i].o.length) qs[i].a = 0; } draw(); };
       });
       f.querySelector('[data-prev]').onclick = () => { sync(); preview(t); };
       f.onsubmit = async (e) => {
         e.preventDefault(); const sz = sync();
         const nkN = t.vars.reduce((n, v) => n + v.qs.filter((q) => q.nk).length, 0);
-        const bad = !t.title ? 'Test nomini kiriting' : nkN ? `${nkN} ta savolda to'g'ri javob belgilanmagan (⚠️ belgili savollar)` : t.vars.some((v) => v.qs.some((q) => !q.t.trim() && !q.img)) ? "Har bir savolga matn yoki rasm kiriting" : t.vars.some((v) => v.qs.some((q) => q.o.some((o) => !o.trim()))) ? "Barcha javob variantlarini to'ldiring" : sz > 900000 ? "Test juda katta (rasmlar ko'p). Rasmlarni kamaytiring yoki testni ikkiga bo'ling" : '';
+        const bad = !t.title ? ui("Test nomini kiriting") : nkN ? `${nkN} ${ui("ta savolda to'g'ri javob belgilanmagan (⚠️ belgili savollar)")}` : t.vars.some((v) => v.qs.some((q) => !q.t.trim() && !q.img)) ? ui("Har bir savolga matn yoki rasm kiriting") : t.vars.some((v) => v.qs.some((q) => q.o.some((o) => !o.trim()))) ? ui("Barcha javob variantlarini to'ldiring") : sz > 900000 ? ui("Test juda katta (rasmlar ko'p). Rasmlarni kamaytiring yoki testni ikkiga bo'ling") : '';
         if (bad) { toast(bad); return; }
         const id = (t0 && t0.id) || rid(); const doc = { owner: A().user.uid, title: t.title, subj: t.subj, topic: t.topic, level: t.level, ref: t.ref || '', vars: t.vars.map((v) => ({ qs: v.qs.map(({ nk, ...q }) => q) })), created: (t0 && t0.created) || Date.now(), updated: Date.now() };
         try { await B().set('examTests', id, doc); toast(ui("Saqlandi")); st.tab = 'tests'; st.edit = null; teacherPage(app); } catch (err) { toast(`${ui("Saqlanmadi:")} ` + (err.code || err.message)); }
@@ -777,28 +1024,28 @@
     const SJx = window.ZKSubjects; if (!SJx || !SJx.clsStage) return classes.map((c) => `<option>${esc(c)}</option>`).join('');
     const g = { pri: [], up: [], x: [] }; classes.forEach((c) => g[SJx.clsStage(c) || 'x'].push(c));
     const o = (l) => l.map((c) => `<option>${esc(c)}</option>`).join('');
-    return (g.pri.length ? `<optgroup label="${esc(SJx.stageName('pri', lang()))}">${o(g.pri)}</optgroup>` : '') + (g.up.length ? `<optgroup label="${esc(SJx.stageName('up', lang()))}">${o(g.up)}</optgroup>` : '') + (g.x.length ? `<optgroup label="Boshqa">${o(g.x)}</optgroup>` : '');
+    return (g.pri.length ? `<optgroup label="${esc(SJx.stageName('pri', lang()))}">${o(g.pri)}</optgroup>` : '') + (g.up.length ? `<optgroup label="${esc(SJx.stageName('up', lang()))}">${o(g.up)}</optgroup>` : '') + (g.x.length ? `<optgroup label="${l3('Boshqa', 'Другие', 'Other')}">${o(g.x)}</optgroup>` : '');
   }
   async function assignForm(t, app) {
-    let users = []; try { users = (await B().list('users', 'role', 'student')).filter((u) => u.status !== 'pending' && !u.disabled); } catch (e) { toast("O'quvchilar ro'yxati yuklanmadi"); return; }
+    let users = []; try { users = (await B().list('users', 'role', 'student')).filter((u) => u.status !== 'pending' && !u.disabled); } catch (e) { toast(ui("O'quvchilar ro'yxati yuklanmadi")); return; }
     const classes = [...new Set(users.map((u) => u.cls || '—'))].sort();
     const subOn = (u) => !!(window.ZKSub && ZKSub.status(ZKSub.subOf(u, t.subj), Date.now()).active);
     const subbers = users.filter(subOn);
     const now = Date.now();
-    modal(`<div class="ex-card-h"><h3>📤 «${esc(t.title)}» ni yuborish</h3><button class="ex-x" data-x aria-label="${ui("Yopish")}">✕</button></div>
-      <form class="ex-form" novalidate><div class="ex-row"><label>${ui("Sinf")}<select name="cls"><option value="">— tanlang —</option>${subbers.length ? `<option value="__sub">⭐ ${esc(subjName(t.subj))} obunachilari (${subbers.length})</option>` : ''}${clsOpts(classes)}</select></label><label>Vaqt (daqiqa)<input name="dur" type="number" min="1" max="300" value="20"></label></div>
-      <div id="exStu" class="ex-stu"><p class="ex-mut">Avval sinfni tanlang.</p></div>
-      <div class="ex-row"><label>Boshlanishi<input name="start" type="datetime-local" value="${dtLocal(now)}"></label><label>Yakunlanishi<input name="end" type="datetime-local" value="${dtLocal(now + 7 * 864e5)}"></label></div>
-      <div class="ex-row"><label>Urinishlar soni<select name="tries">${[1, 2, 3, 5].map((n) => `<option value="${n}">${n === 1 ? '1 (qayta ishlash yo\'q)' : n + ` ${ui("ta")}`}</option>`).join('')}</select></label><label>Variantlar<select name="vm" ${t.vars.length > 1 ? '' : 'disabled'}><option value="auto">Avtomatik (navbat bilan)</option><option value="1">Hammasiga 1-variant</option>${t.vars.length > 1 ? '<option value="2">Hammasiga 2-variant</option><option value="man">O\'qituvchi tanlaydi</option>' : ''}</select></label></div>
-      <label class="ex-chk"><input type="checkbox" name="board" checked> <span>🏆 Reytingni o'quvchilarga ko'rsatish — kim ko'p to'g'ri va tez yechgani (yakunlaganlar ro'yxati)</span></label>
-      <p class="ex-warn">⚠️ Yuborilgan test — alohida nusxa: keyinroq testni tahrirlasangiz, yuborilgan nusxa o'zgarmaydi.</p>
+    modal(`<div class="ex-card-h"><h3>📤 «${esc(t.title)}${ui("» ni yuborish")}</h3><button class="ex-x" data-x aria-label="${ui("Yopish")}">✕</button></div>
+      <form class="ex-form" novalidate><div class="ex-row"><label>${ui("Sinf")}<select name="cls"><option value="">${ui("— tanlang —")}</option>${subbers.length ? `<option value="__sub">⭐ ${esc(subjName(t.subj))} ${ui("obunachilari (")}${subbers.length})</option>` : ''}${clsOpts(classes)}</select></label><label>${ui("Vaqt (daqiqa)")}<input name="dur" type="number" min="1" max="300" value="20"></label></div>
+      <div id="exStu" class="ex-stu"><p class="ex-mut">${ui("Avval sinfni tanlang.")}</p></div>
+      <div class="ex-row"><label>${ui("Boshlanishi")}<input name="start" type="datetime-local" value="${dtLocal(now)}"></label><label>${ui("Yakunlanishi")}<input name="end" type="datetime-local" value="${dtLocal(now + 7 * 864e5)}"></label></div>
+      <div class="ex-row"><label>${ui("Urinishlar soni")}<select name="tries">${[1, 2, 3, 5].map((n) => `<option value="${n}">${n === 1 ? ui("1 (qayta ishlash yo'q)") : n + ` ${ui("ta")}`}</option>`).join('')}</select></label><label>${ui("Variantlar")}<select name="vm" ${t.vars.length > 1 ? '' : 'disabled'}><option value="auto">${ui("Avtomatik (navbat bilan)")}</option><option value="1">${ui("Hammasiga 1-variant")}</option>${t.vars.length > 1 ? `<option value="2">${ui("Hammasiga 2-variant")}</option><option value="man">${ui("O'qituvchi tanlaydi")}</option>` : ''}</select></label></div>
+      <label class="ex-chk"><input type="checkbox" name="board" checked> <span>${ui("🏆 Reytingni o'quvchilarga ko'rsatish — kim ko'p to'g'ri va tez yechgani (yakunlaganlar ro'yxati)")}</span></label>
+      <p class="ex-warn">${ui("⚠️ Yuborilgan test — alohida nusxa: keyinroq testni tahrirlasangiz, yuborilgan nusxa o'zgarmaydi.")}</p>
       <div class="ex-acts"><button type="submit" class="btn">${ui("📤 Yuborish")}</button><button type="button" class="btn sec" data-x>${ui("Bekor qilish")}</button></div></form>`, (w, close) => {
       const f = w.querySelector('form'), box = w.querySelector('#exStu');
       const drawStu = () => {
         const list = (f.cls.value === '__sub' ? subbers : users.filter((u) => (u.cls || '—') === f.cls.value)).sort((a, b) => String(a.cls || '').localeCompare(String(b.cls || '')) || String(a.name).localeCompare(String(b.name)));
-        if (!list.length) { box.innerHTML = '<p class="ex-mut">Bu sinfda o\'quvchi yo\'q.</p>'; return; }
+        if (!list.length) { box.innerHTML = `<p class="ex-mut">${ui("Bu sinfda o'quvchi yo'q.")}</p>`; return; }
         const man = f.vm.value === 'man';
-        box.innerHTML = `<label class="ex-all"><input type="checkbox" id="exAll" checked> Butun sinf (${list.length})</label><div class="ex-stl">${list.map((u, i) => `<label><input type="checkbox" value="${u.id}" checked> ${esc(u.name || u.login)}${f.cls.value === '__sub' ? ` <span class="ex-mut">(${esc(u.cls || '—')})</span>` : ''}${man ? ` <select data-vu="${u.id}"><option value="0" ${i % 2 ? '' : 'selected'}>1-v</option><option value="1" ${i % 2 ? 'selected' : ''}>2-v</option></select>` : ''}</label>`).join('')}</div>`;
+        box.innerHTML = `<label class="ex-all"><input type="checkbox" id="exAll" checked> ${ui("Butun sinf (")}${list.length})</label><div class="ex-stl">${list.map((u, i) => `<label><input type="checkbox" value="${u.id}" checked> ${esc(u.name || u.login)}${f.cls.value === '__sub' ? ` <span class="ex-mut">(${esc(u.cls || '—')})</span>` : ''}${man ? ` <select data-vu="${u.id}"><option value="0" ${i % 2 ? '' : 'selected'}>1-v</option><option value="1" ${i % 2 ? 'selected' : ''}>2-v</option></select>` : ''}</label>`).join('')}</div>`;
         box.querySelector('#exAll').onchange = (e) => box.querySelectorAll('.ex-stl input').forEach((c) => { c.checked = e.target.checked; });
       };
       f.cls.onchange = drawStu; f.vm.onchange = drawStu;
@@ -806,7 +1053,7 @@
         e.preventDefault();
         const uids = [...box.querySelectorAll('.ex-stl input:checked')].map((c) => c.value);
         const dur = Math.round(+f.dur.value), start = new Date(f.start.value).getTime(), end = new Date(f.end.value).getTime();
-        const bad = !uids.length ? "Kamida bitta o'quvchini tanlang" : !(dur >= 1 && dur <= 300) ? 'Vaqt 1–300 daqiqa bo\'lsin' : !(end > start) ? "Yakunlanish vaqti boshlanishdan keyin bo'lsin" : end < Date.now() ? "Yakunlanish vaqti o'tib ketgan" : '';
+        const bad = !uids.length ? ui("Kamida bitta o'quvchini tanlang") : !(dur >= 1 && dur <= 300) ? ui("Vaqt 1–300 daqiqa bo'lsin") : !(end > start) ? ui("Yakunlanish vaqti boshlanishdan keyin bo'lsin") : end < Date.now() ? ui("Yakunlanish vaqti o'tib ketgan") : '';
         if (bad) { toast(bad); return; }
         const vmap = {}; const vm = t.vars.length > 1 ? f.vm.value : '1';
         uids.forEach((u, i) => { vmap[u] = vm === 'auto' ? i % 2 : vm === '2' ? 1 : vm === 'man' ? +(box.querySelector(`[data-vu="${u}"]`) || { value: 0 }).value : 0; });
@@ -815,16 +1062,16 @@
         const keys = t.vars.map((v) => ({ k: v.qs.map((q) => q.a) }));
         const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: t.id, title: t.title, subj: t.subj, topic: t.topic || '', ref: t.ref || '', level: t.level, nq: vars[0].qs.length, dur, start: start <= Date.now() + 120000 ? B().NOW : new Date(start), end: new Date(end), tries: +f.tries.value, cls: f.cls.value === '__sub' ? subjName(t.subj) + ' obunachilari' : f.cls.value, uids, vmap, vars, reveal: false, board: f.board.checked ? { on: true, list: [], sig: '', upd: 0 } : { on: false }, created: B().NOW };
         const sb = f.querySelector('[type=submit]'); sb.disabled = true;
-        try { await B().set('examKeys', aid, { owner: me.uid, keys }); await B().put('examAssign', aid, doc); if (window.ZKTg) ZKTg.notify(aid); close(); toast(`Yuborildi: ${uids.length} o'quvchi`); st.tab = 'sent'; teacherPage(app); } catch (err) { sb.disabled = false; toast('Yuborilmadi: ' + (err.code || err.message)); }
+        try { await B().set('examKeys', aid, { owner: me.uid, keys }); await B().put('examAssign', aid, doc); if (window.ZKTg) ZKTg.notify(aid); close(); toast(`${ui("Yuborildi:")} ${uids.length} ${ui("o'quvchi")}`); st.tab = 'sent'; teacherPage(app); } catch (err) { sb.disabled = false; toast(`${ui("Yuborilmadi:")} ` + (err.code || err.message)); }
       };
     });
   }
   async function sentList(body, app, u) {
     let list = []; try { list = (await B().list('examAssign', 'owner', u.uid)).filter((a) => !isHw(a) && !isWk(a)); } catch (e) { body.innerHTML = `<p class="ex-err">${ui("Yuklanmadi:")} ${esc(e.code || e.message)}</p>`; return; }
     list.sort((a, b) => (b.created || 0) - (a.created || 0));
-    if (!list.length) { body.innerHTML = '<div class="ex-empty"><p>Hali test yuborilmagan.</p></div>'; return; }
+    if (!list.length) { body.innerHTML = `<div class="ex-empty"><p>${ui("Hali test yuborilmagan.")}</p></div>`; return; }
     const now = Date.now();
-    body.innerHTML = `<div class="ex-grid">${list.map((a) => `<a class="ex-tc" href="#${isLive(a) ? 'live' : 'exams/a'}/${a.id}"><div class="ex-tc-h"><b>${isLive(a) ? '🎮 ' : ''}${esc(a.title)}</b>${lvTag(a.level)}</div><p class="ex-mut">${esc(subjName(a.subj))} · ${esc(a.cls)} · ${a.uids.length} o'quvchi</p><p class="ex-mut">${a.nq} ${ui("savol ·")} ${a.dur} daq · ${fmtD(a.start)} — ${fmtD(a.end)}</p><span class="ex-st ${now > a.end ? 'off' : now < a.start ? 'wait' : 'on'}">${now > a.end ? ui("Yakunlangan") : now < a.start ? 'Kutilmoqda' : 'Faol'}</span></a>`).join('')}</div>`;
+    body.innerHTML = `<div class="ex-grid">${list.map((a) => `<a class="ex-tc" href="#${isLive(a) ? 'live' : 'exams/a'}/${a.id}"><div class="ex-tc-h"><b>${isLive(a) ? '🎮 ' : ''}${esc(a.title)}</b>${lvTag(a.level)}</div><p class="ex-mut">${esc(subjName(a.subj))} · ${esc(a.cls)} · ${a.uids.length} ${ui("o'quvchi")}</p><p class="ex-mut">${a.nq} ${ui("savol ·")} ${a.dur} ${ui("daq ·")} ${fmtD(a.start)} — ${fmtD(a.end)}</p><span class="ex-st ${now > a.end ? 'off' : now < a.start ? 'wait' : 'on'}">${now > a.end ? ui("Yakunlangan") : now < a.start ? ui("Kutilmoqda") : ui("Faol")}</span></a>`).join('')}</div>`;
   }
   // Monitoring: real vaqt (urinishlar va natijalar kuzatiladi), baholash avtomatik
   let monStop = [];
@@ -832,7 +1079,7 @@
   async function monitor(app, aid) {
     stopMon();
     app.innerHTML = `<div class="wrap"><div class="zk-lazy" role="status"><span class="zk-lazy-spin"></span>${ui("Yuklanmoqda…")}</div></div>`;
-    const b = B(); let as = await b.getT('examAssign', aid); if (!as) { app.innerHTML = '<div class="wrap"><p class="ex-err">Test topilmadi.</p></div>'; return; } as.id = aid;
+    const b = B(); let as = await b.getT('examAssign', aid); if (!as) { app.innerHTML = `<div class="wrap"><p class="ex-err">${ui("Test topilmadi.")}</p></div>`; return; } as.id = aid;
     let users = {}; try { (await b.list('users', 'role', 'student')).forEach((x) => { users[x.id] = x; }); } catch (e) { }
     let atts = [], res = {}, grading = false;
     const draw = () => {
@@ -846,27 +1093,27 @@
       const avg = pcts.length ? Math.round(pcts.reduce((a, c) => a + c, 0) / pcts.length * 10) / 10 : 0;
       const cnt = (s) => rows.filter((x) => x.s === s).length;
       const miss = {}; done.forEach((x) => (x.r.detail || []).forEach((d) => { if (!d.ok) { const k = x.r.v + ':' + d.id; miss[k] = (miss[k] || 0) + 1; } }));
-      const top = Object.entries(miss).sort((a, c) => c[1] - a[1]).slice(0, 5).map(([k, n]) => { const [v, id] = k.split(':'); const i = QS(as, +v).findIndex((q) => q.id === id); const q = QS(as, +v)[i]; return q ? `<li><b>${+v + 1}-v, ${questionNo(i + 1)}</b> — ${n} ta xato: ${fx(q.t).slice(0, 140)}</li>` : ''; }).join('');
-      const vstat = [0, 1].filter((v) => QS(as, v).length).map((v) => { const p = done.filter((x) => x.r.v === v).map((x) => x.r.pct); return p.length ? `<span>${v + 1}-variant: o'rtacha ${pctTag(Math.round(p.reduce((a, c) => a + c, 0) / p.length * 10) / 10)} (${p.length} ta)</span>` : ''; }).join(' ');
-      const S = { sent: ['Boshlamagan', 'wait'], work: ['Ishlayapti', 'on'], grading: ['Tekshirilmoqda', 'wait'], done: ['Yakunlagan', 'ok'], missed: ["Qatnashmadi", 'off'] };
-      app.innerHTML = `<div class="page-h"><div class="wrap"><div class="crumbs"><a href="#exams">${ui("Testlar")}</a> / ${isHw(as) ? ui("Uy vazifasi") : 'Monitoring'}</div><h1>${isHw(as) ? '🏠 ' : ''}${esc(as.title)}</h1><p class="sub">${esc(subjName(as.subj))}${as.topic ? ' · ' + esc(as.topic) : ''} · ${esc(as.cls)} · ${as.nq} ${ui("savol ·")} ${as.dur} daqiqa · ${fmtD(as.start)} — ${fmtD(as.end)}</p></div></div>
-        <div class="wrap ex-wrap">${isHw(as) ? `<section class="panel hw-panel"><h3>🏠 Uy vazifasi · muddat ${fmtD(as.end)}</h3>${hwTasksHtml(as.hw, as.ref, true)}<p class="ex-mut">Saytdagi ${as.nq} ta mashq avtomatik baholanadi; quyidagi jadvalda kim bajargani va bali.</p></section>` : ''}<div class="ex-cards"><div class="ex-kpi"><b>${as.uids.length}</b><span>${ui("Yuborilgan")}</span></div><div class="ex-kpi"><b>${cnt('sent')}</b><span>Boshlamagan</span></div><div class="ex-kpi on"><b>${cnt('work')}</b><span>Ishlayapti</span></div><div class="ex-kpi ok"><b>${done.length}</b><span>Yakunlagan</span></div><div class="ex-kpi"><b>${pcts.length ? pctTag(avg) : '—'}</b><span>Sinf o'rtachasi</span></div><div class="ex-kpi"><b>${pcts.length ? Math.max(...pcts) + '% / ' + Math.min(...pcts) + '%' : '—'}</b><span>Eng yuqori / past</span></div></div>
-        <section class="ex-board" aria-labelledby="exBdH"><div class="ex-board-h"><div><h3 id="exBdH">${ui("🏆 Reyting")}</h3><p class="ex-mut">Ko'p to'g'ri javob bergan yuqorida; teng bo'lsa — tezroq yechgan. ${as.board && as.board.on ? "O'quvchilar ham ko'radi." : "Hozir faqat siz ko'rasiz."}</p></div>${board.length ? `<button class="btn sm" id="exCert">🎖 Maqtov yorliqlari (1–${Math.min(3, board.length)}-o'rin)</button>` : ''}<button class="btn sec sm" id="exBoard">${as.board && as.board.on ? "🙈 O'quvchilardan yashirish" : "📣 O'quvchilarga ko'rsatish"}</button></div>${boardHtml(board, null)}</section>
+      const top = Object.entries(miss).sort((a, c) => c[1] - a[1]).slice(0, 5).map(([k, n]) => { const [v, id] = k.split(':'); const i = QS(as, +v).findIndex((q) => q.id === id); const q = QS(as, +v)[i]; return q ? `<li><b>${+v + 1}${ui("-v,")} ${questionNo(i + 1)}</b> — ${n} ${ui("ta xato:")} ${fx(q.t).slice(0, 140)}</li>` : ''; }).join('');
+      const vstat = [0, 1].filter((v) => QS(as, v).length).map((v) => { const p = done.filter((x) => x.r.v === v).map((x) => x.r.pct); return p.length ? `<span>${v + 1}${ui("-variant: o'rtacha")} ${pctTag(Math.round(p.reduce((a, c) => a + c, 0) / p.length * 10) / 10)} (${p.length} ${ui("ta)")}</span>` : ''; }).join(' ');
+      const S = { sent: [ui("Boshlamagan"), 'wait'], work: [ui("Ishlayapti"), 'on'], grading: [ui("Tekshirilmoqda"), 'wait'], done: [ui("Yakunlagan"), 'ok'], missed: [ui("Qatnashmadi"), 'off'] };
+      app.innerHTML = `<div class="page-h"><div class="wrap"><div class="crumbs"><a href="#exams">${ui("Testlar")}</a> / ${isHw(as) ? ui("Uy vazifasi") : ui("Monitoring")}</div><h1>${isHw(as) ? '🏠 ' : ''}${esc(as.title)}</h1><p class="sub">${esc(subjName(as.subj))}${as.topic ? ' · ' + esc(as.topic) : ''} · ${esc(as.cls)} · ${as.nq} ${ui("savol ·")} ${as.dur} ${ui("daqiqa ·")} ${fmtD(as.start)} — ${fmtD(as.end)}</p></div></div>
+        <div class="wrap ex-wrap">${isHw(as) ? `<section class="panel hw-panel"><h3>${ui("🏠 Uy vazifasi · muddat")} ${fmtD(as.end)}</h3>${hwTasksHtml(as.hw, as.ref, true)}<p class="ex-mut">${ui("Saytdagi")} ${as.nq} ${ui("ta mashq avtomatik baholanadi; quyidagi jadvalda kim bajargani va bali.")}</p></section>` : ''}<div class="ex-cards"><div class="ex-kpi"><b>${as.uids.length}</b><span>${ui("Yuborilgan")}</span></div><div class="ex-kpi"><b>${cnt('sent')}</b><span>${ui("Boshlamagan")}</span></div><div class="ex-kpi on"><b>${cnt('work')}</b><span>${ui("Ishlayapti")}</span></div><div class="ex-kpi ok"><b>${done.length}</b><span>${ui("Yakunlagan")}</span></div><div class="ex-kpi"><b>${pcts.length ? pctTag(avg) : '—'}</b><span>${ui("Sinf o'rtachasi")}</span></div><div class="ex-kpi"><b>${pcts.length ? Math.max(...pcts) + '% / ' + Math.min(...pcts) + '%' : '—'}</b><span>${ui("Eng yuqori / past")}</span></div></div>
+        <section class="ex-board" aria-labelledby="exBdH"><div class="ex-board-h"><div><h3 id="exBdH">${ui("🏆 Reyting")}</h3><p class="ex-mut">${ui("Ko'p to'g'ri javob bergan yuqorida; teng bo'lsa — tezroq yechgan.")} ${as.board && as.board.on ? ui("O'quvchilar ham ko'radi.") : ui("Hozir faqat siz ko'rasiz.")}</p></div>${board.length ? `<button class="btn sm" id="exCert">${ui("🎖 Maqtov yorliqlari (1–")}${Math.min(3, board.length)}${ui("-o'rin)")}</button>` : ''}<button class="btn sec sm" id="exBoard">${as.board && as.board.on ? ui("🙈 O'quvchilardan yashirish") : ui("📣 O'quvchilarga ko'rsatish")}</button></div>${boardHtml(board, null)}</section>
         ${pcts.length ? `<div class="ex-donut-row">${donut(pcts)}<div>${vstat}</div></div>` : ''}
-        <div class="ex-acts"><button class="btn sec sm" id="exRev">${as.reveal ? "🔒 To'g'ri javoblarni yopish" : "🔓 To'g'ri javoblarni o'quvchilarga ochish"}</button><button class="btn sec sm" id="exCsv">⬇️ Excel (CSV)</button><button class="btn sec sm" id="exPdf">🖨 PDF</button><button class="btn sec sm" id="exEnd" ${now > as.end ? 'disabled' : ''}>⏹ Testni hozir yopish</button></div>
-        <div class="ex-tbl-w"><table class="ex-tbl"><thead><tr><th>O'quvchi</th><th>Holat</th><th>Variant</th><th>${ui("To'g'ri")}</th><th>${ui("Natija")}</th><th>${ui("Vaqt")}</th><th></th></tr></thead><tbody>${rows.map((x) => `<tr><td>${esc(x.u.name || x.u.login || x.uid)}</td><td><span class="ex-st ${S[x.s][1]}">${S[x.s][0]}</span></td><td>${(as.vmap[x.uid] || 0) + 1}</td><td>${x.r ? `${x.r.correct}/${x.r.total}` : x.t ? `${Object.keys(x.t.ans || {}).length}/${as.nq} javob` : '—'}</td><td>${x.r ? pctTag(x.r.pct) + bar(x.r.pct) : '—'}</td><td>${x.r ? fmtT(x.r.spent) : x.t && x.s === 'work' ? '⏱ ' + fmtT(Math.min(x.t.startedAt + as.dur * 60000, as.end) - now) : '—'}</td><td>${x.t ? `<button class="btn sec sm" data-reset="${x.uid}" title="Urinishni bekor qilib, qayta ishlashga ruxsat">↺</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
-        ${top ? `<h3>Eng ko'p xato qilingan savollar</h3><ol class="ex-top">${top}</ol>` : ''}</div>`;
-      app.querySelector('#exRev').onclick = async () => { await b.set('examAssign', aid, { reveal: !as.reveal }, true); as.reveal = !as.reveal; toast(as.reveal ? "To'g'ri javoblar ochildi" : 'Yopildi'); grade(true); };
-      app.querySelector('#exEnd').onclick = () => modal(`<h3>Testni yopish</h3><p>Yakunlanish vaqti hozirga o'zgartiriladi. Ishlayotgan o'quvchilarning saqlangan javoblari baholanadi.</p><div class="ex-acts"><button class="btn ex-danger" id="exEndOk">${ui("Yopish")}</button><button class="btn sec" data-x>${ui("Bekor qilish")}</button></div>`, (w, close) => { w.querySelector('#exEndOk').onclick = async () => { await b.put('examAssign', aid, { end: new Date() }, true); as.end = Date.now(); close(); draw(); }; });
+        <div class="ex-acts"><button class="btn sec sm" id="exRev">${as.reveal ? ui("🔒 To'g'ri javoblarni yopish") : ui("🔓 To'g'ri javoblarni o'quvchilarga ochish")}</button><button class="btn sec sm" id="exCsv">${ui("⬇️ Excel (CSV)")}</button><button class="btn sec sm" id="exPdf">${ui("🖨 PDF")}</button><button class="btn sec sm" id="exEnd" ${now > as.end ? 'disabled' : ''}>${ui("⏹ Testni hozir yopish")}</button></div>
+        <div class="ex-tbl-w"><table class="ex-tbl"><thead><tr><th>${ui("O'quvchi")}</th><th>${ui("Holat")}</th><th>${ui("Variant")}</th><th>${ui("To'g'ri")}</th><th>${ui("Natija")}</th><th>${ui("Vaqt")}</th><th></th></tr></thead><tbody>${rows.map((x) => `<tr><td>${esc(x.u.name || x.u.login || x.uid)}</td><td><span class="ex-st ${S[x.s][1]}">${S[x.s][0]}</span></td><td>${(as.vmap[x.uid] || 0) + 1}</td><td>${x.r ? `${x.r.correct}/${x.r.total}` : x.t ? `${Object.keys(x.t.ans || {}).length}/${as.nq} ${ui("javob")}` : '—'}</td><td>${x.r ? pctTag(x.r.pct) + bar(x.r.pct) : '—'}</td><td>${x.r ? fmtT(x.r.spent) : x.t && x.s === 'work' ? '⏱ ' + fmtT(Math.min(x.t.startedAt + as.dur * 60000, as.end) - now) : '—'}</td><td>${x.t ? `<button class="btn sec sm" data-reset="${x.uid}" title="${ui("Urinishni bekor qilib, qayta ishlashga ruxsat")}">↺</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+        ${top ? `<h3>${ui("Eng ko'p xato qilingan savollar")}</h3><ol class="ex-top">${top}</ol>` : ''}</div>`;
+      app.querySelector('#exRev').onclick = async () => { await b.set('examAssign', aid, { reveal: !as.reveal }, true); as.reveal = !as.reveal; toast(as.reveal ? ui("To'g'ri javoblar ochildi") : ui("Yopildi")); grade(true); };
+      app.querySelector('#exEnd').onclick = () => modal(`<h3>${ui("Testni yopish")}</h3><p>${ui("Yakunlanish vaqti hozirga o'zgartiriladi. Ishlayotgan o'quvchilarning saqlangan javoblari baholanadi.")}</p><div class="ex-acts"><button class="btn ex-danger" id="exEndOk">${ui("Yopish")}</button><button class="btn sec" data-x>${ui("Bekor qilish")}</button></div>`, (w, close) => { w.querySelector('#exEndOk').onclick = async () => { await b.put('examAssign', aid, { end: new Date() }, true); as.end = Date.now(); close(); draw(); }; });
       app.querySelector('#exCsv').onclick = () => exportCsv(as, rows);
       { const cb = app.querySelector('#exCert'); if (cb) cb.onclick = () => certSheets(as, boardOf(as, Object.values(res), users).slice(0, 3)); }
       app.querySelector('#exBoard').onclick = async () => {
         const on = !(as.board && as.board.on), list = boardOf(as, Object.values(res), users);
         const nb = on ? { on: true, list, sig: boardSig(list), upd: Date.now() } : { on: false, list: [], sig: '', upd: Date.now() };
-        try { await b.set('examAssign', aid, { board: nb }, true); as.board = nb; toast(on ? "Reyting o'quvchilarga ko'rsatildi" : 'Reyting yashirildi'); draw(); } catch (e) { toast(`${ui("Saqlanmadi:")} ` + (e.code || e.message)); }
+        try { await b.set('examAssign', aid, { board: nb }, true); as.board = nb; toast(on ? ui("Reyting o'quvchilarga ko'rsatildi") : ui("Reyting yashirildi")); draw(); } catch (e) { toast(`${ui("Saqlanmadi:")} ` + (e.code || e.message)); }
       };
       app.querySelector('#exPdf').onclick = () => window.print();
-      app.querySelectorAll('[data-reset]').forEach((bt) => { bt.onclick = () => { const uid = bt.dataset.reset; modal(`<h3>Qayta ishlashga ruxsat</h3><p>Bu o'quvchining urinishi va natijasi o'chiriladi, u testni qaytadan ishlashi mumkin bo'ladi.</p><div class="ex-acts"><button class="btn" id="exRsOk">Ruxsat berish</button><button class="btn sec" data-x>${ui("Bekor qilish")}</button></div>`, (w, close) => { w.querySelector('#exRsOk').onclick = async () => { for (const t of atts.filter((t) => t.uid === uid)) { await b.del('examAttempts', t.id); await b.del('examResults', t.id).catch(() => { }); } close(); toast('Ruxsat berildi'); }; }); }; });
+      app.querySelectorAll('[data-reset]').forEach((bt) => { bt.onclick = () => { const uid = bt.dataset.reset; modal(`<h3>${ui("Qayta ishlashga ruxsat")}</h3><p>${ui("Bu o'quvchining urinishi va natijasi o'chiriladi, u testni qaytadan ishlashi mumkin bo'ladi.")}</p><div class="ex-acts"><button class="btn" id="exRsOk">${ui("Ruxsat berish")}</button><button class="btn sec" data-x>${ui("Bekor qilish")}</button></div>`, (w, close) => { w.querySelector('#exRsOk').onclick = async () => { for (const t of atts.filter((t) => t.uid === uid)) { await b.del('examAttempts', t.id); await b.del('examResults', t.id).catch(() => { }); } close(); toast(ui("Ruxsat berildi")); }; }); }; });
     };
     async function grade(force) { if (grading) return; grading = true; try { if (force) res = {}; await gradeAll(as, atts, res); } finally { grading = false; } }
     monStop.push(b.watch('examAttempts', 'aid', '==', aid, (l) => { atts = l; draw(); grade(); }));
@@ -876,12 +1123,12 @@
   function donut(pcts) {
     const g = pcts.filter((p) => p >= 80).length, y = pcts.filter((p) => p >= 70 && p < 80).length, r = pcts.length - g - y, n = pcts.length;
     const a1 = g / n * 100, a2 = a1 + y / n * 100;
-    return `<div class="ex-donut" style="background:conic-gradient(var(--ex-g) 0 ${a1}%, var(--ex-y) ${a1}% ${a2}%, var(--ex-r) ${a2}% 100%)" role="img" aria-label="Yaxshi ${g}, o'rtacha ${y}, past ${r}"><span>${n}</span></div><ul class="ex-leg"><li><i class="ex-g"></i>Yaxshi (80–100%): ${g}</li><li><i class="ex-y"></i>O'rtacha (70–79%): ${y}</li><li><i class="ex-r"></i>Past (&lt;70%): ${r}</li></ul>`;
+    return `<div class="ex-donut" style="background:conic-gradient(var(--ex-g) 0 ${a1}%, var(--ex-y) ${a1}% ${a2}%, var(--ex-r) ${a2}% 100%)" role="img" aria-label="${ui("Yaxshi")} ${g}${ui(", o'rtacha")} ${y}${ui(", past")} ${r}"><span>${n}</span></div><ul class="ex-leg"><li><i class="ex-g"></i>${ui("Yaxshi (80–100%):")} ${g}</li><li><i class="ex-y"></i>${ui("O'rtacha (70–79%):")} ${y}</li><li><i class="ex-r"></i>${ui("Past (&lt;70%):")} ${r}</li></ul>`;
   }
   function exportCsv(as, rows) {
     const q = (s) => `"${String(s == null ? '' : s).replace(/"/g, '""')}"`;
-    const lines = [['O\'quvchi', ui("Sinf"), 'Holat', 'Variant', ui("Jami"), ui("To'g'ri"), ui("Noto'g'ri"), ui("Javobsiz"), 'Natija %', 'Daraja', 'Sarflangan vaqt'].map(q).join(';')];
-    rows.forEach((x) => lines.push([x.u.name || x.u.login || x.uid, x.u.cls || '', x.r ? 'Yakunlagan' : x.t ? 'Ishlayapti' : 'Boshlamagan', (as.vmap[x.uid] || 0) + 1, as.nq, x.r ? x.r.correct : '', x.r ? x.r.wrong : '', x.r ? x.r.blank : '', x.r ? x.r.pct : '', x.r ? grade(x.r.pct)[0] : '', x.r ? fmtT(x.r.spent) : ''].map(q).join(';')));
+    const lines = [[ui("O'quvchi"), ui("Sinf"), ui("Holat"), ui("Variant"), ui("Jami"), ui("To'g'ri"), ui("Noto'g'ri"), ui("Javobsiz"), ui("Natija %"), ui("Daraja"), ui("Sarflangan vaqt")].map(q).join(';')];
+    rows.forEach((x) => lines.push([x.u.name || x.u.login || x.uid, x.u.cls || '', x.r ? ui("Yakunlagan") : x.t ? ui("Ishlayapti") : ui("Boshlamagan"), (as.vmap[x.uid] || 0) + 1, as.nq, x.r ? x.r.correct : '', x.r ? x.r.wrong : '', x.r ? x.r.blank : '', x.r ? x.r.pct : '', x.r ? grade(x.r.pct)[0] : '', x.r ? fmtT(x.r.spent) : ''].map(q).join(';')));
     const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${as.title.replace(/[^\wА-Яа-яЎўҚқҒғҲҳ ]+/g, '').trim() || 'test'}-natijalar.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
@@ -935,61 +1182,61 @@
   const hwSplit = (n) => Array.from({ length: n }, (_, i) => (n >= 3 && i >= n - Math.round(n / 3) ? 'h' : 'c'));
   const tomorrow8 = () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); return d.getTime(); };
   async function hwForm(pre, app) {
-    toast('Mashqlar tayyorlanmoqda…');
-    let built; try { built = await hwBuild(pre.subj, +pre.g, +pre.part, +pre.n); } catch (e) { toast(e.code === 'perm' ? 'Bu mavzu sizga biriktirilmagan fanga tegishli' : 'Mashqlar tuzilmadi: ' + (e.code || e.message)); return; }
-    if (!built.qs.length) { toast("Bu mavzuda mashq tuzib bo'lmadi (dars mazmuni hali yuklanmagan bo'lishi mumkin)"); return; }
-    let users = []; try { users = (await B().list('users', 'role', 'student')).filter((u) => u.status !== 'pending' && !u.disabled); } catch (e) { toast("O'quvchilar ro'yxati yuklanmadi"); return; }
+    toast(ui("Mashqlar tayyorlanmoqda…"));
+    let built; try { built = await hwBuild(pre.subj, +pre.g, +pre.part, +pre.n); } catch (e) { toast(e.code === 'perm' ? ui("Bu mavzu sizga biriktirilmagan fanga tegishli") : `${ui("Mashqlar tuzilmadi:")} ` + (e.code || e.message)); return; }
+    if (!built.qs.length) { toast(ui("Bu mavzuda mashq tuzib bo'lmadi (dars mazmuni hali yuklanmagan bo'lishi mumkin)")); return; }
+    let users = []; try { users = (await B().list('users', 'role', 'student')).filter((u) => u.status !== 'pending' && !u.disabled); } catch (e) { toast(ui("O'quvchilar ro'yxati yuklanmadi")); return; }
     const classes = [...new Set(users.map((u) => u.cls || '—'))].sort();
     const tasks = built.tasks, split = hwSplit(tasks.length);
     const kinds = {}; built.qs.forEach((q) => { kinds[q.k] = (kinds[q.k] || 0) + 1; });
     modal(`<div class="ex-card-h"><h3>${ui("🏠 Uy vazifasi:")} ${esc(pre.title)}</h3><button class="ex-x" data-x aria-label="${ui("Yopish")}">✕</button></div>
       <form class="ex-form" novalidate>
-      <div class="hw-sec"><h4>Saytda bajariladigan mashqlar — avtomatik baholanadi</h4><p class="ex-mut">${built.qs.length} ta: ${Object.entries(kinds).map(([k, v]) => `${ui(HWK[k] || k)} — ${v}`).join(', ')}</p><button type="button" class="btn sec sm" data-hwprev>👁 Ko'rib chiqish</button> <button type="button" class="btn sec sm" data-hwre>🔄 Boshqa mashqlar</button></div>
-      <div class="hw-sec"><h4>Darslik topshiriqlari</h4>${tasks.length ? `<p class="ex-mut">Har biri uchun tanlang: darsda bajariladi yoki uyga beriladi.</p><ol class="hw-tl">${tasks.map((x, i) => `<li><span class="hw-tt">${esc(x.t)}${x.o ? `<small>${esc(x.o)}</small>` : ''}</span><span class="seg hw-seg" role="radiogroup" aria-label="${i + 1}-topshiriq"><label><input type="radio" name="tk${i}" value="c" ${split[i] === 'c' ? 'checked' : ''}> Darsda</label><label><input type="radio" name="tk${i}" value="h" ${split[i] === 'h' ? 'checked' : ''}> Uyga</label></span><input class="hw-ak" name="ak${i}" maxlength="300" placeholder="To'g'ri javob (ixtiyoriy) — yozilsa, o'quvchi saytda javob beradi va avtomatik tekshiriladi" aria-label="${i + 1}-topshiriq javobi"></li>`).join('')}</ol><p class="ex-mut" id="hwCnt"></p>` : '<p class="ex-mut">Bu mavzuda darslik topshiriqlari kiritilmagan. Kerak bo\'lsa, quyidagi izohga yozing.</p>'}
-      <div class="hw-extra"><h4>➕ Qo'shimcha darslik mashqlari <small class="ex-mut">— savol va to'g'ri javob; o'quvchi saytda yozadi, avtomatik tekshiriladi</small></h4><div class="hw-xl"></div><button type="button" class="btn sec sm" data-hwadd>➕ Mashq qo'shish</button><p class="ex-mut">Bir nechta to'g'ri javob bo'lsa, «;» bilan ajrating (masalan: <i>дома; в доме</i>). Katta-kichik harf va tinish belgilari hisobga olinmaydi.</p></div>
-      <label>Izoh (ixtiyoriy)<textarea name="note" rows="2" maxlength="500" placeholder="Masalan: 45-betdagi 5 va 6-mashqni daftarga yozing"></textarea></label></div>
-      <div class="ex-row"><label>${ui("Sinf")}<select name="cls"><option value="">— tanlang —</option>${clsOpts(classes)}</select></label><label>Topshirish muddati<input name="end" type="datetime-local" value="${dtLocal(tomorrow8())}"></label></div>
-      <div id="exStu" class="ex-stu"><p class="ex-mut">Avval sinfni tanlang.</p></div>
-      <div class="ex-row"><label>Mashqlarga vaqt (daqiqa)<input name="dur" type="number" min="5" max="300" value="30"></label><label>Urinishlar soni<select name="tries">${[1, 2, 3].map((n) => `<option value="${n}" ${n === 2 ? 'selected' : ''}>${n === 1 ? '1 (qayta ishlash yo\'q)' : n + ` ${ui("ta")}`}</option>`).join('')}</select></label></div>
-      <div class="ex-acts"><button type="submit" class="btn">🏠 Uy vazifasini berish</button><button type="button" class="btn sec" data-x>${ui("Bekor qilish")}</button></div></form>`, (w, close) => {
+      <div class="hw-sec"><h4>${ui("Saytda bajariladigan mashqlar — avtomatik baholanadi")}</h4><p class="ex-mut">${built.qs.length} ta: ${Object.entries(kinds).map(([k, v]) => `${ui(HWK[k] || k)} — ${v}`).join(', ')}</p><button type="button" class="btn sec sm" data-hwprev>${ui("👁 Ko'rib chiqish")}</button> <button type="button" class="btn sec sm" data-hwre>${ui("🔄 Boshqa mashqlar")}</button></div>
+      <div class="hw-sec"><h4>${ui("Darslik topshiriqlari")}</h4>${tasks.length ? `<p class="ex-mut">${ui("Har biri uchun tanlang: darsda bajariladi yoki uyga beriladi.")}</p><ol class="hw-tl">${tasks.map((x, i) => `<li><span class="hw-tt">${esc(x.t)}${x.o ? `<small>${esc(x.o)}</small>` : ''}</span><span class="seg hw-seg" role="radiogroup" aria-label="${i + 1}-topshiriq"><label><input type="radio" name="tk${i}" value="c" ${split[i] === 'c' ? 'checked' : ''}> ${ui("Darsda")}</label><label><input type="radio" name="tk${i}" value="h" ${split[i] === 'h' ? 'checked' : ''}> ${ui("Uyga")}</label></span><input class="hw-ak" name="ak${i}" maxlength="300" placeholder="${ui("To'g'ri javob (ixtiyoriy) — yozilsa, o'quvchi saytda javob beradi va avtomatik tekshiriladi")}" aria-label="${i + 1}-topshiriq javobi"></li>`).join('')}</ol><p class="ex-mut" id="hwCnt"></p>` : `<p class="ex-mut">${ui("Bu mavzuda darslik topshiriqlari kiritilmagan. Kerak bo'lsa, quyidagi izohga yozing.")}</p>`}
+      <div class="hw-extra"><h4>${ui("➕ Qo'shimcha darslik mashqlari")} <small class="ex-mut">${ui("— savol va to'g'ri javob; o'quvchi saytda yozadi, avtomatik tekshiriladi")}</small></h4><div class="hw-xl"></div><button type="button" class="btn sec sm" data-hwadd>${ui("➕ Mashq qo'shish")}</button><p class="ex-mut">${ui("Bir nechta to'g'ri javob bo'lsa, «;» bilan ajrating (masalan:")} <i>дома; в доме</i>${ui("). Katta-kichik harf va tinish belgilari hisobga olinmaydi.")}</p></div>
+      <label>${ui("Izoh (ixtiyoriy)")}<textarea name="note" rows="2" maxlength="500" placeholder="${ui("Masalan: 45-betdagi 5 va 6-mashqni daftarga yozing")}"></textarea></label></div>
+      <div class="ex-row"><label>${ui("Sinf")}<select name="cls"><option value="">${ui("— tanlang —")}</option>${clsOpts(classes)}</select></label><label>${ui("Topshirish muddati")}<input name="end" type="datetime-local" value="${dtLocal(tomorrow8())}"></label></div>
+      <div id="exStu" class="ex-stu"><p class="ex-mut">${ui("Avval sinfni tanlang.")}</p></div>
+      <div class="ex-row"><label>${ui("Mashqlarga vaqt (daqiqa)")}<input name="dur" type="number" min="5" max="300" value="30"></label><label>${ui("Urinishlar soni")}<select name="tries">${[1, 2, 3].map((n) => `<option value="${n}" ${n === 2 ? 'selected' : ''}>${n === 1 ? ui("1 (qayta ishlash yo'q)") : n + ` ${ui("ta")}`}</option>`).join('')}</select></label></div>
+      <div class="ex-acts"><button type="submit" class="btn">${ui("🏠 Uy vazifasini berish")}</button><button type="button" class="btn sec" data-x>${ui("Bekor qilish")}</button></div></form>`, (w, close) => {
       const f = w.querySelector('form'), box = w.querySelector('#exStu');
-      const cnt = () => { const el = w.querySelector('#hwCnt'); if (!el) return; const h = tasks.filter((_, i) => (f['tk' + i] && f['tk' + i].value) === 'h').length; el.textContent = `Darsda: ${tasks.length - h} ta · Uyga: ${h} ${ui("ta")}`; };
+      const cnt = () => { const el = w.querySelector('#hwCnt'); if (!el) return; const h = tasks.filter((_, i) => (f['tk' + i] && f['tk' + i].value) === 'h').length; el.textContent = `${ui("Darsda:")} ${tasks.length - h} ${ui("ta · Uyga:")} ${h} ${ui("ta")}`; };
       f.addEventListener('change', cnt); cnt();
       const xl = w.querySelector('.hw-xl');
-      w.querySelector('[data-hwadd]').onclick = () => { if (xl.children.length >= 20) { toast("Ko'pi bilan 20 ta mashq"); return; } const d = document.createElement('div'); d.className = 'hw-xr'; d.innerHTML = `<textarea rows="2" maxlength="600" placeholder="Mashq: masalan, «45-bet, 3-mashq. Gapni to'ldiring: Это мой ___ (uy)»" aria-label="Mashq matni"></textarea><input maxlength="300" placeholder="To'g'ri javob" aria-label="To'g'ri javob"><button type="button" class="ex-x" aria-label="${ui("O'chirish")}">✕</button>`; d.querySelector('button').onclick = () => d.remove(); xl.appendChild(d); d.querySelector('textarea').focus(); };
+      w.querySelector('[data-hwadd]').onclick = () => { if (xl.children.length >= 20) { toast(ui("Ko'pi bilan 20 ta mashq")); return; } const d = document.createElement('div'); d.className = 'hw-xr'; d.innerHTML = `<textarea rows="2" maxlength="600" placeholder="${ui("Mashq: masalan, «45-bet, 3-mashq. Gapni to'ldiring: Это мой ___ (uy)»")}" aria-label="${ui("Mashq matni")}"></textarea><input maxlength="300" placeholder="${ui("To'g'ri javob")}" aria-label="${ui("To'g'ri javob")}"><button type="button" class="ex-x" aria-label="${ui("O'chirish")}">✕</button>`; d.querySelector('button').onclick = () => d.remove(); xl.appendChild(d); d.querySelector('textarea').focus(); };
       w.querySelector('[data-hwprev]').onclick = () => preview({ title: pre.title, subj: pre.subj, topic: pre.title, level: 'm', vars: [{ qs: built.qs }] });
-      w.querySelector('[data-hwre]').onclick = async () => { try { const nb = await hwBuild(pre.subj, +pre.g, +pre.part, +pre.n); if (nb.qs.length) { built.qs = nb.qs; toast('Yangi mashqlar tuzildi'); } } catch (e) { toast('Tuzilmadi'); } };
+      w.querySelector('[data-hwre]').onclick = async () => { try { const nb = await hwBuild(pre.subj, +pre.g, +pre.part, +pre.n); if (nb.qs.length) { built.qs = nb.qs; toast(ui("Yangi mashqlar tuzildi")); } } catch (e) { toast(ui("Tuzilmadi")); } };
       f.cls.onchange = () => {
         const list = users.filter((u) => (u.cls || '—') === f.cls.value).sort((a, b) => String(a.name).localeCompare(String(b.name)));
-        box.innerHTML = list.length ? `<label class="ex-all"><input type="checkbox" id="exAll" checked> Butun sinf (${list.length})</label><div class="ex-stl">${list.map((u) => `<label><input type="checkbox" value="${u.id}" checked> ${esc(u.name || u.login)}</label>`).join('')}</div>` : '<p class="ex-mut">Bu sinfda o\'quvchi yo\'q.</p>';
+        box.innerHTML = list.length ? `<label class="ex-all"><input type="checkbox" id="exAll" checked> ${ui("Butun sinf (")}${list.length})</label><div class="ex-stl">${list.map((u) => `<label><input type="checkbox" value="${u.id}" checked> ${esc(u.name || u.login)}</label>`).join('')}</div>` : `<p class="ex-mut">${ui("Bu sinfda o'quvchi yo'q.")}</p>`;
         const all = box.querySelector('#exAll'); if (all) all.onchange = (e) => box.querySelectorAll('.ex-stl input').forEach((c) => { c.checked = e.target.checked; });
       };
       f.onsubmit = async (e) => {
         e.preventDefault();
         const uids = [...box.querySelectorAll('.ex-stl input:checked')].map((c) => c.value);
         const dur = Math.round(+f.dur.value), end = new Date(f.end.value).getTime();
-        const bad = !f.cls.value ? 'Sinfni tanlang' : !uids.length ? "Kamida bitta o'quvchini tanlang" : !(dur >= 5 && dur <= 300) ? "Vaqt 5–300 daqiqa bo'lsin" : !(end > Date.now() + 60000) ? 'Muddat kelajakda bo\'lsin' : '';
+        const bad = !f.cls.value ? ui("Sinfni tanlang") : !uids.length ? ui("Kamida bitta o'quvchini tanlang") : !(dur >= 5 && dur <= 300) ? ui("Vaqt 5–300 daqiqa bo'lsin") : !(end > Date.now() + 60000) ? ui("Muddat kelajakda bo'lsin") : '';
         if (bad) { toast(bad); return; }
         const tc = [], th = [], tq = []; tasks.forEach((x, i) => { const home = (f['tk' + i] && f['tk' + i].value) === 'h', ak = home && f['ak' + i] ? f['ak' + i].value.trim().slice(0, 300) : '';
           if (home && ak) tq.push({ id: rid(), t: '📒 ' + x.t + (x.o ? '\n' + x.o : ''), img: '', o: [], l: 'm', k: 'txt', a: ak });
           (home ? th : tc).push(ak ? Object.assign({}, x, { on: 1 }) : x); });
-        let xbad = ''; w.querySelectorAll('.hw-xr').forEach((r) => { const t = r.querySelector('textarea').value.trim().slice(0, 600), a = r.querySelector('input').value.trim().slice(0, 300); if (!t && !a) return; if (!t || !a) { xbad = "Qo'shimcha mashqda matn va javob ikkalasi ham bo'lsin"; return; } tq.push({ id: rid(), t: '📒 ' + t, img: '', o: [], l: 'm', k: 'txt', a }); });
+        let xbad = ''; w.querySelectorAll('.hw-xr').forEach((r) => { const t = r.querySelector('textarea').value.trim().slice(0, 600), a = r.querySelector('input').value.trim().slice(0, 300); if (!t && !a) return; if (!t || !a) { xbad = ui("Qo'shimcha mashqda matn va javob ikkalasi ham bo'lsin"); return; } tq.push({ id: rid(), t: '📒 ' + t, img: '', o: [], l: 'm', k: 'txt', a }); });
         if (xbad) { toast(xbad); return; }
         const aid = rid(), me = A().user, qs = built.qs.concat(tq);
         const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: '', title: pre.title, subj: pre.subj, topic: pre.title, ref: pre.ref || '', level: 'm', nq: qs.length, dur, start: B().NOW, end: new Date(end), tries: +f.tries.value, cls: f.cls.value, uids, vmap: {},
           vars: [{ qs: qs.map((q) => ({ id: q.id, t: q.t, img: q.img || '', o: q.o, l: q.l, k: q.k || 'mcq' })) }], reveal: false, board: { on: false },
           hw: { tc, th, note: f.note.value.trim().slice(0, 500), g: +pre.g, part: +pre.part, n: +pre.n }, created: B().NOW };
         const sb = f.querySelector('[type=submit]'); sb.disabled = true;
-        try { await B().set('examKeys', aid, { owner: me.uid, keys: [{ k: qs.map((q) => q.a) }] }); await B().put('examAssign', aid, doc); if (window.ZKTg) ZKTg.notify(aid); close(); toast(`Uy vazifasi berildi: ${uids.length} o'quvchi`); st.tab = 'hw'; teacherPage(app); } catch (err) { sb.disabled = false; toast('Berilmadi: ' + (err.code || err.message)); }
+        try { await B().set('examKeys', aid, { owner: me.uid, keys: [{ k: qs.map((q) => q.a) }] }); await B().put('examAssign', aid, doc); if (window.ZKTg) ZKTg.notify(aid); close(); toast(`${ui("Uy vazifasi berildi:")} ${uids.length} ${ui("o'quvchi")}`); st.tab = 'hw'; teacherPage(app); } catch (err) { sb.disabled = false; toast(`${ui("Berilmadi:")} ` + (err.code || err.message)); }
       };
     });
   }
   // «Yangi uy vazifasi»: fan → sinf (daraja) → qism → mavzu
   function hwPick(app) {
     const subs = subjects().filter(([id]) => bankGrades(id).length);
-    modal(`<div class="ex-card-h"><h3>🏠 Yangi uy vazifasi</h3><button class="ex-x" data-x aria-label="${ui("Yopish")}">✕</button></div><form class="ex-form" novalidate><div class="ex-row"><label>${ui("Fan")}<select name="subj">${subs.map(([id, nm]) => `<option value="${id}">${esc(nm)}</option>`).join('')}</select></label><label>Darslik<select name="bk"></select></label></div><label>${ui("Mavzu")}<select name="tp"></select></label><div class="ex-acts"><button type="submit" class="btn">Davom etish →</button><button type="button" class="btn sec" data-x>${ui("Bekor qilish")}</button></div></form>`, (w, close) => {
+    modal(`<div class="ex-card-h"><h3>${ui("🏠 Yangi uy vazifasi")}</h3><button class="ex-x" data-x aria-label="${ui("Yopish")}">✕</button></div><form class="ex-form" novalidate><div class="ex-row"><label>${ui("Fan")}<select name="subj">${subs.map(([id, nm]) => `<option value="${id}">${esc(nm)}</option>`).join('')}</select></label><label>${ui("Darslik")}<select name="bk"></select></label></div><label>${ui("Mavzu")}<select name="tp"></select></label><div class="ex-acts"><button type="submit" class="btn">${ui("Davom etish →")}</button><button type="button" class="btn sec" data-x>${ui("Bekor qilish")}</button></div></form>`, (w, close) => {
       const f = w.querySelector('form');
-      const books = (s) => (s === 'chem' ? bankGrades(s).map((g) => ({ g, part: 1, nm: g + '-sinf' })) : (ZKSubjects.get(s).books || []).map((b) => ({ g: b.grade, part: b.part, nm: ZKSubjects.glabel(s, b.grade) + (ZKSubjects.books(s, b.grade).length > 1 ? `, ${b.part}-qism` : '') })));
+      const books = (s) => (s === 'chem' ? bankGrades(s).map((g) => ({ g, part: 1, nm: ZKSubjects.glabel(s, g, lang()) })) : (ZKSubjects.get(s).books || []).map((b) => ({ g: b.grade, part: b.part, nm: ZKSubjects.glabel(s, b.grade, lang()) + (ZKSubjects.books(s, b.grade).length > 1 ? `, ${l3(b.part + "-qism", "Часть " + b.part, "Part " + b.part)}` : '') })));
       const fillT = () => { const [g, part] = f.bk.value.split('/').map(Number); f.tp.innerHTML = bankTopics(f.subj.value, g, part).map((x) => `<option value="${x.n}">${x.num}. ${esc(x.t)}</option>`).join(''); };
       const fillB = () => { f.bk.innerHTML = books(f.subj.value).map((b) => `<option value="${b.g}/${b.part}">${esc(b.nm)}</option>`).join(''); fillT(); };
       f.subj.onchange = fillB; f.bk.onchange = fillT; fillB();
@@ -1005,7 +1252,7 @@
     let list = []; try { list = (await B().list('examAssign', 'owner', u.uid)).filter((a) => isHw(a) && !isWk(a)); } catch (e) { body.innerHTML = `<p class="ex-err">${ui("Yuklanmadi:")} ${esc(e.code || e.message)}</p>`; return; }
     list.sort((a, b) => (b.created || 0) - (a.created || 0));
     const now = Date.now();
-    body.innerHTML = `<div class="ex-acts"><button class="btn" id="hwNew">➕ Yangi uy vazifasi</button><span class="ex-mut">Yoki mavzu sahifasidagi «🏠 Uy vazifasi berish» tugmasi.</span></div>${list.length ? `<div class="ex-grid">${list.map((a) => `<a class="ex-tc" href="#exams/a/${a.id}"><div class="ex-tc-h"><b>🏠 ${esc(a.title)}</b></div><p class="ex-mut">${esc(subjName(a.subj))} · ${esc(a.cls)} · ${a.uids.length} o'quvchi</p><p class="ex-mut">${a.nq} mashq${a.hw.th.length ? ` · uyga ${a.hw.th.length} ta topshiriq` : ''}</p><p class="ex-mut">${ui("Muddat:")} ${fmtD(a.end)}</p><span class="ex-st ${now > a.end ? 'off' : 'on'}">${now > a.end ? 'Muddati tugagan' : 'Faol'}</span></a>`).join('')}</div>` : '<div class="ex-empty"><p>Hali uy vazifasi berilmagan.</p></div>'}`;
+    body.innerHTML = `<div class="ex-acts"><button class="btn" id="hwNew">${ui("➕ Yangi uy vazifasi")}</button><span class="ex-mut">${ui("Yoki mavzu sahifasidagi «🏠 Uy vazifasi berish» tugmasi.")}</span></div>${list.length ? `<div class="ex-grid">${list.map((a) => `<a class="ex-tc" href="#exams/a/${a.id}"><div class="ex-tc-h"><b>🏠 ${esc(a.title)}</b></div><p class="ex-mut">${esc(subjName(a.subj))} · ${esc(a.cls)} · ${a.uids.length} ${ui("o'quvchi")}</p><p class="ex-mut">${a.nq} ${ui("mashq")}${a.hw.th.length ? ` ${ui("· uyga")} ${a.hw.th.length} ${ui("ta topshiriq")}` : ''}</p><p class="ex-mut">${ui("Muddat:")} ${fmtD(a.end)}</p><span class="ex-st ${now > a.end ? 'off' : 'on'}">${now > a.end ? ui("Muddati tugagan") : ui("Faol")}</span></a>`).join('')}</div>` : `<div class="ex-empty"><p>${ui("Hali uy vazifasi berilmagan.")}</p></div>`}`;
     body.querySelector('#hwNew').onclick = () => hwPick(app);
   }
   const hwTasksHtml = (hw, ref, open) => {
@@ -1090,23 +1337,23 @@
   const LCOL = [['#e21b3c', '▲'], ['#1368ce', '◆'], ['#d89e00', '●'], ['#26890c', '■']];
   const livePts = (ms, lim) => Math.round(1000 * (1 - Math.min(1, Math.max(0, ms / (lim * 1000))) / 2));
   async function liveForm(t, app) {
-    let users = []; try { users = (await B().list('users', 'role', 'student')).filter((u) => u.status !== 'pending' && !u.disabled); } catch (e) { toast("O'quvchilar ro'yxati yuklanmadi"); return; }
+    let users = []; try { users = (await B().list('users', 'role', 'student')).filter((u) => u.status !== 'pending' && !u.disabled); } catch (e) { toast(ui("O'quvchilar ro'yxati yuklanmadi")); return; }
     const classes = [...new Set(users.map((u) => u.cls || '—'))].sort();
-    modal(`<div class="ex-card-h"><h3>🎮 Jonli test: ${esc(t.title)}</h3><button class="ex-x" data-x aria-label="${ui("Yopish")}">✕</button></div>
-      <p class="ex-mut">Savollar doskada (proyektor yoki katta ekranda) chiqadi, o'quvchilar telefondan javob beradi. Kim to'g'ri va tez javob bersa, ko'proq ball oladi.</p>
-      <form class="ex-form" novalidate><div class="ex-row"><label>${ui("Sinf")}<select name="cls"><option value="">— tanlang —</option>${clsOpts(classes)}</select></label><label>Har savolga vaqt<select name="lim">${[10, 20, 30, 45, 60].map((n) => `<option value="${n}" ${n === 20 ? 'selected' : ''}>${n} soniya</option>`).join('')}</select></label></div>
-      <div id="exStu" class="ex-stu"><p class="ex-mut">Avval sinfni tanlang.</p></div>
-      <div class="ex-acts"><button type="submit" class="btn">🎮 Jonli testni ochish</button><button type="button" class="btn sec" data-x>${ui("Bekor qilish")}</button></div></form>`, (w, close) => {
+    modal(`<div class="ex-card-h"><h3>${ui("🎮 Jonli test:")} ${esc(t.title)}</h3><button class="ex-x" data-x aria-label="${ui("Yopish")}">✕</button></div>
+      <p class="ex-mut">${ui("Savollar doskada (proyektor yoki katta ekranda) chiqadi, o'quvchilar telefondan javob beradi. Kim to'g'ri va tez javob bersa, ko'proq ball oladi.")}</p>
+      <form class="ex-form" novalidate><div class="ex-row"><label>${ui("Sinf")}<select name="cls"><option value="">${ui("— tanlang —")}</option>${clsOpts(classes)}</select></label><label>${ui("Har savolga vaqt")}<select name="lim">${[10, 20, 30, 45, 60].map((n) => `<option value="${n}" ${n === 20 ? 'selected' : ''}>${n} ${ui("soniya")}</option>`).join('')}</select></label></div>
+      <div id="exStu" class="ex-stu"><p class="ex-mut">${ui("Avval sinfni tanlang.")}</p></div>
+      <div class="ex-acts"><button type="submit" class="btn">${ui("🎮 Jonli testni ochish")}</button><button type="button" class="btn sec" data-x>${ui("Bekor qilish")}</button></div></form>`, (w, close) => {
       const f = w.querySelector('form'), box = w.querySelector('#exStu');
-      f.cls.onchange = () => { const list = users.filter((u) => (u.cls || '—') === f.cls.value); box.innerHTML = list.length ? `<p class="ex-mut">${list.length} o'quvchi: ${list.map((u) => esc(u.name || u.login)).join(', ')}</p>` : '<p class="ex-mut">Bu sinfda o\'quvchi yo\'q.</p>'; };
+      f.cls.onchange = () => { const list = users.filter((u) => (u.cls || '—') === f.cls.value); box.innerHTML = list.length ? `<p class="ex-mut">${list.length} ${ui("o'quvchi:")} ${list.map((u) => esc(u.name || u.login)).join(', ')}</p>` : `<p class="ex-mut">${ui("Bu sinfda o'quvchi yo'q.")}</p>`; };
       f.onsubmit = async (e) => {
         e.preventDefault();
-        const uids = users.filter((u) => (u.cls || '—') === f.cls.value).map((u) => u.id); if (!uids.length) { toast('Sinfni tanlang'); return; }
+        const uids = users.filter((u) => (u.cls || '—') === f.cls.value).map((u) => u.id); if (!uids.length) { toast(ui("Sinfni tanlang")); return; }
         const qs = t.vars[0].qs, aid = rid(), me = A().user, lim = +f.lim.value;
         const doc = { owner: me.uid, ownerName: me.name || me.login || "O'qituvchi", testId: t.id || '', title: t.title, subj: t.subj, topic: t.topic || '', ref: t.ref || '', level: t.level || 'm', nq: qs.length, dur: 300, start: B().NOW, end: new Date(Date.now() + 3 * 3600e3), tries: 1, cls: f.cls.value, uids, vmap: {},
           vars: [{ qs: qs.map((q) => ({ id: q.id, t: q.t, img: q.img || '', o: q.o, l: q.l })) }], reveal: false, board: { on: false }, live: { st: 'lobby', i: -1, lim, sc: {}, top: [] }, created: B().NOW };
         const sb = f.querySelector('[type=submit]'); sb.disabled = true;
-        try { await B().set('examKeys', aid, { owner: me.uid, keys: [{ k: qs.map((q) => q.a) }] }); await B().put('examAssign', aid, doc); if (window.ZKTg) ZKTg.notify(aid); close(); location.hash = '#live/' + aid; } catch (err) { sb.disabled = false; toast('Ochilmadi: ' + (err.code || err.message)); }
+        try { await B().set('examKeys', aid, { owner: me.uid, keys: [{ k: qs.map((q) => q.a) }] }); await B().put('examAssign', aid, doc); if (window.ZKTg) ZKTg.notify(aid); close(); location.hash = '#live/' + aid; } catch (err) { sb.disabled = false; toast(`${ui("Ochilmadi:")} ` + (err.code || err.message)); }
       };
     });
   }
@@ -1115,7 +1362,7 @@
   async function liveHost(app, aid) {
     stopLive();
     app.innerHTML = `<div class="wrap"><div class="zk-lazy" role="status"><span class="zk-lazy-spin"></span>${ui("Yuklanmoqda…")}</div></div>`;
-    const b = B(); const as = await b.getT('examAssign', aid); if (!as || !as.live) { app.innerHTML = '<div class="wrap"><p class="ex-err">Jonli test topilmadi.</p></div>'; return; } as.id = aid;
+    const b = B(); const as = await b.getT('examAssign', aid); if (!as || !as.live) { app.innerHTML = `<div class="wrap"><p class="ex-err">${ui("Jonli test topilmadi.")}</p></div>`; return; } as.id = aid;
     const key = await b.get('examKeys', aid); const K = KS(key || {}, 0), qs = QS(as, 0);
     let users = {}; try { (await b.list('users', 'role', 'student')).forEach((x) => { users[x.id] = x; }); } catch (e) { }
     const L = as.live; let atts = [], t0 = as.lt0 || 0, timer = 0;
@@ -1146,10 +1393,10 @@
       if (!app.isConnected || location.hash !== '#live/' + aid) { stopLive(); clearInterval(timer); return; }
       const top5 = (L.top || []).slice(0, 5);
       let h = '';
-      if (L.st === 'lobby') h = `<div class="lv-lobby"><h1>🎮 ${esc(as.title)}</h1><p class="lv-join">O'quvchilar: telefonda saytga kiring → 🔔 → <b>«Qo'shilish»</b></p><div class="lv-ppl">${joined().map((u) => `<span>${esc(nm(u))}</span>`).join('') || '<span class="ex-mut">Hali hech kim qo\'shilmadi…</span>'}</div><p class="ex-mut">${joined().length} / ${as.uids.length} qo'shildi · ${qs.length} savol · har biriga ${L.lim} soniya</p><div class="ex-acts" style="justify-content:center"><button class="btn lv-big" id="lvGo" ${joined().length ? '' : 'disabled'}>▶ Boshlash</button>${document.fullscreenEnabled ? '<button class="btn sec" id="lvFs">⛶ To\'liq ekran (proyektor)</button>' : ''}</div></div>`;
-      else if (L.st === 'q') { const q = qs[L.i]; h = `<div class="lv-q"><div class="lv-top"><span>${L.i + 1} / ${qs.length}</span><span class="lv-tm" id="lvTm">${L.lim}</span><span>Javob berdi: <b id="lvAc">0</b></span></div><h2 class="lv-qt">${fx(q.t)}</h2>${q.img ? `<img class="lv-img" src="${q.img}" alt="">` : ''}<div class="lv-opts">${q.o.map((o, j) => `<div class="lv-o" style="--c:${LCOL[j][0]}"><span>${LCOL[j][1]}</span>${fx(o)}</div>`).join('')}</div><div class="ex-acts"><button class="btn sec" id="lvSkip">⏭ Vaqtni tugatish</button></div></div>`; }
-      else if (L.st === 'rv') { const q = qs[L.i], cnt = q.o.map((_, j) => answersFor(L.i).filter((x) => x.j === j).length), mx = Math.max(1, ...cnt); h = `<div class="lv-q"><div class="lv-top"><span>${L.i + 1} / ${qs.length}</span><span>To'g'ri javob</span><span></span></div><h2 class="lv-qt">${fx(q.t)}</h2><div class="lv-bars">${q.o.map((o, j) => `<div class="lv-bar ${j === L.c ? 'ok' : 'no'}" style="--c:${LCOL[j][0]}"><i style="height:${Math.round((cnt[j] / mx) * 100)}%"></i><b>${cnt[j]}</b><span>${LCOL[j][1]} ${fx(o)}${j === L.c ? ' ✔' : ''}</span></div>`).join('')}</div><ol class="lv-top5">${top5.map((x, k) => `<li><span>${MEDAL[k] || k + 1}</span><b>${esc(x.n)}</b><em>${x.p}</em></li>`).join('')}</ol><div class="ex-acts">${L.i + 1 < qs.length ? '<button class="btn lv-big" id="lvNext">Keyingi savol →</button>' : '<button class="btn lv-big" id="lvEnd">🏁 Yakunlash</button>'}</div></div>`; }
-      else h = `<div class="lv-lobby"><h1>🏁 ${esc(as.title)}</h1><ol class="ex-podium">${[1, 0, 2].filter((i) => (L.top || [])[i]).map((i) => { const x = L.top[i]; return `<li class="ex-pod p${i + 1}"><span class="ex-pod-m">${MEDAL[i]}</span><b>${esc(x.n)}</b><span class="ex-pod-s"><span>${x.p} ${ui("ball")}</span></span><span class="ex-pod-n">${i + 1}${ui("-o'rin")}</span></li>`; }).join('')}</ol>${(L.top || []).length > 3 ? `<ol class="ex-bd" start="4">${L.top.slice(3).map((x, k) => `<li><span class="ex-bd-n">${k + 4}</span><span class="ex-bd-nm">${esc(x.n)}</span><span class="ex-bd-c">${x.p}</span></li>`).join('')}</ol>` : ''}<div class="ex-acts" style="justify-content:center">${(L.top || []).length ? '<button class="btn sec" id="lvCert">🎖 Maqtov yorliqlari</button>' : ''}<a class="btn sec" href="#exams">Testlarga qaytish</a></div></div>`;
+      if (L.st === 'lobby') h = `<div class="lv-lobby"><h1>🎮 ${esc(as.title)}</h1><p class="lv-join">${ui("O'quvchilar: telefonda saytga kiring → 🔔 →")} <b>${ui("«Qo'shilish»")}</b></p><div class="lv-ppl">${joined().map((u) => `<span>${esc(nm(u))}</span>`).join('') || `<span class="ex-mut">${ui("Hali hech kim qo'shilmadi…")}</span>`}</div><p class="ex-mut">${joined().length} / ${as.uids.length} ${ui("qo'shildi ·")} ${qs.length} ${ui("savol · har biriga")} ${L.lim} ${ui("soniya")}</p><div class="ex-acts" style="justify-content:center"><button class="btn lv-big" id="lvGo" ${joined().length ? '' : 'disabled'}>${ui("▶ Boshlash")}</button>${document.fullscreenEnabled ? `<button class="btn sec" id="lvFs">${ui("⛶ To'liq ekran (proyektor)")}</button>` : ''}</div></div>`;
+      else if (L.st === 'q') { const q = qs[L.i]; h = `<div class="lv-q"><div class="lv-top"><span>${L.i + 1} / ${qs.length}</span><span class="lv-tm" id="lvTm">${L.lim}</span><span>${ui("Javob berdi:")} <b id="lvAc">0</b></span></div><h2 class="lv-qt">${fx(q.t)}</h2>${q.img ? `<img class="lv-img" src="${q.img}" alt="">` : ''}<div class="lv-opts">${q.o.map((o, j) => `<div class="lv-o" style="--c:${LCOL[j][0]}"><span>${LCOL[j][1]}</span>${fx(o)}</div>`).join('')}</div><div class="ex-acts"><button class="btn sec" id="lvSkip">${ui("⏭ Vaqtni tugatish")}</button></div></div>`; }
+      else if (L.st === 'rv') { const q = qs[L.i], cnt = q.o.map((_, j) => answersFor(L.i).filter((x) => x.j === j).length), mx = Math.max(1, ...cnt); h = `<div class="lv-q"><div class="lv-top"><span>${L.i + 1} / ${qs.length}</span><span>${ui("To'g'ri javob")}</span><span></span></div><h2 class="lv-qt">${fx(q.t)}</h2><div class="lv-bars">${q.o.map((o, j) => `<div class="lv-bar ${j === L.c ? 'ok' : 'no'}" style="--c:${LCOL[j][0]}"><i style="height:${Math.round((cnt[j] / mx) * 100)}%"></i><b>${cnt[j]}</b><span>${LCOL[j][1]} ${fx(o)}${j === L.c ? ' ✔' : ''}</span></div>`).join('')}</div><ol class="lv-top5">${top5.map((x, k) => `<li><span>${MEDAL[k] || k + 1}</span><b>${esc(x.n)}</b><em>${x.p}</em></li>`).join('')}</ol><div class="ex-acts">${L.i + 1 < qs.length ? `<button class="btn lv-big" id="lvNext">${ui("Keyingi savol →")}</button>` : `<button class="btn lv-big" id="lvEnd">${ui("🏁 Yakunlash")}</button>`}</div></div>`; }
+      else h = `<div class="lv-lobby"><h1>🏁 ${esc(as.title)}</h1><ol class="ex-podium">${[1, 0, 2].filter((i) => (L.top || [])[i]).map((i) => { const x = L.top[i]; return `<li class="ex-pod p${i + 1}"><span class="ex-pod-m">${MEDAL[i]}</span><b>${esc(x.n)}</b><span class="ex-pod-s"><span>${x.p} ${ui("ball")}</span></span><span class="ex-pod-n">${i + 1}${ui("-o'rin")}</span></li>`; }).join('')}</ol>${(L.top || []).length > 3 ? `<ol class="ex-bd" start="4">${L.top.slice(3).map((x, k) => `<li><span class="ex-bd-n">${k + 4}</span><span class="ex-bd-nm">${esc(x.n)}</span><span class="ex-bd-c">${x.p}</span></li>`).join('')}</ol>` : ''}<div class="ex-acts" style="justify-content:center">${(L.top || []).length ? `<button class="btn sec" id="lvCert">${ui("🎖 Maqtov yorliqlari")}</button>` : ''}<a class="btn sec" href="#exams">${ui("Testlarga qaytish")}</a></div></div>`;
       app.innerHTML = `<div class="lv-wrap lv-s-${L.st}">${h}</div>`;
       redraw.set(app.querySelector('.lv-wrap'), { route: 'live/' + aid, draw });
       const on = (id, f) => { const el = app.querySelector('#' + id); if (el) el.onclick = f; };
@@ -1246,7 +1493,7 @@
   async function startAttempt(aid) {
     const as = S2.assigns.find((x) => x.id === aid); if (!as) return false;
     await syncClock();
-    const now = srvNow(); if (now < as.start) { toast(`${ui("Test hali boshlanmagan —")} ${opensAt(as.start)}`); return false; } if (now > as.end) { toast(ui("Test muddati tugagan")); return false; }
+    const now = srvNow(); if (now < as.start) { toast(l3(`Test hali boshlanmagan — ${opensAt(as.start)}`, opensAt(as.start), opensAt(as.start))); return false; } if (now > as.end) { toast(ui("Test muddati tugagan")); return false; }
     const prev = myLatest(aid), n = prev ? (prev.n || 1) + 1 : 1;
     if (prev && !finished(prev, as, now)) return true;
     if (n > as.tries) { toast(ui("Urinishlar tugagan")); return false; }

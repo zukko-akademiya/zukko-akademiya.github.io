@@ -3,7 +3,7 @@ import { test, expect, MOCK, waitReady, pickLang } from './fixtures.mjs';
 async function openTests(page, role = 'student') {
   await page.addInitScript(role => {
     if (localStorage.getItem('zk_mock_session')) return;
-    localStorage.setItem('zk_mock_db', JSON.stringify({ auth: {}, col: { users: {
+    localStorage.setItem('zk_mock_db', JSON.stringify({ auth: { u1: { email: 'test.user@zukko-kimyo.uz' } }, col: { users: {
       u1: { login: 'test.user', name: 'Test User', role, cls: role === 'student' ? '7A' : '' }
     } } }));
     localStorage.setItem('zk_mock_session', 'u1');
@@ -54,4 +54,30 @@ test('Test muharririda til o‘zgarsa qoralama saqlanadi', async ({ page }) => {
   await expect(page.locator('#app h1')).toContainText('Tests and homework');
   await expect(page.locator('.ex-form [name=title]')).toHaveValue('Atomlar');
   await expect(page.locator('.ex-q textarea').first()).toHaveValue('Yangi');
+});
+
+test('Test davomida til almashsa savol, javob va urinish saqlanadi', async ({ page }) => {
+  await openTests(page);
+  await page.evaluate(() => {
+    const db = JSON.parse(localStorage.getItem('zk_mock_db'));
+    const now = Date.now();
+    const qs = ['q1', 'q2'].map(id => ({ id, t: 'Yangi', img: '', o: ['A', 'B', 'C', 'D'], l: 'e' }));
+    db.col.examAssign = { one: { owner: 't', ownerName: 'Dilnoza', title: 'Matn', subj: 'chem',
+      level: 'e', nq: 2, dur: 10, start: now - 10000, end: now + 600000, created: now,
+      tries: 1, cls: '7A', uids: ['u1'], vmap: { u1: 0 }, vars: [{ qs }] } };
+    db.col.examAttempts = { one_u1_1: { aid:'one', uid:'u1', v:0, n:1, startedAt:now, done:false, ans:{} } };
+    localStorage.setItem('zk_mock_db', JSON.stringify(db));
+  });
+  await page.goto(MOCK + '#exam/one');
+  await page.reload();
+  await page.locator('#exNext').click();
+  await page.locator('.ex-cb').first().click();
+  const q = await page.locator('.ex-qv').getAttribute('data-q');
+  await pickLang(page, 'ru');
+  await expect(page.locator('#exFin')).toContainText('Завершить тест');
+  await expect(page.locator('.ex-qv')).toHaveAttribute('data-q', q);
+  await expect(page.locator('.ex-qt')).toHaveText('Yangi');
+  await expect(page.locator('.ex-cb.on')).toHaveCount(1);
+  await expect(page.locator('#exTm')).toHaveText(/\d+:\d+/);
+  expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('zk_mock_db')).col.examAttempts))).toEqual(['one_u1_1']);
 });
