@@ -82,5 +82,31 @@
   function tick() { if (banner || installed || tries++ > 20) return; maybeBanner(); if (!banner) setTimeout(tick, 4000); }
   setTimeout(tick, 6000);
 
+  // 4) Yangi versiya xabari: ochiq turgan sahifa (ayniqsa o'rnatilgan ilova) eski kodda qolib ketmasin.
+  // index.html ni keshsiz olib, undagi versiyani (VER) ishlayotgan versiya (window.ZK_VER) bilan solishtiradi.
+  var updBox = null, lastCheck = 0;
+  function showUpdate() {
+    if (updBox) return;
+    updBox = document.createElement('div');
+    updBox.className = 'zk-pwa-banner zk-upd-banner'; updBox.setAttribute('role', 'status');
+    updBox.innerHTML = '<div class="zk-pwa-tx"><b>' + L3('Sayt yangilandi', 'Сайт обновлён', 'The site was updated') + '</b><span>' + L3('Yangi versiya tayyor. Yangilash uchun sahifani qayta yuklang.', 'Новая версия готова. Перезагрузите страницу, чтобы обновить.', 'A new version is ready. Reload the page to update.') + '</span>' +
+      '<div class="zk-pwa-btns"><button type="button" class="btn pri" data-upd-go>' + L3('Yangilash', 'Обновить', 'Update') + '</button><button type="button" class="btn" data-upd-later>' + L3('Keyinroq', 'Позже', 'Later') + '</button></div></div>';
+    document.body.appendChild(updBox);
+    updBox.querySelector('[data-upd-go]').onclick = function () { location.reload(); };
+    updBox.querySelector('[data-upd-later]').onclick = function () { updBox.remove(); };
+  }
+  function checkUpdate() {
+    if (!window.ZK_VER || document.hidden || (updBox && updBox.isConnected)) return;
+    if (!force && (navigator.webdriver || /[?&]mock\b/.test(qs))) return;
+    if (Date.now() - lastCheck < 3 * 60e3) return; lastCheck = Date.now();
+    fetch(location.pathname, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var m = /const VER = '([^']+)'/.exec(t);
+      if (m && m[1] !== window.ZK_VER) showUpdate();
+    }).catch(function () { });
+  }
+  document.addEventListener('visibilitychange', checkUpdate);
+  window.addEventListener('focus', checkUpdate);
+  setInterval(checkUpdate, 10 * 60e3);
+
   window.ZKPwa = { state: state, install: install, card: card, wire: wire, standalone: standalone };
 })();
