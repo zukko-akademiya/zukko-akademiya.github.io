@@ -303,6 +303,8 @@ table.ad td{padding:8px;border-bottom:1px solid var(--zk-hair,#e5ecea)}table.ad 
       <div class="ad-grid" style="margin-top:18px">
         <div class="panel ad-form"><h3>⚙️ ${t('set_h')}</h3>
           <label for="adAnn">${t('ann_l')}</label><textarea id="adAnn" maxlength="300" placeholder="${esc(t('ann_ph'))}">${esc(set.announce || '')}</textarea>
+          <label for="adAnnRu">${L3('E’lon — ruscha tarjimasi (ixtiyoriy)', 'Объявление — на русском (необязательно)', 'Announcement — Russian (optional)')}</label><textarea id="adAnnRu" maxlength="300" lang="ru">${esc(set.announceRu || '')}</textarea>
+          <label for="adAnnEn">${L3('E’lon — inglizcha tarjimasi (ixtiyoriy)', 'Объявление — на английском (необязательно)', 'Announcement — English (optional)')}</label><textarea id="adAnnEn" maxlength="300" lang="en">${esc(set.announceEn || '')}</textarea>
           <label class="ad-chk"><input type="checkbox" id="adAnnOn" ${set.announceOn ? 'checked' : ''}> ${t('ann_on')}</label>
           <label class="ad-chk"><input type="checkbox" id="adReg" ${set.regOpen === false ? '' : 'checked'}> ${t('reg_on')}</label>
           <fieldset class="ad-prices"><legend>💳 ${L3('Obuna tariflari (yopiq sahifalarda o‘quvchilarga ko‘rinadi)', 'Тарифы подписки (показываются ученикам на закрытых страницах)', 'Subscription plans (shown to students on locked pages)')}</legend>
@@ -362,7 +364,7 @@ table.ad td{padding:8px;border-bottom:1px solid var(--zk-hair,#e5ecea)}table.ad 
       const msg = $('adSetMsg'); msg.className = 'ad-msg'; msg.textContent = '';
       const fv = Math.round(Number($('adFreeN').value)); const freeN = Number.isFinite(fv) ? Math.max(0, Math.min(50, fv)) : 3;
       const prices = {}; ['month', 'quarter', 'year'].forEach((k) => { const v = $('adPr_' + k).value.trim().slice(0, 40); if (v) prices[k] = v; });
-      const doc = { announce: $('adAnn').value.trim().slice(0, 300), announceOn: $('adAnnOn').checked, regOpen: $('adReg').checked, prices, payInfo: $('adPay').value.trim().slice(0, 400), freeN, updated: Date.now(), by: ZKAuth.user.uid };
+      const doc = { announce: $('adAnn').value.trim().slice(0, 300), announceRu: $('adAnnRu').value.trim().slice(0, 300), announceEn: $('adAnnEn').value.trim().slice(0, 300), announceOn: $('adAnnOn').checked, regOpen: $('adReg').checked, prices, payInfo: $('adPay').value.trim().slice(0, 400), freeN, updated: Date.now(), by: ZKAuth.user.uid };
       $('adSave').disabled = true;
       try { await ZKAuth.backend.set('settings', 'site', doc, true); st.settings = Object.assign({}, st.settings, doc); msg.className = 'ad-msg ok'; msg.textContent = t('saved'); ZKAuth.applySettings && ZKAuth.applySettings(st.settings); }
       catch (e) { msg.className = 'ad-msg er'; msg.textContent = '⚠ ' + ZKAuth.errMsg(e); }

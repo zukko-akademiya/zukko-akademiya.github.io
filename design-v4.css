@@ -295,3 +295,26 @@ body.zk-v3 header.top #navSubjMenu .zk-sj-n { color: var(--menu-fg); }
   body.zk-v3 header.top #nav.main.open > * { flex-shrink: 0; }
   body.zk-v3 header.top #navSubjMenu { width: auto; max-height: none; overflow: visible; }
 }
+
+/* ================= 2026-12-17: menyular va yuqori panel kamroq shaffof =================
+   Ochiluvchi menyular va yuqori panel orqasidan matn ko'rinib, aralashib ketardi. Shisha uslubi qoladi,
+   lekin fon deyarli to'liq: menyular ~95%, yuqori panel va pastki panel ~88%. */
+html.zk-glass body.zk-v3 {
+  --g-menu: linear-gradient(135deg, rgba(255,255,255,.97), rgba(255,255,255,.93));
+  --g-bar: linear-gradient(135deg, rgba(255,255,255,.92), rgba(255,255,255,.84));
+}
+html.zk-glass[data-theme="dark"] body.zk-v3 {
+  --g-menu: linear-gradient(135deg, rgba(24,38,48,.97), rgba(19,32,42,.95));
+  --g-bar: linear-gradient(135deg, rgba(24,38,48,.90), rgba(19,32,42,.84));
+}
+html.zk-glass body.zk-v3 header.top :is(.zk-ngrp-menu, .uchip .mn, .sres),
+html.zk-glass body.zk-v3 .zk-mnav-menu { background: var(--g-menu) !important; }
+html.zk-glass body.zk-v3 header.top .wrap,
+html.zk-glass body.zk-v3 .zk-mnav { background: var(--g-bar) !important; }
+
+/* 2026-12-17: kirish formasidagi namuna matnlar to'ldirilgan qiymatga o'xshamasin — och, yengil, kursiv */
+html body.zk-v3 .zk-gate input::placeholder { color: #9fadb5 !important; opacity: 1; font-weight: 400 !important; font-style: italic; letter-spacing: normal !important; text-transform: none; }
+html[data-theme="dark"] body.zk-v3 .zk-gate input::placeholder { color: #6c7f8a !important; }
+/* 2026-12-17: «Ro'yxatdan o'tish» / «Kirish» havolasi barmoq uchun yetarli kattalikda (kamida 44 px) */
+html body.zk-v3 .zk-gate .sw .lnk { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 12px; margin: -4px 0; border-radius: 12px; font-size: 15px; }
+html body.zk-v3 .zk-gate .sw .lnk:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /tests/
+Disallow: /tools/
+Disallow: /telegram-bot/

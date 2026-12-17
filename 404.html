@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sahifa topilmadi — Zukko Akademiyasi</title>
+<link rel="icon" type="image/svg+xml" href="/assets/zukko-school-app-icon.svg">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: radial-gradient(circle at 15% 15%, #7ef5da40, transparent 45%), radial-gradient(circle at 85% 85%, #7cc4ff40, transparent 45%), #eef4f6; color: #0f2a30; }
+  .card { width: 100%; max-width: 440px; text-align: center; background: rgba(255,255,255,.92); border: 1px solid #dbe8e7; border-radius: 28px; padding: 36px 28px 30px; box-shadow: 0 24px 48px -28px rgba(7,88,96,.35); }
+  img { width: 56px; height: auto; }
+  .code { font-size: 64px; font-weight: 800; letter-spacing: -2px; color: #075860; margin: 10px 0 0; line-height: 1; }
+  h1 { font-size: 22px; margin: 12px 0 8px; }
+  p { margin: 0 0 22px; color: #4c6a70; line-height: 1.5; }
+  a.go { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 26px; border-radius: 999px; background: #075860; color: #fff; font-weight: 700; text-decoration: none; }
+  a.go:focus-visible { outline: 3px solid #7ef5da; outline-offset: 3px; }
+  .lng { margin-top: 18px; font-size: 13px; color: #6b858a; }
+  .lng button { border: 0; background: none; color: inherit; font: inherit; padding: 8px; cursor: pointer; }
+  .lng button[aria-pressed="true"] { color: #075860; font-weight: 800; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0b161c; color: #e6f1f2; }
+    .card { background: rgba(24,38,48,.95); border-color: rgba(255,255,255,.1); }
+    .code { color: #7ef5da; } p, .lng { color: #9db4b8; } .lng button[aria-pressed="true"] { color: #7ef5da; }
+  }
+</style>
+</head>
+<body>
+<main class="card">
+  <img src="/assets/zukko-mark.svg" alt="" width="56" height="128">
+  <div class="code" aria-hidden="true">404</div>
+  <h1 id="h">Sahifa topilmadi</h1>
+  <p id="p">Bunday sahifa yo‘q yoki manzil noto‘g‘ri yozilgan. Bosh sahifadan davom eting.</p>
+  <a class="go" id="go" href="/">Bosh sahifaga</a>
+  <div class="lng" role="group" aria-label="Til / Язык / Language"><button type="button" data-l="uz">UZ</button> · <button type="button" data-l="ru">RU</button> · <button type="button" data-l="en">EN</button></div>
+</main>
+<script>
+(function () {
+  var T = {
+    uz: ['Sahifa topilmadi', 'Bunday sahifa yo‘q yoki manzil noto‘g‘ri yozilgan. Bosh sahifadan davom eting.', 'Bosh sahifaga', 'Sahifa topilmadi — Zukko Akademiyasi'],
+    ru: ['Страница не найдена', 'Такой страницы нет или адрес набран с ошибкой. Продолжите с главной страницы.', 'На главную', 'Страница не найдена — Zukko Akademiyasi'],
+    en: ['Page not found', 'This page does not exist or the address is mistyped. Continue from the home page.', 'Go to home page', 'Page not found — Zukko Akademiyasi']
+  };
+  function set(l) {
+    var t = T[l] || T.uz;
+    document.documentElement.lang = l;
+    document.getElementById('h').textContent = t[0];
+    document.getElementById('p').textContent = t[1];
+    document.getElementById('go').textContent = t[2];
+    document.title = t[3];
+    [].forEach.call(document.querySelectorAll('.lng button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-l') === l)); });
+  }
+  var l = 'uz'; try { l = localStorage.getItem('zk_lang') || 'uz'; } catch (e) { }
+  set(l);
+  [].forEach.call(document.querySelectorAll('.lng button'), function (b) {
+    b.onclick = function () { var v = b.getAttribute('data-l'); try { localStorage.setItem('zk_lang', v); } catch (e) { } set(v); };
+  });
+})();
+</script>
+</body>
+</html>

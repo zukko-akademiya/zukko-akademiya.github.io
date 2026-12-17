@@ -554,3 +554,9 @@ test('kimyo darslari: to\'xtatilgan hisob o\'qiy olmaydi', async () => {
   });
   await assertFails(getDoc(doc(as('off1', 'off.1'), 'books/chem-g6')));
 });
+test('e\'lon tarjimalari (announceRu/announceEn): faqat admin, matn, 300 belgigacha', async () => {
+  await assertSucceeds(setDoc(doc(admin(), 'settings/site'), { announce: 'Salom', announceRu: 'Привет', announceEn: 'Hello', announceOn: true }));
+  await assertFails(setDoc(doc(admin(), 'settings/site'), { announceRu: 'x'.repeat(301) }));
+  await assertFails(setDoc(doc(admin(), 'settings/site'), { announceEn: 5 }));
+  await assertFails(setDoc(doc(teacher(), 'settings/site'), { announceRu: 'Привет' }));
+});
