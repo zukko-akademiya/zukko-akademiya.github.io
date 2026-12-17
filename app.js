@@ -111,7 +111,10 @@
     document.documentElement.lang = l;
     document.querySelectorAll('.lang button[data-lang]').forEach((b) => b.classList.toggle('on', b.dataset.lang === l));
     { const lc = document.getElementById('langCur'); if (lc) lc.textContent = l.toUpperCase(); }
-    document.querySelectorAll('[data-i]').forEach((el) => (el.innerHTML = t(el.dataset.i)));
+    // Test muharriri va boshqa jadvallarda data-i qator raqami ham bo'lishi mumkin.
+    document.querySelectorAll('[data-i]').forEach((el) => {
+      if (Object.prototype.hasOwnProperty.call(I18N, el.dataset.i)) el.innerHTML = t(el.dataset.i);
+    });
     buildSubjMenu();
     document.getElementById('q').placeholder = t('search');
     // ekran o'quvchilar uchun nomlar (til bilan birga almashadi)
@@ -122,6 +125,7 @@
     document.querySelectorAll('.lang button[data-lang]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.lang === l)); b.setAttribute('lang', b.dataset.lang); });
     const sk = document.getElementById('zkSkip'); if (sk) sk.textContent = L3('Asosiy qismga o‘tish', 'Перейти к основному содержимому', 'Skip to main content');
     if (window.ZKAuth && ZKAuth.user) ZKAuth.chip();
+    window.ZKExam?.refreshLabels?.();
     route();
   }
   function destroyLab() { if (labHandle) { labHandle.destroy(); labHandle = null; } }
