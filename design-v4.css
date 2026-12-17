@@ -61,6 +61,8 @@ html.zk-glass body.zk-v3 #app .panel .panel { box-shadow: var(--g-hl) !important
 
 /* ================= 4. Menyu — suzuvchi kapsula ================= */
 html.zk-glass body.zk-v3 header.top .wrap { border-radius: 999px; }
+/* tashqi ramka kerak emas: kapsula burchaklaridan ko'rinib qolardi */
+html.zk-glass body.zk-v3 header.top { background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.zk-glass body.zk-v3 header.top :is(#nav a, .zk-ngrp-btn) { font-weight: 550; border-radius: 999px; color: var(--g-ink); }
 html.zk-glass body.zk-v3 header.top .zk-ngrp-btn.on { background: var(--g-bg-2) !important; color: var(--g-ink) !important; box-shadow: var(--g-hl), 0 6px 16px -8px rgba(0,0,0,.25) !important; }
 html.zk-glass body.zk-v3 header.top :is(.search input, .xpw, .zk-theme, .lang, #exBell, .uchip > button) { background: rgba(255,255,255,.28) !important; border: 1px solid var(--g-bd) !important; box-shadow: var(--g-hl) !important; color: var(--g-ink) !important; }
