@@ -4,7 +4,7 @@
    - Versiyali CDN fayllari (Firebase SDK, three.js, shrift fayllari) — keshdan (manzili versiya bilan o'zgaradi).
    - Firebase so'rovlari (Firestore, kirish) bu yerdan o'tmaydi: darslar ma'lumoti Firestore'ning o'z
      oflayn keshida (IndexedDB) saqlanadi. */
-const V = 'zk-sw-2026-12-10b';
+const V = 'zk-sw-2026-12-17a';
 const SHELL = V + '-shell', RUN = V + '-run';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/zukko-mark.svg', 'assets/zukko-logo.svg', 'assets/zukko-school-app-icon.svg', 'assets/zukko-app-192.png', 'assets/zukko-app-512.png', 'offline.html'];
 const MAX_RUN = 260; // ish keshidagi eng ko'p fayl soni (eskilari o'chiriladi)
@@ -68,6 +68,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.protocol !== 'https:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') return;
   if (SKIP.test(url.hostname)) return;
+  if (req.cache === 'no-store' || req.cache === 'reload') return; // keshsiz so'rov (yangi versiyani tekshirish) — to'g'ridan-to'g'ri tarmoqdan
   if (req.mode === 'navigate') { if (url.origin === location.origin) e.respondWith(page(e)); return; }
   if (url.origin === location.origin) {
     if (url.pathname.endsWith('/sw.js')) return;
