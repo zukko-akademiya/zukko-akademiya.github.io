@@ -519,6 +519,8 @@
     const sjList = () => (window.ZKSubjects && ZKSubjects.list && ZKSubjects.list.length ? ZKSubjects.list.map((x) => [x.id, x.name[lang()] || x.name.uz]) : [['chem', L3('Kimyo', 'Химия', 'Chemistry')], ['math', L3('Matematika', 'Математика', 'Math')], ['eng', L3('Ingliz tili', 'Английский', 'English')], ['rus', L3('Rus tili', 'Русский', 'Russian')]]);
     function renderProfile(v) {
       const L = lang(), u = gUser || {}; v = v || {};
+      // Fanlar ro'yxati (subjects.js) kirish oynasida oldindan yuklanmaydi — o'qituvchi fanlarini tanlash uchun shu yerda yuklanadi
+      if (!window.ZKSubjects && !renderProfile.sjP) renderProfile.sjP = new Promise((ok) => { const e = document.createElement('script'); e.src = 'subjects.js?v=' + (window.ZK_VER || ''); e.onload = e.onerror = ok; document.body.appendChild(e); }).then(() => { if (mode === 'profile' && el.querySelector('.zk-prof')) renderProfile(renderProfile.keep ? renderProfile.keep() : v); });
       const role = v.role || '', closed = SITE.regOpen === false;
       el.setAttribute('aria-label', L3('Profilni to‘ldirish', 'Заполнение профиля', 'Complete your profile'));
       el.innerHTML = intro() + `<form class="card zk-prof" novalidate>
@@ -539,6 +541,7 @@
       const q = (x) => el.querySelector(x), E = q('#zkE'), go = q('.go');
       const showErr = errAt(E);
       const keepV = () => ({ n: q('#zkN').value, role: (q('[name=role]:checked') || {}).value || '', cls: q('#zkCl') ? q('#zkCl').value : v.cls, clo: q('#zkClO') ? q('#zkClO').value : v.clo, sj: [...el.querySelectorAll('.zk-sjs input:checked')].map((c) => c.value) });
+      renderProfile.keep = keepV;
       el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderProfile(keepV()); }));
       el.querySelectorAll('[name=role]').forEach((r) => (r.onchange = () => renderProfile(keepV())));
       const cl = q('#zkCl'); if (cl) cl.onchange = () => renderProfile(keepV());

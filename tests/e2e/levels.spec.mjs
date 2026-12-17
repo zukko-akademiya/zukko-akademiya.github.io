@@ -155,6 +155,8 @@ test('2-sinf: Ona tili (13–20-mavzular) va O\'qish savodxonligi (27 mavzu) 3-q
 
 test('2-sinf: San’at olami, Hayot saboqlari va Texnologiya ustaxonasi (har biri 40 mavzu)', async ({ page }) => {
   await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  // fanlar ro'yxati kirish oynasida oldindan yuklanmaydi (2026-12-17) — tekshiruv uchun alohida yuklanadi
+  await page.addScriptTag({ url: '/subjects.js' }); await page.waitForFunction(() => window.ZKSubjects);
   const S = await page.evaluate(() => { const Z = window.ZKSubjects; return ['art', 'life', 'tech'].map((id) => { const b = Z.book(id, 2, 1); return [id, b.topics.length, b.units.length, b.offset, b.topics[0].p, b.topics[2].p, b.topics[39].p, Z.get(id).tongue]; }); });
   expect(S).toEqual([
     ['art', 40, 4, -2, [1, 2], [5, 7], [79, 80], 'uz'],
