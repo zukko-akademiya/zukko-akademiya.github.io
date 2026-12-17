@@ -527,3 +527,30 @@ test('Google: ro\'yxatdan o\'tish yopiq bo\'lsa profil yaratib bo\'lmaydi', asyn
   await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'settings/site'), { regOpen: false }); });
   await assertFails(setDoc(doc(gctx('g1', 'jasur@gmail.com'), 'users/g1'), gStu('jasur@gmail.com')));
 });
+
+// ---------- kimyo darslari (books) ----------
+test('kimyo darslari: faqat kirgan faol foydalanuvchi o\'qiydi; kirmagan va tasdiqlanmagan — yo\'q; yozish — faqat admin', async () => {
+  const book = { g: 6, v: 1765900000000, j: '{"units":[],"lessons":[{}]}', at: 1765900000000, by: 'admin1' };
+  await assertSucceeds(setDoc(doc(admin(), 'books/chem-g6'), book));
+  await assertSucceeds(setDoc(doc(admin(), 'books/chem'), { v6: book.v }, { merge: true }));
+  await assertSucceeds(getDoc(doc(student(), 'books/chem-g6')));
+  await assertSucceeds(getDoc(doc(student(), 'books/chem')));
+  await assertSucceeds(getDoc(doc(teacher(), 'books/chem-g6')));
+  await assertFails(getDoc(doc(anon(), 'books/chem-g6')));
+  await assertFails(getDoc(doc(anon(), 'books/chem')));
+  await assertFails(getDoc(doc(as('pend1', 'aziz.k'), 'books/chem-g6')));
+  await assertFails(getDoc(doc(as('ghost', 'ghost'), 'books/chem-g6'))); // profili yo'q hisob
+  await assertFails(getDocs(collection(student(), 'books')));
+  await assertFails(setDoc(doc(student(), 'books/chem-g6'), book));
+  await assertFails(setDoc(doc(teacher(), 'books/chem-g6'), book));
+  await assertFails(setDoc(doc(admin(), 'books/chem-g7'), book)); // hujjat nomi va sinf mos emas
+  await assertFails(setDoc(doc(admin(), 'books/chem-g6'), { ...book, x: 1 }));
+  await assertFails(setDoc(doc(admin(), 'books/boshqa'), book));
+});
+test('kimyo darslari: to\'xtatilgan hisob o\'qiy olmaydi', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'books/chem-g6'), { g: 6, v: 1, j: '{}', at: 1, by: 'admin1' });
+    await setDoc(doc(ctx.firestore(), 'users/off1'), { login: 'off.1', name: 'Off', role: 'student', cls: '7A', disabled: true });
+  });
+  await assertFails(getDoc(doc(as('off1', 'off.1'), 'books/chem-g6')));
+});

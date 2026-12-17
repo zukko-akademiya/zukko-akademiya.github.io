@@ -669,6 +669,7 @@
       const cur = (window.XP && XP.s) || readLocal(); if (cur && me) LS.set(BAK(me.uid), JSON.stringify(cur));
     }
     try { await B.signOut(); } catch (e) { }
+    try { if (window.ZKChemBooks) ZKChemBooks.clear(); } catch (e) { } // kimyo darslari nusxasi chiqqandan keyin qolmasin
     LS.del(PKEY); LS.del('zk_prog_owner'); LS.del('zk_dirty'); LS.del('zk_hist'); // test tarixi keyingi foydalanuvchiga ko'rinmasin
     location.hash = '#home'; location.reload();
   }

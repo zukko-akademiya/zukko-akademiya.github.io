@@ -128,6 +128,44 @@ table.ad td{padding:8px;border-bottom:1px solid var(--zk-hair,#e5ecea)}table.ad 
       book: 'Учебник', st: 'Статус', none: 'Не загружен', done: '{n} стр. · {d}', pick: 'Выбрать PDF', bad: 'Этот файл не подходит к выбранному учебнику: в нём {n} стр., нужно не менее {m}.', go: '{i} / {n} стр.…', ok: 'Загружено: {n} стр.', again: 'Этот учебник уже загружен. Загрузить заново и заменить старый?', cdn: 'Не удалось загрузить программу просмотра PDF (pdf.js) — проверьте подключение к интернету.' },
   };
   const bk = (k, o) => { let x = (BK[L] || BK.uz)[k]; if (o) Object.keys(o).forEach((q) => (x = x.replace('{' + q + '}', o[q]))); return x; };
+  // Kimyo 6–8-sinf darslari (lib/chem-books.js): ochiq repoda emas, Firebase'da — faqat kirgan foydalanuvchi o'qiydi.
+  // Administrator darslar faylini (data-g6.js … yoki JSON) tanlaydi → books/chem-gN ga yoziladi.
+  async function chemPanel() {
+    const host = APP.querySelector('#adChem'); if (!host || !window.ZKChemBooks) { if (host) host.remove(); return; }
+    let meta = null; try { meta = await ZKAuth.backend.get('books', 'chem'); } catch (e) { meta = null; }
+    if (!host.isConnected) return;
+    const fmt = (ms) => (window.ZKSub ? ZKSub.fmtDate(ms) : new Date(ms).toLocaleDateString());
+    const chemSt = (g) => { const v = meta && meta['v' + g.slice(1)]; const n = window.BOOKS && BOOKS[g] ? BOOKS[g].lessons.length : 0;
+      return v ? `<span class="ad-ok">✓ ${L3(`${n} ta dars · ${fmt(v)}`, `${n} уроков · ${fmt(v)}`, `${n} lessons · ${fmt(v)}`)}</span>` : `<span class="ad-mut">${L3('Yuklanmagan', 'Не загружено', 'Not uploaded')}</span>`; };
+    host.innerHTML = `<h3>🧪 ${L3('Kimyo darslari (6–8-sinf)', 'Уроки химии (6–8 класс)', 'Chemistry lessons (grades 6–8)')}</h3>
+      <div class="ad-sub">${L3('Dars matnlari ochiq faylda emas, Firebase’da saqlanadi va faqat saytga kirganlarga ko‘rinadi. Darslarni yangilash uchun data-g6.js, data-g7.js, data-g8.js (yoki JSON) fayllarini tanlang — bir yo‘la bir nechtasini tanlasa bo‘ladi.', 'Тексты уроков хранятся не в открытом файле, а в Firebase, и видны только вошедшим. Чтобы обновить уроки, выберите файлы data-g6.js, data-g7.js, data-g8.js (или JSON) — можно сразу несколько.', 'Lesson texts are stored in Firebase, not in a public file, and only signed-in users can see them. To update lessons, choose data-g6.js, data-g7.js, data-g8.js (or JSON) — several at once is fine.')}</div>
+      <div class="ad-tw"><table class="ad"><thead><tr><th>${L3('Sinf', 'Класс', 'Grade')}</th><th>${L3('Holat', 'Статус', 'Status')}</th></tr></thead><tbody>
+      ${ZKChemBooks.grades.map((g) => `<tr><td><b>${g.slice(1)}-${t('grade')}</b></td><td class="chem-st" data-g="${g}" role="status">${chemSt(g)}</td></tr>`).join('')}</tbody></table></div>
+      <label class="btn sec sm bk-pick" style="margin-top:10px">${L3('Fayllarni tanlash', 'Выбрать файлы', 'Choose files')}<input type="file" id="adChemIn" accept=".js,.json,application/json,text/javascript" multiple class="zk-sr"></label>
+      <div class="ad-msg" id="adChemMsg" role="status"></div>`;
+    const inp = host.querySelector('#adChemIn'), msg = host.querySelector('#adChemMsg');
+    inp.onchange = async () => {
+      const files = [...(inp.files || [])]; inp.value = ''; if (!files.length) return;
+      const lbl = inp.closest('label'); lbl.classList.add('busy'); inp.disabled = true; msg.className = 'ad-msg'; msg.textContent = '';
+      const done = [];
+      try {
+        const found = {};
+        for (const f of files) {
+          let got = {}; try { got = ZKChemBooks.parse(await f.text(), f.name); } catch (e) { got = {}; }
+          if (!Object.keys(got).length) throw new Error(L3(`«${f.name}» faylida kimyo darslari topilmadi.`, `В файле «${f.name}» не найдены уроки химии.`, `No chemistry lessons found in “${f.name}”.`));
+          Object.assign(found, got);
+        }
+        for (const g of Object.keys(found)) {
+          const r = await ZKChemBooks.upload(g, found[g]);
+          meta = Object.assign({}, meta, { ['v' + g.slice(1)]: r.v }); done.push(`${g.slice(1)}-${t('grade')}: ${r.n}`);
+          const c = host.querySelector(`.chem-st[data-g="${g}"]`); if (c) c.innerHTML = chemSt(g);
+        }
+        msg.className = 'ad-msg ok'; msg.textContent = '✓ ' + L3('Yuklandi', 'Загружено', 'Uploaded') + ' — ' + done.join(', ');
+      } catch (e) {
+        msg.className = 'ad-msg er'; msg.textContent = '⚠ ' + ((e && e.message && !e.code) ? e.message : ZKAuth.errMsg(e)) + (done.length ? ' (' + L3('yuklangani', 'загружено', 'uploaded') + ': ' + done.join(', ') + ')' : '');
+      } finally { lbl.classList.remove('busy'); inp.disabled = false; }
+    };
+  }
   async function booksPanel() {
     const host = APP.querySelector('#adBooks'); if (!host || !window.ZKSubjects) { if (host) host.remove(); return; }
     const rows = []; ZKSubjects.list.forEach((sj) => (sj.books || []).forEach((b) => rows.push({ sj, b, id: `${sj.id}-${b.grade}-${b.part}` })));
@@ -260,6 +298,7 @@ table.ad td{padding:8px;border-bottom:1px solid var(--zk-hair,#e5ecea)}table.ad 
       </div>
       <div class="panel" style="margin-top:18px"><h3>🧩 ${t('hard_h')}</h3><div class="ad-sub">${t('hard_p')}</div>${hard.length ? `<div class="ad-tw"><table class="ad" id="adHard"><thead><tr><th>${t('h_lesson')}</th><th>${t('h_avg')}</th><th>${t('h_n')}</th></tr></thead><tbody>
         ${hard.map((h) => `<tr><td><a href="#${esc(h.g)}-${Number(h.n) || 0}"><b>${esc(String(h.g).slice(1))}-${t('grade')}, ${Number(h.n) || 0}</b> — ${esc(lessonTitle(h.g, h.n))}</a></td><td><span class="ad-q ${qcls(h.avg)}">${Number(h.avg) || 0}</span></td><td>${Number(h.attempts) || 0}</td></tr>`).join('')}</tbody></table></div>` : `<div class="ad-mut">${t('hard_none')}</div>`}</div>
+      <div class="panel" id="adChem" style="margin-top:18px"></div>
       <div class="panel" id="adBooks" style="margin-top:18px"></div>
       <div class="ad-grid" style="margin-top:18px">
         <div class="panel ad-form"><h3>⚙️ ${t('set_h')}</h3>
@@ -318,7 +357,7 @@ table.ad td{padding:8px;border-bottom:1px solid var(--zk-hair,#e5ecea)}table.ad 
   }
   function wire() {
     const $ = (id) => APP.querySelector('#' + id);
-    booksPanel(); levelsPanel();
+    chemPanel(); booksPanel(); levelsPanel();
     $('adSave').onclick = async () => {
       const msg = $('adSetMsg'); msg.className = 'ad-msg'; msg.textContent = '';
       const fv = Math.round(Number($('adFreeN').value)); const freeN = Number.isFinite(fv) ? Math.max(0, Math.min(50, fv)) : 3;

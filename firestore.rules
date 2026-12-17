@@ -128,6 +128,21 @@ service cloud.firestore {
       allow create, update: if isAdmin() && validLesson(request.resource.data);
       allow delete: if isAdmin();
     }
+    // Kimyo 6–8-sinf dars mazmuni (lib/chem-books.js): books/chem-g6, chem-g7, chem-g8 — { g, v, j, at, by }; books/chem — { v6, v7, v8 } (versiyalar).
+    // Ochiq repoda dars fayllari yo'q; o'qish — faqat kirgan, faol foydalanuvchi. Yozish — faqat administrator.
+    function validChemBook(id, d) {
+      return d.keys().hasOnly(['g', 'v', 'j', 'at', 'by']) && d.g is int && id == 'chem-g' + string(d.g) && d.g >= 6 && d.g <= 8
+        && d.v is int && d.j is string && d.j.size() > 0 && d.j.size() < 900000;
+    }
+    function validChemMeta(d) {
+      return d.keys().hasOnly(['v6', 'v7', 'v8']) && optNum(d, 'v6', 99999999999999) && optNum(d, 'v7', 99999999999999) && optNum(d, 'v8', 99999999999999);
+    }
+    match /books/{id} {
+      allow get: if activeProfile() && profile().get('status', 'active') != 'pending' && id in ['chem', 'chem-g6', 'chem-g7', 'chem-g8'];
+      allow list: if false;
+      allow create, update: if isAdmin() && (id == 'chem' ? validChemMeta(request.resource.data) : validChemBook(id, request.resource.data));
+      allow delete: if isAdmin();
+    }
     // Talaffuz yozuvlari: audio/<fan>-<sinf>-<qism>-<mavzu>; c — { kalit: "data:audio/...;base64,..." }.
     // Admin yoki shu fan biriktirilgan o'qituvchi yozadi; o'qish — dars mazmuni bilan bir xil.
     function validAudio(id, d) {
