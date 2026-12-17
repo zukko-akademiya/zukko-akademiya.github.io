@@ -1556,7 +1556,15 @@
     const btn = document.getElementById(DD[k][1]), menu = document.getElementById(DD[k][2]);
     if (!btn || !menu) return;
     menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); btn.classList.toggle('open', open);
+    if (menu.id === 'navSubjMenu') document.documentElement.classList.toggle('zk-subject-menu-open', open);
   }
+  // Ekran torayganda menyu yashirinsa, sahifa qulflangan holda qolmasin.
+  const compactNav = matchMedia('(max-width: 1180px)');
+  const closeHiddenSubjects = () => {
+    if (compactNav.matches && !document.getElementById('nav').classList.contains('open')) ddMenu(1, false);
+  };
+  if (compactNav.addEventListener) compactNav.addEventListener('change', closeHiddenSubjects);
+  else compactNav.addListener(closeHiddenSubjects);
   function gradesMenu(open) { ddMenu(0, open); if (!open) ddMenu(1, false); }
   DD.forEach(([g, b, m], k) => {
     const grp = document.getElementById(g), btn = document.getElementById(b), menu = document.getElementById(m);

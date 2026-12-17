@@ -241,6 +241,11 @@ html.zk-glass[data-theme="dark"] body.zk-v3 header.top .zk-lang-menu { backgroun
 }
 
 /* Fanlar: keng ekranda ro'yxat, ixcham ko'rinishda butun menyu aylanadi. */
+html.zk-subject-menu-open {
+  overflow-y: hidden;
+  overscroll-behavior-y: none;
+  scrollbar-gutter: stable;
+}
 body.zk-v3 header.top #navSubjMenu,
 body.zk-v3 header.top #nav.main.open {
   --menu-bg: #fff;
@@ -258,7 +263,7 @@ body.zk-v3 header.top #navSubjMenu {
   box-sizing: border-box;
   width: min(320px, 90vw);
   max-height: calc(100vh - 120px);
-  max-height: calc(100dvh - 120px - env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh - 120px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scroll-padding-block: 6px;
@@ -282,7 +287,7 @@ body.zk-v3 header.top #navSubjMenu .zk-sj-n { color: var(--menu-fg); }
     box-sizing: border-box;
     max-width: calc(100vw - 40px);
     max-height: calc(100vh - 164px);
-    max-height: calc(100dvh - 164px - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 164px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
     overscroll-behavior-y: contain;
     justify-content: flex-start;

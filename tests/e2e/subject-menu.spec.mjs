@@ -23,3 +23,49 @@ for (const [width, height] of [[1366, 620], [768, 1024], [390, 700], [667, 320]]
     await expect(menu).toBeHidden();
   });
 }
+
+test('Fanlar: g‘ildirak yoki barmoq bilan faqat menyu aylanadi', async ({ page, isMobile }) => {
+  await page.setViewportSize(isMobile ? { width: 390, height: 700 } : { width: 1366, height: 620 });
+  await page.goto('/index.html#s/math/1');
+  await waitReady(page);
+  if (isMobile) await page.locator('#burger').click();
+  await page.locator('#navSubjBtn').click();
+  const panel = page.locator(isMobile ? '#nav' : '#navSubjMenu');
+  await expect(panel).toBeVisible();
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+  const box = await panel.boundingBox();
+  const x = Math.round(box.x + box.width / 2);
+  const y = Math.round(box.y + box.height * 0.75);
+  const pageY = () => page.evaluate(() => window.scrollY);
+  const start = await pageY();
+  const top = () => panel.evaluate(el => el.scrollTop);
+  const before = await top();
+  const cdp = isMobile ? await page.context().newCDPSession(page) : null;
+  async function scrollDown() {
+    if (!cdp) {
+      await page.mouse.move(x, y);
+      await page.mouse.wheel(0, 250);
+      return;
+    }
+    const touch = (type, dy) => cdp.send('Input.dispatchTouchEvent', {
+      type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: y - dy }]
+    });
+    await touch('touchStart', 0);
+    for (let dy = 20; dy <= 160; dy += 20) await touch('touchMove', dy);
+    await touch('touchEnd', 160);
+  }
+  await scrollDown();
+  await expect.poll(top).toBeGreaterThan(before);
+  expect(await pageY()).toBe(start);
+  await panel.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await scrollDown();
+  // Chrome aylantirishni alohida oqimda bajaradi.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  expect(await pageY()).toBe(start);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#navSubjMenu')).toBeHidden();
+  await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+  if (isMobile) await page.keyboard.press('Escape');
+  await scrollDown();
+  await expect.poll(pageY).toBeGreaterThan(start);
+});
