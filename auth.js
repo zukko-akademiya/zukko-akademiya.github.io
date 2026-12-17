@@ -113,6 +113,23 @@
   const t = (k) => S[lang()][k] || S.uz[k] || k;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const normLogin = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, '');
+  // Forma xatosi: maydonga oid bo'lsa — xabar shu maydon ostiga ko'chadi, maydon qizil bilan belgilanadi va ekranga olib kelinadi.
+  // Aks holda xabar o'z joyida qoladi, lekin ko'rinmay qolmasligi uchun ekranga suriladi (telefonda forma pastda qolardi).
+  const errAt = (E) => {
+    const home = document.createComment('er'); E.before(home);
+    const form = E.closest('form') || E.parentNode;
+    form.addEventListener('input', (ev) => { if (ev.target.getAttribute && ev.target.getAttribute('aria-invalid')) { ev.target.removeAttribute('aria-invalid'); ev.target.removeAttribute('aria-describedby'); } });
+    return (m, inp) => {
+      form.querySelectorAll('[aria-invalid]').forEach((x) => { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
+      E.textContent = m || ''; E.classList.toggle('on', !!m);
+      const box = inp && (inp.closest('.in') || inp);
+      if (m && box) { box.after(E); inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', E.id); }
+      else if (E.previousSibling !== home) home.after(E);
+      if (!m) return;
+      if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { } }
+      requestAnimationFrame(() => { try { (box || E).scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { } });
+    };
+  };
   const emailOf = (login) => (login.includes('@') ? login : `${login}@${DOMAIN}`);
 
   /* ================= BACKEND ================= */
@@ -355,7 +372,7 @@
 .zk-gate .zk-role{border:0;padding:0;margin:14px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.zk-gate .zk-role legend{font-weight:800;margin-bottom:6px;padding:0}.zk-gate .zk-role label{display:flex;align-items:center;gap:8px;border:1.5px solid rgba(127,127,127,.35);border-radius:14px;padding:12px;cursor:pointer;font-weight:700;min-height:48px}.zk-gate .zk-role label.on{border-color:#ff7a1a;background:rgba(255,122,26,.08)}
 .zk-gate .zk-prof select{width:100%;border:0;background:transparent;font:inherit;padding:12px 4px;color:inherit}.zk-gate .zk-sjs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.zk-gate .zk-sjs label{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;background:rgba(127,127,127,.08);min-height:44px}
 .zk-gate .alt{width:100%;margin-top:10px;border:2px dashed #c9b8a5;border-radius:14px;padding:11px;font:800 14px var(--f,Nunito,system-ui);background:#fffaf3;color:#8a4b12;cursor:pointer}
-.zk-gate .er{margin-top:12px;background:#fff0f0;border:2px solid #ffd2d2;color:#c0262d;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13.5px;display:none}.zk-gate .er.on{display:block}
+.zk-gate .er{margin-top:12px;background:#fff0f0;border:2px solid #ffd2d2;color:#c0262d;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13.5px;display:none}.zk-gate .er.on{display:block}.zk-gate .in+.er,.zk-gate .zk-role+.er,.zk-gate .zk-sjs+.er,.zk-gate select+.er{margin-top:6px;margin-bottom:4px}.zk-gate input[aria-invalid=true],.zk-gate select[aria-invalid=true]{border-color:#d94a50!important;box-shadow:0 0 0 3px rgba(217,74,80,.18)!important}.zk-gate fieldset[aria-invalid=true],.zk-gate .zk-sjs[aria-invalid=true]{outline:2px solid #d94a50;outline-offset:3px;border-radius:12px}
 .zk-gate .nt{margin-top:10px;font-size:12.5px;color:#7a6f66;font-weight:700}
 .zk-gate .ht{margin-top:16px;text-align:center;font-size:13px;color:#8a7f73;font-weight:700}
 .zk-gate .lng{position:absolute;top:18px;right:18px;display:flex;background:#fff3e6;border-radius:11px;padding:3px}.zk-gate .lng button{border:0;background:none;padding:5px 9px;border-radius:8px;font:800 12.5px var(--f,Nunito);color:#8a7f73;cursor:pointer}.zk-gate .lng button.on{background:#fff;color:#d9560b;box-shadow:0 1px 4px rgba(0,0,0,.08)}
@@ -415,7 +432,7 @@
         ${MOCK ? `<div class="mockb">🧪 ${t('mock')}</div>` : ''}
       </form>`;
       const f = el.querySelector('form'), iL = el.querySelector('#zkL'), iP = el.querySelector('#zkP'), iR = el.querySelector('#zkR'), E = el.querySelector('#zkE'), X = el.querySelector('#zkX'), go = el.querySelector('.go');
-      const showErr = (m) => { E.textContent = m; E.classList.toggle('on', !!m); };
+      const showErr = errAt(E);
       el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } render({ l: iL.value, p: iP.value, r: iR.checked }); }));
       el.querySelector('.eye').onclick = (e) => { iP.type = iP.type === 'password' ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(iP.type === 'text')); e.currentTarget.setAttribute('aria-label', iP.type === 'text' ? (L3('Parolni yashirish', 'Скрыть пароль', 'Hide password')) : (L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password'))); };
       const rg = el.querySelector('[data-reg]'); if (rg) rg.onclick = () => { mode = 'reg'; render(); };
@@ -426,7 +443,7 @@
       f.onsubmit = async (ev) => {
         ev.preventDefault(); showErr(''); X.innerHTML = '';
         const login = normLogin(iL.value), pw = iP.value;
-        if (!login || !pw) return showErr(t('e_empty'));
+        if (!login || !pw) return showErr(t('e_empty'), login ? iP : iL);
         busy(true);
         try {
           const u = await B.signIn(emailOf(login), pw, iR.checked);
@@ -519,7 +536,7 @@
         <div class="sw"><button type="button" class="lnk" data-other>${L3('Boshqa hisob bilan kirish', 'Войти с другим аккаунтом', 'Use another account')}</button></div>
       </form>`;
       const q = (x) => el.querySelector(x), E = q('#zkE'), go = q('.go');
-      const showErr = (m) => { E.textContent = m; E.classList.toggle('on', !!m); };
+      const showErr = errAt(E);
       const keepV = () => ({ n: q('#zkN').value, role: (q('[name=role]:checked') || {}).value || '', cls: q('#zkCl') ? q('#zkCl').value : v.cls, clo: q('#zkClO') ? q('#zkClO').value : v.clo, sj: [...el.querySelectorAll('.zk-sjs input:checked')].map((c) => c.value) });
       el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderProfile(keepV()); }));
       el.querySelectorAll('[name=role]').forEach((r) => (r.onchange = () => renderProfile(keepV())));
@@ -529,11 +546,11 @@
       q('form').onsubmit = async (ev) => {
         ev.preventDefault(); showErr(''); const k = keepV();
         const name = k.n.trim().replace(/\s+/g, ' ');
-        if (name.length < 3 || !/\s/.test(name)) return showErr(t('e_r_name'));
-        if (!k.role) return showErr(L3('O‘quvchi yoki o‘qituvchi ekaningizni tanlang.', 'Выберите: ученик или учитель.', 'Choose student or teacher.'));
+        if (name.length < 3 || !/\s/.test(name)) return showErr(t('e_r_name'), q('#zkN'));
+        if (!k.role) return showErr(L3('O‘quvchi yoki o‘qituvchi ekaningizni tanlang.', 'Выберите: ученик или учитель.', 'Choose student or teacher.'), q('.zk-role'));
         const cls = k.cls === '__o' ? String(k.clo || '').trim().toUpperCase().replace(/\s+/g, '-').slice(0, 20) : k.cls;
-        if (k.role === 'student' && !cls) return showErr(L3('Sinfingizni tanlang.', 'Выберите класс.', 'Choose your class.'));
-        if (k.role === 'teacher' && !k.sj.length) return showErr(L3('Kamida bitta fanni belgilang.', 'Отметьте хотя бы один предмет.', 'Pick at least one subject.'));
+        if (k.role === 'student' && !cls) return showErr(L3('Sinfingizni tanlang.', 'Выберите класс.', 'Choose your class.'), q('#zkClO') || q('#zkCl'));
+        if (k.role === 'teacher' && !k.sj.length) return showErr(L3('Kamida bitta fanni belgilang.', 'Отметьте хотя бы один предмет.', 'Pick at least one subject.'), q('.zk-sjs'));
         go.disabled = true; go.textContent = t('loading');
         const base = { login: String(u.email || '').toLowerCase().slice(0, 60), email: u.email || '', name: name.slice(0, 80), created: Date.now(), self: true, google: true };
         try {
@@ -577,7 +594,7 @@
       const q = (s) => el.querySelector(s);
       const iN = q('#zkN'), iC = q('#zkC'), iL = q('#zkL'), iP = q('#zkP'), iP2 = q('#zkP2'), E = q('#zkE'), go = q('.go');
       const keepV = () => ({ n: iN.value, c: iC.value, l: iL.value, p: iP.value, p2: iP2.value });
-      const showErr = (m) => { E.textContent = m; E.classList.toggle('on', !!m); };
+      const showErr = errAt(E);
       el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderReg(keepV()); }));
       q('.eye').onclick = (e) => { iP.type = iP2.type = iP.type === 'password' ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(iP.type === 'text')); e.currentTarget.setAttribute('aria-label', iP.type === 'text' ? (L3('Parolni yashirish', 'Скрыть пароль', 'Hide password')) : (L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password'))); };
       q('[data-login]').onclick = () => { mode = 'login'; render({ l: iL.value }); };
@@ -587,18 +604,18 @@
       q('form').onsubmit = async (ev) => {
         ev.preventDefault(); showErr('');
         const name = iN.value.trim().replace(/\s+/g, ' '), code = iC.value.toUpperCase().replace(/[^A-Z0-9]/g, ''), login = normLogin(iL.value), pw = iP.value;
-        if (name.length < 3 || !/\s/.test(name)) return showErr(t('e_r_name'));
-        if (code.length < 4) return showErr(t('e_r_code'));
-        if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(login) || login === 'admin') return showErr(t('e_r_login'));
-        if (pw.length < 6) return showErr(t('e_weak'));
-        if (pw !== iP2.value) return showErr(t('e_r_pass2'));
+        if (name.length < 3 || !/\s/.test(name)) return showErr(t('e_r_name'), iN);
+        if (code.length < 4) return showErr(t('e_r_code'), iC);
+        if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(login) || login === 'admin') return showErr(t('e_r_login'), iL);
+        if (pw.length < 6) return showErr(t('e_weak'), iP);
+        if (pw !== iP2.value) return showErr(t('e_r_pass2'), iP2);
         busy(true);
         let created = null;
         try {
           const c = await B.get('classes', code);
-          if (!c || !c.active) { busy(false); return showErr(t('e_r_code')); }
+          if (!c || !c.active) { busy(false); return showErr(t('e_r_code'), iC); }
           try { created = await B.createSelf(emailOf(login), pw); }
-          catch (e) { busy(false); return showErr(/email-already-in-use/.test(e.code || '') ? t('e_r_taken') : errMsg(e)); }
+          catch (e) { busy(false); return showErr(/email-already-in-use/.test(e.code || '') ? t('e_r_taken') : errMsg(e), /email-already-in-use/.test(e.code || '') ? iL : null); }
           await B.set('users', created.uid, { login, name, role: 'student', cls: c.cls, status: 'pending', code, created: Date.now(), self: true });
           await B.set('secrets', created.uid, { pw, role: 'student', login });
           await B.signOut();
