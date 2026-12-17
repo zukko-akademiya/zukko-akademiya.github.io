@@ -239,3 +239,54 @@ html.zk-glass[data-theme="dark"] body.zk-v3 header.top .zk-lang-menu { backgroun
   html.zk-glass body.zk-v3 header.top .zk-lang-btn .zk-chev { width: 12px; height: 12px; }
   html.zk-glass body.zk-v3 header.top .logo { gap: 4px; }
 }
+
+/* Fanlar: keng ekranda ro'yxat, ixcham ko'rinishda butun menyu aylanadi. */
+body.zk-v3 header.top #navSubjMenu,
+body.zk-v3 header.top #nav.main.open {
+  --menu-bg: #fff;
+  --menu-hover: #e2f4f1;
+  --menu-fg: #122c35;
+}
+html[data-theme="dark"] body.zk-v3 header.top #navSubjMenu,
+html[data-theme="dark"] body.zk-v3 header.top #nav.main.open {
+  --menu-bg: #10252e;
+  --menu-hover: #214451;
+  --menu-fg: #eef6f7;
+}
+body.zk-v3 header.top #navSubjMenu {
+  background: var(--menu-bg) !important;
+  box-sizing: border-box;
+  width: min(320px, 90vw);
+  max-height: calc(100vh - 120px);
+  max-height: calc(100dvh - 120px - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-padding-block: 6px;
+}
+body.zk-v3 header.top #nav #navSubjMenu a {
+  color: var(--menu-fg) !important;
+  background: transparent !important;
+  border-radius: 10px;
+  box-shadow: none !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body.zk-v3 header.top #nav #navSubjMenu a.on,
+body.zk-v3 header.top #nav #navSubjMenu a:is(:hover,:focus-visible) {
+  background: var(--menu-hover) !important;
+}
+body.zk-v3 header.top #navSubjMenu .zk-sj-n { color: var(--menu-fg); }
+@media (max-width:1180px) {
+  body.zk-v3 header.top #nav.main.open {
+    background: var(--menu-bg) !important;
+    box-sizing: border-box;
+    max-width: calc(100vw - 40px);
+    max-height: calc(100vh - 164px);
+    max-height: calc(100dvh - 164px - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    justify-content: flex-start;
+  }
+  body.zk-v3 header.top #nav.main.open > * { flex-shrink: 0; }
+  body.zk-v3 header.top #navSubjMenu { width: auto; max-height: none; overflow: visible; }
+}
