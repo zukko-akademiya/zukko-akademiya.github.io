@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Admin → Darsliklar: filtr, qidiruv, ommaviy JSON yuklash (2026-12-17)
+- 52 qatorli jadvalga fan filtri va qidiruv (fan, sinf yoki kitob nomi) qo'shildi; tepada ko'rsatilgan darsliklar, PDF va dars mazmuni soni yangilanib turadi.
+- «Bir nechta JSON yuklash»: dars mazmuni fayllarini birdaniga tanlash mumkin — har biri fayldagi `book` maydoni bo'yicha o'z darsligiga joylanadi, mos kelmaganlari hisobotda ko'rsatiladi.
+- Ruxsat xatosi («Missing or insufficient permissions») tushunarli matn bilan almashtirildi: Firebase qoidalari chop etilmaganini ko'rsatadi (uz/ru/en).
+- Testlar: `tests/e2e/admin-books.spec.mjs` (filtr, qidiruv, ommaviy yuklash, xato matni).
+
 ### Sayt yangilanishi: avtomatik versiya va «Sayt yangilandi» xabari (2026-12-17)
 - Muammo: `index.html` dagi `VER` va CSS `?v=` qiymatlari qo'lda o'zgartirilar edi. Informatika qo'shilganda `VER` o'zgarmagani uchun admin panel eski `subjects.js` ni ko'rsatdi (faqat keshni tozalagandan keyin yangi qatorlar chiqdi).
 - Yangi `tools/bump-version.mjs`: versiya fayl mazmunidan hisoblanadi. JS yoki CSS o'zgarsa — `node tools/bump-version.mjs` ni ishga tushirish kerak; unutilsa, `tests/unit/version.test.mjs` (CI) xato beradi.

@@ -911,3 +911,11 @@ body.zk-chemctx [data-nochem] {display:none !important}
 .zk-sjparts button:focus-visible {outline:3px solid var(--sj,var(--zk-teal));outline-offset:2px}
 .zk-sjbook {scroll-margin-top:170px}
 @media (max-width:640px){.zk-sjparts{top:78px}.zk-sjparts button{flex:1 1 calc(50% - 10px)}}
+
+/* Admin → Darsliklar: filtr, qidiruv, ommaviy yuklash */
+.bk-tools {display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 8px}
+.bk-tools select,.bk-tools input[type=search] {min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--zk-hair,#d9e4e2);background:var(--zk-surface,#fff);color:inherit;font:inherit}
+.bk-tools input[type=search] {flex:1 1 200px;min-width:0}
+.bk-bulk {display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.bk-bulk #bkRep {flex-basis:100%;font-size:13.5px;line-height:1.7}
+.ad-books tr[hidden] {display:none}
