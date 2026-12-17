@@ -4,6 +4,17 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Kimyo darslari yopildi; telefonda forma xatosi ko'rinadi (2026-12-17)
+- Kimyo 6–8-sinf dars matnlari (`data-g6/7/8.js`) ochiq repodan olib tashlandi. Endi ular Firestore `books/chem-g6…g8` da va faqat saytga kirgan, tasdiqlangan foydalanuvchiga beriladi (`lib/chem-books.js`). Qurilmada versiyali nusxa saqlanadi, chiqishda o'chadi.
+- Admin paneli → «Kimyo darslari (6–8-sinf)»: darslar fayllarini (data-gN.js yoki JSON) yuklash. **Publish kerak**: `firestore.rules` (yangi `books` bo'limi), keyin darslarni admin panelda bir marta yuklash.
+- Sinov va ochiq demo rejimida o'ylab topilgan namuna darslar (`tests/fixtures/chem-sample.js`). Haqiqiy darslar testi: `CHEM_DIR=<papka> npm run test:unit`.
+- Kirish va ro'yxatdan o'tish formasida xato xabari xato maydon ostida chiqadi, maydon qizil bilan belgilanadi va ekranga suriladi (telefonda forma pastida ko'rinmay qolardi).
+- Ochiluvchi menyular, yuqori va pastki panel deyarli to'liq fonli (orqadagi matn aralashmaydi).
+- E'lon uchun ruscha va inglizcha tarjima maydonlari (admin paneli); tarjima bo'lmasa o'zbekchasi chiqadi. **Publish kerak** (`settings` qoidasi).
+- O'zbekcha (RU/EN tugmali) `404.html`; Telegram va boshqa ilovalar uchun Open Graph rasm va tavsif; `favicon.ico`, `robots.txt`.
+- Kirish oynasida sayt mazmuni va asosiy skriptlar oldindan yuklanmaydi (kirgandan keyin yuklanadi) — sekin internetda tezroq ochiladi.
+- Ro'yxatdan o'tishdagi namuna matnlar «masalan: …» ko'rinishida, och va kursiv; «Ro'yxatdan o'tish» havolasi barmoq uchun kattaroq (44 px).
+
 ### Informatika — yangi fan, 1–8-sinf (2026-12-15)
 - 12-fan «Informatika» (id: `info`): «Zukko Informatika» darsliklari, 1–8-sinf, har sinfda 66 dars (jami 528 mavzu), 4 chorak.
 - Mavzu nomlari uz, ru va en tillarida; har dars 1–2 sahifa (kitob sahifasi = PDF sahifasi). Mavzular kitob mundarijasidan olingan.

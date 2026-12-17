@@ -11,7 +11,10 @@ function load(files) {
   for (const f of files) vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f });
   return ctx;
 }
-const W = load(['data-g6.js', 'data-g7.js', 'data-g8.js', 'tests.js', 'tests-g8.js']);
+// Haqiqiy kimyo darslari ochiq repoda yo'q (Firebase'da). CHEM_DIR=<data-g6/7/8.js turgan papka> berilsa — ular tekshiriladi,
+// aks holda tuzilishi bir xil namuna (tests/fixtures/chem-sample.js).
+const CHEM = process.env.CHEM_DIR ? ['data-g6.js', 'data-g7.js', 'data-g8.js'].map((f) => `${process.env.CHEM_DIR}/${f}`) : ['tests/fixtures/chem-sample.js'];
+const W = load([...CHEM, 'tests.js', 'tests-g8.js']);
 const GR = { g6: 6, g7: 7, g8: 8 };
 const bi = (o) => o && typeof o === 'object' && typeof o.uz === 'string' && typeof o.en === 'string' && o.uz.trim() && o.en.trim();
 

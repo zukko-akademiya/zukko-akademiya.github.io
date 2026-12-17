@@ -4,7 +4,7 @@
  * Fan:   { id, name{uz,en}, color, icon, grades: [..], books: [...] }
  * Kitob: { grade, part, lang (darslik tili), title, file (asl PDF nomi), offset (PDF sahifa = bosma sahifa - offset),
  *          units: [{ t{orig,uz}, from }], topics: [{ t (asl tilda), uz, ru, en (tarjima), p: [bosma sahifalar] }] }
- * Kimyo (id 'chem') — mavjud bo'lim (app.js, data-g6/7/8.js); bu yerda faqat fanlar ro'yxati uchun.
+ * Kimyo (id 'chem') — mavjud bo'lim (app.js; darslar Firebase'da — lib/chem-books.js); bu yerda faqat fanlar ro'yxati uchun.
  */
 (function () {
   const two = (from, n) => Array.from({ length: n }, (_, i) => [from + 2 * i, from + 2 * i + 1]);

@@ -128,6 +128,21 @@ service cloud.firestore {
       allow create, update: if isAdmin() && validLesson(request.resource.data);
       allow delete: if isAdmin();
     }
+    // Kimyo 6–8-sinf dars mazmuni (lib/chem-books.js): books/chem-g6, chem-g7, chem-g8 — { g, v, j, at, by }; books/chem — { v6, v7, v8 } (versiyalar).
+    // Ochiq repoda dars fayllari yo'q; o'qish — faqat kirgan, faol foydalanuvchi. Yozish — faqat administrator.
+    function validChemBook(id, d) {
+      return d.keys().hasOnly(['g', 'v', 'j', 'at', 'by']) && d.g is int && id == 'chem-g' + string(d.g) && d.g >= 6 && d.g <= 8
+        && d.v is int && d.j is string && d.j.size() > 0 && d.j.size() < 900000;
+    }
+    function validChemMeta(d) {
+      return d.keys().hasOnly(['v6', 'v7', 'v8']) && optNum(d, 'v6', 99999999999999) && optNum(d, 'v7', 99999999999999) && optNum(d, 'v8', 99999999999999);
+    }
+    match /books/{id} {
+      allow get: if activeProfile() && profile().get('status', 'active') != 'pending' && id in ['chem', 'chem-g6', 'chem-g7', 'chem-g8'];
+      allow list: if false;
+      allow create, update: if isAdmin() && (id == 'chem' ? validChemMeta(request.resource.data) : validChemBook(id, request.resource.data));
+      allow delete: if isAdmin();
+    }
     // Talaffuz yozuvlari: audio/<fan>-<sinf>-<qism>-<mavzu>; c — { kalit: "data:audio/...;base64,..." }.
     // Admin yoki shu fan biriktirilgan o'qituvchi yozadi; o'qish — dars mazmuni bilan bir xil.
     function validAudio(id, d) {
@@ -203,7 +218,7 @@ service cloud.firestore {
       allow get: if id == 'site';
       allow list: if false;
       allow write: if isAdmin() && id == 'site'
-                   && request.resource.data.keys().hasOnly(['announce', 'announceOn', 'regOpen', 'updated', 'by', 'prices', 'payInfo', 'freeN', 'levels'])
+                   && request.resource.data.keys().hasOnly(['announce', 'announceRu', 'announceEn', 'announceOn', 'regOpen', 'updated', 'by', 'prices', 'payInfo', 'freeN', 'levels'])
                    && (!('levels' in request.resource.data) || (request.resource.data.levels is string && request.resource.data.levels.size() <= 4000))
                    && (!('freeN' in request.resource.data) || (request.resource.data.freeN is int && request.resource.data.freeN >= 0 && request.resource.data.freeN <= 50))
                    && (!('payInfo' in request.resource.data) || (request.resource.data.payInfo is string && request.resource.data.payInfo.size() <= 400))
@@ -212,6 +227,7 @@ service cloud.firestore {
                         && request.resource.data.prices.get('month', '') is string && request.resource.data.prices.get('month', '').size() <= 40
                         && request.resource.data.prices.get('quarter', '') is string && request.resource.data.prices.get('quarter', '').size() <= 40
                         && request.resource.data.prices.get('year', '') is string && request.resource.data.prices.get('year', '').size() <= 40))
+                   && optStr(request.resource.data, 'announceRu', 300) && optStr(request.resource.data, 'announceEn', 300)
                    && (!('announce' in request.resource.data) || (request.resource.data.announce is string && request.resource.data.announce.size() <= 300));
     }
 

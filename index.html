@@ -66,6 +66,19 @@ try { if (!/[?&]dz=0\b/.test(location.search) && document.documentElement.classL
 <link rel="alternate icon" type="image/png" href="assets/zukko-app-192.png">
 <link rel="apple-touch-icon" href="assets/zukko-apple-180.png">
 <title>Zukko Akademiyasi — interaktiv o'quv sayti</title>
+<meta name="description" content="Zukko Xalqaro Maktabi o‘quv sayti: darsliklar bo‘yicha darslar, testlar, 3D tajribalar va o‘qituvchi paneli.">
+<!-- Telegram, WhatsApp va boshqa ilovalarda havola ko'rinishi (rasm, sarlavha, tavsif) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zukko Akademiyasi">
+<meta property="og:title" content="Zukko Akademiyasi — interaktiv o‘quv sayti">
+<meta property="og:description" content="Zukko Xalqaro Maktabi o‘quv sayti: darslar, testlar va 3D tajribalar.">
+<meta property="og:url" content="https://zukko-akademiya.github.io/">
+<meta property="og:image" content="https://zukko-akademiya.github.io/assets/zukko-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zukko Akademiyasi">
+<meta property="og:locale" content="uz_UZ">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
@@ -708,7 +721,7 @@ button,a,.ptcell{touch-action:manipulation}
 <link rel="stylesheet" href="theme-dark.css?v=20261117-a11y-01" />
 <link rel="stylesheet" href="theme.css?v=20261201-voice-01" />
 <link rel="stylesheet" href="kino.css?v=20261202-pwa-01" />
-<link rel="stylesheet" href="design-v4.css?v=20261217-menu-02" />
+<link rel="stylesheet" href="design-v4.css?v=20261217-fix11-02" />
 </head>
 <body class="zk-v3">
 <button type="button" class="zk-skip" id="zkSkip">Asosiy qismga o‘tish</button>
@@ -764,13 +777,15 @@ button,a,.ptcell{touch-action:manipulation}
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const VER = '20261217-exlang-01';
+const VER = '20261217-chemlock-01';
+window.ZK_VER = VER;
 const load = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s + '?v=' + VER; e.onload = ok; e.onerror = no; document.body.appendChild(e); });
 // Tezlik (2026-11-17): birinchi kirishda faqat sahifani chizish uchun kerakli fayllar yuklanadi (parallel preload,
 // keyin tartib bilan). 3D (three.js + lab-exps), testlar bazasi, darslik tarjimasi, davriy jadval va
 // o'qituvchi/admin panellari — faqat kerak bo'lganda (window.ZKLazy). Sekin telefonda bosh sahifa ancha tez ochiladi.
 const LABS = ['lab-core.js', 'lab-exps1.js', 'lab-exps2.js', 'lab-exps3.js', 'lab-exps4.js', 'lab-exps5.js', 'lab-exps6.js', 'lab-exps7.js'];
-const CONTENT = ['subjects.js', 'data-g6.js', 'data-g7.js', 'data-g8.js', 'lab-meta.js'];
+// Kimyo darslari (6–8-sinf) ochiq faylda emas — kirgandan keyin Firebase'dan olinadi (lib/chem-books.js)
+const CONTENT = ['subjects.js', 'lib/chem-books.js', 'lab-meta.js'];
 const USER = ['progress.js', 'zk-fx.js', 'student-dashboard.js', 'lab-guide.js', 'certificate.js', 'tilt.js', 'exams.js', 'app.js', 'mobile.js'];
 const LAZY = {
   tests: ['tests.js', 'tests-g8.js'],
@@ -779,7 +794,10 @@ const LAZY = {
   staff: ['attendance.js', 'admin-weekly.js', 'lib/stats.js', 'teacher.js', 'admin-mobile.js', 'admin.js'],
 };
 const pre = (href, rel, as) => { const l = document.createElement('link'); l.rel = rel; if (as) l.as = as; if (rel === 'modulepreload' || as === 'script') l.crossOrigin = /^https?:/.test(href) ? 'anonymous' : null; l.href = href; document.head.appendChild(l); };
-['kino.js', 'firebase-config.js', 'icons.js', 'lib/sub.js', 'auth.js', ...CONTENT, ...USER].forEach((s) => pre(s + '?v=' + VER, 'preload', 'script'));
+// Tezlik (2026-12-17): kirmagan foydalanuvchiga (kirish oynasi) sayt mazmuni va asosiy skriptlar oldindan yuklanmaydi —
+// sekin internetda kirish oynasi tezroq ochiladi. Avval kirgan (sessiyasi saqlangan) bo'lsa — hammasi oldindan, avvalgidek.
+const hasSession = (() => { try { const k = (st) => Object.keys(st).some((x) => /^firebase:authUser:|^zk_mock_session$/.test(x)); return k(localStorage) || k(sessionStorage); } catch (e) { return true; } })();
+['kino.js', 'firebase-config.js', 'icons.js', 'lib/sub.js', 'auth.js', ...(hasSession ? [...CONTENT, ...USER] : [])].forEach((s) => pre(s + '?v=' + VER, 'preload', 'script'));
 // Bir marta yuklanadi; tarmoq xatosida keyingi chaqiruv qayta urinadi
 const once = (f) => { let p = null; return () => p || (p = f().catch((e) => { p = null; throw e; })); };
 const seq = async (list) => { for (const s of list) await load(s); };
@@ -812,10 +830,12 @@ await load('lib/sub.js').catch(() => {});
 await load('auth.js').catch(() => {});
 const authP = window.ZKAuth ? ZKAuth.ready() : Promise.resolve(null);
 const contentP = (async () => {
+  if (!hasSession) { await authP.catch(() => null); [...CONTENT, ...USER].forEach((s) => pre(s + '?v=' + VER, 'preload', 'script')); }
   for (const s of CONTENT) await load(s).catch(() => {});
   if (!window.Lab) window.Lab = { lang: 'uz', list: [], exps: {}, tr: (o) => (typeof o === 'string' ? o : o.uz), open: () => null };
 })();
 await Promise.all([authP.catch(() => null), contentP.catch(() => null)]);
+if (window.ZKChemBooks) await ZKChemBooks.load().catch(() => {});
 const failed = [];
 for (const s of USER) await load(s).catch(() => failed.push(s));
 window.ZKBooted = true; // testlar va boshqa skriptlar uchun: asosiy fayllar yuklandi
