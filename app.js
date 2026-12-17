@@ -1501,7 +1501,13 @@
     else homeRoute();
     if (newPage) { toTop(); requestAnimationFrame(toTop); } // silliq scroll emas — darhol yuqoriga (rasmlar yuklansa ham)
     lastRoute = h;
-    document.querySelectorAll('nav.main a, .bnav a').forEach((a) => { const on = a.dataset.nav === navKey; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.querySelectorAll('nav.main a, .bnav a').forEach((a) => {
+      const on = a.closest('#navSubjMenu')
+        ? a.hash === '#' + h || (a.hash.startsWith('#s/') && h.startsWith(a.hash.slice(1) + '/'))
+        : a.dataset.nav === navKey;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     // Sahifa sarlavhasi (brauzer tabi) va ekran o'quvchilar uchun e'lon; yangi sahifada fokus sarlavhaga o'tadi
     const h1 = app.querySelector('h1'), hc = h1 && h1.cloneNode(true); if (hc) hc.querySelectorAll('.lnum,.lstat,[aria-hidden="true"]').forEach((x) => x.remove()); const h1t = hc ? hc.textContent.replace(/\s+/g, ' ').trim() : '';
     const isHome = !!app.querySelector('.zk-hero-v3'); const tt = h1t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim();
@@ -1550,12 +1556,20 @@
     const btn = document.getElementById(DD[k][1]), menu = document.getElementById(DD[k][2]);
     if (!btn || !menu) return;
     menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); btn.classList.toggle('open', open);
+    if (menu.id === 'navSubjMenu') document.documentElement.classList.toggle('zk-subject-menu-open', open);
   }
+  // Ekran torayganda menyu yashirinsa, sahifa qulflangan holda qolmasin.
+  const compactNav = matchMedia('(max-width: 1180px)');
+  const closeHiddenSubjects = () => {
+    if (compactNav.matches && !document.getElementById('nav').classList.contains('open')) ddMenu(1, false);
+  };
+  if (compactNav.addEventListener) compactNav.addEventListener('change', closeHiddenSubjects);
+  else compactNav.addListener(closeHiddenSubjects);
   function gradesMenu(open) { ddMenu(0, open); if (!open) ddMenu(1, false); }
   DD.forEach(([g, b, m], k) => {
     const grp = document.getElementById(g), btn = document.getElementById(b), menu = document.getElementById(m);
     if (!grp || !btn || !menu) return;
-    btn.onclick = (e) => { e.stopPropagation(); const open = menu.hidden; DD.forEach((_, o) => o !== k && ddMenu(o, false)); ddMenu(k, open); if (open) menu.querySelector('a').focus({ preventScroll: true }); };
+    btn.onclick = (e) => { e.stopPropagation(); const open = menu.hidden; DD.forEach((_, o) => o !== k && ddMenu(o, false)); ddMenu(k, open); if (open) menu.querySelector('a')?.focus(); };
     menu.addEventListener('click', (e) => { if (e.target.closest('a')) ddMenu(k, false); });
     document.addEventListener('click', (e) => { if (!menu.hidden && !grp.contains(e.target)) ddMenu(k, false); });
     grp.addEventListener('focusout', (e) => { if (!menu.hidden && e.relatedTarget && !grp.contains(e.relatedTarget)) ddMenu(k, false); });
