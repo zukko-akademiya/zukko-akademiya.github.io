@@ -4,7 +4,7 @@
    - Versiyali CDN fayllari (Firebase SDK, three.js, shrift fayllari) — keshdan (manzili versiya bilan o'zgaradi).
    - Firebase so'rovlari (Firestore, kirish) bu yerdan o'tmaydi: darslar ma'lumoti Firestore'ning o'z
      oflayn keshida (IndexedDB) saqlanadi. */
-const V = 'zk-sw-2026-12-18a'; // 2026-12-18: dars tablari (app.js, theme.css) va atom modeli ruschasi (lab-exps1.js) yangilansin
+const V = 'zk-sw-2026-12-18b'; // 2026-12-18: qidiruv kapsulasi va yuqori panel sig'ishi (app.js, design-v4.css) yangilansin
 const SHELL = V + '-shell', RUN = V + '-run';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'assets/zukko-mark.svg', 'assets/zukko-logo.svg', 'assets/zukko-school-app-icon.svg', 'assets/zukko-app-192.png', 'assets/zukko-app-512.png', 'offline.html'];
 const MAX_RUN = 260; // ish keshidagi eng ko'p fayl soni (eskilari o'chiriladi)
