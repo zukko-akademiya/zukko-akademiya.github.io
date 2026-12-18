@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Kirish oynasida til to'g'ri belgilanadi (2026-12-18)
+- Kirish va ro'yxatdan o'tish oynasida RU/EN tanlansa, `<html lang>` ham o'zgaradi (ekran o'qiydigan dastur matnni to'g'ri tilda o'qiydi) va oyna nomi yangi tilga o'tadi (avval o'zbekcha qolardi).
+- Saqlangan til sahifa ochilishi bilanoq qo'llanadi, saytga kirishdan oldin ham.
+- Tungi rejim tugmasi yorlig'i ruschada ham bor (avval rus tilida o'zbekcha chiqardi).
+
 ### Kimyo darslari yopildi; telefonda forma xatosi ko'rinadi (2026-12-17)
 - Kimyo 6–8-sinf dars matnlari (`data-g6/7/8.js`) ochiq repodan olib tashlandi. Endi ular Firestore `books/chem-g6…g8` da va faqat saytga kirgan, tasdiqlangan foydalanuvchiga beriladi (`lib/chem-books.js`). Qurilmada versiyali nusxa saqlanadi, chiqishda o'chadi.
 - Admin paneli → «Kimyo darslari (6–8-sinf)»: darslar fayllarini (data-gN.js yoki JSON) yuklash. **Publish kerak**: `firestore.rules` (yangi `books` bo'limi), keyin darslarni admin panelda bir marta yuklash.
