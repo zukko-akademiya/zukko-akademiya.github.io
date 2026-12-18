@@ -3,7 +3,7 @@
     school: { uz: 'Zukko Xalqaro Maktabi', en: 'Zukko International School', ru: "Международная школа Zukko" },
     nav_home: { uz: 'Bosh sahifa', en: 'Home', ru: "Главная" }, nav_g6: { uz: '6-sinf', en: 'Grade 6', ru: "6 класс" }, nav_g7: { uz: '7-sinf', en: 'Grade 7', ru: "7 класс" }, nav_g8: { uz: '8-sinf', en: 'Grade 8', ru: "8 класс" }, nav_grades: { uz: 'Sinflar', en: 'Grades', ru: "Классы" }, ng6: { uz: 'Boshlang‘ich bosqich', en: 'Foundation', ru: "Начальный уровень" }, ng7: { uz: 'Keyingi bosqich', en: 'Intermediate', ru: "Следующий уровень" }, ng8: { uz: 'Chuqurlashtirish', en: 'Advanced', ru: "Углублённый уровень" },
     nav_lab: { uz: '3D laboratoriya', en: '3D Lab', ru: "3D-лаборатория" }, nav_pt: { uz: 'Davriy jadval', en: 'Periodic table', ru: "Таблица Менделеева" }, nav_me: { uz: 'Yutuqlarim', en: 'My progress', ru: "Мои успехи" }, b_home: { uz: 'Bosh', en: 'Home', ru: "Главная" }, b_tests: { uz: 'Testlar', en: 'Tests', ru: "Тесты" }, tool_h: { uz: 'Interaktiv vosita', en: 'Interactive tool', ru: "Интерактивный инструмент" }, pt_desc: { uz: "Elementlarni bosib o'rganing: tartib raqami, massa, elektron qavatlar, oilalar va o'yin rejimi.", en: 'Explore elements by clicking: atomic number, mass, shells, families and a game mode.', ru: "Изучайте элементы нажатием: порядковый номер, масса, электронные слои, семейства и режим игры." }, nav_book: { uz: 'Darslik', en: 'Textbook', ru: "Учебник" },
-    search: { uz: 'Qidirish…', en: 'Search…', ru: "Поиск…" },
+    search: { uz: 'Qidirish', en: 'Search', ru: "Поиск" },
     foot: { uz: "Zukko Xalqaro Maktabi darsliklari asosidagi interaktiv o'quv sayti", en: 'Interactive learning site based on Zukko International School textbooks', ru: "Интерактивный учебный сайт по учебникам Zukko International School" },
     foot2: { uz: 'Bilim — kuch! Tadqiqot — kelajak!', en: 'Knowledge is power! Research is the future!', ru: "Знание — сила! Исследование — будущее!" },
     hero_pill: { uz: '🧪 6–8-sinf kimyo • 2 tilda', en: '🧪 Grade 6–8 chemistry • 2 languages', ru: "🧪 Химия, 6–8 классы" },
@@ -1585,4 +1585,22 @@
     });
   });
   setLang(lang);
+})();
+
+// Qidiruv kapsulasi (belgi + «Qidirish»): yuqori panelda joy yetmasa (masalan, ruscha uzun menyu bandlari),
+// header.top ga zk-qc qo'yiladi va qidiruv avvalgidek faqat belgi ko'rinishiga qaytadi — panel ekrandan chiqmaydi.
+(function () {
+  const h = document.querySelector('header.top'), w = h && h.querySelector('.wrap');
+  if (!w) return;
+  let raf = 0;
+  function fit() {
+    raf = 0;
+    h.classList.remove('zk-qc');
+    if (w.scrollWidth > w.clientWidth + 1) h.classList.add('zk-qc');
+  }
+  const later = () => { if (!raf) raf = requestAnimationFrame(fit); };
+  addEventListener('resize', later);
+  new MutationObserver(later).observe(w, { childList: true, subtree: true, characterData: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  later();
 })();

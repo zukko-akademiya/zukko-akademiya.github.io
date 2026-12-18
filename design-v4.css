@@ -322,3 +322,16 @@ html[data-theme="dark"] body.zk-v3 .zk-gate input::placeholder { color: #6c7f8a 
 /* 2026-12-17: «Ro'yxatdan o'tish» / «Kirish» havolasi barmoq uchun yetarli kattalikda (kamida 44 px) */
 html body.zk-v3 .zk-gate .sw .lnk { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 12px; margin: -4px 0; border-radius: 12px; font-size: 15px; }
 html body.zk-v3 .zk-gate .sw .lnk:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Qidiruv: 1101–1600px kenglikda yopiq holatda faqat belgi emas, belgi + «Qidirish» yozuvli kapsula tugma
+   (Stephen namunasi, 2026-12-18). Bosilganda avvalgidek chapga kengayadi. */
+@media (min-width: 1101px) and (max-width: 1600px) {
+  html.zk-glass body.zk-v3 header.top:not(.zk-qc) { --qw: 108px; }
+  html.zk-glass[lang="ru"] body.zk-v3 header.top:not(.zk-qc) { --qw: 92px; }
+  html.zk-glass[lang="en"] body.zk-v3 header.top:not(.zk-qc) { --qw: 98px; }
+  html.zk-glass body.zk-v3 header.top:not(.zk-qc) .search { width: var(--qw) !important; }
+  html.zk-glass body.zk-v3 header.top:not(.zk-qc) .search input#q { width: var(--qw) !important; padding: 0 10px 0 35px !important; }
+  html.zk-glass body.zk-v3 header.top .search input#q:focus { width: 280px !important; padding-left: 18px !important; }
+  html.zk-glass body.zk-v3 header.top:not(.zk-qc) .search input#q:not(:focus)::placeholder { color: var(--g-ink); opacity: .82; font-weight: 500; }
+  html.zk-glass body.zk-v3 header.top:not(.zk-qc) .search::before { left: 13px !important; z-index: 6; pointer-events: none; }
+}
