@@ -26,3 +26,27 @@ for (const scheme of ['dark', 'light']) {
     expect(r.alpha).toBe(1);
   });
 }
+
+// 2026-12-18: yopiq qidiruv — belgi + «Qidirish» yozuvli kapsula (Stephen namunasi: belgi va yozuv bir rangda).
+// Yuqori panel hech qaysi tilda va kenglikda ekrandan chiqmaydi (ruscha menyu ilgari 1180–1480px da chiqib ketardi).
+test('yopiq qidiruv kapsula tugma; yuqori panel hech qaysi tilda ekrandan chiqmaydi', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'kompyuter kengligi uchun');
+  await page.setViewportSize({ width: 1300, height: 800 });
+  await bootstrapAdmin(page);
+  const q = page.locator('#q');
+  await expect(q).toHaveAttribute('placeholder', 'Qidirish');
+  await expect.poll(() => q.evaluate((e) => Math.round(e.getBoundingClientRect().width))).toBeGreaterThan(90);
+  const c = await q.evaluate((e) => ({ ph: getComputedStyle(e, '::placeholder').color, ic: getComputedStyle(e.parentElement, '::before').backgroundColor }));
+  expect(c.ph).not.toBe('rgba(0, 0, 0, 0)');
+  expect(c.ic).toBe(c.ph); // belgi va yozuv bir rangda
+  for (const lang of ['uz', 'ru', 'en']) {
+    await page.evaluate((l) => localStorage.setItem('zk_lang', l), lang);
+    await page.reload(); await waitReady(page);
+    for (let w = 1181; w <= 1921; w += 30) {
+      await page.setViewportSize({ width: w, height: 800 });
+      await page.waitForTimeout(100);
+      const over = await page.evaluate(() => { const wr = document.querySelector('header.top .wrap'); return wr.scrollWidth - wr.clientWidth; });
+      expect(over, `${lang} ${w}px`).toBeLessThanOrEqual(1);
+    }
+  }
+});

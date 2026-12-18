@@ -322,3 +322,32 @@ html[data-theme="dark"] body.zk-v3 .zk-gate input::placeholder { color: #6c7f8a 
 /* 2026-12-17: «Ro'yxatdan o'tish» / «Kirish» havolasi barmoq uchun yetarli kattalikda (kamida 44 px) */
 html body.zk-v3 .zk-gate .sw .lnk { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 12px; margin: -4px 0; border-radius: 12px; font-size: 15px; }
 html body.zk-v3 .zk-gate .sw .lnk:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Qidiruv (kompyuter, ≥1101px): yopiq holatda belgi + «Qidirish» yozuvli kapsula tugma — Stephen namunasi
+   (2026-12-18): belgi va yozuv bir rangda. Bosilganda chapga 280px gacha kengayadi.
+   Yuqori panel sig'masa app.js bosqichma-bosqich ixchamlaydi: avval header.top.zk-nc (menyu bandlari zichroq),
+   so'ng .zk-qc (qidiruv faqat belgi), oxirida .zk-lc (logotip yozuvisiz) — panel hech qachon ekrandan chiqmaydi. */
+@media (min-width: 1101px) {
+  html.zk-glass body.zk-v3 header.top { --qw: 108px; }
+  html.zk-glass[lang="ru"] body.zk-v3 header.top { --qw: 94px; }
+  html.zk-glass[lang="en"] body.zk-v3 header.top { --qw: 100px; }
+  html.zk-glass body.zk-v3 header.top.zk-qc { --qw: var(--hb); }
+  html.zk-glass body.zk-v3 header.top .search { position: relative; flex: none; width: var(--qw) !important; }
+  html.zk-glass body.zk-v3 header.top .search input#q { width: var(--qw) !important; min-width: 0; padding: 0 10px 0 36px !important; cursor: pointer; color: transparent; font-size: 14.5px; font-weight: 500; transition: width .2s; }
+  html.zk-glass body.zk-v3 header.top .search input#q::placeholder { color: var(--g-ink); opacity: 1; font-weight: 500; }
+  html.zk-glass body.zk-v3 header.top.zk-qc .search input#q:not(:focus)::placeholder { color: transparent; }
+  html.zk-glass body.zk-v3 header.top .search::before { left: 13px !important; width: 17px; height: 17px; background: var(--g-ink) !important; z-index: 6; pointer-events: none; }
+  html.zk-glass body.zk-v3 header.top.zk-qc .search:not(:focus-within)::before { left: 50% !important; transform: translate(-50%, -50%); }
+  html.zk-glass body.zk-v3 header.top .search input#q:focus { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 280px !important; z-index: 5; color: var(--g-ink); cursor: text; }
+  html.zk-glass body.zk-v3 header.top .search input#q:focus::placeholder { color: var(--g-mut); font-weight: 400; }
+  /* ochiq maydon .search dan chapga chiqadi (right: 0), belgi uning chap chetida qoladi */
+  html.zk-glass body.zk-v3 header.top .search:focus-within::before { left: calc(var(--qw) - 267px) !important; transform: translateY(-50%); }
+  /* zk-nc: menyu bandlari zichroq */
+  html.zk-glass body.zk-v3 header.top.zk-nc .wrap { gap: 4px; }
+  html.zk-glass body.zk-v3 header.top.zk-nc nav.main { gap: 0; }
+  html.zk-glass body.zk-v3 header.top.zk-nc nav.main :is(a, .zk-ngrp-btn) { padding: 8px 7px; font-size: 13px; }
+  html.zk-glass body.zk-v3 header.top.zk-nc nav.main #navExams { font-size: 0; padding-inline: 10px; }
+  html.zk-glass body.zk-v3 header.top.zk-nc nav.main #navExams :is(svg, img, i) { width: 17px; height: 17px; font-size: 16px; }
+  /* zk-lc: oxirgi bosqich — logotipda faqat belgi va fan nomi («ZUKKO AKADEMIYASI» yozuvi aria-label da qoladi) */
+  html.zk-glass body.zk-v3 header.top.zk-lc .logo .zk-school-name { display: none !important; }
+}
