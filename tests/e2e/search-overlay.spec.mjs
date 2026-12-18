@@ -27,27 +27,26 @@ for (const scheme of ['dark', 'light']) {
   });
 }
 
-// 2026-12-18: yopiq qidiruv — belgi + «Qidirish» yozuvli kapsula (Stephen namunasi). Joy yetmasa — faqat belgi,
-// ya'ni kapsula hech qachon yuqori panelni ekrandan chiqarib yubormaydi.
-test('yopiq qidiruv belgi va «Qidirish» yozuvli kapsula; joy yetmasa faqat belgi', async ({ page }, info) => {
+// 2026-12-18: yopiq qidiruv — belgi + «Qidirish» yozuvli kapsula (Stephen namunasi: belgi va yozuv bir rangda).
+// Yuqori panel hech qaysi tilda va kenglikda ekrandan chiqmaydi (ruscha menyu ilgari 1180–1480px da chiqib ketardi).
+test('yopiq qidiruv kapsula tugma; yuqori panel hech qaysi tilda ekrandan chiqmaydi', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'kompyuter kengligi uchun');
   await page.setViewportSize({ width: 1300, height: 800 });
   await bootstrapAdmin(page);
   const q = page.locator('#q');
   await expect(q).toHaveAttribute('placeholder', 'Qidirish');
   await expect.poll(() => q.evaluate((e) => Math.round(e.getBoundingClientRect().width))).toBeGreaterThan(90);
-  expect(await q.evaluate((e) => getComputedStyle(e, '::placeholder').color)).not.toBe('rgba(0, 0, 0, 0)');
+  const c = await q.evaluate((e) => ({ ph: getComputedStyle(e, '::placeholder').color, ic: getComputedStyle(e.parentElement, '::before').backgroundColor }));
+  expect(c.ph).not.toBe('rgba(0, 0, 0, 0)');
+  expect(c.ic).toBe(c.ph); // belgi va yozuv bir rangda
   for (const lang of ['uz', 'ru', 'en']) {
     await page.evaluate((l) => localStorage.setItem('zk_lang', l), lang);
     await page.reload(); await waitReady(page);
-    for (let w = 1101; w <= 1600; w += 50) {
+    for (let w = 1181; w <= 1921; w += 30) {
       await page.setViewportSize({ width: w, height: 800 });
       await page.waitForTimeout(100);
-      const r = await page.evaluate(() => {
-        const h = document.querySelector('header.top'), wr = h.querySelector('.wrap');
-        return { pill: !h.classList.contains('zk-qc'), over: wr.scrollWidth - wr.clientWidth };
-      });
-      if (r.pill) expect(r.over, `${lang} ${w}px`).toBeLessThanOrEqual(1);
+      const over = await page.evaluate(() => { const wr = document.querySelector('header.top .wrap'); return wr.scrollWidth - wr.clientWidth; });
+      expect(over, `${lang} ${w}px`).toBeLessThanOrEqual(1);
     }
   }
 });

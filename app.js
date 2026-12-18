@@ -1587,16 +1587,19 @@
   setLang(lang);
 })();
 
-// Qidiruv kapsulasi (belgi + «Qidirish»): yuqori panelda joy yetmasa (masalan, ruscha uzun menyu bandlari),
-// header.top ga zk-qc qo'yiladi va qidiruv avvalgidek faqat belgi ko'rinishiga qaytadi — panel ekrandan chiqmaydi.
+// Yuqori panel sig'ishi (kompyuter): avval qidiruv kapsulasi (belgi + «Qidirish») va to'liq menyu.
+// Panel ekranga sig'masa (masalan, ruscha uzun menyu bandlari) bosqichma-bosqich ixchamlanadi:
+// zk-nc — menyu bandlari zichroq, zk-qc — qidiruv faqat belgi, zk-lc — logotip yozuvisiz. Uslublar design-v4.css da.
 (function () {
   const h = document.querySelector('header.top'), w = h && h.querySelector('.wrap');
   if (!w) return;
+  const STEPS = ['zk-nc', 'zk-qc', 'zk-lc'];
   let raf = 0;
+  const over = () => w.scrollWidth > w.clientWidth + 1;
   function fit() {
     raf = 0;
-    h.classList.remove('zk-qc');
-    if (w.scrollWidth > w.clientWidth + 1) h.classList.add('zk-qc');
+    h.classList.remove(...STEPS);
+    for (const c of STEPS) { if (!over()) break; h.classList.add(c); }
   }
   const later = () => { if (!raf) raf = requestAnimationFrame(fit); };
   addEventListener('resize', later);
