@@ -408,6 +408,12 @@
     document.querySelectorAll(BG).forEach((n) => n.setAttribute('inert', ''));
     const closeGate = () => { document.querySelectorAll(BG).forEach((n) => n.removeAttribute('inert')); el.remove(); };
     let mode = needProfileUser ? 'profile' : 'login', gUser = needProfileUser || null;
+    // Til almashganda: <html lang> (ekran o'qiydigan dastur va tungi rejim tugmasi yorlig'i shu bo'yicha) va oyna nomi ham yangilanadi
+    const gateLang = (l) => {
+      document.documentElement.lang = l === 'ru' || l === 'en' ? l : 'uz';
+      const lb = { reg: L3("Ro'yxatdan o'tish", 'Регистрация', 'Sign up'), profile: L3('Profilni to‘ldirish', 'Заполнение профиля', 'Complete your profile') }[mode];
+      el.setAttribute('aria-label', lb || L3('Kirish', 'Вход', 'Sign in'));
+    };
     const themeBtn = '<button type="button" class="zk-theme zk-gate-theme" aria-pressed="false" aria-label="Tungi rejimga o‘tish"><svg class="zk-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="zk-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>';
     const langBar = (L) => themeBtn + `<div class="lng"><button type="button" data-l="uz" class="${L === 'uz' ? 'on' : ''}">UZ</button><button type="button" data-l="ru" class="${L === 'ru' ? 'on' : ''}">RU</button><button type="button" data-l="en" class="${L === 'en' ? 'on' : ''}">EN</button></div>`;
     // Kino daftar: logo va salomlashuv varaqdan tashqarida (kompyuterda chapda, telefonda tepada); varaq ichida — sarlavha va forma
@@ -434,7 +440,7 @@
       </form>`;
       const f = el.querySelector('form'), iL = el.querySelector('#zkL'), iP = el.querySelector('#zkP'), iR = el.querySelector('#zkR'), E = el.querySelector('#zkE'), X = el.querySelector('#zkX'), go = el.querySelector('.go');
       const showErr = errAt(E);
-      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } render({ l: iL.value, p: iP.value, r: iR.checked }); }));
+      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } gateLang(b.dataset.l); render({ l: iL.value, p: iP.value, r: iR.checked }); }));
       el.querySelector('.eye').onclick = (e) => { iP.type = iP.type === 'password' ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(iP.type === 'text')); e.currentTarget.setAttribute('aria-label', iP.type === 'text' ? (L3('Parolni yashirish', 'Скрыть пароль', 'Hide password')) : (L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password'))); };
       const rg = el.querySelector('[data-reg]'); if (rg) rg.onclick = () => { mode = 'reg'; render(); };
       wireG(showErr);
@@ -542,7 +548,7 @@
       const showErr = errAt(E);
       const keepV = () => ({ n: q('#zkN').value, role: (q('[name=role]:checked') || {}).value || '', cls: q('#zkCl') ? q('#zkCl').value : v.cls, clo: q('#zkClO') ? q('#zkClO').value : v.clo, sj: [...el.querySelectorAll('.zk-sjs input:checked')].map((c) => c.value) });
       renderProfile.keep = keepV;
-      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderProfile(keepV()); }));
+      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } gateLang(b.dataset.l); renderProfile(keepV()); }));
       el.querySelectorAll('[name=role]').forEach((r) => (r.onchange = () => renderProfile(keepV())));
       const cl = q('#zkCl'); if (cl) cl.onchange = () => renderProfile(keepV());
       q('[data-other]').onclick = async () => { try { await B.signOut(); } catch (e) { } gUser = null; mode = 'login'; render(); };
@@ -574,7 +580,7 @@
       el.innerHTML = intro() + `<div class="card">${langBar(L)}<h2 class="rh">✅ ${L3('So‘rov yuborildi', 'Заявка отправлена', 'Request sent')}</h2>
         <div class="nt">${L3('Administrator so‘rovingizni tasdiqlagach, «Google (Gmail) bilan kirish» tugmasi orqali o‘qituvchi sifatida kirasiz.', 'После подтверждения администратором войдите через «Войти через Google (Gmail)» как учитель.', 'Once the administrator approves, use “Continue with Google (Gmail)” to sign in as a teacher.')}</div>
         <button type="button" class="go" data-back>${L3('Kirish sahifasiga', 'На страницу входа', 'Back to sign in')}</button></div>`;
-      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderTeacherSent(); }));
+      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } gateLang(b.dataset.l); renderTeacherSent(); }));
       el.querySelector('[data-back]').onclick = () => { mode = 'login'; render(); };
     }
     function renderReg(v) {
@@ -599,7 +605,7 @@
       const iN = q('#zkN'), iC = q('#zkC'), iL = q('#zkL'), iP = q('#zkP'), iP2 = q('#zkP2'), E = q('#zkE'), go = q('.go');
       const keepV = () => ({ n: iN.value, c: iC.value, l: iL.value, p: iP.value, p2: iP2.value });
       const showErr = errAt(E);
-      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderReg(keepV()); }));
+      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } gateLang(b.dataset.l); renderReg(keepV()); }));
       q('.eye').onclick = (e) => { iP.type = iP2.type = iP.type === 'password' ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(iP.type === 'text')); e.currentTarget.setAttribute('aria-label', iP.type === 'text' ? (L3('Parolni yashirish', 'Скрыть пароль', 'Hide password')) : (L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password'))); };
       q('[data-login]').onclick = () => { mode = 'login'; render({ l: iL.value }); };
       wireG(showErr);
@@ -636,7 +642,7 @@
         <p>${t('sent_p').replace('{n}', esc(v.n || '')).replace('{c}', esc(v.cls || ''))}</p>
         <div class="kv"><span>${t('login')}:</span> <code>${esc(v.l || '')}</code></div></div>
         <button class="go" type="button" data-back>${t('sent_back')}</button></div>`;
-      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderSent(v); }));
+      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } gateLang(b.dataset.l); renderSent(v); }));
       el.querySelector('[data-back]').onclick = () => { mode = 'login'; render({ l: v.l }); };
     }
     render();
