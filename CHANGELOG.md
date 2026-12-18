@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Dars tablari to'liq enda; atom modeli ruscha (2026-12-18)
+- Fan mavzusi sahifasida (Ingliz tili, Texnologiya va boshqalar) 3 ta tab bor, lekin tablar qatori 4 ustunga bo'lingan edi: o'ngda bo'sh joy qolardi, tanlov belgisi tor edi. Endi ustunlar soni tablar soniga teng (`--tn`), kimyo darsida 4 ta, fan mavzusida 3 ta.
+- Bosh sahifadagi «Молекулярная лаборатория» (atom modeli) ruscha tanlanganda o'zbekcha qolardi: element nomi, «Qavatlar», yadro va elektron yorliqlari, 4 bosqich matni. Endi ruscha.
+- Testlar: e2e `lesson-tabs.spec.mjs`, birlik `lab-i18n.test.mjs`.
+
 ### Kirish oynasida til to'g'ri belgilanadi (2026-12-18)
 - Kirish va ro'yxatdan o'tish oynasida RU/EN tanlansa, `<html lang>` ham o'zgaradi (ekran o'qiydigan dastur matnni to'g'ri tilda o'qiydi) va oyna nomi yangi tilga o'tadi (avval o'zbekcha qolardi).
 - Saqlangan til sahifa ochilishi bilanoq qo'llanadi, saytga kirishdan oldin ham.
