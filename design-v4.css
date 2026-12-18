@@ -213,6 +213,10 @@ html.zk-glass[data-theme="dark"] body.zk-v3 header.top .zk-lang-btn { background
 html.zk-glass body.zk-v3 header.top .zk-lang-menu { background: linear-gradient(135deg, rgba(255,255,255,.97), rgba(255,255,255,.9)) !important; border: 1px solid var(--g-bd) !important; box-shadow: var(--g-hl), var(--g-sh) !important; backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); }
 html.zk-glass.zk-lite:not([data-theme="dark"]) body.zk-v3 header.top .zk-lang-menu { background: #fff !important; }
 html.zk-glass[data-theme="dark"] body.zk-v3 header.top .zk-lang-menu { background: rgba(20,32,42,.96) !important; }
+/* Ochilgan qidiruv maydoni (1101–1600px da menyu bandlari ustiga kengayadi) — foni to'liq yopiq,
+   aks holda ostidagi «3D laboratoriya», «Davriy jadval» yozuvlari matn bilan aralashib ko'rinadi */
+html.zk-glass body.zk-v3 header.top .search input#q:focus { background: #fff !important; }
+html.zk-glass[data-theme="dark"] body.zk-v3 header.top .search input#q:focus { background: #13202a !important; }
 
 @media (max-width: 860px) {
   html.zk-glass body.zk-v3 header.top { --hb: 38px; }
