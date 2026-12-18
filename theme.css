@@ -323,7 +323,7 @@ body.zk-v3 a.lnb:hover {background:var(--zk-teal);color:var(--zk-on-accent);bord
 body.zk-v3 .lpos b {color:var(--zk-ink)}
 
 /* Tablar: teng ustunlar + siljiydigan bo'lim rangidagi "tanlov" */
-body.zk-v3 .lesson-top .tabs {position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:5px;margin-top:16px;
+body.zk-v3 .lesson-top .tabs {position:relative;display:grid;grid-template-columns:repeat(var(--tn,4),minmax(0,1fr));gap:0;padding:5px;margin-top:16px;
   border-radius:20px;background:var(--zk-teal-50);border:1px solid var(--zk-hair);overflow:visible;border-bottom:1px solid var(--zk-hair)}
 body.zk-v3 .lesson-top .tabs button {position:relative;z-index:1;justify-content:center;border:0!important;border-radius:15px;background:transparent!important;
   color:var(--zk-muted);min-height:46px;margin:0;box-shadow:none!important;transition:color .35s var(--zk-ease)}
@@ -331,7 +331,7 @@ body.zk-v3 .lesson-top .tabs button:hover {color:var(--zk-ink)}
 body.zk-v3 .lesson-top .tabs button.on {color:var(--uc-os,#fff)!important}
 body.zk-v3 .lesson-top .tabs button.on::after {display:none}
 body.zk-v3 .lesson-top .tabs button.on .cnt {background:rgba(0,0,0,.14);color:inherit}
-.tthumb {position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / 4);border-radius:15px;
+.tthumb {position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / var(--tn,4));border-radius:15px;
   background:var(--uc-bs,var(--uc,#00555a));box-shadow:0 10px 24px -10px var(--uc,#00555a);
   transform:translateX(calc(var(--ti,0) * 100%));animation:zkThumb .55s var(--zk-spring) both}
 @keyframes zkThumb {from {transform:translateX(calc(var(--tp,0) * 100%))}}
@@ -343,7 +343,7 @@ body.zk-v3 .lesson-body > div > :nth-child(n+4) {animation-delay:.12s}
 @media (max-width:760px) {
   body.zk-v3 .lesson-top .tabs {border-radius:18px;padding:4px}
   body.zk-v3 .lesson-top .tabs button {min-height:56px;border-radius:14px;padding:6px 2px}
-  .tthumb {top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 4);border-radius:14px}
+  .tthumb {top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--tn,4));border-radius:14px}
 }
 body.zk-v3 .lesson-body .keyq {border-radius:24px}
 body.zk-v3 .lesson-body .navl a {border-radius:12px;transition:background-color .3s var(--zk-ease),transform .35s var(--zk-spring)}

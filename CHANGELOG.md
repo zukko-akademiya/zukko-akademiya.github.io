@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Dars tablari to'liq enda; atom modeli ruscha (2026-12-18)
+- Fan mavzusi sahifasida (Ingliz tili, Texnologiya va boshqalar) 3 ta tab bor, lekin tablar qatori 4 ustunga bo'lingan edi: o'ngda bo'sh joy qolardi, tanlov belgisi tor edi. Endi ustunlar soni tablar soniga teng (`--tn`), kimyo darsida 4 ta, fan mavzusida 3 ta.
+- Bosh sahifadagi «Молекулярная лаборатория» (atom modeli) ruscha tanlanganda o'zbekcha qolardi: element nomi, «Qavatlar», yadro va elektron yorliqlari, 4 bosqich matni. Endi ruscha.
+- Testlar: e2e `lesson-tabs.spec.mjs`, birlik `lab-i18n.test.mjs`.
+
 ### Kimyo darslari yopildi; telefonda forma xatosi ko'rinadi (2026-12-17)
 - Kimyo 6–8-sinf dars matnlari (`data-g6/7/8.js`) ochiq repodan olib tashlandi. Endi ular Firestore `books/chem-g6…g8` da va faqat saytga kirgan, tasdiqlangan foydalanuvchiga beriladi (`lib/chem-books.js`). Qurilmada versiyali nusxa saqlanadi, chiqishda o'chadi.
 - Admin paneli → «Kimyo darslari (6–8-sinf)»: darslar fayllarini (data-gN.js yoki JSON) yuklash. **Publish kerak**: `firestore.rules` (yangi `books` bo'limi), keyin darslarni admin panelda bir marta yuklash.
