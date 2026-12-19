@@ -301,13 +301,16 @@
   const GL = (sj, g) => SJ().glabel(sj.id, g, lang);
   const GR = (sj) => (sj.glabels ? sj.grades.map((g) => sj.glabels[g]).join('–') : `${gradeRange(sj)}-${L3('sinflar', 'классы', 'grades')}`);
   const visibleSj = () => { const ok = pickable(); return SJ().list.filter((sj) => ok.includes(sj.id)); }; // o'qituvchi — faqat biriktirilgan fanlari
+  // Fan ikonkalari: Higgsfield'da yaratilgan «liquid glass» 3D rasmlar (assets/fanlar/<id>.webp)
+  const SJ3D_IDS = ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'info', 'ona', 'oqish', 'tur'];
+  const SJ3D = (id, sz) => SJ3D_IDS.includes(id) ? `<img class="zk-sj3d" src="assets/fanlar/${id}.webp" width="${sz}" height="${sz}" alt="" loading="lazy" decoding="async">` : '';
   function subjectCards() {
     return visibleSj().map((sj) => {
       const ready = sj.native ? sj.grades : [...new Set((sj.books || []).map((b) => b.grade))];
       const href = sj.native ? sj.home : `#s/${sj.id}`;
       const note = sj.native ? (L3('3D tajribalar, testlar, darsliklar', '3D-опыты, тесты, учебники', '3D experiments, tests, textbooks'))
         : ready.length ? (sj.glabels ? L3('Tayyor: ', 'Готово: ', 'Ready: ') + ready.map((g) => GL(sj, g)).join(', ') : L3(`Tayyor: ${ready.join(', ')}-sinf`, `Готово: ${ready.join(', ')} класс`, `Ready: grade ${ready.join(', ')}`)) : (L3('Tez orada', 'Скоро', 'Coming soon'));
-      return `<a class="zk-sjcard" href="${href}" style="--sj:${sj.color}"><span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span><span class="zk-sj-t"><b>${SN(sj)}</b><small>${GR(sj)} · ${note}</small></span></a>`;
+      return `<a class="zk-sjcard" href="${href}" style="--sj:${sj.color}">${SJ3D(sj.id, 56) ? `<span class="zk-sj-ic zk-sj-ic3d" aria-hidden="true">${SJ3D(sj.id, 56)}</span>` : `<span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span>`}<span class="zk-sj-t"><b>${SN(sj)}</b><small>${GR(sj)} · ${note}</small></span></a>`;
     }).join('');
   }
   function subjectsPage() {
@@ -421,7 +424,7 @@
         <div class="zk-ring-nav"><button type="button" class="zk-ib" data-d="-1" aria-label="${L3('Oldingi fan', 'Предыдущий предмет', 'Previous subject')}">${arr('M15 5l-7 7 7 7')}</button><button type="button" class="zk-ib" data-d="1" aria-label="${L3('Keyingi fan', 'Следующий предмет', 'Next subject')}">${arr('M9 5l7 7-7 7')}</button></div></div>
       <div class="zk-scene"><div class="zk-ring" role="list">
         ${items.map((sj, i) => `<div role="listitem" class="zk-ring-slot"><button type="button" class="zk-pcard${cs === sj.id ? ' on' : ''}" data-id="${sj.id}" data-i="${i}" style="--k:${sj.color}"${cs === sj.id ? ' aria-current="true"' : ''}>
-          <span class="zk-pc-ic">${SJI(sj.id, 1.5)}</span><b>${SN(sj)}</b>${cs === sj.id ? `<span class="zk-pc-mark">${L3('Hozirgi', 'Текущий', 'Current')}</span>` : ''}${badge(sj)}</button></div>`).join('')}
+          <span class="zk-pc-ic${SJ3D(sj.id, 1) ? ' zk-pc-ic3d' : ''}">${SJ3D(sj.id, 72) || SJI(sj.id, 1.5)}</span><b>${SN(sj)}</b>${cs === sj.id ? `<span class="zk-pc-mark">${L3('Hozirgi', 'Текущий', 'Current')}</span>` : ''}${badge(sj)}</button></div>`).join('')}
       </div></div>
       <div class="zk-ring-cap" aria-live="polite"><b></b></div>
       <div class="zk-gpick" hidden></div>
