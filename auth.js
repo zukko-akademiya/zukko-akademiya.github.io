@@ -23,7 +23,7 @@
       e_weak: "Parol kamida 6 belgidan iborat bo'lsin.", e_exists: "Administrator allaqachon bor — parol noto'g'ri.",
       loading: 'Yuklanmoqda…', logout: 'Chiqish', panel: "O'qituvchi paneli", student: "o'quvchi", teacher: "o'qituvchi", admin: 'administrator',
       no_acc: "Hisobingiz yo'qmi?", reg_go: "Ro'yxatdan o'tish", have_acc: 'Hisobingiz bormi?', reg_h: "Ro'yxatdan o'tish",
-      reg_p: "Sinf kodini o'qituvchingizdan oling. O'qituvchi tasdiqlagach, saytga kira olasiz.", r_name: 'Familiya va ism', r_name_ph: 'Aliyev Vali',
+      reg_p: "Sinf kodini o'qituvchingizdan oling. O'qituvchi tasdiqlagach, saytga kira olasiz.", r_name: 'Familiya va ism', r_name_ph: 'masalan: Aliyev Vali',
       r_code: 'Sinf kodi', r_login: "O'zingiz uchun login", r_login_h: "Lotin harflari, raqam, nuqta. Kamida 3 belgi, masalan vali.a", r_pass2: 'Parolni takrorlang',
       reg_btn: "Ro'yxatdan o'tish", e_r_name: 'Familiya va ismingizni to\'liq yozing.', e_r_code: "Sinf kodi noto'g'ri yoki eskirgan. O'qituvchingizdan so'rang.",
       e_r_login: "Login faqat lotin harflari, raqam, nuqta va chiziqchadan iborat bo'lsin (kamida 3 belgi).", e_r_pass2: 'Parollar bir xil emas.', e_r_taken: 'Bu login band. Boshqasini tanlang.',
@@ -43,7 +43,7 @@
       e_weak: 'Password must be at least 6 characters.', e_exists: 'An administrator already exists — wrong password.',
       loading: 'Loading…', logout: 'Sign out', panel: 'Teacher panel', student: 'student', teacher: 'teacher', admin: 'administrator',
       no_acc: "Don't have an account?", reg_go: 'Sign up', have_acc: 'Already have an account?', reg_h: 'Sign up',
-      reg_p: 'Get the class code from your teacher. You can sign in after your teacher approves you.', r_name: 'Full name', r_name_ph: 'Aliyev Vali',
+      reg_p: 'Get the class code from your teacher. You can sign in after your teacher approves you.', r_name: 'Full name', r_name_ph: 'e.g. Aliyev Vali',
       r_code: 'Class code', r_login: 'Choose a login', r_login_h: 'Latin letters, digits, dot. At least 3 characters, e.g. vali.a', r_pass2: 'Repeat password',
       reg_btn: 'Sign up', e_r_name: 'Enter your full name (surname and first name).', e_r_code: 'The class code is wrong or expired. Ask your teacher.',
       e_r_login: 'Login may contain only Latin letters, digits, dot and dash (at least 3 characters).', e_r_pass2: 'Passwords do not match.', e_r_taken: 'This login is taken. Choose another one.',
@@ -84,7 +84,7 @@
       reg_h: "Регистрация",
       reg_p: "Код класса выдаёт учитель. Войти можно будет после того, как учитель подтвердит регистрацию.",
       r_name: "Фамилия и имя",
-      r_name_ph: "Алиев Вали",
+      r_name_ph: "например: Алиев Вали",
       r_code: "Код класса",
       r_login: "Придумайте логин",
       r_login_h: "Латинские буквы, цифры, точка. Не меньше 3 символов, например vali.a",
@@ -113,6 +113,23 @@
   const t = (k) => S[lang()][k] || S.uz[k] || k;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const normLogin = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, '');
+  // Forma xatosi: maydonga oid bo'lsa — xabar shu maydon ostiga ko'chadi, maydon qizil bilan belgilanadi va ekranga olib kelinadi.
+  // Aks holda xabar o'z joyida qoladi, lekin ko'rinmay qolmasligi uchun ekranga suriladi (telefonda forma pastda qolardi).
+  const errAt = (E) => {
+    const home = document.createComment('er'); E.before(home);
+    const form = E.closest('form') || E.parentNode;
+    form.addEventListener('input', (ev) => { if (ev.target.getAttribute && ev.target.getAttribute('aria-invalid')) { ev.target.removeAttribute('aria-invalid'); ev.target.removeAttribute('aria-describedby'); } });
+    return (m, inp) => {
+      form.querySelectorAll('[aria-invalid]').forEach((x) => { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
+      E.textContent = m || ''; E.classList.toggle('on', !!m);
+      const box = inp && (inp.closest('.in') || inp);
+      if (m && box) { box.after(E); inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', E.id); }
+      else if (E.previousSibling !== home) home.after(E);
+      if (!m) return;
+      if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { } }
+      requestAnimationFrame(() => { try { (box || E).scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { } });
+    };
+  };
   const emailOf = (login) => (login.includes('@') ? login : `${login}@${DOMAIN}`);
 
   /* ================= BACKEND ================= */
@@ -320,7 +337,8 @@
   // { announce, announceOn, regOpen } — administrator panelidan o'zgartiriladi, hamma (kirmaganlar ham) o'qiy oladi.
   let SITE = {};
   async function loadSettings() { try { SITE = (await B.get('settings', 'site')) || {}; } catch (e) { SITE = {}; } return SITE; }
-  const annText = () => (SITE.announceOn && SITE.announce ? String(SITE.announce) : '');
+  // E'lon tanlangan tilda (announceRu / announceEn); tarjima kiritilmagan bo'lsa — o'zbekchasi
+  const annText = () => { if (!SITE.announceOn) return ''; const l = lang(); const x = (l === 'ru' && SITE.announceRu) || (l === 'en' && SITE.announceEn) || SITE.announce; return x ? String(x) : ''; };
   const annHtml = () => (annText() ? `<div class="ann">📢 ${esc(annText())}</div>` : '');
   function applySettings(s) {
     if (s) SITE = Object.assign({}, SITE, s);
@@ -355,7 +373,7 @@
 .zk-gate .zk-role{border:0;padding:0;margin:14px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.zk-gate .zk-role legend{font-weight:800;margin-bottom:6px;padding:0}.zk-gate .zk-role label{display:flex;align-items:center;gap:8px;border:1.5px solid rgba(127,127,127,.35);border-radius:14px;padding:12px;cursor:pointer;font-weight:700;min-height:48px}.zk-gate .zk-role label.on{border-color:#ff7a1a;background:rgba(255,122,26,.08)}
 .zk-gate .zk-prof select{width:100%;border:0;background:transparent;font:inherit;padding:12px 4px;color:inherit}.zk-gate .zk-sjs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.zk-gate .zk-sjs label{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;background:rgba(127,127,127,.08);min-height:44px}
 .zk-gate .alt{width:100%;margin-top:10px;border:2px dashed #c9b8a5;border-radius:14px;padding:11px;font:800 14px var(--f,Nunito,system-ui);background:#fffaf3;color:#8a4b12;cursor:pointer}
-.zk-gate .er{margin-top:12px;background:#fff0f0;border:2px solid #ffd2d2;color:#c0262d;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13.5px;display:none}.zk-gate .er.on{display:block}
+.zk-gate .er{margin-top:12px;background:#fff0f0;border:2px solid #ffd2d2;color:#c0262d;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13.5px;display:none}.zk-gate .er.on{display:block}.zk-gate .in+.er,.zk-gate .zk-role+.er,.zk-gate .zk-sjs+.er,.zk-gate select+.er{margin-top:6px;margin-bottom:4px}.zk-gate input[aria-invalid=true],.zk-gate select[aria-invalid=true]{border-color:#d94a50!important;box-shadow:0 0 0 3px rgba(217,74,80,.18)!important}.zk-gate fieldset[aria-invalid=true],.zk-gate .zk-sjs[aria-invalid=true]{outline:2px solid #d94a50;outline-offset:3px;border-radius:12px}
 .zk-gate .nt{margin-top:10px;font-size:12.5px;color:#7a6f66;font-weight:700}
 .zk-gate .ht{margin-top:16px;text-align:center;font-size:13px;color:#8a7f73;font-weight:700}
 .zk-gate .lng{position:absolute;top:18px;right:18px;display:flex;background:#fff3e6;border-radius:11px;padding:3px}.zk-gate .lng button{border:0;background:none;padding:5px 9px;border-radius:8px;font:800 12.5px var(--f,Nunito);color:#8a7f73;cursor:pointer}.zk-gate .lng button.on{background:#fff;color:#d9560b;box-shadow:0 1px 4px rgba(0,0,0,.08)}
@@ -390,6 +408,12 @@
     document.querySelectorAll(BG).forEach((n) => n.setAttribute('inert', ''));
     const closeGate = () => { document.querySelectorAll(BG).forEach((n) => n.removeAttribute('inert')); el.remove(); };
     let mode = needProfileUser ? 'profile' : 'login', gUser = needProfileUser || null;
+    // Til almashganda: <html lang> (ekran o'qiydigan dastur va tungi rejim tugmasi yorlig'i shu bo'yicha) va oyna nomi ham yangilanadi
+    const gateLang = (l) => {
+      document.documentElement.lang = l === 'ru' || l === 'en' ? l : 'uz';
+      const lb = { reg: L3("Ro'yxatdan o'tish", 'Регистрация', 'Sign up'), profile: L3('Profilni to‘ldirish', 'Заполнение профиля', 'Complete your profile') }[mode];
+      el.setAttribute('aria-label', lb || L3('Kirish', 'Вход', 'Sign in'));
+    };
     const themeBtn = '<button type="button" class="zk-theme zk-gate-theme" aria-pressed="false" aria-label="Tungi rejimga o‘tish"><svg class="zk-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="zk-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>';
     const langBar = (L) => themeBtn + `<div class="lng"><button type="button" data-l="uz" class="${L === 'uz' ? 'on' : ''}">UZ</button><button type="button" data-l="ru" class="${L === 'ru' ? 'on' : ''}">RU</button><button type="button" data-l="en" class="${L === 'en' ? 'on' : ''}">EN</button></div>`;
     // Kino daftar: logo va salomlashuv varaqdan tashqarida (kompyuterda chapda, telefonda tepada); varaq ichida — sarlavha va forma
@@ -415,8 +439,8 @@
         ${MOCK ? `<div class="mockb">🧪 ${t('mock')}</div>` : ''}
       </form>`;
       const f = el.querySelector('form'), iL = el.querySelector('#zkL'), iP = el.querySelector('#zkP'), iR = el.querySelector('#zkR'), E = el.querySelector('#zkE'), X = el.querySelector('#zkX'), go = el.querySelector('.go');
-      const showErr = (m) => { E.textContent = m; E.classList.toggle('on', !!m); };
-      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } render({ l: iL.value, p: iP.value, r: iR.checked }); }));
+      const showErr = errAt(E);
+      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } gateLang(b.dataset.l); render({ l: iL.value, p: iP.value, r: iR.checked }); }));
       el.querySelector('.eye').onclick = (e) => { iP.type = iP.type === 'password' ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(iP.type === 'text')); e.currentTarget.setAttribute('aria-label', iP.type === 'text' ? (L3('Parolni yashirish', 'Скрыть пароль', 'Hide password')) : (L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password'))); };
       const rg = el.querySelector('[data-reg]'); if (rg) rg.onclick = () => { mode = 'reg'; render(); };
       wireG(showErr);
@@ -426,7 +450,7 @@
       f.onsubmit = async (ev) => {
         ev.preventDefault(); showErr(''); X.innerHTML = '';
         const login = normLogin(iL.value), pw = iP.value;
-        if (!login || !pw) return showErr(t('e_empty'));
+        if (!login || !pw) return showErr(t('e_empty'), login ? iP : iL);
         busy(true);
         try {
           const u = await B.signIn(emailOf(login), pw, iR.checked);
@@ -501,6 +525,8 @@
     const sjList = () => (window.ZKSubjects && ZKSubjects.list && ZKSubjects.list.length ? ZKSubjects.list.map((x) => [x.id, x.name[lang()] || x.name.uz]) : [['chem', L3('Kimyo', 'Химия', 'Chemistry')], ['math', L3('Matematika', 'Математика', 'Math')], ['eng', L3('Ingliz tili', 'Английский', 'English')], ['rus', L3('Rus tili', 'Русский', 'Russian')]]);
     function renderProfile(v) {
       const L = lang(), u = gUser || {}; v = v || {};
+      // Fanlar ro'yxati (subjects.js) kirish oynasida oldindan yuklanmaydi — o'qituvchi fanlarini tanlash uchun shu yerda yuklanadi
+      if (!window.ZKSubjects && !renderProfile.sjP) renderProfile.sjP = new Promise((ok) => { const e = document.createElement('script'); e.src = 'subjects.js?v=' + (window.ZK_VER || ''); e.onload = e.onerror = ok; document.body.appendChild(e); }).then(() => { if (mode === 'profile' && el.querySelector('.zk-prof')) renderProfile(renderProfile.keep ? renderProfile.keep() : v); });
       const role = v.role || '', closed = SITE.regOpen === false;
       el.setAttribute('aria-label', L3('Profilni to‘ldirish', 'Заполнение профиля', 'Complete your profile'));
       el.innerHTML = intro() + `<form class="card zk-prof" novalidate>
@@ -519,9 +545,10 @@
         <div class="sw"><button type="button" class="lnk" data-other>${L3('Boshqa hisob bilan kirish', 'Войти с другим аккаунтом', 'Use another account')}</button></div>
       </form>`;
       const q = (x) => el.querySelector(x), E = q('#zkE'), go = q('.go');
-      const showErr = (m) => { E.textContent = m; E.classList.toggle('on', !!m); };
+      const showErr = errAt(E);
       const keepV = () => ({ n: q('#zkN').value, role: (q('[name=role]:checked') || {}).value || '', cls: q('#zkCl') ? q('#zkCl').value : v.cls, clo: q('#zkClO') ? q('#zkClO').value : v.clo, sj: [...el.querySelectorAll('.zk-sjs input:checked')].map((c) => c.value) });
-      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderProfile(keepV()); }));
+      renderProfile.keep = keepV;
+      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } gateLang(b.dataset.l); renderProfile(keepV()); }));
       el.querySelectorAll('[name=role]').forEach((r) => (r.onchange = () => renderProfile(keepV())));
       const cl = q('#zkCl'); if (cl) cl.onchange = () => renderProfile(keepV());
       q('[data-other]').onclick = async () => { try { await B.signOut(); } catch (e) { } gUser = null; mode = 'login'; render(); };
@@ -529,11 +556,11 @@
       q('form').onsubmit = async (ev) => {
         ev.preventDefault(); showErr(''); const k = keepV();
         const name = k.n.trim().replace(/\s+/g, ' ');
-        if (name.length < 3 || !/\s/.test(name)) return showErr(t('e_r_name'));
-        if (!k.role) return showErr(L3('O‘quvchi yoki o‘qituvchi ekaningizni tanlang.', 'Выберите: ученик или учитель.', 'Choose student or teacher.'));
+        if (name.length < 3 || !/\s/.test(name)) return showErr(t('e_r_name'), q('#zkN'));
+        if (!k.role) return showErr(L3('O‘quvchi yoki o‘qituvchi ekaningizni tanlang.', 'Выберите: ученик или учитель.', 'Choose student or teacher.'), q('.zk-role'));
         const cls = k.cls === '__o' ? String(k.clo || '').trim().toUpperCase().replace(/\s+/g, '-').slice(0, 20) : k.cls;
-        if (k.role === 'student' && !cls) return showErr(L3('Sinfingizni tanlang.', 'Выберите класс.', 'Choose your class.'));
-        if (k.role === 'teacher' && !k.sj.length) return showErr(L3('Kamida bitta fanni belgilang.', 'Отметьте хотя бы один предмет.', 'Pick at least one subject.'));
+        if (k.role === 'student' && !cls) return showErr(L3('Sinfingizni tanlang.', 'Выберите класс.', 'Choose your class.'), q('#zkClO') || q('#zkCl'));
+        if (k.role === 'teacher' && !k.sj.length) return showErr(L3('Kamida bitta fanni belgilang.', 'Отметьте хотя бы один предмет.', 'Pick at least one subject.'), q('.zk-sjs'));
         go.disabled = true; go.textContent = t('loading');
         const base = { login: String(u.email || '').toLowerCase().slice(0, 60), email: u.email || '', name: name.slice(0, 80), created: Date.now(), self: true, google: true };
         try {
@@ -553,7 +580,7 @@
       el.innerHTML = intro() + `<div class="card">${langBar(L)}<h2 class="rh">✅ ${L3('So‘rov yuborildi', 'Заявка отправлена', 'Request sent')}</h2>
         <div class="nt">${L3('Administrator so‘rovingizni tasdiqlagach, «Google (Gmail) bilan kirish» tugmasi orqali o‘qituvchi sifatida kirasiz.', 'После подтверждения администратором войдите через «Войти через Google (Gmail)» как учитель.', 'Once the administrator approves, use “Continue with Google (Gmail)” to sign in as a teacher.')}</div>
         <button type="button" class="go" data-back>${L3('Kirish sahifasiga', 'На страницу входа', 'Back to sign in')}</button></div>`;
-      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderTeacherSent(); }));
+      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } gateLang(b.dataset.l); renderTeacherSent(); }));
       el.querySelector('[data-back]').onclick = () => { mode = 'login'; render(); };
     }
     function renderReg(v) {
@@ -563,8 +590,8 @@
         ${langBar(L)}
         <h2 class="rh">${t('reg_h')}</h2><div class="nt" style="margin-top:2px">${t('reg_p')}</div>
         <label for="zkN">${t('r_name')}</label><div class="in"><input id="zkN" type="text" autocomplete="name" placeholder="${t('r_name_ph')}" value="${esc(v.n || '')}"></div>
-        <label for="zkC">${t('r_code')}</label><div class="in"><input id="zkC" type="text" autocapitalize="characters" spellcheck="false" placeholder="K4M9Q2" value="${esc(v.c || '')}" style="text-transform:uppercase;letter-spacing:.12em"></div>
-        <label for="zkL">${t('r_login')}</label><div class="in"><input id="zkL" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="vali.a" value="${esc(v.l || '')}"></div>
+        <label for="zkC">${t('r_code')}</label><div class="in"><input id="zkC" type="text" autocapitalize="characters" spellcheck="false" placeholder="${L3('masalan: K4M9Q2', 'например: K4M9Q2', 'e.g. K4M9Q2')}" value="${esc(v.c || '')}" style="text-transform:uppercase;letter-spacing:.12em"></div>
+        <label for="zkL">${t('r_login')}</label><div class="in"><input id="zkL" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${L3('masalan: vali.a', 'например: vali.a', 'e.g. vali.a')}" value="${esc(v.l || '')}"></div>
         <div class="nt" style="margin-top:4px">${t('r_login_h')}</div>
         <label for="zkP">${t('pass')}</label><div class="in"><input id="zkP" type="password" name="new-password" autocomplete="new-password" value="${esc(v.p || '')}"><button type="button" class="eye" aria-label="${L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password')}" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <label for="zkP2">${t('r_pass2')}</label><div class="in"><input id="zkP2" type="password" autocomplete="new-password" value="${esc(v.p2 || '')}"></div>
@@ -577,8 +604,8 @@
       const q = (s) => el.querySelector(s);
       const iN = q('#zkN'), iC = q('#zkC'), iL = q('#zkL'), iP = q('#zkP'), iP2 = q('#zkP2'), E = q('#zkE'), go = q('.go');
       const keepV = () => ({ n: iN.value, c: iC.value, l: iL.value, p: iP.value, p2: iP2.value });
-      const showErr = (m) => { E.textContent = m; E.classList.toggle('on', !!m); };
-      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderReg(keepV()); }));
+      const showErr = errAt(E);
+      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } gateLang(b.dataset.l); renderReg(keepV()); }));
       q('.eye').onclick = (e) => { iP.type = iP2.type = iP.type === 'password' ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(iP.type === 'text')); e.currentTarget.setAttribute('aria-label', iP.type === 'text' ? (L3('Parolni yashirish', 'Скрыть пароль', 'Hide password')) : (L3('Parolni ko‘rsatish', 'Показать пароль', 'Show password'))); };
       q('[data-login]').onclick = () => { mode = 'login'; render({ l: iL.value }); };
       wireG(showErr);
@@ -587,18 +614,18 @@
       q('form').onsubmit = async (ev) => {
         ev.preventDefault(); showErr('');
         const name = iN.value.trim().replace(/\s+/g, ' '), code = iC.value.toUpperCase().replace(/[^A-Z0-9]/g, ''), login = normLogin(iL.value), pw = iP.value;
-        if (name.length < 3 || !/\s/.test(name)) return showErr(t('e_r_name'));
-        if (code.length < 4) return showErr(t('e_r_code'));
-        if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(login) || login === 'admin') return showErr(t('e_r_login'));
-        if (pw.length < 6) return showErr(t('e_weak'));
-        if (pw !== iP2.value) return showErr(t('e_r_pass2'));
+        if (name.length < 3 || !/\s/.test(name)) return showErr(t('e_r_name'), iN);
+        if (code.length < 4) return showErr(t('e_r_code'), iC);
+        if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(login) || login === 'admin') return showErr(t('e_r_login'), iL);
+        if (pw.length < 6) return showErr(t('e_weak'), iP);
+        if (pw !== iP2.value) return showErr(t('e_r_pass2'), iP2);
         busy(true);
         let created = null;
         try {
           const c = await B.get('classes', code);
-          if (!c || !c.active) { busy(false); return showErr(t('e_r_code')); }
+          if (!c || !c.active) { busy(false); return showErr(t('e_r_code'), iC); }
           try { created = await B.createSelf(emailOf(login), pw); }
-          catch (e) { busy(false); return showErr(/email-already-in-use/.test(e.code || '') ? t('e_r_taken') : errMsg(e)); }
+          catch (e) { busy(false); return showErr(/email-already-in-use/.test(e.code || '') ? t('e_r_taken') : errMsg(e), /email-already-in-use/.test(e.code || '') ? iL : null); }
           await B.set('users', created.uid, { login, name, role: 'student', cls: c.cls, status: 'pending', code, created: Date.now(), self: true });
           await B.set('secrets', created.uid, { pw, role: 'student', login });
           await B.signOut();
@@ -615,7 +642,7 @@
         <p>${t('sent_p').replace('{n}', esc(v.n || '')).replace('{c}', esc(v.cls || ''))}</p>
         <div class="kv"><span>${t('login')}:</span> <code>${esc(v.l || '')}</code></div></div>
         <button class="go" type="button" data-back>${t('sent_back')}</button></div>`;
-      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } renderSent(v); }));
+      el.querySelectorAll('.lng button').forEach((b) => (b.onclick = () => { try { localStorage.setItem('zk_lang', b.dataset.l); } catch (e) { } gateLang(b.dataset.l); renderSent(v); }));
       el.querySelector('[data-back]').onclick = () => { mode = 'login'; render({ l: v.l }); };
     }
     render();
@@ -652,6 +679,7 @@
       const cur = (window.XP && XP.s) || readLocal(); if (cur && me) LS.set(BAK(me.uid), JSON.stringify(cur));
     }
     try { await B.signOut(); } catch (e) { }
+    try { if (window.ZKChemBooks) ZKChemBooks.clear(); } catch (e) { } // kimyo darslari nusxasi chiqqandan keyin qolmasin
     LS.del(PKEY); LS.del('zk_prog_owner'); LS.del('zk_dirty'); LS.del('zk_hist'); // test tarixi keyingi foydalanuvchiga ko'rinmasin
     location.hash = '#home'; location.reload();
   }

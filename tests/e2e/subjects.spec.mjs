@@ -4,19 +4,19 @@ const go = (page, h) => page.evaluate((h) => { location.hash = '#' + h; }, h);
 
 test('fanlar menyusi: har fanning o\'z oynasi, bitta tanlangan sinf; sarlavhada fan nomi', async ({ page }) => {
   await bootstrapAdmin(page);
-  await expect(page.locator('.zk-sj-sec .zk-sjcard')).toHaveCount(12); // + Turk tili, Ona tili, O'qish savodxonligi, Texnologiya, Informatika
+  await expect(page.locator('.zk-sj-sec .zk-sjcard')).toHaveCount(13); // + Turk tili, Ona tili, O'qish savodxonligi, Texnologiya, Informatika, Moliyaviy savodxonlik
   const desktop = await page.evaluate(() => innerWidth > 900);
   if (desktop) {
     await page.click('#navSubjBtn');
-    await expect(page.locator('#navSubjMenu a[data-nav=fanlar]')).toHaveCount(12);
+    await expect(page.locator('#navSubjMenu a[data-nav=fanlar]')).toHaveCount(13);
     await page.locator('#navSubjMenu a', { hasText: 'Rus tili' }).click();
   } else await go(page, 's/rus');
   await expect(page.locator('header.top .zk-subject')).toHaveText('RUS TILI');
   await expect(page.locator('.page-h h1')).toContainText('Rus tili · 1-sinf');
   await expect(page.locator('.zk-sjtopic')).toHaveCount(250);
   // xodim sinfni tanlaydi; darsligi yo'q sinf — "tez orada", boshqa sinf mavzulari ko'rinmaydi
-  await page.locator('.zk-sjpick a', { hasText: /^5$/ }).click();
-  await expect(page.locator('.page-h h1')).toContainText('5-sinf');
+  await page.locator('.zk-sjpick a', { hasText: /^6$/ }).click();
+  await expect(page.locator('.page-h h1')).toContainText('6-sinf');
   await expect(page.locator('.zk-sjtopic')).toHaveCount(0);
   await expect(page.locator('.zk-sjsoon')).toBeVisible();
   await go(page, 's/rus/1/1/4');
@@ -179,4 +179,30 @@ test('informatika: 1–8-sinf, har sinfda 66 mavzu, sahifalar kitobdagidek', asy
   await page.evaluate(() => { location.hash = '#s/info/7/1/2'; });
   await expect(page.locator('.lesson-top .lnum')).toHaveText('2');
   await expect(page.locator('.zk-sjref')).toContainText('10, 11');
+});
+
+test('ingliz va rus tili 5-sinf: 7 qism, 280 mavzu, har mavzu 3 bet (5, 6, 7)', async ({ page }) => {
+  for (const [sj, first, last] of [['eng', 'Welcome to Our New Class!', 'Final Unit Review: Together in the Future'], ['rus', 'Добро пожаловать в мир русского языка!', 'Фестиваль культур Zukko']]) {
+    await page.goto(`/index.html#s/${sj}/5`); await waitReady(page);
+    await expect(page.locator('.zk-sjparts button')).toHaveCount(7);
+    await expect(page.locator('.zk-sjtopic')).toHaveCount(280);
+    await expect(page.locator('a.zk-sjtopic[href="#s/' + sj + '/5/7/40"] .n')).toHaveText('280');
+    await page.evaluate((h) => { location.hash = h; }, `#s/${sj}/5/1/1`);
+    await expect(page.locator('.lesson-top h1')).toContainText(first);
+    await expect(page.locator('.zk-sjref')).toContainText('5, 6, 7');
+    await page.evaluate((h) => { location.hash = h; }, `#s/${sj}/5/7/40`);
+    await expect(page.locator('.lesson-top h1')).toContainText(last);
+    await expect(page.locator('.zk-sjref')).toContainText('122, 123, 124');
+  }
+});
+
+test('5-sinf: san\'at, texnologiya, sport va yangi Moliyaviy savodxonlik fani', async ({ page }) => {
+  for (const [sj, n, ref] of [['art', 40, '79, 80'], ['tech', 40, '79, 80'], ['sport', 40, '81, 82'], ['fin', 40, '79, 80']]) {
+    await page.goto(`/index.html#s/${sj}/5`); await waitReady(page);
+    await expect(page.locator('.zk-sjtopic')).toHaveCount(n);
+    await page.evaluate((h) => { location.hash = h; }, `#s/${sj}/5/1/${n}`);
+    await expect(page.locator('.zk-sjref')).toContainText(ref);
+  }
+  await page.goto('/index.html#s/fin/5'); await waitReady(page);
+  await expect(page.locator('header.top .zk-subject')).toHaveText('MOLIYAVIY SAVODXONLIK');
 });

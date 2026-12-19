@@ -4,6 +4,35 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### 5-sinf darsliklari va yangi «Moliyaviy savodxonlik» fani (2026-12-19)
+- 18 ta yangi 5-sinf kitobi qo'shildi: **Ingliz tili** (Pathway 5, 7 qism × 40 mavzu = 280), **Rus tili** (Pathway 5, 7 qism × 40 mavzu = 280), **Tasviriy san'at**, **Texnologiya**, **Jismoniy tarbiya** (har biri 40 dars) va yangi fan — **Moliyaviy savodxonlik** (40 dars).
+- Ingliz/Rus tili 5-sinf kitoblarida har mavzu 3 bet (Learn → Practise → Homework), bosma 5–124, PDF = bosma − 2. Mavzu raqamlari qismlar bo'yicha davom etadi (1–280); har qismda 4 bo'lim.
+- Moliyaviy savodxonlik: `fin` fani (5–11-sinf ro'yxatda, hozircha 5-sinf kitobi bor). Rasm (3D ikonka) hali yo'q — emoji ko'rsatiladi.
+- Barcha mavzu nomlari uz/ru/en tillarida. Darslik matni va PDF ochiq repoga qo'shilmadi — admin «Darsliklar» bo'limidan yuklaydi (ADR-0008).
+- **Publish kerak**: `firestore.rules` (yangi `fin` fani; o'qituvchi fanlari 13 tagacha).
+- Testlar: birlik `subjects.test.mjs` (5-sinf), e2e `subjects.spec.mjs`, qoidalar `firestore.rules.test.mjs`; fan soni 12 → 13; «darslik yo'q sinf» testlari 6-sinfga o'tkazildi.
+
+### Dars tablari to'liq enda; atom modeli ruscha (2026-12-18)
+- Fan mavzusi sahifasida (Ingliz tili, Texnologiya va boshqalar) 3 ta tab bor, lekin tablar qatori 4 ustunga bo'lingan edi: o'ngda bo'sh joy qolardi, tanlov belgisi tor edi. Endi ustunlar soni tablar soniga teng (`--tn`), kimyo darsida 4 ta, fan mavzusida 3 ta.
+- Bosh sahifadagi «Молекулярная лаборатория» (atom modeli) ruscha tanlanganda o'zbekcha qolardi: element nomi, «Qavatlar», yadro va elektron yorliqlari, 4 bosqich matni. Endi ruscha.
+- Testlar: e2e `lesson-tabs.spec.mjs`, birlik `lab-i18n.test.mjs`.
+
+### Kirish oynasida til to'g'ri belgilanadi (2026-12-18)
+- Kirish va ro'yxatdan o'tish oynasida RU/EN tanlansa, `<html lang>` ham o'zgaradi (ekran o'qiydigan dastur matnni to'g'ri tilda o'qiydi) va oyna nomi yangi tilga o'tadi (avval o'zbekcha qolardi).
+- Saqlangan til sahifa ochilishi bilanoq qo'llanadi, saytga kirishdan oldin ham.
+- Tungi rejim tugmasi yorlig'i ruschada ham bor (avval rus tilida o'zbekcha chiqardi).
+
+### Kimyo darslari yopildi; telefonda forma xatosi ko'rinadi (2026-12-17)
+- Kimyo 6–8-sinf dars matnlari (`data-g6/7/8.js`) ochiq repodan olib tashlandi. Endi ular Firestore `books/chem-g6…g8` da va faqat saytga kirgan, tasdiqlangan foydalanuvchiga beriladi (`lib/chem-books.js`). Qurilmada versiyali nusxa saqlanadi, chiqishda o'chadi.
+- Admin paneli → «Kimyo darslari (6–8-sinf)»: darslar fayllarini (data-gN.js yoki JSON) yuklash. **Publish kerak**: `firestore.rules` (yangi `books` bo'limi), keyin darslarni admin panelda bir marta yuklash.
+- Sinov va ochiq demo rejimida o'ylab topilgan namuna darslar (`tests/fixtures/chem-sample.js`). Haqiqiy darslar testi: `CHEM_DIR=<papka> npm run test:unit`.
+- Kirish va ro'yxatdan o'tish formasida xato xabari xato maydon ostida chiqadi, maydon qizil bilan belgilanadi va ekranga suriladi (telefonda forma pastida ko'rinmay qolardi).
+- Ochiluvchi menyular, yuqori va pastki panel deyarli to'liq fonli (orqadagi matn aralashmaydi).
+- E'lon uchun ruscha va inglizcha tarjima maydonlari (admin paneli); tarjima bo'lmasa o'zbekchasi chiqadi. **Publish kerak** (`settings` qoidasi).
+- O'zbekcha (RU/EN tugmali) `404.html`; Telegram va boshqa ilovalar uchun Open Graph rasm va tavsif; `favicon.ico`, `robots.txt`.
+- Kirish oynasida sayt mazmuni va asosiy skriptlar oldindan yuklanmaydi (kirgandan keyin yuklanadi) — sekin internetda tezroq ochiladi.
+- Ro'yxatdan o'tishdagi namuna matnlar «masalan: …» ko'rinishida, och va kursiv; «Ro'yxatdan o'tish» havolasi barmoq uchun kattaroq (44 px).
+
 ### Sayt yangilanishi: avtomatik versiya va «Sayt yangilandi» xabari (2026-12-17)
 - Muammo: `index.html` dagi `VER` va CSS `?v=` qiymatlari qo'lda o'zgartirilar edi. Informatika qo'shilganda `VER` o'zgarmagani uchun admin panel eski `subjects.js` ni ko'rsatdi (faqat keshni tozalagandan keyin yangi qatorlar chiqdi).
 - Yangi `tools/bump-version.mjs`: versiya fayl mazmunidan hisoblanadi. JS yoki CSS o'zgarsa — `node tools/bump-version.mjs` ni ishga tushirish kerak; unutilsa, `tests/unit/version.test.mjs` (CI) xato beradi.

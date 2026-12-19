@@ -4,27 +4,27 @@ import { test, expect, MOCK, waitReady } from './fixtures.mjs';
 const seed = () => {
   const M = Date.now() + 30 * 864e5;
   const auth = { a1: { email: 'admin@zukko-kimyo.uz', pw: 'x' }, s1: { email: 'uzuk.s@zukko-kimyo.uz', pw: 'x' } };
-  const users = { a1: { login: 'admin', name: 'Admin', role: 'admin', cls: '' }, s1: { login: 'uzuk.s', name: 'Uzukjamol Shamsiddinova', role: 'student', cls: '5-SINF', subs: { rus: { plan: 'month', until: M } } } };
+  const users = { a1: { login: 'admin', name: 'Admin', role: 'admin', cls: '' }, s1: { login: 'uzuk.s', name: 'Uzukjamol Shamsiddinova', role: 'student', cls: '6-SINF', subs: { rus: { plan: 'month', until: M } } } };
   const W = (w, uz) => ({ w, uz, ru: w, en: w });
   const lessons = { 'rus-3-1-1': { s: 'rus', g: 3, part: 1, n: 1, j: JSON.stringify({ n: 1, words: [W('семья', 'oila'), W('мама', 'ona'), W('папа', 'ota'), W('дом', 'uy')], phrases: [], quiz: [] }), at: 1, by: 'a1' } };
   localStorage.setItem('zk_mock_db', JSON.stringify({ auth, col: { users, lessons } }));
 };
 async function as(page, uid, hash) { await page.evaluate((u) => localStorage.setItem('zk_mock_session', u), uid); await page.goto(`${MOCK}#${hash}`); await page.reload(); await waitReady(page); }
 
-test('admin 5-SINF uchun rus tilida 3-sinf darsligini belgilaydi — o\'quvchiga darslar ochiladi', async ({ page }) => {
+test('admin 6-SINF uchun rus tilida 3-sinf darsligini belgilaydi — o\'quvchiga darslar ochiladi', async ({ page }) => {
   await page.goto(MOCK + '#home'); await page.evaluate(seed);
   // avval: o'z sinfi (5) — darslik yo'q
   await as(page, 's1', 's/rus');
   await expect(page.locator('.zk-sjsoon')).toBeVisible();
   // admin belgilaydi
   await as(page, 'a1', 'admin');
-  const sel = page.locator('#adLevels select[data-lc="5-SINF"][data-ls="rus"]');
+  const sel = page.locator('#adLevels select[data-lc="6-SINF"][data-ls="rus"]');
   await expect(sel.locator('option').first()).toContainText("darslik yo‘q");
   await sel.selectOption('3');
   await page.locator('#adLvSave').click();
   await expect(page.locator('#adLvMsg')).toHaveClass(/ok/);
   const lv = await page.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('zk_mock_db')).col.settings.site.levels));
-  expect(lv).toEqual({ '5-SINF': { rus: 3 } });
+  expect(lv).toEqual({ '6-SINF': { rus: 3 } });
   // o'quvchi: 3-sinf darsligi, mavzu ochiladi
   await as(page, 's1', 's/rus');
   await expect(page.locator('h1')).toContainText('3-sinf');
@@ -155,6 +155,8 @@ test('2-sinf: Ona tili (13–20-mavzular) va O\'qish savodxonligi (27 mavzu) 3-q
 
 test('2-sinf: San’at olami, Hayot saboqlari va Texnologiya ustaxonasi (har biri 40 mavzu)', async ({ page }) => {
   await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  // fanlar ro'yxati kirish oynasida oldindan yuklanmaydi (2026-12-17) — tekshiruv uchun alohida yuklanadi
+  await page.addScriptTag({ url: '/subjects.js' }); await page.waitForFunction(() => window.ZKSubjects);
   const S = await page.evaluate(() => { const Z = window.ZKSubjects; return ['art', 'life', 'tech'].map((id) => { const b = Z.book(id, 2, 1); return [id, b.topics.length, b.units.length, b.offset, b.topics[0].p, b.topics[2].p, b.topics[39].p, Z.get(id).tongue]; }); });
   expect(S).toEqual([
     ['art', 40, 4, -2, [1, 2], [5, 7], [79, 80], 'uz'],

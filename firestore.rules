@@ -77,13 +77,13 @@ service cloud.firestore {
     // sub — eski (kimyo); subs — har fanga alohida; subjects — o'qituvchiga biriktirilgan fanlar
     function validSub(d) {
       return (!('sub' in d) || validSubVal(d.sub))
-        && (!('subs' in d) || (d.subs is map && d.subs.keys().hasOnly(['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info'])
+        && (!('subs' in d) || (d.subs is map && d.subs.keys().hasOnly(['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info', 'fin'])
             && validSubVal(d.subs.get('chem', null)) && validSubVal(d.subs.get('math', null))
             && validSubVal(d.subs.get('eng', null)) && validSubVal(d.subs.get('rus', null))
             && validSubVal(d.subs.get('art', null)) && validSubVal(d.subs.get('sport', null)) && validSubVal(d.subs.get('life', null)) && validSubVal(d.subs.get('tech', null))
             && validSubVal(d.subs.get('tur', null)) && validSubVal(d.subs.get('ona', null))
-            && validSubVal(d.subs.get('oqish', null)) && validSubVal(d.subs.get('info', null))))
-        && (!('subjects' in d) || (d.subjects is list && d.subjects.size() <= 12 && d.subjects.hasOnly(['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info'])));
+            && validSubVal(d.subs.get('oqish', null)) && validSubVal(d.subs.get('info', null)) && validSubVal(d.subs.get('fin', null))))
+        && (!('subjects' in d) || (d.subjects is list && d.subjects.size() <= 13 && d.subjects.hasOnly(['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info', 'fin'])));
     }
     // O'qituvchi shu fanga biriktirilganmi (maydon yo'q — eski o'qituvchi, kimyo)
     function teacherOf(s) { return activeProfile() && profile().role == 'teacher' && s in profile().get('subjects', ['chem']); }
@@ -99,7 +99,7 @@ service cloud.firestore {
     }
     function validContent(d) {
       return d.keys().hasOnly(['s', 'g', 'part', 'p', 'n', 'img', 'w', 'h', 'at', 'by'])
-        && d.s in ['math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info'] && d.g is int && d.g >= 1 && d.g <= 11
+        && d.s in ['math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info', 'fin'] && d.g is int && d.g >= 1 && d.g <= 11
         && d.part is int && d.part >= 1 && d.part <= 10 && d.p is int && d.p >= 0 && d.p <= 400
         && d.n is int && d.n >= 0 && d.n <= 600
         && d.img is string && d.img.size() < 1000000 && d.img.matches('^data:image/(webp|jpeg);base64,.*');
@@ -116,7 +116,7 @@ service cloud.firestore {
     // Dars mazmuni (1-sinf va keyingilar): lessons/<fan>-<sinf>-<qism>-<mavzu>; j — dars JSON matni. Ruxsat — darslik sahifalari bilan bir xil.
     function validLesson(d) {
       return d.keys().hasOnly(['s', 'g', 'part', 'n', 'j', 'at', 'by'])
-        && d.s in ['math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info'] && d.g is int && d.g >= 1 && d.g <= 11
+        && d.s in ['math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info', 'fin'] && d.g is int && d.g >= 1 && d.g <= 11
         && d.part is int && d.part >= 1 && d.part <= 10 && d.n is int && d.n >= 1 && d.n <= 600
         && d.j is string && d.j.size() < 200000;
     }
@@ -126,6 +126,21 @@ service cloud.firestore {
                    || resource.data.n <= freeN() || hasSubjectSub(resource.data.s));
       allow list: if false;
       allow create, update: if isAdmin() && validLesson(request.resource.data);
+      allow delete: if isAdmin();
+    }
+    // Kimyo 6–8-sinf dars mazmuni (lib/chem-books.js): books/chem-g6, chem-g7, chem-g8 — { g, v, j, at, by }; books/chem — { v6, v7, v8 } (versiyalar).
+    // Ochiq repoda dars fayllari yo'q; o'qish — faqat kirgan, faol foydalanuvchi. Yozish — faqat administrator.
+    function validChemBook(id, d) {
+      return d.keys().hasOnly(['g', 'v', 'j', 'at', 'by']) && d.g is int && id == 'chem-g' + string(d.g) && d.g >= 6 && d.g <= 8
+        && d.v is int && d.j is string && d.j.size() > 0 && d.j.size() < 900000;
+    }
+    function validChemMeta(d) {
+      return d.keys().hasOnly(['v6', 'v7', 'v8']) && optNum(d, 'v6', 99999999999999) && optNum(d, 'v7', 99999999999999) && optNum(d, 'v8', 99999999999999);
+    }
+    match /books/{id} {
+      allow get: if activeProfile() && profile().get('status', 'active') != 'pending' && id in ['chem', 'chem-g6', 'chem-g7', 'chem-g8'];
+      allow list: if false;
+      allow create, update: if isAdmin() && (id == 'chem' ? validChemMeta(request.resource.data) : validChemBook(id, request.resource.data));
       allow delete: if isAdmin();
     }
     // Talaffuz yozuvlari: audio/<fan>-<sinf>-<qism>-<mavzu>; c — { kalit: "data:audio/...;base64,..." }.
@@ -203,7 +218,7 @@ service cloud.firestore {
       allow get: if id == 'site';
       allow list: if false;
       allow write: if isAdmin() && id == 'site'
-                   && request.resource.data.keys().hasOnly(['announce', 'announceOn', 'regOpen', 'updated', 'by', 'prices', 'payInfo', 'freeN', 'levels'])
+                   && request.resource.data.keys().hasOnly(['announce', 'announceRu', 'announceEn', 'announceOn', 'regOpen', 'updated', 'by', 'prices', 'payInfo', 'freeN', 'levels'])
                    && (!('levels' in request.resource.data) || (request.resource.data.levels is string && request.resource.data.levels.size() <= 4000))
                    && (!('freeN' in request.resource.data) || (request.resource.data.freeN is int && request.resource.data.freeN >= 0 && request.resource.data.freeN <= 50))
                    && (!('payInfo' in request.resource.data) || (request.resource.data.payInfo is string && request.resource.data.payInfo.size() <= 400))
@@ -212,6 +227,7 @@ service cloud.firestore {
                         && request.resource.data.prices.get('month', '') is string && request.resource.data.prices.get('month', '').size() <= 40
                         && request.resource.data.prices.get('quarter', '') is string && request.resource.data.prices.get('quarter', '').size() <= 40
                         && request.resource.data.prices.get('year', '') is string && request.resource.data.prices.get('year', '').size() <= 40))
+                   && optStr(request.resource.data, 'announceRu', 300) && optStr(request.resource.data, 'announceEn', 300)
                    && (!('announce' in request.resource.data) || (request.resource.data.announce is string && request.resource.data.announce.size() <= 300));
     }
 

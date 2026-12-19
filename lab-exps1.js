@@ -261,6 +261,7 @@
 
   /* 7. Atom modeli (interaktiv) */
   const EL = [['H', 'Vodorod', 'Hydrogen', 1, 0], ['He', 'Geliy', 'Helium', 2, 2], ['Li', 'Litiy', 'Lithium', 3, 4], ['Be', 'Berilliy', 'Beryllium', 4, 5], ['B', 'Bor', 'Boron', 5, 6], ['C', 'Uglerod', 'Carbon', 6, 6], ['N', 'Azot', 'Nitrogen', 7, 7], ['O', 'Kislorod', 'Oxygen', 8, 8], ['F', 'Ftor', 'Fluorine', 9, 10], ['Ne', 'Neon', 'Neon', 10, 10], ['Na', 'Natriy', 'Sodium', 11, 12], ['Mg', 'Magniy', 'Magnesium', 12, 12], ['Al', 'Alyuminiy', 'Aluminium', 13, 14], ['Si', 'Kremniy', 'Silicon', 14, 14], ['P', 'Fosfor', 'Phosphorus', 15, 16], ['S', 'Oltingugurt', 'Sulfur', 16, 16], ['Cl', 'Xlor', 'Chlorine', 17, 18], ['Ar', 'Argon', 'Argon', 18, 22], ['K', 'Kaliy', 'Potassium', 19, 20], ['Ca', 'Kalsiy', 'Calcium', 20, 20]];
+  const ELRU = ['Водород', 'Гелий', 'Литий', 'Бериллий', 'Бор', 'Углерод', 'Азот', 'Кислород', 'Фтор', 'Неон', 'Натрий', 'Магний', 'Алюминий', 'Кремний', 'Фосфор', 'Сера', 'Хлор', 'Аргон', 'Калий', 'Кальций']; // ruscha nomlar (EL tartibida)
   Lab.ELEMENTS = EL;
   Lab.def({
     id: 'atom-model', icon: '⚛️', grade: [6, 7],
@@ -293,20 +294,20 @@
         });
         ui.querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.z === z));
         const cfg = shells.reduce((acc, cap) => { const used = acc.reduce((a, b) => a + b, 0); if (used < p) acc.push(Math.min(cap, p - used)); return acc; }, []);
-        info.innerHTML = `<b>${e[0]} — ${Lab.lang !== 'en' ? e[1] : e[2]}</b><br>Z = ${p} &nbsp; A ≈ ${p + n}<br><span style="color:#ff6b61">p⁺ = ${p}</span> &nbsp; <span style="color:#cbd5e1">n⁰ = ${n}</span> &nbsp; <span style="color:#7dd3fc">e⁻ = ${p}</span><br>${Lab.lang !== 'en' ? 'Qavatlar' : 'Shells'}: ${cfg.join(', ')}`;
+        info.innerHTML = `<b>${e[0]} — ${Lab.lang === 'en' ? e[2] : Lab.lang === 'ru' ? ELRU[z - 1] : e[1]}</b><br>Z = ${p} &nbsp; A ≈ ${p + n}<br><span style="color:#ff6b61">p⁺ = ${p}</span> &nbsp; <span style="color:#cbd5e1">n⁰ = ${n}</span> &nbsp; <span style="color:#7dd3fc">e⁻ = ${p}</span><br>${Lab.lang === 'en' ? 'Shells' : Lab.lang === 'ru' ? 'Слои' : 'Qavatlar'}: ${cfg.join(', ')}`;
       }
       ui.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) build(+b.dataset.z); });
       build(3);
-      const lN = ctx.label({ uz: 'Yadro: p⁺ + n⁰', en: 'Nucleus: p⁺ + n⁰' }, nuc, [0, 0.35, 0], 'tag');
-      const lE = ctx.label({ uz: 'Elektronlar (e⁻)', en: 'Electrons (e⁻)' }, V(0.75, 0.15, 0), [0, 0, 0], 'tag');
+      const lN = ctx.label({ uz: 'Yadro: p⁺ + n⁰', ru: 'Ядро: p⁺ + n⁰', en: 'Nucleus: p⁺ + n⁰' }, nuc, [0, 0.35, 0], 'tag');
+      const lE = ctx.label({ uz: 'Elektronlar (e⁻)', ru: 'Электроны (e⁻)', en: 'Electrons (e⁻)' }, V(0.75, 0.15, 0), [0, 0, 0], 'tag');
       let gather = 1, eShow = 1;
       return {
         reset() { gather = 1; eShow = 1; lN.set(1); lE.set(1); },
         steps: [
-          { dur: 4, cap: { uz: "Atom markazida <b>yadro</b> joylashgan. U musbat zaryadli <b>protonlar (p⁺)</b> va zaryadsiz <b>neytronlardan (n⁰)</b> tashkil topgan.", en: 'At the centre of the atom is the <b>nucleus</b>, made of positive <b>protons (p⁺)</b> and neutral <b>neutrons (n⁰)</b>.' }, f(p) { gather = ease(p); eShow = 0; lE.set(0); } },
-          { dur: 5, cap: { uz: "Yadro atrofida manfiy zaryadli <b>elektronlar (e⁻)</b> qavatlarda harakatlanadi: 1-qavatda ko'pi bilan 2 ta, 2-qavatda 8 ta elektron.", en: 'Negative <b>electrons (e⁻)</b> move around the nucleus in shells: up to 2 in the 1st shell and 8 in the 2nd.' }, f(p) { gather = 1; eShow = ease(p); lE.set(seg(p, 0.3, 0.5)); } },
-          { dur: 5, cap: { uz: "Atom <b>elektroneytral</b>: protonlar soni = elektronlar soni. Elementning tartib raqami Z = protonlar soni. <b>Massa soni A = p + n.</b>", en: 'An atom is <b>electrically neutral</b>: protons = electrons. The atomic number Z = number of protons. <b>Mass number A = p + n.</b>' } },
-          { dur: 6, cap: { uz: "👉 Pastdagi tugmalardan boshqa elementni tanlang (H dan Ca gacha) va uning tuzilishini o'rganing. Masalan, kislorod (O): 8p, 8n, 8e — qavatlar 2, 8… emas, 2, 6!", en: '👉 Choose another element below (H to Ca) and explore its structure. For example oxygen (O): 8p, 8n, 8e — shells 2, 6.' } },
+          { dur: 4, cap: { uz: "Atom markazida <b>yadro</b> joylashgan. U musbat zaryadli <b>protonlar (p⁺)</b> va zaryadsiz <b>neytronlardan (n⁰)</b> tashkil topgan.", ru: 'В центре атома находится <b>ядро</b>. Оно состоит из положительно заряженных <b>протонов (p⁺)</b> и незаряженных <b>нейтронов (n⁰)</b>.', en: 'At the centre of the atom is the <b>nucleus</b>, made of positive <b>protons (p⁺)</b> and neutral <b>neutrons (n⁰)</b>.' }, f(p) { gather = ease(p); eShow = 0; lE.set(0); } },
+          { dur: 5, cap: { uz: "Yadro atrofida manfiy zaryadli <b>elektronlar (e⁻)</b> qavatlarda harakatlanadi: 1-qavatda ko'pi bilan 2 ta, 2-qavatda 8 ta elektron.", ru: 'Вокруг ядра по слоям движутся отрицательно заряженные <b>электроны (e⁻)</b>: на 1-м слое не больше 2, на 2-м — 8 электронов.', en: 'Negative <b>electrons (e⁻)</b> move around the nucleus in shells: up to 2 in the 1st shell and 8 in the 2nd.' }, f(p) { gather = 1; eShow = ease(p); lE.set(seg(p, 0.3, 0.5)); } },
+          { dur: 5, cap: { uz: "Atom <b>elektroneytral</b>: protonlar soni = elektronlar soni. Elementning tartib raqami Z = protonlar soni. <b>Massa soni A = p + n.</b>", ru: 'Атом <b>электронейтрален</b>: число протонов = числу электронов. Порядковый номер элемента Z = числу протонов. <b>Массовое число A = p + n.</b>', en: 'An atom is <b>electrically neutral</b>: protons = electrons. The atomic number Z = number of protons. <b>Mass number A = p + n.</b>' } },
+          { dur: 6, cap: { uz: "👉 Pastdagi tugmalardan boshqa elementni tanlang (H dan Ca gacha) va uning tuzilishini o'rganing. Masalan, kislorod (O): 8p, 8n, 8e — qavatlar 2, 8… emas, 2, 6!", ru: '👉 Выберите другой элемент кнопками внизу (от H до Ca) и изучите его строение. Например, кислород (O): 8p, 8n, 8e — слои не 2, 8…, а 2, 6!', en: '👉 Choose another element below (H to Ca) and explore its structure. For example oxygen (O): 8p, 8n, 8e — shells 2, 6.' } },
         ],
         loop(dt, s, c) {
           nucleons.forEach((m) => { m.position.copy(m.userData.home).multiplyScalar(lerp(6, 1, gather)); m.position.x += Math.sin(c.t * 9 + m.userData.home.x * 50) * 0.004; });

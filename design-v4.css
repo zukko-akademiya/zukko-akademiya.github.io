@@ -61,6 +61,8 @@ html.zk-glass body.zk-v3 #app .panel .panel { box-shadow: var(--g-hl) !important
 
 /* ================= 4. Menyu — suzuvchi kapsula ================= */
 html.zk-glass body.zk-v3 header.top .wrap { border-radius: 999px; }
+/* tashqi ramka kerak emas: kapsula burchaklaridan ko'rinib qolardi */
+html.zk-glass body.zk-v3 header.top { background: transparent !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.zk-glass body.zk-v3 header.top :is(#nav a, .zk-ngrp-btn) { font-weight: 550; border-radius: 999px; color: var(--g-ink); }
 html.zk-glass body.zk-v3 header.top .zk-ngrp-btn.on { background: var(--g-bg-2) !important; color: var(--g-ink) !important; box-shadow: var(--g-hl), 0 6px 16px -8px rgba(0,0,0,.25) !important; }
 html.zk-glass body.zk-v3 header.top :is(.search input, .xpw, .zk-theme, .lang, #exBell, .uchip > button) { background: rgba(255,255,255,.28) !important; border: 1px solid var(--g-bd) !important; box-shadow: var(--g-hl) !important; color: var(--g-ink) !important; }
@@ -211,6 +213,10 @@ html.zk-glass[data-theme="dark"] body.zk-v3 header.top .zk-lang-btn { background
 html.zk-glass body.zk-v3 header.top .zk-lang-menu { background: linear-gradient(135deg, rgba(255,255,255,.97), rgba(255,255,255,.9)) !important; border: 1px solid var(--g-bd) !important; box-shadow: var(--g-hl), var(--g-sh) !important; backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); }
 html.zk-glass.zk-lite:not([data-theme="dark"]) body.zk-v3 header.top .zk-lang-menu { background: #fff !important; }
 html.zk-glass[data-theme="dark"] body.zk-v3 header.top .zk-lang-menu { background: rgba(20,32,42,.96) !important; }
+/* Ochilgan qidiruv maydoni (1101–1600px da menyu bandlari ustiga kengayadi) — foni to'liq yopiq,
+   aks holda ostidagi «3D laboratoriya», «Davriy jadval» yozuvlari matn bilan aralashib ko'rinadi */
+html.zk-glass body.zk-v3 header.top .search input#q:focus { background: #fff !important; }
+html.zk-glass[data-theme="dark"] body.zk-v3 header.top .search input#q:focus { background: #13202a !important; }
 
 @media (max-width: 860px) {
   html.zk-glass body.zk-v3 header.top { --hb: 38px; }
@@ -237,3 +243,119 @@ html.zk-glass[data-theme="dark"] body.zk-v3 header.top .zk-lang-menu { backgroun
   html.zk-glass body.zk-v3 header.top .zk-lang-btn .zk-chev { width: 12px; height: 12px; }
   html.zk-glass body.zk-v3 header.top .logo { gap: 4px; }
 }
+
+/* Fanlar: keng ekranda ro'yxat, ixcham ko'rinishda butun menyu aylanadi. */
+html.zk-subject-menu-open {
+  overflow-y: hidden;
+  overscroll-behavior-y: none;
+  scrollbar-gutter: stable;
+}
+body.zk-v3 header.top #navSubjMenu,
+body.zk-v3 header.top #nav.main.open {
+  --menu-bg: #fff;
+  --menu-hover: #e2f4f1;
+  --menu-fg: #122c35;
+}
+html[data-theme="dark"] body.zk-v3 header.top #navSubjMenu,
+html[data-theme="dark"] body.zk-v3 header.top #nav.main.open {
+  --menu-bg: #10252e;
+  --menu-hover: #214451;
+  --menu-fg: #eef6f7;
+}
+body.zk-v3 header.top #navSubjMenu {
+  background: var(--menu-bg) !important;
+  box-sizing: border-box;
+  width: min(320px, 90vw);
+  max-height: calc(100vh - 120px);
+  max-height: calc(100dvh - 120px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-padding-block: 6px;
+}
+body.zk-v3 header.top #nav #navSubjMenu a {
+  color: var(--menu-fg) !important;
+  background: transparent !important;
+  border-radius: 10px;
+  box-shadow: none !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body.zk-v3 header.top #nav #navSubjMenu a.on,
+body.zk-v3 header.top #nav #navSubjMenu a:is(:hover,:focus-visible) {
+  background: var(--menu-hover) !important;
+}
+body.zk-v3 header.top #navSubjMenu .zk-sj-n { color: var(--menu-fg); }
+@media (max-width:1180px) {
+  body.zk-v3 header.top #nav.main.open {
+    background: var(--menu-bg) !important;
+    box-sizing: border-box;
+    max-width: calc(100vw - 40px);
+    max-height: calc(100vh - 164px);
+    max-height: calc(100dvh - 164px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    justify-content: flex-start;
+  }
+  body.zk-v3 header.top #nav.main.open > * { flex-shrink: 0; }
+  body.zk-v3 header.top #navSubjMenu { width: auto; max-height: none; overflow: visible; }
+}
+
+/* ================= 2026-12-17: menyular va yuqori panel kamroq shaffof =================
+   Ochiluvchi menyular va yuqori panel orqasidan matn ko'rinib, aralashib ketardi. Shisha uslubi qoladi,
+   lekin fon deyarli to'liq: menyular ~95%, yuqori panel va pastki panel ~88%. */
+html.zk-glass body.zk-v3 {
+  --g-menu: linear-gradient(135deg, rgba(255,255,255,.97), rgba(255,255,255,.93));
+  --g-bar: linear-gradient(135deg, rgba(255,255,255,.92), rgba(255,255,255,.84));
+}
+html.zk-glass[data-theme="dark"] body.zk-v3 {
+  --g-menu: linear-gradient(135deg, rgba(24,38,48,.97), rgba(19,32,42,.95));
+  --g-bar: linear-gradient(135deg, rgba(24,38,48,.90), rgba(19,32,42,.84));
+}
+html.zk-glass body.zk-v3 header.top :is(.zk-ngrp-menu, .uchip .mn, .sres),
+html.zk-glass body.zk-v3 .zk-mnav-menu { background: var(--g-menu) !important; }
+html.zk-glass body.zk-v3 header.top .wrap,
+html.zk-glass body.zk-v3 .zk-mnav { background: var(--g-bar) !important; }
+
+/* 2026-12-17: kirish formasidagi namuna matnlar to'ldirilgan qiymatga o'xshamasin — och, yengil, kursiv */
+html body.zk-v3 .zk-gate input::placeholder { color: #9fadb5 !important; opacity: 1; font-weight: 400 !important; font-style: italic; letter-spacing: normal !important; text-transform: none; }
+html[data-theme="dark"] body.zk-v3 .zk-gate input::placeholder { color: #6c7f8a !important; }
+/* 2026-12-17: «Ro'yxatdan o'tish» / «Kirish» havolasi barmoq uchun yetarli kattalikda (kamida 44 px) */
+html body.zk-v3 .zk-gate .sw .lnk { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 12px; margin: -4px 0; border-radius: 12px; font-size: 15px; }
+html body.zk-v3 .zk-gate .sw .lnk:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Qidiruv (kompyuter, ≥1101px): yopiq holatda belgi + «Qidirish» yozuvli kapsula tugma — Stephen namunasi
+   (2026-12-18): belgi va yozuv bir rangda. Bosilganda chapga 280px gacha kengayadi.
+   Yuqori panel sig'masa app.js bosqichma-bosqich ixchamlaydi: avval header.top.zk-nc (menyu bandlari zichroq),
+   so'ng .zk-qc (qidiruv faqat belgi), oxirida .zk-lc (logotip yozuvisiz) — panel hech qachon ekrandan chiqmaydi. */
+@media (min-width: 1101px) {
+  html.zk-glass body.zk-v3 header.top { --qw: 108px; }
+  html.zk-glass[lang="ru"] body.zk-v3 header.top { --qw: 94px; }
+  html.zk-glass[lang="en"] body.zk-v3 header.top { --qw: 100px; }
+  html.zk-glass body.zk-v3 header.top.zk-qc { --qw: var(--hb); }
+  html.zk-glass body.zk-v3 header.top .search { position: relative; flex: none; width: var(--qw) !important; }
+  html.zk-glass body.zk-v3 header.top .search input#q { width: var(--qw) !important; min-width: 0; padding: 0 10px 0 36px !important; cursor: pointer; color: transparent; font-size: 14.5px; font-weight: 500; transition: width .2s; }
+  html.zk-glass body.zk-v3 header.top .search input#q::placeholder { color: var(--g-ink); opacity: 1; font-weight: 500; }
+  html.zk-glass body.zk-v3 header.top.zk-qc .search input#q:not(:focus)::placeholder { color: transparent; }
+  html.zk-glass body.zk-v3 header.top .search::before { left: 13px !important; width: 17px; height: 17px; background: var(--g-ink) !important; z-index: 6; pointer-events: none; }
+  html.zk-glass body.zk-v3 header.top.zk-qc .search:not(:focus-within)::before { left: 50% !important; transform: translate(-50%, -50%); }
+  html.zk-glass body.zk-v3 header.top .search input#q:focus { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 280px !important; z-index: 5; color: var(--g-ink); cursor: text; }
+  html.zk-glass body.zk-v3 header.top .search input#q:focus::placeholder { color: var(--g-mut); font-weight: 400; }
+  /* ochiq maydon .search dan chapga chiqadi (right: 0), belgi uning chap chetida qoladi */
+  html.zk-glass body.zk-v3 header.top .search:focus-within::before { left: calc(var(--qw) - 267px) !important; transform: translateY(-50%); }
+  /* zk-nc: menyu bandlari zichroq */
+  html.zk-glass body.zk-v3 header.top.zk-nc .wrap { gap: 4px; }
+  html.zk-glass body.zk-v3 header.top.zk-nc nav.main { gap: 0; }
+  html.zk-glass body.zk-v3 header.top.zk-nc nav.main :is(a, .zk-ngrp-btn) { padding: 8px 7px; font-size: 13px; }
+  html.zk-glass body.zk-v3 header.top.zk-nc nav.main #navExams { font-size: 0; padding-inline: 10px; }
+  html.zk-glass body.zk-v3 header.top.zk-nc nav.main #navExams :is(svg, img, i) { width: 17px; height: 17px; font-size: 16px; }
+  /* zk-lc: oxirgi bosqich — logotipda faqat belgi va fan nomi («ZUKKO AKADEMIYASI» yozuvi aria-label da qoladi) */
+  html.zk-glass body.zk-v3 header.top.zk-lc .logo .zk-school-name { display: none !important; }
+}
+
+/* Fan ikonkalari — Higgsfield'da yaratilgan 3D «liquid glass» rasmlar (assets/fanlar/*.webp) */
+.zk-sj-ic.zk-sj-ic3d, html.zk-glass body.zk-v3 #app .zk-sj-ic.zk-sj-ic3d { width: 60px; height: 60px; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+.zk-sj3d { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--sj, var(--k, #000)) 35%, transparent)); transition: transform .3s cubic-bezier(.2,.9,.3,1.3); pointer-events: none; }
+.zk-sjcard:hover .zk-sj3d { transform: translateY(-2px) rotate(-4deg) scale(1.06); }
+.zk-pc-ic.zk-pc-ic3d { width: 80px; height: 80px; }
+@media (max-width: 760px) { .zk-pc-ic.zk-pc-ic3d { width: 60px; height: 60px; } }
+@media (prefers-reduced-motion: reduce) { .zk-sj3d { transition: none; } .zk-sjcard:hover .zk-sj3d { transform: none; } }

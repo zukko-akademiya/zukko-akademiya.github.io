@@ -152,9 +152,10 @@ test('textbook unit colours are kept as before and carried into the lesson page'
 test('glass surfaces: translucent header (and floating tab bar on phones)', async ({ page, isMobile }) => {
   await page.goto('/index.html#home'); await waitReady(page);
   const s = await page.evaluate(() => {
-    const h = getComputedStyle(document.querySelector('header.top'));
+    // Shisha fon tashqi header'dan ichki kapsulaga ko'chgan. Fanlar ro'yxati esa alohida, tiniq sirt.
+    const h = getComputedStyle(document.querySelector('header.top > .wrap'));
     const b = getComputedStyle(document.getElementById('bnav'));
-    return { hBlur: h.backdropFilter || h.webkitBackdropFilter, hBg: h.backgroundColor, bBlur: b.backdropFilter || b.webkitBackdropFilter, bBottom: parseFloat(b.bottom), bRadius: parseFloat(b.borderTopLeftRadius) };
+    return { hBlur: h.backdropFilter || h.webkitBackdropFilter, hBg: h.backgroundImage, bBlur: b.backdropFilter || b.webkitBackdropFilter, bBottom: parseFloat(b.bottom), bRadius: parseFloat(b.borderTopLeftRadius) };
   });
   // Yengil rejimda (kuchsiz qurilma) xiralashtirish o'chadi — sirt baribir shaffof
   const lite = await page.evaluate(() => document.documentElement.classList.contains('zk-lite'));

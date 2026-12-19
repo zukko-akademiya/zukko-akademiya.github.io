@@ -3,7 +3,7 @@
     school: { uz: 'Zukko Xalqaro Maktabi', en: 'Zukko International School', ru: "Международная школа Zukko" },
     nav_home: { uz: 'Bosh sahifa', en: 'Home', ru: "Главная" }, nav_g6: { uz: '6-sinf', en: 'Grade 6', ru: "6 класс" }, nav_g7: { uz: '7-sinf', en: 'Grade 7', ru: "7 класс" }, nav_g8: { uz: '8-sinf', en: 'Grade 8', ru: "8 класс" }, nav_grades: { uz: 'Sinflar', en: 'Grades', ru: "Классы" }, ng6: { uz: 'Boshlang‘ich bosqich', en: 'Foundation', ru: "Начальный уровень" }, ng7: { uz: 'Keyingi bosqich', en: 'Intermediate', ru: "Следующий уровень" }, ng8: { uz: 'Chuqurlashtirish', en: 'Advanced', ru: "Углублённый уровень" },
     nav_lab: { uz: '3D laboratoriya', en: '3D Lab', ru: "3D-лаборатория" }, nav_pt: { uz: 'Davriy jadval', en: 'Periodic table', ru: "Таблица Менделеева" }, nav_me: { uz: 'Yutuqlarim', en: 'My progress', ru: "Мои успехи" }, b_home: { uz: 'Bosh', en: 'Home', ru: "Главная" }, b_tests: { uz: 'Testlar', en: 'Tests', ru: "Тесты" }, tool_h: { uz: 'Interaktiv vosita', en: 'Interactive tool', ru: "Интерактивный инструмент" }, pt_desc: { uz: "Elementlarni bosib o'rganing: tartib raqami, massa, elektron qavatlar, oilalar va o'yin rejimi.", en: 'Explore elements by clicking: atomic number, mass, shells, families and a game mode.', ru: "Изучайте элементы нажатием: порядковый номер, масса, электронные слои, семейства и режим игры." }, nav_book: { uz: 'Darslik', en: 'Textbook', ru: "Учебник" },
-    search: { uz: 'Qidirish…', en: 'Search…', ru: "Поиск…" },
+    search: { uz: 'Qidirish', en: 'Search', ru: "Поиск" },
     foot: { uz: "Zukko Xalqaro Maktabi darsliklari asosidagi interaktiv o'quv sayti", en: 'Interactive learning site based on Zukko International School textbooks', ru: "Интерактивный учебный сайт по учебникам Zukko International School" },
     foot2: { uz: 'Bilim — kuch! Tadqiqot — kelajak!', en: 'Knowledge is power! Research is the future!', ru: "Знание — сила! Исследование — будущее!" },
     hero_pill: { uz: '🧪 6–8-sinf kimyo • 2 tilda', en: '🧪 Grade 6–8 chemistry • 2 languages', ru: "🧪 Химия, 6–8 классы" },
@@ -111,7 +111,10 @@
     document.documentElement.lang = l;
     document.querySelectorAll('.lang button[data-lang]').forEach((b) => b.classList.toggle('on', b.dataset.lang === l));
     { const lc = document.getElementById('langCur'); if (lc) lc.textContent = l.toUpperCase(); }
-    document.querySelectorAll('[data-i]').forEach((el) => (el.innerHTML = t(el.dataset.i)));
+    // Test muharriri va boshqa jadvallarda data-i qator raqami ham bo'lishi mumkin.
+    document.querySelectorAll('[data-i]').forEach((el) => {
+      if (Object.prototype.hasOwnProperty.call(I18N, el.dataset.i)) el.innerHTML = t(el.dataset.i);
+    });
     buildSubjMenu();
     document.getElementById('q').placeholder = t('search');
     // ekran o'quvchilar uchun nomlar (til bilan birga almashadi)
@@ -122,6 +125,7 @@
     document.querySelectorAll('.lang button[data-lang]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.lang === l)); b.setAttribute('lang', b.dataset.lang); });
     const sk = document.getElementById('zkSkip'); if (sk) sk.textContent = L3('Asosiy qismga o‘tish', 'Перейти к основному содержимому', 'Skip to main content');
     if (window.ZKAuth && ZKAuth.user) ZKAuth.chip();
+    window.ZKExam?.refreshLabels?.();
     route();
   }
   function destroyLab() { if (labHandle) { labHandle.destroy(); labHandle = null; } }
@@ -297,13 +301,16 @@
   const GL = (sj, g) => SJ().glabel(sj.id, g, lang);
   const GR = (sj) => (sj.glabels ? sj.grades.map((g) => sj.glabels[g]).join('–') : `${gradeRange(sj)}-${L3('sinflar', 'классы', 'grades')}`);
   const visibleSj = () => { const ok = pickable(); return SJ().list.filter((sj) => ok.includes(sj.id)); }; // o'qituvchi — faqat biriktirilgan fanlari
+  // Fan ikonkalari: Higgsfield'da yaratilgan «liquid glass» 3D rasmlar (assets/fanlar/<id>.webp)
+  const SJ3D_IDS = ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'info', 'ona', 'oqish', 'tur'];
+  const SJ3D = (id, sz) => SJ3D_IDS.includes(id) ? `<img class="zk-sj3d" src="assets/fanlar/${id}.webp" width="${sz}" height="${sz}" alt="" loading="lazy" decoding="async">` : '';
   function subjectCards() {
     return visibleSj().map((sj) => {
       const ready = sj.native ? sj.grades : [...new Set((sj.books || []).map((b) => b.grade))];
       const href = sj.native ? sj.home : `#s/${sj.id}`;
       const note = sj.native ? (L3('3D tajribalar, testlar, darsliklar', '3D-опыты, тесты, учебники', '3D experiments, tests, textbooks'))
         : ready.length ? (sj.glabels ? L3('Tayyor: ', 'Готово: ', 'Ready: ') + ready.map((g) => GL(sj, g)).join(', ') : L3(`Tayyor: ${ready.join(', ')}-sinf`, `Готово: ${ready.join(', ')} класс`, `Ready: grade ${ready.join(', ')}`)) : (L3('Tez orada', 'Скоро', 'Coming soon'));
-      return `<a class="zk-sjcard" href="${href}" style="--sj:${sj.color}"><span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span><span class="zk-sj-t"><b>${SN(sj)}</b><small>${GR(sj)} · ${note}</small></span></a>`;
+      return `<a class="zk-sjcard" href="${href}" style="--sj:${sj.color}">${SJ3D(sj.id, 56) ? `<span class="zk-sj-ic zk-sj-ic3d" aria-hidden="true">${SJ3D(sj.id, 56)}</span>` : `<span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span>`}<span class="zk-sj-t"><b>${SN(sj)}</b><small>${GR(sj)} · ${note}</small></span></a>`;
     }).join('');
   }
   function subjectsPage() {
@@ -417,7 +424,7 @@
         <div class="zk-ring-nav"><button type="button" class="zk-ib" data-d="-1" aria-label="${L3('Oldingi fan', 'Предыдущий предмет', 'Previous subject')}">${arr('M15 5l-7 7 7 7')}</button><button type="button" class="zk-ib" data-d="1" aria-label="${L3('Keyingi fan', 'Следующий предмет', 'Next subject')}">${arr('M9 5l7 7-7 7')}</button></div></div>
       <div class="zk-scene"><div class="zk-ring" role="list">
         ${items.map((sj, i) => `<div role="listitem" class="zk-ring-slot"><button type="button" class="zk-pcard${cs === sj.id ? ' on' : ''}" data-id="${sj.id}" data-i="${i}" style="--k:${sj.color}"${cs === sj.id ? ' aria-current="true"' : ''}>
-          <span class="zk-pc-ic">${SJI(sj.id, 1.5)}</span><b>${SN(sj)}</b>${cs === sj.id ? `<span class="zk-pc-mark">${L3('Hozirgi', 'Текущий', 'Current')}</span>` : ''}${badge(sj)}</button></div>`).join('')}
+          <span class="zk-pc-ic${SJ3D(sj.id, 1) ? ' zk-pc-ic3d' : ''}">${SJ3D(sj.id, 72) || SJI(sj.id, 1.5)}</span><b>${SN(sj)}</b>${cs === sj.id ? `<span class="zk-pc-mark">${L3('Hozirgi', 'Текущий', 'Current')}</span>` : ''}${badge(sj)}</button></div>`).join('')}
       </div></div>
       <div class="zk-ring-cap" aria-live="polite"><b></b></div>
       <div class="zk-gpick" hidden></div>
@@ -595,7 +602,7 @@
         <div class="lhead"><h1><span class="zk-sr">${L3(gn + '-mavzu: ', 'Тема ' + gn + ': ', 'Topic ' + gn + ': ')}</span><span class="lnum" aria-hidden="true" style="background:${col};color:${onCol(col)}">${gn}</span>${esc(tp.t)}${best >= 70 ? ' <span class="zk-sjstar" title="' + L3('Test topshirildi', 'Тест пройден', 'Quiz passed') + '">⭐</span>' : ''}</h1>
           <div class="lnav">${prev ? `<a class="lnb" href="${base}${n - 1}" aria-label="${t('prev')}">‹</a>` : '<span class="lnb off">‹</span>'}<span class="lpos"><b>${gn}</b> / ${gnum(b, nT)}</span>${next ? `<a class="lnb" href="${base}${n + 1}" aria-label="${t('next')}">›</a>` : '<span class="lnb off">›</span>'}</div></div>
         ${sub(tp) ? `<p class="zk-sjsub">${esc(sub(tp))}</p>` : ''}
-        <div class="tabs" role="tablist"><span class="tthumb" aria-hidden="true" style="--ti:${ti};--tp:${ti}"></span>${SJT.map((k) => `<button data-tab="${k}" role="tab" id="ltab-${k}" aria-controls="lpanel" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}" class="${tab === k ? 'on' : ''}"><span aria-hidden="true">${TL[k][0]}</span> ${TL[k][1]}${k === 'quiz' ? ' <span class="cnt">10</span>' : ''}</button>`).join('')}</div>
+        <div class="tabs" role="tablist" style="--tn:${SJT.length}"><span class="tthumb" aria-hidden="true" style="--ti:${ti};--tp:${ti}"></span>${SJT.map((k) => `<button data-tab="${k}" role="tab" id="ltab-${k}" aria-controls="lpanel" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}" class="${tab === k ? 'on' : ''}"><span aria-hidden="true">${TL[k][0]}</span> ${TL[k][1]}${k === 'quiz' ? ' <span class="cnt">10</span>' : ''}</button>`).join('')}</div>
       </div></div>
       <div class="wrap lesson-body" style="${ucv}">
         <div><div id="lpanel" role="tabpanel" aria-labelledby="ltab-${tab}"><div id="sjBody"></div></div>
@@ -1046,7 +1053,7 @@
         <div class="crumbs" style="color:var(--muted)"><a href="#home">${t('nav_home')}</a> / <a href="#${g}">${t('nav_' + g)}</a> / ${t('lesson')} ${n}</div>
         <div class="lhead"><h1><span class="zk-sr">${L3(n + '-dars: ', 'Урок ' + n + ': ', 'Lesson ' + n + ': ')}</span><span class="lnum" aria-hidden="true" style="background:${col};color:${onCol(col)}">${n}</span>${tr(L.t)}${lst === 'done' ? `<span class="lstat done">⭐ ${XP.t('st_done')}</span>` : ''}</h1>
           <div class="lnav" title="${t('kb_hint')}">${prev ? `<a class="lnb" href="#${g}-${n - 1}" aria-label="${t('prev')}">‹</a>` : '<span class="lnb off">‹</span>'}<span class="lpos"><b>${n}</b> / ${bk.lessons.length}</span>${next ? `<a class="lnb" href="#${g}-${n + 1}" aria-label="${t('next')}">›</a>` : '<span class="lnb off">›</span>'}</div></div>
-        <div class="tabs" role="tablist"><span class="tthumb" aria-hidden="true" style="--ti:${ti};--tp:${tp}"></span>${TABS.map((k) => `<button data-tab="${k}" role="tab" id="ltab-${k}" aria-controls="lpanel" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}" class="${tab === k ? 'on' : ''}"><i class="ti" aria-hidden="true">${{ content: '📘', pages: '📄', lab: '🧪', quiz: '✅' }[k]}</i><span class="tlong">${t('t_' + k)}</span><span class="tsh">${t('ts_' + k)}</span>${k === 'lab' && (ex.length || toolsOf(g, n).length) ? `<span class="cnt">${ex.length + toolsOf(g, n).length}</span>` : ''}${k === 'quiz' ? `<span class="cnt q">10</span>` : ''}</button>`).join('')}</div>
+        <div class="tabs" role="tablist" style="--tn:${TABS.length}"><span class="tthumb" aria-hidden="true" style="--ti:${ti};--tp:${tp}"></span>${TABS.map((k) => `<button data-tab="${k}" role="tab" id="ltab-${k}" aria-controls="lpanel" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}" class="${tab === k ? 'on' : ''}"><i class="ti" aria-hidden="true">${{ content: '📘', pages: '📄', lab: '🧪', quiz: '✅' }[k]}</i><span class="tlong">${t('t_' + k)}</span><span class="tsh">${t('ts_' + k)}</span>${k === 'lab' && (ex.length || toolsOf(g, n).length) ? `<span class="cnt">${ex.length + toolsOf(g, n).length}</span>` : ''}${k === 'quiz' ? `<span class="cnt q">10</span>` : ''}</button>`).join('')}</div>
       </div></div>
       <div class="wrap lesson-body" style="${ucv}">
         <div><div id="lpanel" role="tabpanel" aria-labelledby="ltab-${tab}">${body}</div>
@@ -1501,7 +1508,13 @@
     else homeRoute();
     if (newPage) { toTop(); requestAnimationFrame(toTop); } // silliq scroll emas — darhol yuqoriga (rasmlar yuklansa ham)
     lastRoute = h;
-    document.querySelectorAll('nav.main a, .bnav a').forEach((a) => { const on = a.dataset.nav === navKey; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.querySelectorAll('nav.main a, .bnav a').forEach((a) => {
+      const on = a.closest('#navSubjMenu')
+        ? a.hash === '#' + h || (a.hash.startsWith('#s/') && h.startsWith(a.hash.slice(1) + '/'))
+        : a.dataset.nav === navKey;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     // Sahifa sarlavhasi (brauzer tabi) va ekran o'quvchilar uchun e'lon; yangi sahifada fokus sarlavhaga o'tadi
     const h1 = app.querySelector('h1'), hc = h1 && h1.cloneNode(true); if (hc) hc.querySelectorAll('.lnum,.lstat,[aria-hidden="true"]').forEach((x) => x.remove()); const h1t = hc ? hc.textContent.replace(/\s+/g, ' ').trim() : '';
     const isHome = !!app.querySelector('.zk-hero-v3'); const tt = h1t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').trim();
@@ -1550,12 +1563,20 @@
     const btn = document.getElementById(DD[k][1]), menu = document.getElementById(DD[k][2]);
     if (!btn || !menu) return;
     menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); btn.classList.toggle('open', open);
+    if (menu.id === 'navSubjMenu') document.documentElement.classList.toggle('zk-subject-menu-open', open);
   }
+  // Ekran torayganda menyu yashirinsa, sahifa qulflangan holda qolmasin.
+  const compactNav = matchMedia('(max-width: 1180px)');
+  const closeHiddenSubjects = () => {
+    if (compactNav.matches && !document.getElementById('nav').classList.contains('open')) ddMenu(1, false);
+  };
+  if (compactNav.addEventListener) compactNav.addEventListener('change', closeHiddenSubjects);
+  else compactNav.addListener(closeHiddenSubjects);
   function gradesMenu(open) { ddMenu(0, open); if (!open) ddMenu(1, false); }
   DD.forEach(([g, b, m], k) => {
     const grp = document.getElementById(g), btn = document.getElementById(b), menu = document.getElementById(m);
     if (!grp || !btn || !menu) return;
-    btn.onclick = (e) => { e.stopPropagation(); const open = menu.hidden; DD.forEach((_, o) => o !== k && ddMenu(o, false)); ddMenu(k, open); if (open) menu.querySelector('a').focus({ preventScroll: true }); };
+    btn.onclick = (e) => { e.stopPropagation(); const open = menu.hidden; DD.forEach((_, o) => o !== k && ddMenu(o, false)); ddMenu(k, open); if (open) menu.querySelector('a')?.focus(); };
     menu.addEventListener('click', (e) => { if (e.target.closest('a')) ddMenu(k, false); });
     document.addEventListener('click', (e) => { if (!menu.hidden && !grp.contains(e.target)) ddMenu(k, false); });
     grp.addEventListener('focusout', (e) => { if (!menu.hidden && e.relatedTarget && !grp.contains(e.relatedTarget)) ddMenu(k, false); });
@@ -1567,4 +1588,25 @@
     });
   });
   setLang(lang);
+})();
+
+// Yuqori panel sig'ishi (kompyuter): avval qidiruv kapsulasi (belgi + «Qidirish») va to'liq menyu.
+// Panel ekranga sig'masa (masalan, ruscha uzun menyu bandlari) bosqichma-bosqich ixchamlanadi:
+// zk-nc — menyu bandlari zichroq, zk-qc — qidiruv faqat belgi, zk-lc — logotip yozuvisiz. Uslublar design-v4.css da.
+(function () {
+  const h = document.querySelector('header.top'), w = h && h.querySelector('.wrap');
+  if (!w) return;
+  const STEPS = ['zk-nc', 'zk-qc', 'zk-lc'];
+  let raf = 0;
+  const over = () => w.scrollWidth > w.clientWidth + 1;
+  function fit() {
+    raf = 0;
+    h.classList.remove(...STEPS);
+    for (const c of STEPS) { if (!over()) break; h.classList.add(c); }
+  }
+  const later = () => { if (!raf) raf = requestAnimationFrame(fit); };
+  addEventListener('resize', later);
+  new MutationObserver(later).observe(w, { childList: true, subtree: true, characterData: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  later();
 })();

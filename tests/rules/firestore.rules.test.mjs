@@ -527,3 +527,52 @@ test('Google: ro\'yxatdan o\'tish yopiq bo\'lsa profil yaratib bo\'lmaydi', asyn
   await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'settings/site'), { regOpen: false }); });
   await assertFails(setDoc(doc(gctx('g1', 'jasur@gmail.com'), 'users/g1'), gStu('jasur@gmail.com')));
 });
+
+// ---------- kimyo darslari (books) ----------
+test('kimyo darslari: faqat kirgan faol foydalanuvchi o\'qiydi; kirmagan va tasdiqlanmagan — yo\'q; yozish — faqat admin', async () => {
+  const book = { g: 6, v: 1765900000000, j: '{"units":[],"lessons":[{}]}', at: 1765900000000, by: 'admin1' };
+  await assertSucceeds(setDoc(doc(admin(), 'books/chem-g6'), book));
+  await assertSucceeds(setDoc(doc(admin(), 'books/chem'), { v6: book.v }, { merge: true }));
+  await assertSucceeds(getDoc(doc(student(), 'books/chem-g6')));
+  await assertSucceeds(getDoc(doc(student(), 'books/chem')));
+  await assertSucceeds(getDoc(doc(teacher(), 'books/chem-g6')));
+  await assertFails(getDoc(doc(anon(), 'books/chem-g6')));
+  await assertFails(getDoc(doc(anon(), 'books/chem')));
+  await assertFails(getDoc(doc(as('pend1', 'aziz.k'), 'books/chem-g6')));
+  await assertFails(getDoc(doc(as('ghost', 'ghost'), 'books/chem-g6'))); // profili yo'q hisob
+  await assertFails(getDocs(collection(student(), 'books')));
+  await assertFails(setDoc(doc(student(), 'books/chem-g6'), book));
+  await assertFails(setDoc(doc(teacher(), 'books/chem-g6'), book));
+  await assertFails(setDoc(doc(admin(), 'books/chem-g7'), book)); // hujjat nomi va sinf mos emas
+  await assertFails(setDoc(doc(admin(), 'books/chem-g6'), { ...book, x: 1 }));
+  await assertFails(setDoc(doc(admin(), 'books/boshqa'), book));
+});
+test('kimyo darslari: to\'xtatilgan hisob o\'qiy olmaydi', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'books/chem-g6'), { g: 6, v: 1, j: '{}', at: 1, by: 'admin1' });
+    await setDoc(doc(ctx.firestore(), 'users/off1'), { login: 'off.1', name: 'Off', role: 'student', cls: '7A', disabled: true });
+  });
+  await assertFails(getDoc(doc(as('off1', 'off.1'), 'books/chem-g6')));
+});
+test('e\'lon tarjimalari (announceRu/announceEn): faqat admin, matn, 300 belgigacha', async () => {
+  await assertSucceeds(setDoc(doc(admin(), 'settings/site'), { announce: 'Salom', announceRu: 'Привет', announceEn: 'Hello', announceOn: true }));
+  await assertFails(setDoc(doc(admin(), 'settings/site'), { announceRu: 'x'.repeat(301) }));
+  await assertFails(setDoc(doc(admin(), 'settings/site'), { announceEn: 5 }));
+  await assertFails(setDoc(doc(teacher(), 'settings/site'), { announceRu: 'Привет' }));
+});
+
+// ---------- Moliyaviy savodxonlik (13-fan) ----------
+test('moliyaviy savodxonlik: sahifa, dars, obuna, o\'qituvchi (13 ta fan)', async () => {
+  const S = { plan: 'month', until: Date.now() + 86400000 };
+  await assertSucceeds(setDoc(doc(admin(), 'content/fin-5-1-82'), { ...PAGE(1), s: 'fin', g: 5, p: 82 }));
+  await assertSucceeds(setDoc(doc(admin(), 'lessons/fin-5-1-40'), { s: 'fin', g: 5, part: 1, n: 40, j: '{}', at: 1, by: 'admin1' }));
+  await assertSucceeds(setDoc(doc(admin(), 'users/stu1'), { subs: { fin: S } }, { merge: true }));
+  await assertSucceeds(setDoc(doc(admin(), 'users/teach1'), { subjects: ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info', 'fin'] }, { merge: true }));
+  await assertFails(setDoc(doc(admin(), 'users/teach1'), { subjects: ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info', 'fin', 'kaz'] }, { merge: true }));
+});
+
+// ---------- 5-sinf: Ingliz va Rus tili 7 qismdan ----------
+test('5-sinf ingliz/rus tili: qism 7 gacha, 7-qism sahifa va dars yoziladi', async () => {
+  await assertSucceeds(setDoc(doc(admin(), 'content/eng-5-7-124'), { ...PAGE(1), s: 'eng', g: 5, part: 7, p: 124 }));
+  await assertSucceeds(setDoc(doc(admin(), 'lessons/rus-5-7-280'), { s: 'rus', g: 5, part: 7, n: 280, j: '{}', at: 1, by: 'admin1' }));
+});
