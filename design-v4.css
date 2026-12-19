@@ -351,3 +351,11 @@ html body.zk-v3 .zk-gate .sw .lnk:focus-visible { outline: 2px solid currentColo
   /* zk-lc: oxirgi bosqich — logotipda faqat belgi va fan nomi («ZUKKO AKADEMIYASI» yozuvi aria-label da qoladi) */
   html.zk-glass body.zk-v3 header.top.zk-lc .logo .zk-school-name { display: none !important; }
 }
+
+/* Fan ikonkalari — Higgsfield'da yaratilgan 3D «liquid glass» rasmlar (assets/fanlar/*.webp) */
+.zk-sj-ic.zk-sj-ic3d, html.zk-glass body.zk-v3 #app .zk-sj-ic.zk-sj-ic3d { width: 60px; height: 60px; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+.zk-sj3d { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--sj, var(--k, #000)) 35%, transparent)); transition: transform .3s cubic-bezier(.2,.9,.3,1.3); pointer-events: none; }
+.zk-sjcard:hover .zk-sj3d { transform: translateY(-2px) rotate(-4deg) scale(1.06); }
+.zk-pc-ic.zk-pc-ic3d { width: 80px; height: 80px; }
+@media (max-width: 760px) { .zk-pc-ic.zk-pc-ic3d { width: 60px; height: 60px; } }
+@media (prefers-reduced-motion: reduce) { .zk-sj3d { transition: none; } .zk-sjcard:hover .zk-sj3d { transform: none; } }
