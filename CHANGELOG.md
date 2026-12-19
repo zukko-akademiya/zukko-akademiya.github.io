@@ -33,6 +33,13 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 - Kirish oynasida sayt mazmuni va asosiy skriptlar oldindan yuklanmaydi (kirgandan keyin yuklanadi) — sekin internetda tezroq ochiladi.
 - Ro'yxatdan o'tishdagi namuna matnlar «masalan: …» ko'rinishida, och va kursiv; «Ro'yxatdan o'tish» havolasi barmoq uchun kattaroq (44 px).
 
+### Sayt yangilanishi: avtomatik versiya va «Sayt yangilandi» xabari (2026-12-17)
+- Muammo: `index.html` dagi `VER` va CSS `?v=` qiymatlari qo'lda o'zgartirilar edi. Informatika qo'shilganda `VER` o'zgarmagani uchun admin panel eski `subjects.js` ni ko'rsatdi (faqat keshni tozalagandan keyin yangi qatorlar chiqdi).
+- Yangi `tools/bump-version.mjs`: versiya fayl mazmunidan hisoblanadi. JS yoki CSS o'zgarsa — `node tools/bump-version.mjs` ni ishga tushirish kerak; unutilsa, `tests/unit/version.test.mjs` (CI) xato beradi.
+- Ochiq turgan sahifa (ayniqsa o'rnatilgan ilova) fokus olganda yoki har 10 daqiqada `index.html` ni keshsiz tekshiradi; yangi versiya bo'lsa tepada «Sayt yangilandi — Yangilash / Keyinroq» chiqadi.
+- `sw.js`: keshsiz (`no-store`) so'rovlar to'g'ridan-to'g'ri tarmoqqa o'tadi; kesh nomi yangilandi.
+- Testlar: birlik (`version.test.mjs`), e2e (`update-notice.spec.mjs`).
+
 ### Informatika — yangi fan, 1–8-sinf (2026-12-15)
 - 12-fan «Informatika» (id: `info`): «Zukko Informatika» darsliklari, 1–8-sinf, har sinfda 66 dars (jami 528 mavzu), 4 chorak.
 - Mavzu nomlari uz, ru va en tillarida; har dars 1–2 sahifa (kitob sahifasi = PDF sahifasi). Mavzular kitob mundarijasidan olingan.

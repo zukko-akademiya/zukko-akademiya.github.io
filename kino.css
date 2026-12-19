@@ -432,6 +432,9 @@ html.zk-kino body.zk-v3 .tc-act button[data-del] { color: var(--k-err); }
 .zk-pwa-banner .zk-pwa-tx > span { display: block; margin-top: 2px; font-size: 13.5px; color: var(--zk-muted); }
 .zk-pwa-btns { display: flex; gap: 8px; margin-top: 10px; }
 .zk-pwa-btns .btn { min-height: 40px; }
+/* Yangi versiya xabari: tepada, o'rnatish taklifi bilan ustma-ust tushmasin */
+.zk-pwa-banner.zk-upd-banner { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; z-index: 71; }
+@media (min-width: 900px) { .zk-pwa-banner.zk-upd-banner { top: 20px; bottom: auto; } }
 @media (min-width: 900px) { .zk-pwa-banner { bottom: 20px; right: 20px; left: auto; } }
 @keyframes zkPwaIn { from { opacity: 0; transform: translateY(16px); } }
 html.zk-lite .zk-pwa-banner { -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }

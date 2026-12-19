@@ -18,7 +18,8 @@ Rollar qat'iy emas: ChatGPT ham funksiya yozishi, Claude ham ChatGPT ishini ko'r
 2. **Maxfiy ma'lumot git'ga tushmaydi:** parollar, API kalitlari (OpenAI va boshqalar), service account fayllari, `.env`. `tests/unit/no-secrets.test.mjs` buni har PR'da tekshiradi. Firebase web `apiKey` maxfiy emas (qarang: [ADR-0001](adr/0001-static-site-firebase.md)).
 3. **Mavjud ishlayotgan tizim buzilmaydi.** Firebase loyihasi, foydalanuvchilar va ularning natijalari saqlanadi. Ma'lumot tuzilmasini o'zgartiradigan PR migratsiya rejasini yozishi shart.
 4. **Har bir o'zgarish testlar bilan keladi.** Yangi funksiya — yangi test. Qoidalar (`firestore.rules`) o'zgarsa — `tests/rules/` yangilanadi.
-5. **Har bir muhim qaror yoziladi** — `docs/adr/` da qisqa ADR (Architecture Decision Record).
+5. **JS/CSS o'zgarsa — versiyani yangilang:** `node tools/bump-version.mjs` (aks holda foydalanuvchi eski nusxani ko'radi; CI buni tekshiradi).
+6. **Har bir muhim qaror yoziladi** — `docs/adr/` da qisqa ADR (Architecture Decision Record).
 
 ## Branch nomlari
 

@@ -68,6 +68,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.protocol !== 'https:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1') return;
   if (SKIP.test(url.hostname)) return;
+  if (req.cache === 'no-store' || req.cache === 'reload') return; // keshsiz so'rov (yangi versiyani tekshirish) — to'g'ridan-to'g'ri tarmoqdan
   if (req.mode === 'navigate') { if (url.origin === location.origin) e.respondWith(page(e)); return; }
   if (url.origin === location.origin) {
     if (url.pathname.endsWith('/sw.js')) return;
