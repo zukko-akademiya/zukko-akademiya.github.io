@@ -560,3 +560,19 @@ test('e\'lon tarjimalari (announceRu/announceEn): faqat admin, matn, 300 belgiga
   await assertFails(setDoc(doc(admin(), 'settings/site'), { announceEn: 5 }));
   await assertFails(setDoc(doc(teacher(), 'settings/site'), { announceRu: 'Привет' }));
 });
+
+// ---------- Moliyaviy savodxonlik (13-fan) ----------
+test('moliyaviy savodxonlik: sahifa, dars, obuna, o\'qituvchi (13 ta fan)', async () => {
+  const S = { plan: 'month', until: Date.now() + 86400000 };
+  await assertSucceeds(setDoc(doc(admin(), 'content/fin-5-1-82'), { ...PAGE(1), s: 'fin', g: 5, p: 82 }));
+  await assertSucceeds(setDoc(doc(admin(), 'lessons/fin-5-1-40'), { s: 'fin', g: 5, part: 1, n: 40, j: '{}', at: 1, by: 'admin1' }));
+  await assertSucceeds(setDoc(doc(admin(), 'users/stu1'), { subs: { fin: S } }, { merge: true }));
+  await assertSucceeds(setDoc(doc(admin(), 'users/teach1'), { subjects: ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info', 'fin'] }, { merge: true }));
+  await assertFails(setDoc(doc(admin(), 'users/teach1'), { subjects: ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'tur', 'ona', 'oqish', 'info', 'fin', 'kaz'] }, { merge: true }));
+});
+
+// ---------- 5-sinf: Ingliz va Rus tili 7 qismdan ----------
+test('5-sinf ingliz/rus tili: qism 7 gacha, 7-qism sahifa va dars yoziladi', async () => {
+  await assertSucceeds(setDoc(doc(admin(), 'content/eng-5-7-124'), { ...PAGE(1), s: 'eng', g: 5, part: 7, p: 124 }));
+  await assertSucceeds(setDoc(doc(admin(), 'lessons/rus-5-7-280'), { s: 'rus', g: 5, part: 7, n: 280, j: '{}', at: 1, by: 'admin1' }));
+});
