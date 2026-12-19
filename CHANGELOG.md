@@ -4,6 +4,14 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### 5-sinf darsliklari va yangi «Moliyaviy savodxonlik» fani (2026-12-19)
+- 18 ta yangi 5-sinf kitobi qo'shildi: **Ingliz tili** (Pathway 5, 7 qism × 40 mavzu = 280), **Rus tili** (Pathway 5, 7 qism × 40 mavzu = 280), **Tasviriy san'at**, **Texnologiya**, **Jismoniy tarbiya** (har biri 40 dars) va yangi fan — **Moliyaviy savodxonlik** (40 dars).
+- Ingliz/Rus tili 5-sinf kitoblarida har mavzu 3 bet (Learn → Practise → Homework), bosma 5–124, PDF = bosma − 2. Mavzu raqamlari qismlar bo'yicha davom etadi (1–280); har qismda 4 bo'lim.
+- Moliyaviy savodxonlik: `fin` fani (5–11-sinf ro'yxatda, hozircha 5-sinf kitobi bor). Rasm (3D ikonka) hali yo'q — emoji ko'rsatiladi.
+- Barcha mavzu nomlari uz/ru/en tillarida. Darslik matni va PDF ochiq repoga qo'shilmadi — admin «Darsliklar» bo'limidan yuklaydi (ADR-0008).
+- **Publish kerak**: `firestore.rules` (yangi `fin` fani; o'qituvchi fanlari 13 tagacha).
+- Testlar: birlik `subjects.test.mjs` (5-sinf), e2e `subjects.spec.mjs`, qoidalar `firestore.rules.test.mjs`; fan soni 12 → 13; «darslik yo'q sinf» testlari 6-sinfga o'tkazildi.
+
 ### Dars tablari to'liq enda; atom modeli ruscha (2026-12-18)
 - Fan mavzusi sahifasida (Ingliz tili, Texnologiya va boshqalar) 3 ta tab bor, lekin tablar qatori 4 ustunga bo'lingan edi: o'ngda bo'sh joy qolardi, tanlov belgisi tor edi. Endi ustunlar soni tablar soniga teng (`--tn`), kimyo darsida 4 ta, fan mavzusida 3 ta.
 - Bosh sahifadagi «Молекулярная лаборатория» (atom modeli) ruscha tanlanganda o'zbekcha qolardi: element nomi, «Qavatlar», yadro va elektron yorliqlari, 4 bosqich matni. Endi ruscha.
