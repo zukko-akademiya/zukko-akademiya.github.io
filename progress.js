@@ -104,7 +104,10 @@
   window.addEventListener('zk:prog-merged', () => { st = load(); try { refresh(); } catch (e) { } });
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } try { window.dispatchEvent(new Event('zk:save')); } catch (e) { } };
   function level(xp) { let L = 1; while (xp >= 25 * L * (L + 1)) L++; const a = 25 * (L - 1) * L, b = 25 * L * (L + 1); return { L, a, b, p: (xp - a) / (b - a) }; }
-  function rank(L) { const r = t('ranks'); return r[Math.min(r.length - 1, [1, 3, 5, 8, 11, 14, 18].filter((x) => L >= x).length - 1)]; }
+  const rankI = (L) => Math.max(0, Math.min(6, [1, 3, 5, 8, 11, 14, 18].filter((x) => L >= x).length - 1));
+  function rank(L) { const r = t('ranks'); return r[Math.min(r.length - 1, rankI(L))]; }
+  // Unvon nishoni: Higgsfield'da yaratilgan 3D rasm (assets/darajalar/r1..r7.webp), 7 unvonga bittadan
+  const badge = (L, sz, cls) => `<img class="zk-rkb${cls ? ' ' + cls : ''}" src="assets/darajalar/r${rankI(L) + 1}.webp" width="${sz}" height="${sz}" alt="" decoding="async">`;
   function streak(s) { s = s || st; let n = 0; const d = new Date(); if (!(s.days[day(d)] || {}).xp) d.setDate(d.getDate() - 1); while ((s.days[day(d)] || {}).xp) { n++; d.setDate(d.getDate() - 1); } return n; }
   function best(s) { const ks = Object.keys(s.days).filter((k) => s.days[k].xp).sort(); let b = 0, c = 0, prev = null; ks.forEach((k) => { const d = new Date(k + 'T12:00'); if (prev && (d - prev) / 864e5 < 1.5) c++; else c = 1; prev = d; b = Math.max(b, c); }); return b; }
   function today() { const d = st.days[day()] || { xp: 0, ls: [] }; return { n: (d.ls || []).length, goal: st.goal, xp: d.xp }; }
@@ -139,7 +142,7 @@
     const d = (st.days[day()] = st.days[day()] || { xp: 0, ls: [] }); d.xp += n;
     if (!opt.silent) toast(`<span class="big">⚡</span><div><small>${why}</small><b>+${n} XP</b></div>`);
     const after = level(st.xp).L;
-    if (after > before) { setTimeout(() => { toast(`<span class="big">🏆</span><div><small>${t('lvl_up')}</small><b>${t('lvl')} ${after} — ${rank(after)}</b></div>`, 'lvl'); confetti(160); }, 700); }
+    if (after > before) { setTimeout(() => { toast(`<span class="big zk-rkb-big">${badge(after, 44)}</span><div><small>${t('lvl_up')}</small><b>${t('lvl')} ${after} — ${rank(after)}</b></div>`, 'lvl'); confetti(160); }, 700); }
     save(); checkAch(); save(); refresh();
   }
   function studied(key) {
@@ -212,7 +215,7 @@
     const lastK = st.last; let cont = '#g6-1', contT = `${ctx.t('nav_g6')} • 1`;
     if (lastK) { const [g, n] = lastK.split('-'); const L = ctx.B[g] && ctx.B[g].lessons[n - 1]; if (L) { cont = '#' + lastK; contT = `${g.slice(1)}-${lang() === 'ru' ? 'кл.' : lang() === 'en' ? 'gr.' : 'sinf'} • ${n}. ${ctx.tr(L.t)}`; } }
     return `<div class="xpcard">
-      <div class="xc-lv">${ring(lv.p, `<b>${lv.L}</b><small>${t('lvl')}</small>`, 'big')}<div><small class="xc-k">${t('your_path')}</small><h3>${rank(lv.L)}</h3><div class="xbar"><div style="width:${Math.round(lv.p * 100)}%"></div></div><small class="xc-m">⚡ ${st.xp} XP • ${lv.b - st.xp} XP ${t('next_lvl')}</small></div></div>
+      <div class="xc-lv">${ring(lv.p, `<b>${lv.L}</b><small>${t('lvl')}</small>`, 'big')}<div><small class="xc-k">${t('your_path')}</small><h3 class="zk-rkh">${badge(lv.L, 40)}${rank(lv.L)}</h3><div class="xbar"><div style="width:${Math.round(lv.p * 100)}%"></div></div><small class="xc-m">⚡ ${st.xp} XP • ${lv.b - st.xp} XP ${t('next_lvl')}</small></div></div>
       <div class="xc-goal">${ring(Math.min(1, td.n / td.goal), `<b>${Math.min(td.n, td.goal)}/${td.goal}</b>`, 'goal')}<div><small class="xc-k">🎯 ${t('today')}</small><b class="xc-v">${td.goal} ${t('lessons_w')}</b><small class="xc-m">${t('hint_goal')}</small></div></div>
       <div class="xc-st"><span class="flame ${sk ? 'on' : ''}">🔥</span><div><b class="xc-v">${sk}</b><small class="xc-m">${t('streak')}</small></div></div>
       <a class="btn pri xc-go" href="${cont}"><span>▶ ${lastK ? t('cont') : t('start')}</span><small>${contT}</small></a>
@@ -244,5 +247,5 @@
     document.getElementById('xpReset').onclick = () => { if (confirm(t('reset_q'))) { st = { xp: 0, L: {}, labs: {}, days: {}, goal: 2, ach: {}, goalDone: {}, S: {}, cards: {} }; save(); page(app, ctx); refresh(); } };
   }
 
-  window.XP = { t, add, visit, lab, quiz, sjQuiz, cards, setAv, setLast, game, streak, best, ACH, nSj, nCards, test, state, grade, homeCard, page, refresh, toast, confetti, level, rank, get s() { return st; } };
+  window.XP = { t, add, visit, lab, quiz, sjQuiz, cards, setAv, setLast, game, streak, best, ACH, nSj, nCards, test, state, grade, homeCard, page, refresh, toast, confetti, level, rank, rankI, badge, get s() { return st; } };
 })();
