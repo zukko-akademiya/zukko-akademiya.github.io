@@ -1442,7 +1442,8 @@
     }
     renderRoute();
   }
-  function toTop() { const st = document.documentElement.style; const prev = st.scrollBehavior; st.scrollBehavior = 'auto'; window.scrollTo(0, 0); st.scrollBehavior = prev; }
+  // <html> uslubiga tegmaymiz: har o'zgarishi butun sahifa uslubini qayta hisoblatardi (sahifa o'tishida 2 marta). Allaqachon tepada bo'lsa — hech narsa qilmaymiz.
+  function toTop() { if (!window.scrollY && !document.documentElement.scrollTop) return; try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { const st = document.documentElement.style; const prev = st.scrollBehavior; st.scrollBehavior = 'auto'; window.scrollTo(0, 0); st.scrollBehavior = prev; } }
   // Segment tugmalari (.seg / .modes) holati ekran o'quvchiga aria-pressed orqali bildiriladi.
   // Tugmalar ko'p joyda qo'lda yaratiladi, shuning uchun bitta kuzatuvchi .on klassini kuzatib boradi.
   const syncPressed = (root) => root.querySelectorAll('.seg > button, .modes > button, #tcTabs > button, .tc-chips > button').forEach((b) => {
@@ -1521,13 +1522,17 @@
     document.title = (tt && !isHome ? tt + ' · ' : '') + (L3('Zukko Akademiyasi', 'Zukko Akademiyasi', 'Zukko Academy'));
     if (newPage && lastAnnounced !== '') {
       const an = document.getElementById('zkAnnounce'); if (an) { an.textContent = ''; setTimeout(() => (an.textContent = h1t || document.title), 60); }
-      if (h1 && document.activeElement && (document.activeElement === document.body || !document.activeElement.closest('header,#bnav,.zk-gate,.lesson-top .tabs'))) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+      // fokus sahifa chizilgandan keyin beriladi: darhol focus() yangi sahifani majburan joylashtirardi, keyin icons.js va XP yana o'zgartirib, ikkinchi marta (telefonda ~0.2 s sekinlik)
+      const canF = () => document.activeElement && (document.activeElement === document.body || !document.activeElement.closest('header,#bnav,.zk-gate,.lesson-top .tabs'));
+      const was = document.activeElement; // kutish paytida foydalanuvchi boshqa joyni tanlasa, fokusni tortib olmaymiz
+      if (h1 && canF()) requestAnimationFrame(() => setTimeout(() => { const ae = document.activeElement; if (h1.isConnected && (ae === was || ae === document.body || !ae)) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); } }, 0));
     }
     lastAnnounced = h;
     const gBtn = document.getElementById('navGradesBtn'); if (gBtn) { gBtn.classList.toggle('on', /^g[678]$/.test(navKey)); gradesMenu(false); }
     const sBtn = document.getElementById('navSubjBtn'); if (sBtn) sBtn.classList.toggle('on', navKey === 'fanlar');
     if (XPok()) XP.refresh();
-    app.classList.remove('enter'); if (!document.documentElement.classList.contains('zk-vt')) { void app.offsetWidth; app.classList.add('enter'); }
+    /* yangi sahifa elementlari #app.enter ostida o'z-o'zidan animatsiya oladi — majburiy qayta hisoblash (offsetWidth) shart emas, u har o'tishda butun sahifani ikki marta joylashtirardi */
+    app.classList.toggle('enter', !document.documentElement.classList.contains('zk-vt'));
   }
   window.addEventListener('hashchange', route);
   document.querySelectorAll('.lang button[data-lang]').forEach((b) => (b.onclick = () => { const inMenu = !!b.closest('#langMenu'); if (inMenu) { langMenu(false); const lb = document.getElementById('langBtn'); if (lb) lb.focus({ preventScroll: true }); } setLang(b.dataset.lang); }));
@@ -1599,14 +1604,26 @@
   const STEPS = ['zk-nc', 'zk-qc', 'zk-lc'];
   let raf = 0;
   const over = () => w.scrollWidth > w.clientWidth + 1;
+  let key = '';
   function fit() {
     raf = 0;
-    h.classList.remove(...STEPS);
+    // panel kengligi va yozuvlari o'zgarmagan bo'lsa o'lchamaymiz: har o'lchash butun sahifa uslubini qayta hisoblatadi (sahifa o'tishida sekinlik)
+    const k = innerWidth + '|' + document.documentElement.lang + '|' + w.textContent.length + '|' + w.querySelectorAll('[hidden]').length;
+    if (k === key) return;
+    key = k;
+    const has = STEPS.filter((c) => h.classList.contains(c)); // yo'q klassni olib tashlash ham atributni «o'zgartiradi» — faqat borini
+    if (has.length) h.classList.remove(...has);
+    if (innerWidth <= 1100) return; // menyu yashirin — ixchamlash kerak emas
     for (const c of STEPS) { if (!over()) break; h.classList.add(c); }
   }
   const later = () => { if (!raf) raf = requestAnimationFrame(fit); };
   addEventListener('resize', later);
   new MutationObserver(later).observe(w, { childList: true, subtree: true, characterData: true });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { key = ''; later(); });
   later();
+  // sahifa aylantirilganda panel qalinroq shisha bo'ladi (design-v4.css: header.top.zk-scrolled)
+  let sraf = 0;
+  const onScroll = () => { sraf = 0; h.classList.toggle('zk-scrolled', scrollY > 8); };
+  addEventListener('scroll', () => { if (!sraf) sraf = requestAnimationFrame(onScroll); }, { passive: true });
+  onScroll();
 })();
