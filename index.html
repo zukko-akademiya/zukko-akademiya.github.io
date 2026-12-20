@@ -782,7 +782,7 @@ button,a,.ptcell{touch-action:manipulation}
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const VER = '20261220-app-01';
+const VER = '20261220-app-02';
 window.ZK_VER = VER;
 const load = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s + '?v=' + VER; e.onload = ok; e.onerror = no; document.body.appendChild(e); });
 // Tezlik (2026-11-17): birinchi kirishda faqat sahifani chizish uchun kerakli fayllar yuklanadi (parallel preload,
@@ -834,6 +834,7 @@ await load('firebase-config.js').catch(() => {});
 await load('icons.js').catch(() => {});
 await load('lib/sub.js').catch(() => {});
 await load('auth.js').catch(() => {});
+load('push.js').catch(() => {}); // iPhone/Android ilovasida push-xabarlar (brauzerda hech narsa qilmaydi)
 const authP = window.ZKAuth ? ZKAuth.ready() : Promise.resolve(null);
 const contentP = (async () => {
   if (!hasSession) { await authP.catch(() => null); [...CONTENT, ...USER].forEach((s) => pre(s + '?v=' + VER, 'preload', 'script')); }

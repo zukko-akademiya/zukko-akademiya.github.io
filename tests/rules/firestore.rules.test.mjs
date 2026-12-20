@@ -576,3 +576,27 @@ test('5-sinf ingliz/rus tili: qism 7 gacha, 7-qism sahifa va dars yoziladi', asy
   await assertSucceeds(setDoc(doc(admin(), 'content/eng-5-7-124'), { ...PAGE(1), s: 'eng', g: 5, part: 7, p: 124 }));
   await assertSucceeds(setDoc(doc(admin(), 'lessons/rus-5-7-280'), { s: 'rus', g: 5, part: 7, n: 280, j: '{}', at: 1, by: 'admin1' }));
 });
+
+// ---------- ilova push-token (pushTokens) ----------
+const TOK = 'fcm-token-abcdefghij0123456789:APA91b';
+const PT = (uid, role, extra) => ({ uid, role, cls: '7A', platform: 'android', updated: Date.now(), ...extra });
+test('pushTokens: foydalanuvchi faqat o‘z qurilmasini yozadi, o‘qiy olmaydi; admin o‘qiydi', async () => {
+  await assertSucceeds(setDoc(doc(student(), 'pushTokens/' + TOK), PT('stu1', 'student')));
+  await assertFails(getDoc(doc(student(), 'pushTokens/' + TOK)));
+  await assertSucceeds(getDoc(doc(admin(), 'pushTokens/' + TOK)));
+  await assertFails(getDoc(doc(teacher(), 'pushTokens/' + TOK)));
+  await assertFails(getDoc(doc(anon(), 'pushTokens/' + TOK)));
+});
+test('pushTokens: boshqa uid, soxta rol, ortiqcha maydon, noto‘g‘ri platforma va kirmagan foydalanuvchi rad etiladi', async () => {
+  await assertFails(setDoc(doc(student(), 'pushTokens/' + TOK), PT('stu2', 'student')));
+  await assertFails(setDoc(doc(student(), 'pushTokens/' + TOK), PT('stu1', 'admin')));
+  await assertFails(setDoc(doc(student(), 'pushTokens/' + TOK), PT('stu1', 'student', { extra: 1 })));
+  await assertFails(setDoc(doc(student(), 'pushTokens/' + TOK), PT('stu1', 'student', { platform: 'web' })));
+  await assertFails(setDoc(doc(student(), 'pushTokens/short'), PT('stu1', 'student')));
+  await assertFails(setDoc(doc(anon(), 'pushTokens/' + TOK), PT('stu1', 'student')));
+});
+test('pushTokens: o‘z tokenini o‘chiradi, boshqanikini o‘chira olmaydi', async () => {
+  await assertSucceeds(setDoc(doc(student(), 'pushTokens/' + TOK), PT('stu1', 'student')));
+  await assertFails(deleteDoc(doc(as('stu2', 'malika.k.7a'), 'pushTokens/' + TOK)));
+  await assertSucceeds(deleteDoc(doc(student(), 'pushTokens/' + TOK)));
+});

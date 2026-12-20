@@ -41,7 +41,14 @@ Kichik ilova kerak bo'lsa: `ZK_SKIP_PAGES=1 npm run sync-web` — kimyo kitobi r
 - Darslar va kitob matnlari Firestore'ning qurilmadagi keshida saqlanadi (bir marta ochilgandan keyin internetsiz ham ko'rinadi).
 - Sayt skriptlari ilova ichida; lekin Firebase SDK, three.js, pdf.js va shriftlar hozircha internetdan (CDN) olinadi — **birinchi ochilishda va kirishda internet kerak**. Ularni ilovaga ko'chirish keyingi PR'da.
 
+## Push-xabarlar
+- **Android:** Firebase konsolida `uz.zukko.akademiya` Android ilovasini qo'shing, `google-services.json` ni yuklab, **`app/android/app/`** ichiga qo'ying. Fayl `.gitignore` da — repoga kirmaydi, har bir yig'uvchi o'z nusxasini qo'yadi. Fayl yo'q bo'lsa ilova baribir yig'iladi, faqat push ishlamaydi.
+- Kirgan foydalanuvchi birinchi marta ruxsat so'raladi (Android 13+ da tizim oynasi). Rozilik bersa, qurilma tokeni Firestore'ga `pushTokens/{token}` ko'rinishida yoziladi (`uid`, `role`, `cls`, `platform`, `updated`). O'quvchi faqat o'z tokenini yozadi va o'qiy olmaydi; ro'yxatni faqat admin ko'radi (`firestore.rules`).
+- Xabar yuborish (hozircha qo'lda): Firebase konsol → Messaging → **Yangi kampaniya** → Firebase bildirishnomasi → ilovani tanlang. Ilova ochiq bo'lsa xabar ekran tepasida toast bo'lib chiqadi.
+- **iPhone:** `GoogleService-Info.plist` ni `app/ios/App/App/` ga qo'ying (ham `.gitignore` da), Xcode'da Push Notifications va Background Modes → Remote notifications imkoniyatlarini yoqing, APNs kalitini (`.p8`) Firebase → Cloud Messaging ga yuklang. Pullik Apple Developer akkaunti kerak.
+- Hali yo'q: avtomatik xabarlar (yangi uy vazifasi, test) — buning uchun server tomoni (Cloudflare bot yoki Cloud Functions) kerak; tokenlar shu uchun saqlanyapti.
+
 ## Hali qilinmagan (keyingi PR'lar)
-1. **Push-xabarlar** — Firebase Cloud Messaging: `google-services.json` (Android) va APNs kaliti (iOS) kerak, token saqlash uchun Firestore qoidalari.
-2. CDN fayllarini (Firebase SDK, shriftlar) ilovaga ko'chirish — to'liq oflayn.
+1. CDN fayllarini (Firebase SDK, shriftlar) ilovaga ko'chirish — to'liq oflayn.
+2. Avtomatik push yuborish (server tomoni) va iPhone push sozlamasi.
 3. Do'konga chiqarish: imzo kaliti, Apple/Google akkauntlari, maxfiylik siyosati.

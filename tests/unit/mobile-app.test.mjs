@@ -86,3 +86,44 @@ test('pwa.js va index.html: ilovada service worker va o‘rnatish taklifi o‘ch
   assert.match(read('pwa.js'), /standalone = function \(\) \{ return isNative\(\)/);
   assert.match(read('index.html'), /load\('native\.js'\)/);
 });
+
+test('push.js: brauzerda jim; ilovada ruxsat so‘raydi va tokenni pushTokens ga yozadi', async () => {
+  const code = read('push.js');
+  const mk = (native, perm) => {
+    const saved = [], handlers = {}, calls = [], store = {};
+    const PN = {
+      addListener: (n, f) => { handlers[n] = f; },
+      checkPermissions: async () => ({ receive: perm }),
+      requestPermissions: async () => { calls.push('ask'); return { receive: 'granted' }; },
+      register: async () => { calls.push('register'); },
+    };
+    const win = {
+      ZKNative: { isNative: native, platform: 'android' },
+      Capacitor: { Plugins: { PushNotifications: PN } },
+      ZKAuth: { ready: async () => ({ uid: 'u1', role: 'student', cls: '7A' }), user: { uid: 'u1', role: 'student', cls: '7A' }, backend: { set: async (c, id, d) => { saved.push([c, id, d]); } } },
+      XP: { toast: (t) => calls.push('toast:' + t) },
+    };
+    const localStorage = { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; } };
+    const ctx = Object.assign(win, { localStorage }); ctx.window = ctx; vm.runInNewContext(code, ctx);
+    return { saved, handlers, calls, store };
+  };
+  const web = mk(false, 'prompt'); await new Promise((r) => setImmediate(r));
+  assert.deepEqual(web.calls, []); assert.equal(Object.keys(web.handlers).length, 0);
+  const app = mk(true, 'prompt'); await new Promise((r) => setImmediate(r));
+  assert.deepEqual(app.calls, ['ask', 'register']); assert.equal(app.store['zk-push-asked'], '1');
+  app.handlers.registration({ value: 'TOKEN123' });
+  assert.equal(app.saved[0][0], 'pushTokens'); assert.equal(app.saved[0][1], 'TOKEN123');
+  assert.deepEqual(Object.keys(app.saved[0][2]).sort(), ['cls', 'platform', 'role', 'uid', 'updated']);
+  app.handlers.pushNotificationReceived({ title: 'Dars', body: 'Yangi test' });
+  assert.ok(app.calls.includes('toast:🔔 Dars: Yangi test'));
+  const granted = mk(true, 'granted'); await new Promise((r) => setImmediate(r));
+  assert.deepEqual(granted.calls, ['register']);
+  const denied = mk(true, 'denied'); await new Promise((r) => setImmediate(r));
+  assert.deepEqual(denied.calls, []);
+});
+test('push: index.html ulangan, google-services.json repoga kirmaydi', () => {
+  assert.match(read('index.html'), /load\('push\.js'\)/);
+  assert.match(read('app/.gitignore'), /google-services\.json/);
+  assert.match(read('app/package.json'), /@capacitor\/push-notifications/);
+  assert.match(read('firestore.rules'), /match \/pushTokens\/\{tok\}/);
+});
