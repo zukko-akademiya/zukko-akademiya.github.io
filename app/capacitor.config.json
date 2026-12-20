@@ -1,0 +1,12 @@
+{
+  "appId": "uz.zukko.akademiya",
+  "appName": "Zukko Akademiyasi",
+  "webDir": "www",
+  "backgroundColor": "#03080a",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "always", "backgroundColor": "#03080a" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#03080a", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#00555a", "overlaysWebView": false }
+  }
+}

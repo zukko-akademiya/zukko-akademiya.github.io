@@ -9,6 +9,7 @@
 /* Tungi rejim (2026-11-15): sahifa chizilishidan oldin mavzu tanlanadi — oq "miltillash" bo'lmaydi.
    Tanlov localStorage'da (zk_theme); tanlanmagan bo'lsa, qurilma sozlamasi (prefers-color-scheme) olinadi. */
 /* Kino daftar dizayni (2026-12-01): ?kino=0 — eski ko'rinish (solishtirish uchun) */
+try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) document.documentElement.classList.add('zk-native'); } catch (e) {}
 try { if (!/[?&]kino=0\b/.test(location.search)) document.documentElement.classList.add('zk-kino'); } catch (e) {}
 /* Telegram Mini App (2026-12-10): Telegram ochganda manzilga #tgWebAppData qo'shadi — sahifa yo'nalishi uni o'chirmasidan oldin eslab qolamiz.
    Google o'z kirish oynasini ilova ichidagi brauzerlarda bloklaydi (403 disallowed_useragent), shuning uchun auth.js tashqi brauzerni taklif qiladi. */
@@ -781,7 +782,7 @@ button,a,.ptcell{touch-action:manipulation}
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const VER = '20261219-natija-02';
+const VER = '20261220-app-01';
 window.ZK_VER = VER;
 const load = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s + '?v=' + VER; e.onload = ok; e.onerror = no; document.body.appendChild(e); });
 // Tezlik (2026-11-17): birinchi kirishda faqat sahifani chizish uchun kerakli fayllar yuklanadi (parallel preload,
@@ -826,6 +827,7 @@ window.ZKLazy = {
   },
 };
 load('kino.js').catch(() => {}); // fon qatlami — sahifa yuklanishini kutdirmaydi
+load('native.js').catch(() => {}); // iPhone/Android ilovasi (Capacitor) ichida moslashtirish; brauzerda hech narsa qilmaydi
 load('pwa.js').catch(() => {}); // ilova sifatida o'rnatish va internetsiz ishlash (service worker)
 load('tg.js').catch(() => {}); // Telegram bot: o'quvchini ulash va bildirishnomalar
 await load('firebase-config.js').catch(() => {});

@@ -4,6 +4,13 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### iPhone va Android ilovasi: Capacitor asosi (2026-12-20)
+- Yangi `app/` papka: Capacitor qobig'i (`uz.zukko.akademiya`), Android va iOS loyihalari, Zukko ikonka va splash rasmlari (`app/scripts/make-icons.py`).
+- `app/scripts/sync-web.mjs` ochiq sayt fayllarini ruxsat ro'yxati bo'yicha `app/www` ga nusxalaydi (`ZK_SKIP_PAGES=1` — kimyo rasmlarisiz).
+- Yangi `native.js`: ilovada `zk-native` sinfi, Android orqaga tugmasi, tashqi havolalar tizim brauzerida, Google tugmasi yashirin. `pwa.js` ilovada service worker va o'rnatish taklifini o'chiradi.
+- Hujjat: `docs/MOBILE.md`, ADR-0010. Push-xabarlar va to'liq oflayn (CDN) keyingi PR'larda.
+- Testlar: birlik `mobile-app.test.mjs`, e2e `native-app.spec.mjs`.
+
 ### 5-sinf darsliklari va yangi «Moliyaviy savodxonlik» fani (2026-12-19)
 - 18 ta yangi 5-sinf kitobi qo'shildi: **Ingliz tili** (Pathway 5, 7 qism × 40 mavzu = 280), **Rus tili** (Pathway 5, 7 qism × 40 mavzu = 280), **Tasviriy san'at**, **Texnologiya**, **Jismoniy tarbiya** (har biri 40 dars) va yangi fan — **Moliyaviy savodxonlik** (40 dars).
 - Ingliz/Rus tili 5-sinf kitoblarida har mavzu 3 bet (Learn → Practise → Homework), bosma 5–124, PDF = bosma − 2. Mavzu raqamlari qismlar bo'yicha davom etadi (1–280); har qismda 4 bo'lim.

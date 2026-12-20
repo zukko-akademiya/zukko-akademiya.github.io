@@ -8,14 +8,15 @@
   var lang = function () { return (root.lang || get('zk_lang') || 'uz').slice(0, 2); };
   var L3 = function (uz, ru, en) { var l = lang(); return l === 'ru' ? ru : l === 'en' ? en : uz; };
 
-  var standalone = function () { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; };
+  var isNative = function () { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } };
+  var standalone = function () { return isNative() || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; };
   var ua = navigator.userAgent || '';
   var ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
   var deferred = null, installed = standalone();
 
   // 1) Service worker — faqat haqiqiy saytda (https yoki localhost), avtomatlashtirilgan testlarda emas
   var force = /[?&]sw=1\b/.test(qs); // tekshiruv uchun: sinov rejimida ham yoqish
-  var swOk = 'serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !/[?&]nosw\b/.test(qs) && (force || (!navigator.webdriver && !/[?&]mock\b/.test(qs)));
+  var swOk = !isNative() && 'serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !/[?&]nosw\b/.test(qs) && (force || (!navigator.webdriver && !/[?&]mock\b/.test(qs)));
   if (swOk) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () { }); });
   }
