@@ -15,8 +15,8 @@ test('fanlar menyusi: har fanning o\'z oynasi, bitta tanlangan sinf; sarlavhada 
   await expect(page.locator('.page-h h1')).toContainText('Rus tili · 1-sinf');
   await expect(page.locator('.zk-sjtopic')).toHaveCount(250);
   // xodim sinfni tanlaydi; darsligi yo'q sinf — "tez orada", boshqa sinf mavzulari ko'rinmaydi
-  await page.locator('.zk-sjpick a', { hasText: /^6$/ }).click();
-  await expect(page.locator('.page-h h1')).toContainText('6-sinf');
+  await page.locator('.zk-sjpick a', { hasText: /^7$/ }).click();
+  await expect(page.locator('.page-h h1')).toContainText('7-sinf');
   await expect(page.locator('.zk-sjtopic')).toHaveCount(0);
   await expect(page.locator('.zk-sjsoon')).toBeVisible();
   await go(page, 's/rus/1/1/4');
@@ -205,4 +205,23 @@ test('5-sinf: san\'at, texnologiya, sport va yangi Moliyaviy savodxonlik fani', 
   }
   await page.goto('/index.html#s/fin/5'); await waitReady(page);
   await expect(page.locator('header.top .zk-subject')).toHaveText('MOLIYAVIY SAVODXONLIK');
+});
+
+test('6-sinf: ingliz/rus tili 7 qism (280 mavzu), san\'at, texnologiya, sport, moliya', async ({ page }) => {
+  for (const [sj, first, last] of [['eng', 'My Name and Identity', 'My Next Step to B2'], ['rus', 'Снова вместе: что мы уже знаем?', 'Культурный форум Zukko']]) {
+    await page.goto(`/index.html#s/${sj}/6`); await waitReady(page);
+    await expect(page.locator('.zk-sjparts button')).toHaveCount(7);
+    await expect(page.locator('.zk-sjtopic')).toHaveCount(280);
+    await page.evaluate((h) => { location.hash = h; }, `#s/${sj}/6/1/1`);
+    await expect(page.locator('.lesson-top h1')).toContainText(first);
+    await page.evaluate((h) => { location.hash = h; }, `#s/${sj}/6/7/40`);
+    await expect(page.locator('.lesson-top h1')).toContainText(last);
+    await expect(page.locator('.zk-sjref')).toContainText('122, 123, 124');
+  }
+  for (const [sj, ref] of [['art', '79, 80'], ['tech', '79, 80'], ['sport', '81, 82'], ['fin', '79, 80']]) {
+    await page.goto(`/index.html#s/${sj}/6`); await waitReady(page);
+    await expect(page.locator('.zk-sjtopic')).toHaveCount(40);
+    await page.evaluate((h) => { location.hash = h; }, `#s/${sj}/6/1/40`);
+    await expect(page.locator('.zk-sjref')).toContainText(ref);
+  }
 });

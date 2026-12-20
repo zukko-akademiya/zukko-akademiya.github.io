@@ -4,6 +4,13 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### 6-sinf darsliklari (2026-12-20)
+- 18 ta yangi 6-sinf kitobi: **Ingliz tili** (Pathway 6, 7 qism × 40 mavzu = 280), **Rus tili** (Pathway 6, 7 qism × 40 mavzu = 280), **Tasviriy san'at**, **Texnologiya**, **Jismoniy tarbiya**, **Moliyaviy savodxonlik** (har biri 40 dars).
+- Mavzu nomlari kitob mundarijasi va sahifa sarlavhalaridan o'qildi; uz/ru/en tarjimalar qo'shildi. Joylashuv 5-sinfdagidek: Pathway — har mavzu 3 bet, PDF = bosma − 2; San'at/Texnologiya/Moliya — PDF = bosma + 2; Sport — PDF = bosma.
+- Texnologiya 6-sinf PDF'ida 3–10-sahifalar (1–4-mavzular) 8-sinf kitobidan tushib qolgan — to'g'ri fayl kelguncha bu 4 mavzuda boshqa sahifalar ko'rinadi.
+- Kimyo 6-sinf (o'zbek/ingliz) saytda allaqachon bor — qo'shilmadi.
+- `firestore.rules` o'zgarmadi. Testlar: «darsligi yo'q sinf» testlari 7-sinfga o'tkazildi.
+
 ### 5-sinf darsliklari va yangi «Moliyaviy savodxonlik» fani (2026-12-19)
 - 18 ta yangi 5-sinf kitobi qo'shildi: **Ingliz tili** (Pathway 5, 7 qism × 40 mavzu = 280), **Rus tili** (Pathway 5, 7 qism × 40 mavzu = 280), **Tasviriy san'at**, **Texnologiya**, **Jismoniy tarbiya** (har biri 40 dars) va yangi fan — **Moliyaviy savodxonlik** (40 dars).
 - Ingliz/Rus tili 5-sinf kitoblarida har mavzu 3 bet (Learn → Practise → Homework), bosma 5–124, PDF = bosma − 2. Mavzu raqamlari qismlar bo'yicha davom etadi (1–280); har qismda 4 bo'lim.
