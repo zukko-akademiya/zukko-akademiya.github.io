@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### 3D ikonkalar va jonli animatsiyalar (2026-12-20)
+- Kirish sahifasida chapda ChatGPT'da yaratilgan 3D «liquid glass» o'quv jismlari (kitob, kolba, globus, kalkulyator, qalam, qalpoq, A/B harflari) — har biri alohida, yumshoq suzib turadi (faqat transform).
+- «Mening o'quv markazim»: XP, dars, tajriba, seriya kartalari va «Tezkor kirish» tugmalarida emoji/SVG o'rniga 3D rasmlar (`assets/ikonkalar/`); «Testlar markazi» sarlavhasida ham.
+- Kartalar sahifa ochilganda birin-ketin yumshoq chiqadi, ikonkalar sekin tebranadi va sichqoncha ustiga kelganda burilib kattalashadi. Fon dog'lari animatsiyasiz qoladi; «harakatni kamaytirish» va yengil rejimda animatsiyalar o'chadi.
+- Kesh versiyasi yangilandi.
+
 ### Yutuq nishonlari va «Moliyaviy savodxonlik» ikonkasi — 3D rasmlar (2026-12-20)
 - «Mening yutuqlarim»dagi 17 ta nishon, profildagi «Nishonlarim» qatori va «Yangi nishon!» xabarida emoji o'rniga 3D «liquid glass» rasm (`assets/yutuqlar/<id>.webp`, ChatGPT'da yaratilgan). Olinmagan nishon avvalgidek kulrang.
 - «Moliyaviy savodxonlik» faniga 3D ikonka (`assets/fanlar/fin.webp`) — endi 13 ta fanning hammasida bor.
