@@ -313,6 +313,19 @@ service cloud.firestore {
       allow delete: if ownerOrAdmin(assignDoc(resource.data.aid));
     }
 
+    // Ilova (iPhone/Android) push-xabar tokenlari: foydalanuvchi faqat o'z qurilmasini yozadi, o'qiy olmaydi; admin ro'yxatni ko'radi
+    match /pushTokens/{tok} {
+      allow read: if isAdmin();
+      allow create, update: if hasProfile() && tok.size() >= 20 && tok.size() <= 400
+                            && request.resource.data.keys().hasOnly(['uid', 'role', 'cls', 'platform', 'updated'])
+                            && request.resource.data.uid == request.auth.uid
+                            && request.resource.data.role == role()
+                            && request.resource.data.platform in ['android', 'ios']
+                            && request.resource.data.cls is string && request.resource.data.cls.size() <= 40
+                            && request.resource.data.updated is int;
+      allow delete: if isAdmin() || (hasProfile() && resource.data.uid == request.auth.uid);
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

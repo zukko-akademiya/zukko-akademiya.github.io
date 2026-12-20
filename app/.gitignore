@@ -1,2 +1,6 @@
 node_modules/
 www/
+
+# Firebase kalitlari (repoga qo'shilmaydi)
+google-services.json
+GoogleService-Info.plist

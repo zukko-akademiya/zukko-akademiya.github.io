@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Ilova: push-xabarlar (Android) (2026-12-20)
+- Yangi `push.js`: faqat ilovada, kirgan foydalanuvchining qurilma tokenini `pushTokens/{token}` ga yozadi; ochiq ilovada xabar toast bo'lib chiqadi.
+- `firestore.rules`: `pushTokens` — foydalanuvchi faqat o'zini yozadi/o'chiradi, o'qiy olmaydi; admin o'qiydi. Qoidalar testlari qo'shildi.
+- `@capacitor/push-notifications`; `google-services.json` va `GoogleService-Info.plist` `.gitignore` da (repoga kirmaydi).
+- Xabar hozircha Firebase konsolidan yuboriladi; avtomatik yuborish va iPhone sozlamasi keyingi PR'da.
+
 ### iPhone va Android ilovasi: Capacitor asosi (2026-12-20)
 - Yangi `app/` papka: Capacitor qobig'i (`uz.zukko.akademiya`), Android va iOS loyihalari, Zukko ikonka va splash rasmlari (`app/scripts/make-icons.py`).
 - `app/scripts/sync-web.mjs` ochiq sayt fayllarini ruxsat ro'yxati bo'yicha `app/www` ga nusxalaydi (`ZK_SKIP_PAGES=1` — kimyo rasmlarisiz).
