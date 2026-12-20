@@ -96,3 +96,34 @@ test('5-sinf: San’at, Texnologiya, Sport, Moliyaviy savodxonlik — 40 dars ×
   assert.equal(S.get('fin').tongue, 'uz');
   assert.ok(S.get('fin').grades.includes(5));
 });
+
+test('6-sinf: Ingliz va Rus tili Pathway 6 — 7 qism × 40 mavzu, har mavzu 3 bet', () => {
+  for (const sj of ['eng', 'rus']) {
+    const bs = S.books(sj, 6);
+    assert.deepEqual(bs.map((b) => b.part), [1, 2, 3, 4, 5, 6, 7], `${sj}: qismlar`);
+    bs.forEach((b) => {
+      assert.equal(b.topics.length, 40, `${sj}-6-${b.part}`);
+      assert.equal(b.offset, 2);
+      assert.equal(b.first || 1, (b.part - 1) * 40 + 1, `${sj}-6-${b.part}: first`);
+      assert.deepEqual(b.units.map((u) => u.from), [1, 11, 21, 31]);
+      b.topics.forEach((t, i) => {
+        assert.deepEqual(t.p, [5 + 3 * i, 6 + 3 * i, 7 + 3 * i], `${sj}-6-${b.part} #${i + 1}`);
+        assert.ok(t.uz && t.ru && t.en, `${sj}-6-${b.part} #${i + 1}: tarjima`);
+      });
+    });
+  }
+});
+
+test('6-sinf: San’at, Texnologiya, Sport, Moliyaviy savodxonlik — 40 dars × 2 bet', () => {
+  const exp = { art: [4, -2, 1], tech: [4, -2, 1], fin: [4, -2, 1], sport: [5, 0, 3] };
+  for (const [id, [units, offset, first]] of Object.entries(exp)) {
+    const b = S.book(id, 6, 1);
+    assert.ok(b, `${id} 6-sinf kitobi yo‘q`);
+    assert.equal(b.topics.length, 40, id);
+    assert.equal(b.units.length, units, id);
+    assert.equal(b.offset, offset, id);
+    assert.equal(b.topics[0].p[0], first, id);
+    assert.equal(b.topics[39].p[1] - b.offset <= 84, true, `${id}: oxirgi sahifa PDF ichida`);
+    b.topics.forEach((t, i) => { assert.equal(t.p.length, 2); assert.ok(t.ru && t.en, `${id} #${i + 1}: tarjima`); });
+  }
+});
