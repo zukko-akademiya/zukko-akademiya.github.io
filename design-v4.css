@@ -387,6 +387,17 @@ h3.zk-rkh .zk-rkb { width: 40px; height: 40px; flex: none; }
 /* Higgsfield rasmlari — umumiy img soyasi/burchagi qo'llanmasin (fonsiz rasm atrofida quti ko'rinmasin) */
 html body :is(img.zk-gart, .zk-bic3d img, img.zk-sj3d, img.zk-rkb) { box-shadow: none !important; border-radius: 0 !important; background: none !important; }
 
+/* Yutuq nishonlari (assets/yutuqlar/<id>.webp, ChatGPT): «Mening yutuqlarim» va «Yangi nishon!» xabari. Olinmagani — .achv kulrang qoladi */
+html body img.zk-ach3d { display: block; width: 64px; height: 64px; margin: 0 auto 4px; object-fit: contain; pointer-events: none; box-shadow: none !important; border-radius: 0 !important; background: none !important; filter: drop-shadow(0 6px 10px rgba(0, 30, 40, .25)); transition: transform .3s cubic-bezier(.2,.9,.3,1.3); }
+html body .xpt .big img.zk-ach3d { width: 44px; height: 44px; margin: 0; }
+body.zk-v3 .xpt.ach .big.zk-rkb-big { width: 48px; height: 48px; background: none !important; }
+/* Profildagi «Nishonlarim»: oltin tanga o'rniga rasmning o'zi (oltin yulduz/toj tangada ko'rinmay qolardi) */
+html body .zkp-med i.zkp-med3d { background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+html body .zkp-med i.zkp-med3d::after { display: none; }
+html body .zkp-med img.zk-ach3d { width: 72px; height: 72px; margin: 0; }
+@media (hover: hover) { .achv.on:hover img.zk-ach3d { transform: translateY(-2px) rotate(-4deg) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { html body img.zk-ach3d { transition: none; transform: none !important; } }
+
 /* Test natijasi rasmi (assets/natija/a|b|c.webp, Higgsfield): a'lo — kubok, yaxshi — yulduz, past — «yana urinib ko'r» */
 .tr-res .res-top { position: relative; }
 .tr-res .res-top > :not(.zk-res-art) { position: relative; z-index: 1; }

@@ -301,8 +301,8 @@
   const GL = (sj, g) => SJ().glabel(sj.id, g, lang);
   const GR = (sj) => (sj.glabels ? sj.grades.map((g) => sj.glabels[g]).join('–') : `${gradeRange(sj)}-${L3('sinflar', 'классы', 'grades')}`);
   const visibleSj = () => { const ok = pickable(); return SJ().list.filter((sj) => ok.includes(sj.id)); }; // o'qituvchi — faqat biriktirilgan fanlari
-  // Fan ikonkalari: Higgsfield'da yaratilgan «liquid glass» 3D rasmlar (assets/fanlar/<id>.webp)
-  const SJ3D_IDS = ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'info', 'ona', 'oqish', 'tur'];
+  // Fan ikonkalari: «liquid glass» 3D rasmlar (assets/fanlar/<id>.webp; Higgsfield, fin — ChatGPT)
+  const SJ3D_IDS = ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'info', 'ona', 'oqish', 'tur', 'fin'];
   const SJ3D = (id, sz) => SJ3D_IDS.includes(id) ? `<img class="zk-sj3d" src="assets/fanlar/${id}.webp" width="${sz}" height="${sz}" alt="" loading="lazy" decoding="async">` : '';
   function subjectCards() {
     return visibleSj().map((sj) => {

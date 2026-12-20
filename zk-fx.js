@@ -206,7 +206,7 @@ html.zk-lite .zkp-in::after,html.zk-lite .zkp-bar i,html.zk-lite .zkp-flame span
     for (let i = 6; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); week.push({ on: !!((s.days[day(d)] || {}).xp), w: wd[d.getDay()], today: i === 0 }); }
     const ach = X.ACH || [], got = ach.filter((a) => s.ach[a.id]).sort((a, b) => (s.ach[b.id] || 0) - (s.ach[a.id] || 0)), next = ach.filter((a) => !s.ach[a.id]).slice(0, Math.max(2, 7 - got.length));
     const nm = (a) => (a[lang()] || a.uz);
-    const med = (a, i, on) => `<div class="zkp-med${on ? '' : ' off'}" style="--i:${i}" title="${esc(nm(a)[1])}"><i aria-hidden="true">${a.ic}</i><b>${esc(nm(a)[0])}</b></div>`;
+    const med = (a, i, on) => `<div class="zkp-med${on ? '' : ' off'}" style="--i:${i}" title="${esc(nm(a)[1])}"><i class="zkp-med3d" aria-hidden="true"><img class="zk-ach3d" src="assets/yutuqlar/${a.id}.webp" width="72" height="72" alt="" decoding="async"></i><b>${esc(nm(a)[0])}</b></div>`;
     const cls = u && u.cls ? `<span>🏫 ${esc(u.cls)} ${L3('sinf', 'класс', 'class')}</span>` : '';
     const av = avOf(s, u);
     const html = `<section class="zkp" aria-label="${L3('Mening profilim', 'Мой профиль', 'My profile')}"><div class="wrap">

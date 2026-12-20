@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Yutuq nishonlari va «Moliyaviy savodxonlik» ikonkasi — 3D rasmlar (2026-12-20)
+- «Mening yutuqlarim»dagi 17 ta nishon, profildagi «Nishonlarim» qatori va «Yangi nishon!» xabarida emoji o'rniga 3D «liquid glass» rasm (`assets/yutuqlar/<id>.webp`, ChatGPT'da yaratilgan). Olinmagan nishon avvalgidek kulrang.
+- «Moliyaviy savodxonlik» faniga 3D ikonka (`assets/fanlar/fin.webp`) — endi 13 ta fanning hammasida bor.
+- Kesh versiyasi yangilandi (`sw.js`, `index.html`).
+
 ### 6-sinf darsliklari (2026-12-20)
 - 18 ta yangi 6-sinf kitobi: **Ingliz tili** (Pathway 6, 7 qism × 40 mavzu = 280), **Rus tili** (Pathway 6, 7 qism × 40 mavzu = 280), **Tasviriy san'at**, **Texnologiya**, **Jismoniy tarbiya**, **Moliyaviy savodxonlik** (har biri 40 dars).
 - Mavzu nomlari kitob mundarijasi va sahifa sarlavhalaridan o'qildi; uz/ru/en tarjimalar qo'shildi. Joylashuv 5-sinfdagidek: Pathway — har mavzu 3 bet, PDF = bosma − 2; San'at/Texnologiya/Moliya — PDF = bosma + 2; Sport — PDF = bosma.
