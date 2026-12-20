@@ -108,6 +108,8 @@
   function rank(L) { const r = t('ranks'); return r[Math.min(r.length - 1, rankI(L))]; }
   // Unvon nishoni: Higgsfield'da yaratilgan 3D rasm (assets/darajalar/r1..r7.webp), 7 unvonga bittadan
   const badge = (L, sz, cls) => `<img class="zk-rkb${cls ? ' ' + cls : ''}" src="assets/darajalar/r${rankI(L) + 1}.webp" width="${sz}" height="${sz}" alt="" decoding="async">`;
+  // Yutuq nishoni: ChatGPT'da yaratilgan 3D rasm (assets/yutuqlar/<id>.webp), har yutuqqa bittadan
+  const achImg = (a, sz) => `<img class="zk-ach3d" src="assets/yutuqlar/${a.id}.webp" width="${sz}" height="${sz}" alt="" decoding="async">`;
   function streak(s) { s = s || st; let n = 0; const d = new Date(); if (!(s.days[day(d)] || {}).xp) d.setDate(d.getDate() - 1); while ((s.days[day(d)] || {}).xp) { n++; d.setDate(d.getDate() - 1); } return n; }
   function best(s) { const ks = Object.keys(s.days).filter((k) => s.days[k].xp).sort(); let b = 0, c = 0, prev = null; ks.forEach((k) => { const d = new Date(k + 'T12:00'); if (prev && (d - prev) / 864e5 < 1.5) c++; else c = 1; prev = d; b = Math.max(b, c); }); return b; }
   function today() { const d = st.days[day()] || { xp: 0, ls: [] }; return { n: (d.ls || []).length, goal: st.goal, xp: d.xp }; }
@@ -132,7 +134,7 @@
     const bn = document.querySelector('.bnav [data-nav="me"] i'); if (bn) bn.textContent = sk ? '🔥' : '🏆';
   }
   function checkAch() {
-    ACH.forEach((a) => { if (!st.ach[a.id] && a.ok(st)) { st.ach[a.id] = Date.now(); setTimeout(() => toast(`<span class="big">${a.ic}</span><div><small>${t('unlocked')}</small><b>${(a[lang()] || a.uz)[0]}</b></div>`, 'ach'), 900); } });
+    ACH.forEach((a) => { if (!st.ach[a.id] && a.ok(st)) { st.ach[a.id] = Date.now(); setTimeout(() => toast(`<span class="big zk-rkb-big">${achImg(a, 44)}</span><div><small>${t('unlocked')}</small><b>${(a[lang()] || a.uz)[0]}</b></div>`, 'ach'), 900); } });
   }
 
   /* ---- earning ---- */
@@ -240,7 +242,7 @@
           <h3 style="margin-top:18px">💡 ${t('how')}</h3><ul class="xrules">
             <li><b>+5</b>${t('r_visit')}</li><li><b>+15</b>${t('r_lab')}</li><li><b>+2</b>${t('r_quiz')}</li><li><b>+20</b>${t('r_pass')}</li><li><b>+10</b>${t('r_goal')}</li><li><b>+1</b>${t('r_test')}</li></ul>
           <button class="btn sec sm" id="xpReset" style="margin-top:10px">🗑 ${t('reset')}</button></div>
-        <div class="panel"><h3>🎖 ${t('ach')} <small style="color:var(--muted)">${Object.keys(st.ach).length}/${ACH.length}</small></h3><div class="achs">${ACH.map((a) => `<div class="achv ${st.ach[a.id] ? 'on' : ''}" title="${st.ach[a.id] ? '' : t('locked')}"><span>${a.ic}</span><b>${(a[lang()] || a.uz)[0]}</b><small>${(a[lang()] || a.uz)[1]}</small></div>`).join('')}</div><a href="#certificate" class="btn sec sm" style="margin-top:16px">📜 ${lang() === 'en' ? 'Personal certificate' : 'Shaxsiy sertifikat'}</a></div>
+        <div class="panel"><h3>🎖 ${t('ach')} <small style="color:var(--muted)">${Object.keys(st.ach).length}/${ACH.length}</small></h3><div class="achs">${ACH.map((a) => `<div class="achv ${st.ach[a.id] ? 'on' : ''}" title="${st.ach[a.id] ? '' : t('locked')}"><span>${achImg(a, 64)}</span><b>${(a[lang()] || a.uz)[0]}</b><small>${(a[lang()] || a.uz)[1]}</small></div>`).join('')}</div><a href="#certificate" class="btn sec sm" style="margin-top:16px">📜 ${lang() === 'en' ? 'Personal certificate' : 'Shaxsiy sertifikat'}</a></div>
       </div>
     </div>`;
     app.querySelectorAll('.goalseg button').forEach((b) => (b.onclick = () => { st.goal = +b.dataset.g; save(); const d = st.days[day()]; if (d && d.ls.length >= st.goal && !st.goalDone[day()]) { st.goalDone[day()] = 1; save(); add(10, t('goal_done')); confetti(120); } page(app, ctx); refresh(); }));
