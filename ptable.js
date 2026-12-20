@@ -1,5 +1,7 @@
 /* Interaktiv davriy jadval / Interactive periodic table — Zukko Kimyo */
 (function () {
+  // 3D «liquid glass» element rasmlari (assets/elementlar/<belgi>.webp, ChatGPT'da yaratilgan) — faqat shu belgilar uchun rasm bor
+  const EL3D = new Set('Ag Al Ar Au B Be Br C Ca Cl Co Cr Cu F Fe H He Hg I K Li Mg Mn N Na Ne Ni O P Pb Pd Pt Ra S Si Sn Ti U W Zn'.split(' '));
   const RAW = `H|Vodorod|Hydrogen|1.008
 He|Geliy|Helium|4.0026
 Li|Litiy|Lithium|6.94
@@ -319,7 +321,7 @@ Og|Oganesson|Oganesson|[294]`;
       det.innerHTML = `<div class="ptcard"><div class="ptc1"><div class="ptbig" style="--c:${CAT[e.cat].c}"><i>${e.z}</i><b>${e.s}</b><span>${nm(e)}</span><em>${e.m.replace('.', ',')}</em></div><div class="pt-shell-summary"><b>${tt('shells')}</b><div>${sh.join(' · ')}</div><small>${e.z} ${tt('p_count')} · ${e.z} ${tt('e_count')}</small></div>
           <div class="pt3d" id="pt3d"><div class="pt3d-fallback">⚛️ ${nm(e)}</div><div class="pt3d-note">${tt('atomNote')}</div></div>
           <div class="pt3d-controls"><button type="button" id="pt3dPause">⏸ ${tt('pause3d')}</button><button type="button" id="pt3dReset">↺ ${tt('reset3d')}</button></div></div>
-        <div class="ptinfo"><h3>${nm(e)} <small>${lang === 'en' ? e.uz : e.en}</small></h3>
+        <div class="ptinfo"><h3>${EL3D.has(e.s) ? `<img class="pt-el3d" src="assets/elementlar/${e.s}.webp" width="112" height="112" alt="" decoding="async">` : ''}${nm(e)} <small>${lang === 'en' ? e.uz : e.en}</small></h3>
           <div class="ptkv"><span>${tt('z')}</span><b>${e.z}</b><span>${tt('ar')}</span><b>${e.m.replace('.', ',')}</b><span>${tt('period')} / ${tt('group')}</span><b>${e.period} / ${e.row >= 9 ? (e.row === 9 ? L3('lantanoid', 'лантаноид', 'lanthanide') : L3('aktinoid', 'актиноид', 'actinide')) : groupLabel(e.group)}</b>
           <span>${tt('family')}</span><b><i class="dot" style="background:${CAT[e.cat].c}"></i>${lbl(CAT[e.cat])}</b><span>${tt('state')}</span><b>${lbl(STATE[e.state])}</b>
           <span>${tt('shells')}</span><b>${sh.join(', ')}</b>${v ? `<span>${tt('val')}</span><b>${v}</b>` : ''}</div></div>

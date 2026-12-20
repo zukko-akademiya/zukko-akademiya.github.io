@@ -4,6 +4,10 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Davriy jadval: element 3D rasmlari (2026-12-20)
+- Tanlangan elementning kartasida «liquid glass» 3D rasm (ChatGPT'da yaratilgan): H, He, Li, Be, B, C, N, O, F, Ne, Na, Mg, Al, Si, P, S, Cl, Ar, K, Ca, Ti, Cr, Mn, Fe, Co, Ni, Cu, Zn, Br, Ag, Sn, I, W, Pt, Au, Hg, Pb, Ra, U, Pd — 40 ta (`assets/elementlar/<belgi>.webp`, har biri ~12 KB, faqat tanlanganda yuklanadi).
+- Rasmi bo'lmagan elementlarda karta avvalgidek; yangi element rasmi qo'shilsa, `ptable.js` dagi `EL3D` ro'yxatiga belgisini yozish kifoya.
+
 ### Yutuq nishonlari va «Moliyaviy savodxonlik» ikonkasi — 3D rasmlar (2026-12-20)
 - «Mening yutuqlarim»dagi 17 ta nishon, profildagi «Nishonlarim» qatori va «Yangi nishon!» xabarida emoji o'rniga 3D «liquid glass» rasm (`assets/yutuqlar/<id>.webp`, ChatGPT'da yaratilgan). Olinmagan nishon avvalgidek kulrang.
 - «Moliyaviy savodxonlik» faniga 3D ikonka (`assets/fanlar/fin.webp`) — endi 13 ta fanning hammasida bor.

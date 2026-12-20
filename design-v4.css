@@ -462,3 +462,10 @@ html.zk-glass body.zk-v3 #app :is(.seg, .seg.ex-tabs) { background: rgba(255,255
 html.zk-glass[data-theme="dark"] body.zk-v3 #app :is(.seg, .seg.ex-tabs) { background: rgba(255,255,255,.06) !important; }
 html.zk-glass:not([data-theme="dark"]) body.zk-v3 #app ul.pts > li { background: rgba(255,255,255,.62) !important; border-color: rgba(255,255,255,.85) !important; box-shadow: var(--g-hl), 0 8px 20px -16px rgba(16,40,60,.4) !important; }
 html.zk-glass:not([data-theme="dark"]) body.zk-v3 #app .fact { background: linear-gradient(135deg, color-mix(in srgb, var(--g-acc) 14%, rgba(255,255,255,.7)), rgba(255,255,255,.45)) !important; border: 1px solid var(--g-bd) !important; box-shadow: var(--g-hl) !important; }
+
+/* Davriy jadval: tanlangan elementning 3D shisha rasmi */
+.pt-el3d { float: right; width: 112px; height: 112px; object-fit: contain; margin: -6px 0 6px 10px; filter: drop-shadow(0 8px 10px rgba(16,40,60,.3)); animation: zkPtBob 5s ease-in-out infinite; }
+@keyframes zkPtBob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-3deg); } }
+html.zk-lite .pt-el3d { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pt-el3d { animation: none; } }
+@media (max-width: 760px) { .pt-el3d { width: 84px; height: 84px; } }
