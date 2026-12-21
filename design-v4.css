@@ -326,7 +326,7 @@ html body.zk-v3 .zk-gate .sw .lnk:focus-visible { outline: 2px solid currentColo
 /* Qidiruv (kompyuter va planshet, ≥861px; 2026-12-20 gacha ≥1101px edi — 861–1100px da «Qidiri» bo‘lib qirqilardi): yopiq holatda belgi + «Qidirish» yozuvli kapsula tugma — Stephen namunasi
    (2026-12-18): belgi va yozuv bir rangda. Bosilganda chapga 280px gacha kengayadi.
    Yuqori panel sig'masa app.js bosqichma-bosqich ixchamlaydi: avval header.top.zk-nc (menyu bandlari zichroq),
-   so'ng .zk-qc (qidiruv faqat belgi), oxirida .zk-lc (logotip yozuvisiz) — panel hech qachon ekrandan chiqmaydi. */
+   so'ng .zk-lc (logotip yozuvisiz), oxirida .zk-qc (qidiruv faqat belgi) — panel hech qachon ekrandan chiqmaydi. */
 @media (min-width: 861px) {
   html.zk-glass body.zk-v3 header.top { --qw: 108px; }
   html.zk-glass[lang="ru"] body.zk-v3 header.top { --qw: 94px; }
@@ -348,7 +348,7 @@ html body.zk-v3 .zk-gate .sw .lnk:focus-visible { outline: 2px solid currentColo
   html.zk-glass body.zk-v3 header.top.zk-nc nav.main :is(a, .zk-ngrp-btn) { padding: 8px 7px; font-size: 13px; }
   html.zk-glass body.zk-v3 header.top.zk-nc nav.main #navExams { font-size: 0; padding-inline: 10px; }
   html.zk-glass body.zk-v3 header.top.zk-nc nav.main #navExams :is(svg, img, i) { width: 17px; height: 17px; font-size: 16px; }
-  /* zk-lc: oxirgi bosqich — logotipda faqat belgi va fan nomi («ZUKKO AKADEMIYASI» yozuvi aria-label da qoladi) */
+  /* zk-lc: logotipda faqat belgi va fan nomi («ZUKKO AKADEMIYASI» yozuvi aria-label da qoladi) */
   html.zk-glass body.zk-v3 header.top.zk-lc .logo .zk-school-name { display: none !important; }
 }
 

@@ -50,3 +50,20 @@ test('yopiq qidiruv kapsula tugma; yuqori panel hech qaysi tilda ekrandan chiqma
     }
   }
 });
+
+// 2026-12-21: ruschada «Поиск» kapsulasi faqat belgiga aylanib qolardi. Kapsula endi eng oxirgi chora sifatida qisqaradi
+// (avval menyu zichlashadi, keyin logotip yozuvi yashiriladi); til sahifa ichida almashganda ham panel qayta o'lchanadi.
+test('ruschada «Поиск» kapsulasi saqlanadi; til almashganda panel ekrandan chiqmaydi', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'kompyuter kengligi uchun');
+  await bootstrapAdmin(page);
+  for (const w of [1240, 1300, 1536]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await page.evaluate(() => localStorage.setItem('zk_lang', 'uz')); await page.reload(); await waitReady(page);
+    await page.locator('#langBtn').click(); await page.locator('#langMenu button[data-lang="ru"]').click();
+    await expect(page.locator('#q')).toHaveAttribute('placeholder', 'Поиск');
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => { const h = document.querySelector('header.top'), wr = h.querySelector('.wrap'); return { qc: h.classList.contains('zk-qc'), over: wr.scrollWidth - wr.clientWidth }; });
+    expect(r.over, `${w}px`).toBeLessThanOrEqual(1);
+    expect(r.qc, `${w}px: kapsula belgiga aylanmasin`).toBe(false);
+  }
+});

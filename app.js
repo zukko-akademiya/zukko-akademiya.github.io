@@ -1597,11 +1597,11 @@
 
 // Yuqori panel sig'ishi (kompyuter): avval qidiruv kapsulasi (belgi + «Qidirish») va to'liq menyu.
 // Panel ekranga sig'masa (masalan, ruscha uzun menyu bandlari) bosqichma-bosqich ixchamlanadi:
-// zk-nc — menyu bandlari zichroq, zk-qc — qidiruv faqat belgi, zk-lc — logotip yozuvisiz. Uslublar design-v4.css da.
+// zk-nc — menyu bandlari zichroq, zk-lc — logotip yozuvisiz, zk-qc — qidiruv faqat belgi (eng oxirgi chora). Uslublar design-v4.css da.
 (function () {
   const h = document.querySelector('header.top'), w = h && h.querySelector('.wrap');
   if (!w) return;
-  const STEPS = ['zk-nc', 'zk-qc', 'zk-lc'];
+  const STEPS = ['zk-nc', 'zk-lc', 'zk-qc']; // qidiruv kapsulasi eng oxirida qisqaradi
   let raf = 0;
   const over = () => w.scrollWidth > w.clientWidth + 1;
   let key = '';
@@ -1609,7 +1609,7 @@
     raf = 0;
     // panel kengligi va yozuvlari o'zgarmagan bo'lsa o'lchamaymiz: har o'lchash butun sahifa uslubini qayta hisoblatadi (sahifa o'tishida sekinlik)
     const k = innerWidth + '|' + document.documentElement.lang + '|' + w.textContent.length + '|' + w.querySelectorAll('[hidden]').length;
-    if (k === key) return;
+    if (k === key && !over()) return; // til almashganda yozuvlar bosqichma-bosqich o'zgaradi: panel sig'masa qayta o'lchaymiz
     key = k;
     const has = STEPS.filter((c) => h.classList.contains(c)); // yo'q klassni olib tashlash ham atributni «o'zgartiradi» — faqat borini
     if (has.length) h.classList.remove(...has);
