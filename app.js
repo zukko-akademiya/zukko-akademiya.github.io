@@ -126,7 +126,7 @@
     const sk = document.getElementById('zkSkip'); if (sk) sk.textContent = L3('Asosiy qismga o‘tish', 'Перейти к основному содержимому', 'Skip to main content');
     if (window.ZKAuth && ZKAuth.user) ZKAuth.chip();
     window.ZKExam?.refreshLabels?.();
-    route();
+    route('language');
   }
   function destroyLab() { if (labHandle) { labHandle.destroy(); labHandle = null; } }
 
@@ -579,7 +579,7 @@
   const canRec = (sj) => { const u = window.ZKAuth && ZKAuth.user; if (!u) return false; return u.role === 'admin' || (u.role === 'teacher' && (Array.isArray(u.subjects) ? u.subjects : ['chem']).includes(sj.id)); };
   const recOk = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   const recMime = () => { try { return ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || ''; } catch (e) { return ''; } };
-  function subjectTopic(id, g, part, n, tab) {
+  function subjectTopic(id, g, part, n, tab, redraw) {
     { const mine = myGrade(id); if (mine && mine !== g) return subjectPage(id); }
     const sj = SJ().get(id); const b = SJ().book(id, g, part); const tp = b && b.topics[n - 1]; if (!tp) return subjectGrade(id, g);
     const key = `${id}-${g}-${part}-${n}`;
@@ -627,7 +627,7 @@
     if (!open) { host.innerHTML = paywall('lesson', sj); bindPaywall(); return; }
     if (tab === 'pages') { host.innerHTML = `<div class="panel"><div id="sjPages" class="zk-sjpages">${lazyBox()}</div></div>`; return loadSjPages(document.getElementById('sjPages'), sj, b, n, tp); }
     host.innerHTML = `<div class="panel">${lazyBox()}</div>`;
-    loadSjLesson(host, sj, b, n).then((Ls) => { if (Ls && host.isConnected) (tab === 'quiz' ? sjQuiz : sjContent)(host, sj, b, n, tp, Ls, key); });
+    loadSjLesson(host, sj, b, n).then((Ls) => { if (Ls && host.isConnected) (tab === 'quiz' ? sjQuiz : sjContent)(host, sj, b, n, tp, Ls, key, redraw); });
   }
   // Dars mazmuni Firebase'dan: lessons/<fan>-<sinf>-<qism>-<mavzu> (j — JSON matn; faqat admin yozadi)
   const sjLessonCache = {};
@@ -813,10 +813,11 @@
     return { pool, take, merge, plan, size: (P) => P.easy.length + P.medium.length + P.hard.length };
   })();
   window.ZKSJQ = SJQ; // o'qituvchi testlari (exams.js) mavzu savollaridan foydalanadi
-  function sjQuiz(host, sj, b, n, tp, Ls, key) {
+  function sjQuiz(host, sj, b, n, tp, Ls, key, redraw) {
     const ttl = `${SN(sj)} · ${GL(sj, b.grade)} • ${gnum(b, n)}. ${tp.t}`, href = `#s/${sj.id}/${b.grade}/${b.part}/${n}`;
-    const P = SJQ.pool(sj.id, Ls, null, sjAudioCache[auDoc(sj, b, n)]);
     host.innerHTML = `<div class="panel"><div id="quiz"></div></div><p class="zk-sjmore">${L3('Ko‘proq savol va bir nechta mavzu bo‘yicha test:', 'Больше вопросов и тест по нескольким темам:', 'More questions and tests across topics:')} <a href="#s/${sj.id}/${b.grade}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a></p>`;
+    if (redraw) return redraw(host.querySelector('#quiz'));
+    const P = SJQ.pool(sj.id, Ls, null, sjAudioCache[auDoc(sj, b, n)]);
     const run = () => { const items = SJQ.take(P, { easy: 3, medium: 4, hard: 3 }, sj.tongue === 'uz').map((x) => Object.assign(x, { g: 's', n, ttl, href }));
       runTest(document.getElementById('quiz'), items, { mode: 'practice', compact: true, title: ttl, onNew: run, onFinish: (s, tot) => { sjBest(key, Math.round(100 * s / (tot || items.length || 1))); return window.XP && XP.sjQuiz ? XP.sjQuiz(key, s, tot || items.length) : 0; } }); };
     if (sjAudioCache[auDoc(sj, b, n)] || sj.tongue === 'uz') run();
@@ -824,21 +825,23 @@
   }
   // Fan testlar markazi: mavzularni tanlash, savollar soni, qiyinligi va rejim (kimyodagi «Testlar markazi» kabi)
   const SJTS = {};
-  function subjectTests(id, g) {
+  function subjectTests(id, g, redraw) {
     const sj = SJ().get(id); if (!sj || sj.native) return homeRoute();
-    { const mine = myGrade(id); if (mine && mine !== g) return subjectTests(id, mine); }
+    { const mine = myGrade(id); if (mine && mine !== g) return subjectTests(id, mine, redraw); }
     const books = SJ().books(id, g); const S = SJTS[id + g] || (SJTS[id + g] = { sel: null, count: 10, diff: 'mix', mode: 'practice' });
     const ok = (b, n) => !window.ZKAuth || ZKAuth.canPaid(id) || ZKSub.lessonOpen(false, gnum(b, n), freeN());
     const all = []; books.forEach((b) => b.topics.forEach((tp, i) => all.push({ b, n: i + 1, tp, k: b.part + '-' + (i + 1) })));
     if (!S.sel) S.sel = new Set(all.filter((x) => ok(x.b, x.n)).map((x) => x.k));
     S.sel = new Set([...S.sel].filter((k) => { const x = all.find((y) => y.k === k); return x && ok(x.b, x.n); }));
     const col = sj.color;
+    const header = `<div class="page-h tests zk-sjhead" style="--sj:${col}"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / <a href="#s/${id}/${g}">${SN(sj)} · ${GL(sj, g)}</a> / ${L3('Testlar', 'Тесты', 'Tests')}</div>
+      <h1>✅ ${SN(sj)}: ${L3('testlar markazi', 'центр тестов', 'test centre')}</h1><p>${L3('Mavzularni, savollar sonini va qiyinligini tanlang. Har bir darsdan oson, o‘rtacha va qiyin savollar tuziladi.', 'Выберите темы, количество и сложность вопросов. По каждому уроку составляются лёгкие, средние и трудные вопросы.', 'Choose topics, number and difficulty. Easy, medium and hard questions are made from every lesson.')}</p>
+      <div class="stats" style="margin-top:14px"><div><b>${all.length}</b><span>${t('t_topics')}</span></div><div><b>3 : 4 : 3</b><span>${t('easy')} : ${t('medium')} : ${t('hard')}</span></div><div><b>🔊</b><span>${L3('tinglab topish', 'на слух', 'listening')}</span></div></div></div></div>`;
+    if (redraw) return refreshTestCentre(header, redraw);
     const seg = (name, opts) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(S[name]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
     const list = books.map((b) => (books.length > 1 ? `<div class="tg-h">${esc(b.title)}</div>` : '') + b.topics.map((tp, i) => { const n = i + 1, k = b.part + '-' + n, u = (b.units || []).find((x) => x.from === n), o = ok(b, n);
       return `${u ? `<div class="tu-h">${esc(lang === 'uz' ? u.t.uz : u.t.orig)}</div>` : ''}<label class="tl${o ? '' : ' locked'}"><input type="checkbox" data-k="${k}" ${S.sel.has(k) ? 'checked' : ''} ${o ? '' : 'disabled'}><span class="lnum s" style="background:${col};color:${onCol(col)}">${gnum(b, n)}</span><span>${esc(tp.t)}${(tp[lang] || tp.uz) && (tp[lang] || tp.uz) !== tp.t ? ` <small style="color:var(--muted)">· ${esc(tp[lang] || tp.uz)}</small>` : ''}</span>${o ? '' : lockIc}</label>`; }).join('')).join('');
-    app.innerHTML = `<div class="page-h tests zk-sjhead" style="--sj:${col}"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / <a href="#s/${id}/${g}">${SN(sj)} · ${GL(sj, g)}</a> / ${L3('Testlar', 'Тесты', 'Tests')}</div>
-      <h1>✅ ${SN(sj)}: ${L3('testlar markazi', 'центр тестов', 'test centre')}</h1><p>${L3('Mavzularni, savollar sonini va qiyinligini tanlang. Har bir darsdan oson, o‘rtacha va qiyin savollar tuziladi.', 'Выберите темы, количество и сложность вопросов. По каждому уроку составляются лёгкие, средние и трудные вопросы.', 'Choose topics, number and difficulty. Easy, medium and hard questions are made from every lesson.')}</p>
-      <div class="stats" style="margin-top:14px"><div><b>${all.length}</b><span>${t('t_topics')}</span></div><div><b>3 : 4 : 3</b><span>${t('easy')} : ${t('medium')} : ${t('hard')}</span></div><div><b>🔊</b><span>${L3('tinglab topish', 'на слух', 'listening')}</span></div></div></div></div>
+    app.innerHTML = header + `
       <div class="wrap" id="tWrap"><div class="tsetup">
         <div class="panel ts-l"><h3>📚 ${t('t_topics')} <small id="selc" style="font-weight:600;color:var(--muted);font-size:13px"></small></h3>
           <div class="ts-row"><button class="btn sec sm" id="sa">${t('t_all')}</button><button class="btn sec sm" id="sn">${t('t_none')}</button></div>
@@ -1004,7 +1007,7 @@
     } catch (e) { softGpuV = false; }
     return softGpuV;
   }
-  function lesson(g, n, tab) {
+  function lesson(g, n, tab, redraw) {
     const bk = B[g]; const L = bk.lessons[n - 1]; if (!L) return list(g);
     destroyLab(); // tab almashganda oldingi 3D sahna yashirincha ishlab qolmasin
     const ex = expsOf(g, n); const gr = GN[g]; tab = tab || 'content';
@@ -1089,11 +1092,20 @@
     }
     if (!lockF && tab === 'quiz' && !window.QB) { const qz = document.getElementById('quiz'); if (qz) qz.innerHTML = lazyBox(); need('tests', () => lesson(g, n, 'quiz')); }
     if (!lockF && tab === 'pages' && !window.PAGES_TR) need('tr', () => { if (curTab === 'pages') lesson(g, n, 'pages'); });
-    if (!lockF && tab === 'quiz' && window.QB) { const run = () => runTest(document.getElementById('quiz'), QB.lessonTest(g, n), { mode: 'practice', compact: true, onNew: run, onFinish: (s, tot) => (XPok() ? XP.quiz(g, n, s, tot) : 0) }); run(); document.getElementById('newSet').onclick = run; }
+    if (!lockF && tab === 'quiz' && window.QB) { const run = () => runTest(document.getElementById('quiz'), QB.lessonTest(g, n), { mode: 'practice', compact: true, onNew: run, onFinish: (s, tot) => (XPok() ? XP.quiz(g, n, s, tot) : 0) });
+      if (redraw) redraw(document.getElementById('quiz')); else run();
+      document.getElementById('newSet').onclick = run;
+    }
     const tg = document.getElementById('trToggle'); if (tg) tg.onclick = () => { showOrig = !showOrig; lesson(g, n, 'pages'); };
   }
 
   /* ---------- test runner ---------- */
+  // Holat test oynasiga bog'langan. Sahifadan chiqilsa, eski urinish qayta ochilmaydi.
+  const testRedraw = new WeakMap();
+  function refreshTestCentre(header, redraw) {
+    app.querySelector('.page-h.tests').outerHTML = header;
+    redraw();
+  }
   const DL = { easy: 'easy', medium: 'medium', hard: 'hard' };
   function lessonTitle(it) { if (it.ttl) return it.ttl; const L = B[it.g].lessons[it.n - 1]; return `${GN[it.g]}-${t('grade')} • ${t('lesson')} ${it.n}: ${tr(L.t)}`; }
   const uzL = () => lang === 'uz';
@@ -1141,16 +1153,20 @@
       const qp = el.querySelector('#qp'), qn = el.querySelector('#qn'), qf = el.querySelector('#qf');
       if (qp) qp.onclick = () => { st.i--; draw(); fq(); }; if (qn) qn.onclick = () => { st.i++; draw(); fq(); }; if (qf) qf.onclick = finish;
     }
-    function finish() { clearT(); st.done = true; save(); st.gain = opts.onFinish ? opts.onFinish(score(), items.length) || 0 : 0; results();
+    function finish() {
+      if (st.done) return;
+      clearT(); st.done = true; st.secs = Math.round((Date.now() - st.start) / 1000);
+      save(); st.gain = opts.onFinish ? opts.onFinish(score(), items.length) || 0 : 0;
+      results(true);
       { const an = document.getElementById('zkAnnounce'); if (an) an.textContent = `${t('res_h')}: ${score()} / ${items.length}`; const h = el.querySelector('.tr-res h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } if (!opts.compact) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90 }); }
     function score() { return items.reduce((s, it, k) => s + (st.ans[k] === it.a ? 1 : 0), 0); }
     function save() { try { const h = JSON.parse(localStorage.getItem('zk_hist') || '[]'); h.unshift({ d: Date.now(), s: score(), n: items.length, title: opts.title || lessonTitle(items[0]) }); localStorage.setItem('zk_hist', JSON.stringify(h.slice(0, 10))); } catch (e) { } }
-    function results() {
+    function results(animate = false) {
       const s = score(), pct = Math.round(100 * s / items.length); const mark = pct >= 86 ? 5 : pct >= 71 ? 4 : pct >= 56 ? 3 : 2;
       const by = {}; ['easy', 'medium', 'hard'].forEach((d) => (by[d] = { ok: 0, n: 0 }));
       const topics = {}; items.forEach((it, k) => { by[it.d].n++; if (st.ans[k] === it.a) by[it.d].ok++; const key = it.g + '-' + it.n; topics[key] = topics[key] || { it, ok: 0, n: 0 }; topics[key].n++; if (st.ans[k] === it.a) topics[key].ok++; });
       const wrong = items.filter((it, k) => st.ans[k] !== it.a);
-      const secs = Math.round((Date.now() - st.start) / 1000);
+      const secs = st.secs;
       el.innerHTML = `<div class="tr-res">
         ${document.documentElement.classList.contains('zk-kids') ? (() => { const ns = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0; const w = [L3('Yana bir urinib ko‘r!', 'Попробуй ещё раз!', 'Try once more!'), L3('Yaxshi harakat!', 'Хорошая попытка!', 'Nice try!'), L3('Ofarin!', 'Молодец!', 'Well done!'), L3('Barakalla! Sen zo‘rsan!', 'Браво! Ты супер!', 'Amazing! You rock!')][ns]; return `<div class="zk-stars" role="img" aria-label="${L3(`3 yulduzdan ${ns} ta`, `${ns} из 3 звёзд`, `${ns} of 3 stars`)}">${[0, 1, 2].map((i) => `<svg class="zk-star${i < ns ? ' on' : ''}" style="--i:${i}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.3l-5.6 2.9 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>`).join('')}<p class="zk-praise">${w}</p></div>`; })() : ''}
         <div class="res-top"><img class="zk-res-art" src="assets/natija/${pct >= 86 ? 'a' : pct >= 56 ? 'b' : 'c'}.webp" width="120" height="120" alt="" decoding="async"><div class="ring${pct < 50 ? ' low' : ''}" style="--p:${pct}"><b data-to="${pct}">${pct}%</b><small>${s}/${items.length}</small></div>
@@ -1161,7 +1177,7 @@
         <h4>${t('review')}</h4><div class="rev">${items.map((it, k) => { const a = st.ans[k], ok = a === it.a; return `<div class="rev-i ${ok ? 'ok' : 'bad'}"><div class="rev-h"><span class="num">${k + 1}</span><span class="dchip ${it.d}">${t(it.d)}</span><span class="rev-q">${tr(it.q)}</span></div>${ok ? `<div class="rev-a ok">✓ ${tr(it.o[it.a])}</div>` : `<div class="rev-a bad">✗ ${t('your')}: ${a == null ? t('noans') : tr(it.o[a])}</div><div class="rev-a ok">✓ ${t('correct_a')}: ${tr(it.o[it.a])}</div><a class="rev-l" href="#${it.g}-${it.n}">📘 ${t('study')}</a>`}</div>`; }).join('')}</div>
       </div>`;
       // Kino daftar: ball 0 dan sanaladi (halqa CSS bilan to'ladi), 70% va undan yuqori — uchqunlar
-      if (document.documentElement.classList.contains('zk-kino')) {
+      if (animate && document.documentElement.classList.contains('zk-kino')) {
         const rb0 = el.querySelector('.res-top .ring b'), calmR = matchMedia('(prefers-reduced-motion: reduce)').matches || (window.ZKKino && ZKKino.lite());
         if (rb0 && !calmR && pct > 0) { const t0 = performance.now(); const tick = (now) => { const k = Math.min(1, (now - t0) / 1300), e = 1 - Math.pow(1 - k, 3); rb0.textContent = Math.round(pct * e) + '%'; if (k < 1 && rb0.isConnected) requestAnimationFrame(tick); }; rb0.textContent = '0%'; requestAnimationFrame(tick); }
         if (pct >= 70 && window.ZKKino && ZKKino.burst) setTimeout(() => ZKKino.burst(el.querySelector('.res-top')), 500);
@@ -1170,6 +1186,10 @@
       el.querySelector('#rn').onclick = () => (opts.onNew ? opts.onNew() : null);
       const rb = el.querySelector('#rb'); if (rb) rb.onclick = opts.onBack;
     }
+    testRedraw.set(el, (slot) => {
+      if (slot) slot.replaceWith(el); // Dars sahifasi tarjima qilinganda eski testni joyiga qaytaramiz.
+      draw();
+    });
     draw();
     if (opts.focus) { const x = el.querySelector('#trq'); if (x) x.focus({ preventScroll: true }); }
   }
@@ -1177,7 +1197,7 @@
   /* ---------- tests centre ---------- */
   const TS = { grade: 'both', sel: null, count: 20, diff: 'mix', mode: 'practice' };
   function allLessons() { const out = []; GRADES.forEach((g) => { if (TS.grade !== 'both' && TS.grade !== g) return; B[g].lessons.forEach((L, i) => out.push([g, i + 1])); }); return out; }
-  function testsPage() {
+  function testsPage(redraw) {
     if (chemMine()) { if (TS.grade !== chemMine()) TS.sel = null; TS.grade = chemMine(); }
     if (!window.QB) { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('tests', renderRoute); return; }
     // Obunasiz: faqat har sinfdagi dastlabki bepul mavzular tanlanadi (lib/sub.js)
@@ -1185,6 +1205,8 @@
     if (!TS.sel) TS.sel = new Set(openLessons().map((x) => x.join('-')));
     if (!fullAccess()) TS.sel = new Set([...TS.sel].filter((k) => lessonOk(+k.split('-')[1])));
     let bankTotal = 0; GRADES.forEach((g) => B[g].lessons.forEach((L, i) => { const P = QB.pool(g, i + 1); bankTotal += P.easy.length + P.medium.length + P.hard.length; }));
+    const header = `<div class="page-h tests"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / ${t('nav_tests')}</div><h1>✅ ${t('t_h')}</h1><p>${t('t_p')}</p><div class="stats" style="margin-top:14px"><div><b>${bankTotal}+</b><span>${t('t_bank')}</span></div><div><b>${GRADES.reduce((a, g) => a + B[g].lessons.length, 0)}</b><span>${t('t_topics')}</span></div><div><b>3 : 4 : 3</b><span>${t('easy')} : ${t('medium')} : ${t('hard')}</span></div></div></div></div>`;
+    if (redraw) return refreshTestCentre(header, redraw);
     let hist = []; try { hist = JSON.parse(localStorage.getItem('zk_hist') || '[]'); } catch (e) { }
     const groups = GRADES.filter((g) => TS.grade === 'both' || TS.grade === g).map((g) => {
       const bk = B[g]; let html = `<div class="tg-h">${t(g + '_t')}</div>`;
@@ -1192,7 +1214,7 @@
       return html;
     }).join('');
     const seg = (name, val, opts) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(TS[name]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-    app.innerHTML = `<div class="page-h tests"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / ${t('nav_tests')}</div><h1>✅ ${t('t_h')}</h1><p>${t('t_p')}</p><div class="stats" style="margin-top:14px"><div><b>${bankTotal}+</b><span>${t('t_bank')}</span></div><div><b>${GRADES.reduce((a, g) => a + B[g].lessons.length, 0)}</b><span>${t('t_topics')}</span></div><div><b>3 : 4 : 3</b><span>${t('easy')} : ${t('medium')} : ${t('hard')}</span></div></div></div></div>
+    app.innerHTML = header + `
     <div class="wrap" id="tWrap"><div class="tsetup">
       <div class="panel ts-l"><h3>📚 ${t('t_topics')} <small id="selc" style="font-weight:600;color:var(--muted);font-size:13px"></small></h3>
         <div class="ts-row">${chemMine() ? '' : seg('grade', TS.grade, [['both', t('t_both')], ['g6', t('nav_g6')], ['g7', t('nav_g7')], ['g8', t('nav_g8')]])}<button class="btn sec sm" id="sa">${t('t_all')}</button><button class="btn sec sm" id="sn">${t('t_none')}</button></div>
@@ -1213,7 +1235,7 @@
     document.getElementById('sn').onclick = () => { TS.sel = new Set(); testsPage(); const f = document.getElementById('sn'); if (f) f.focus({ preventScroll: true }); };
     const start = (sel, count, diff) => {
       if (!sel.length) { document.getElementById('terr').textContent = t('t_pick'); return; }
-      const go = () => { const items = QB.build(sel, count, diff); const w = document.getElementById('tWrap'); w.innerHTML = '<div class="panel tr-panel"><div id="tRun"></div></div>'; runTest(document.getElementById('tRun'), items, { mode: TS.mode, title: `${t('nav_tests')} (${sel.length} ${L3('mavzu', 'тем', 'topics')})`, onNew: go, onBack: testsPage, focus: true, onFinish: (s) => { if (XPok()) XP.test(s); return s; } }); window.scrollTo({ top: 0 }); };
+      const go = () => { const items = QB.build(sel, count, diff); const w = document.getElementById('tWrap'); w.innerHTML = '<div class="panel tr-panel"><div id="tRun"></div></div>'; runTest(document.getElementById('tRun'), items, { mode: TS.mode, title: `${t('nav_tests')} (${sel.length} ${L3('mavzu', 'тем', 'topics')})`, onNew: go, onBack: () => testsPage(), focus: true, onFinish: (s) => { if (XPok()) XP.test(s); return s; } }); window.scrollTo({ top: 0 }); };
       go();
     };
     document.getElementById('tgo').onclick = () => start([...TS.sel].map((k) => { const [g, n] = k.split('-'); return [g, +n]; }), TS.count, TS.diff);
@@ -1424,7 +1446,8 @@
   // Sahifalar orasida silliq o'tish: View Transitions API (Chrome/Edge 111+, Safari 18+) bilan
   // eski sahifa tez so'nadi, yangisi yumshoq paydo bo'ladi; header va pastki menyu joyida qoladi.
   // Qo'llamaydigan brauzerda — oddiy qisqa fade (brand.css). "Harakatni kamaytirish" yoqilgan bo'lsa — animatsiyasiz.
-  function route() {
+  function route(reason) {
+    const render = () => renderRoute(reason);
     const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (document.startViewTransition && !reduce && lastRoute !== '' && document.visibilityState === 'visible') {
       const root = document.documentElement, sw = document.body.dataset.swipe; // telefonda surish yo'nalishi
@@ -1432,7 +1455,7 @@
       root.classList.add(...cls);
       try {
         const seq = String(Date.now() + Math.random()); root.dataset.vtSeq = seq;
-        const vt = document.startViewTransition(() => renderRoute());
+        const vt = document.startViewTransition(render);
         // tez-tez almashganda oldingi animatsiya "skipped" bo'ladi — bu xato emas, jim yutiladi;
         // klass faqat oxirgi animatsiya tugaganda olinadi
         const quiet = () => {}; vt.ready.catch(quiet); vt.updateCallbackDone.catch((e) => console.error('route render', e));
@@ -1440,7 +1463,7 @@
         return;
       } catch (e) { root.classList.remove('zk-vt'); }
     }
-    renderRoute();
+    render();
   }
   // <html> uslubiga tegmaymiz: har o'zgarishi butun sahifa uslubini qayta hisoblatardi (sahifa o'tishida 2 marta). Allaqachon tepada bo'lsa — hech narsa qilmaymiz.
   function toTop() { if (!window.scrollY && !document.documentElement.scrollTop) return; try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { const st = document.documentElement.style; const prev = st.scrollBehavior; st.scrollBehavior = 'auto'; window.scrollTo(0, 0); st.scrollBehavior = prev; } }
@@ -1457,10 +1480,12 @@
       for (const m of ms) { if (m.type === 'childList') { if (!syncPressed._q) { syncPressed._q = 1; requestAnimationFrame(() => { syncPressed._q = 0; syncPressed(appEl); }); } return; } const tg = m.target; if (tg.parentElement && tg.parentElement.matches('.seg,.modes,#tcTabs,.tc-chips')) { syncPressed(tg.parentElement); } }
     }).observe(appEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   } catch (e) { }
-  function renderRoute() {
+  function renderRoute(reason) {
     applyKids();
     const h = (location.hash || '#home').slice(1);
     const newPage = h !== lastRoute && !(h.match(/-\d+$/) && lastRoute === h);
+    // Faqat til o'zgarganda shu sahifadagi urinishni saqlaymiz.
+    const redraw = !newPage && reason === 'language' ? testRedraw.get(app.querySelector('#tRun, #quiz')) : null;
     if (newPage) toTop();
     destroyLab(); closeModal(); closeZoom(); document.getElementById('nav').classList.remove('open'); document.getElementById('burger').setAttribute('aria-expanded', 'false');
     let m, navKey = 'home';
@@ -1487,14 +1512,14 @@
     else if (h === 'kimyo') home();
     else if (h === 'pick') { pickPage(); navKey = 'pick'; }
     else if (h === 'fanlar') { subjectsPage(); navKey = 'fanlar'; }
-    else if ((m = h.match(/^s\/([a-z]+)\/(\d+)\/test$/))) { navKey = 'sjtest'; subjectTests(m[1], +m[2]); }
+    else if ((m = h.match(/^s\/([a-z]+)\/(\d+)\/test$/))) { navKey = 'sjtest'; subjectTests(m[1], +m[2], redraw); }
     else if ((m = h.match(/^s\/([a-z]+)(?:\/(\d+)(?:\/(\d+)\/(\d+))?)?$/))) {
       navKey = 'fanlar';
-      if (m[4]) subjectTopic(m[1], +m[2], +m[3], +m[4]); else if (m[2]) subjectGrade(m[1], +m[2]); else subjectPage(m[1]);
+      if (m[4]) subjectTopic(m[1], +m[2], +m[3], +m[4], undefined, redraw); else if (m[2]) subjectGrade(m[1], +m[2]); else subjectPage(m[1]);
     }
     else if (h === 'g6' || h === 'g7' || h === 'g8') { list(h); navKey = h; }
-    else if ((m = h.match(/^(g[678])-(\d+)$/))) { if (lastRoute.split('-')[0] !== m[1] || !lastRoute.match(/-\d+$/)) curTab = 'content'; lesson(m[1], +m[2], curTab); navKey = m[1]; }
-    else if (h === 'tests') { testsPage(); navKey = 'tests'; }
+    else if ((m = h.match(/^(g[678])-(\d+)$/))) { if (lastRoute.split('-')[0] !== m[1] || !lastRoute.match(/-\d+$/)) curTab = 'content'; lesson(m[1], +m[2], curTab, redraw); navKey = m[1]; }
+    else if (h === 'tests') { testsPage(redraw); navKey = 'tests'; }
     else if ((m = h.match(/^ptable(?:-(\d+))?$/))) { if (window.PT) PT.render(app, { lang, t, tr, B, z: m[1] ? +m[1] : null }); else { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('pt', renderRoute); } navKey = 'pt'; }
     else if (h === 'me') { if (XPok()) { XP.page(app, { t, tr, B }); if (window.ZKDashboard) { const ph = app.querySelector('.page-h'); const dash = ZKDashboard.render({ lang, tr, B }); if (ph) ph.insertAdjacentHTML('afterend', dash); else app.insertAdjacentHTML('afterbegin', dash); } const sc = subCard(); if (sc) { const ph2 = app.querySelector('.page-h'); if (ph2) ph2.insertAdjacentHTML('afterend', sc); } if (window.ZKPwa) { const pc = ZKPwa.card(); if (pc) { app.insertAdjacentHTML('beforeend', `<div class="wrap zk-pwa-wrap">${pc}</div>`); ZKPwa.wire(app); } } /* profil oxirida: ilova sifatida o'rnatish */ if (window.ZKTg) ZKTg.mount(app); { const u = window.ZKAuth && ZKAuth.user, pri = u && u.role === 'student' && SJ().clsStage && SJ().clsStage(u.cls) === 'pri'; let v = null; try { v = localStorage.getItem('zk_kids'); } catch (e) { }
         if (pri || v !== null) { const on = kidsOn(); app.insertAdjacentHTML('beforeend', `<div class="wrap zk-pwa-wrap"><section class="panel zk-kids-card"><div><h3>🧸 ${L3('Kichiklar ko‘rinishi', 'Режим для младших', 'Kids view')}</h3><p class="tc-mut">${L3('Katta tugmalar, yorqin ranglar, kamroq matn va yulduzchali natija.', 'Крупные кнопки, яркие цвета, меньше текста и звёзды за результат.', 'Big buttons, bright colours, less text and stars for results.')}</p></div><button type="button" class="btn ${on ? 'sec' : 'pri'}" id="kidsTg" aria-pressed="${on}">${on ? L3('O‘chirish', 'Выключить', 'Turn off') : L3('Yoqish', 'Включить', 'Turn on')}</button></section></div>`);
