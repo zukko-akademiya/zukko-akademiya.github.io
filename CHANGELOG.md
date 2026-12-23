@@ -4,6 +4,10 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Davriy jadval: element 3D rasmlari (2026-12-20)
+- Davriy jadvaldagi 118 ta elementning hammasi uchun «liquid glass» 3D rasm (ChatGPT'da yaratilgan) va ostida rasm nimani ko'rsatishini aytadigan qisqa izoh (uz/ru/en). Rasmlar `assets/elementlar/<belgi>.webp` (192×192, jami ~1,6 MB), faqat element tanlanganda bittadan yuklanadi.
+- Izohlar `ptable.js` dagi `EL3D` ro'yxatida.
+
 ### 3D ikonkalar va jonli animatsiyalar (2026-12-20)
 - Kirish sahifasida chapda ChatGPT'da yaratilgan 3D «liquid glass» o'quv jismlari (kitob, kolba, globus, kalkulyator, qalam, qalpoq, A/B harflari) — har biri alohida, yumshoq suzib turadi (faqat transform).
 - «Mening o'quv markazim»: XP, dars, tajriba, seriya kartalari va «Tezkor kirish» tugmalarida emoji/SVG o'rniga 3D rasmlar (`assets/ikonkalar/`); «Testlar markazi» sarlavhasida ham.
