@@ -488,5 +488,5 @@ html.zk-glass body.zk-v3 #app :is(.zk-dash-kpi, .zk-sjcard, .zk-quick-actions a,
 html.zk-lite .zk-ik, html.zk-lite body.zk-v3 #app :is(.zk-dash-kpi, .zk-sjcard, .zk-quick-actions a, .zk-bcard, .achv) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .zk-ik, html.zk-glass body.zk-v3 #app :is(.zk-dash-kpi, .zk-sjcard, .zk-quick-actions a, .zk-bcard, .achv), html.zk-glass body.zk-v3 .zk-dash-kpi .zk-ik { animation: none !important; } }
 .zk-ik-h { display: inline-block; width: 52px; height: 52px; vertical-align: -12px; margin-right: 6px; animation: zkBob 4.8s ease-in-out infinite; }
-html.zk-lite .zk-ik-h, html.zk-glass body.zk-v3 .zk-ik-h { }
+html.zk-lite .zk-ik-h { animation: none; }
 @media (prefers-reduced-motion: reduce) { .zk-ik-h { animation: none; } }

@@ -117,6 +117,6 @@
     document.body.dataset.swipe = dx < 0 ? 'l' : 'r';
     location.hash = `${m[1]}-${n}`;
     setTimeout(() => { delete document.body.dataset.swipe; }, 500);
-    if (tab && tab.dataset.tab && tab.dataset.tab !== 'content') setTimeout(() => { const b = document.querySelector(`.tabs button[data-tab="${tab.dataset.tab}"]`); if (b && !b.classList.contains('on')) b.click(); }, 60);
+    if (tab && tab.dataset.tab && tab.dataset.tab !== 'pages') setTimeout(() => { const b = document.querySelector(`.tabs button[data-tab="${tab.dataset.tab}"]`); if (b && !b.classList.contains('on')) b.click(); }, 60);
   }, { passive: true });
 })();
