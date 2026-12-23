@@ -8,6 +8,14 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 - Tanlangan elementning kartasida «liquid glass» 3D rasm (ChatGPT'da yaratilgan): H, He, Li, Be, B, C, N, O, F, Ne, Na, Mg, Al, Si, P, S, Cl, Ar, K, Ca, Ti, Cr, Mn, Fe, Co, Ni, Cu, Zn, Br, Ag, Sn, I, W, Pt, Au, Hg, Pb, Ra, U, Pd — 40 ta (`assets/elementlar/<belgi>.webp`, har biri ~12 KB, faqat tanlanganda yuklanadi).
 - Rasmi bo'lmagan elementlarda karta avvalgidek; yangi element rasmi qo'shilsa, `ptable.js` dagi `EL3D` ro'yxatiga belgisini yozish kifoya.
 
+### Kitobdagi mashqlar «So'z o'yinlari» o'rnida (2026-12-23)
+- Dars mazmunida `ex` ro'yxati bo'lsa, «So'z o'yinlari» o'rnida shu mavzuning darslik sahifasidagi mashqlar chiqadi (`zk-ex.js`): ustunlarga ajratish, moslashtirish, A/B/C test, yozma to'ldirish va og'zaki topshiriqlar. Javob darhol tekshiriladi, eng yaxshi foiz `zk_prog.G[dars].x` da saqlanadi, tekshiriladigan har mashq birinchi marta +3 XP.
+- `ex` yo'q darslarda «So'z o'yinlari» avvalgidek qoladi. Mashq matnlari ochiq repoda emas, Firestore'dagi dars mazmunida (ADR-0008). `firestore.rules` o'zgarmadi.
+- Mashq rasmlari kitob sahifasidan kesib ko‘rsatiladi (`pic: [bet, x0, x1, y0, y1]`): nusxa saqlanmaydi, «Darslik» tabidagi sahifa hujjati ishlatiladi. Og‘zaki mashqlarda 🔊.
+- Tuzatildi: dars to'g'ridan-to'g'ri ochilganda mashqlar ro'yxati uslubsiz (kulrang tugmalar) chiqardi — `zk-fx.js` uslubi endi mashqlar bilan birga yuklanadi.
+- Tuzatildi: «2.2» kabi mashq raqami ro'yxat katagida ikki qatorga bo'linib ketardi.
+- Testlar: e2e `textbook-ex.spec.mjs`.
+
 ### Yutuq nishonlari va «Moliyaviy savodxonlik» ikonkasi — 3D rasmlar (2026-12-20)
 - «Mening yutuqlarim»dagi 17 ta nishon, profildagi «Nishonlarim» qatori va «Yangi nishon!» xabarida emoji o'rniga 3D «liquid glass» rasm (`assets/yutuqlar/<id>.webp`, ChatGPT'da yaratilgan). Olinmagan nishon avvalgidek kulrang.
 - «Moliyaviy savodxonlik» faniga 3D ikonka (`assets/fanlar/fin.webp`) — endi 13 ta fanning hammasida bor.
