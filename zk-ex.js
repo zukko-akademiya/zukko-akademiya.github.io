@@ -38,7 +38,7 @@
   }
 
   const CSS = `
-.zkx{scroll-margin-top:96px}
+.zkx{scroll-margin-top:96px}.zkx h3:focus{outline:none}
 .zkx h3 .pg{margin-left:auto;font:700 13px var(--f);color:var(--zk-muted)}
 .zkx h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .zkx-n{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;margin-right:8px;border-radius:12px;font:700 17px var(--fh);color:#fff;background:color-mix(in srgb,var(--sjc,#0a7a68) 78%,#000)}
