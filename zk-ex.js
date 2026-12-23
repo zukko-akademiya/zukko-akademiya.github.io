@@ -42,7 +42,7 @@
 .zkx h3 .pg{margin-left:auto;font:700 13px var(--f);color:var(--zk-muted)}
 .zkx h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .zkx-n{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;margin-right:8px;border-radius:12px;font:700 17px var(--fh);color:#fff;background:color-mix(in srgb,var(--sjc,#0a7a68) 78%,#000)}
-.zkx .zkg-card .gi .zkx-n{margin:0;min-width:54px;height:54px;border-radius:16px;font-size:24px}
+.zkx .zkg-card .gi .zkx-n{margin:0;min-width:54px;height:54px;padding:0 4px;border-radius:16px;font-size:24px;white-space:nowrap}
 .zkx .zkg-card.done{border-color:#22c55e}
 .zkx-i{margin:0 0 14px;color:var(--zk-muted);font-weight:600}
 .zkx mark{background:none;color:inherit;font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
