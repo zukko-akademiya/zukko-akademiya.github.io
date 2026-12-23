@@ -539,16 +539,17 @@
     const pct = nAll ? Math.round(nDone / nAll * 100) : 0;
     const ringP = nAll ? `<div class="zk-sjring" role="img" aria-label="${L3(`${nDone} / ${nAll} mavzu tugatilgan`, `Пройдено тем: ${nDone} из ${nAll}`, `${nDone} of ${nAll} topics done`)}"><svg viewBox="0 0 190 190" aria-hidden="true"><circle class="tr" cx="95" cy="95" r="86"/><circle class="fg" cx="95" cy="95" r="86" style="stroke-dashoffset:${(540 * (1 - pct / 100)).toFixed(1)}"/></svg><div><b>${nDone}/${nAll}</b><small>${L3('mavzu tugatildi', 'тем пройдено', 'topics done')}</small></div></div>` : '';
     app.innerHTML = `<div class="page-h zk-sjhead" style="--sj:${sj.color}" data-kino-tint="${sj.color}"><div class="wrap"><div class="zk-sjhero"><div><div class="crumbs"><a href="#home">${t('nav_home')}</a> / ${SN(sj)}</div>
-      <h1><span class="zk-sj-ic zk-sj-ic-line" aria-hidden="true">${SJI(sj.id, 1.8)}</span> ${SN(sj)} · ${GL(sj, g)}</h1><p>${L3('Har bir mavzu: dars mazmuni, darslik sahifalari va test.', 'Каждая тема: содержание урока, страницы учебника и тест.', 'Each topic: the lesson, textbook pages and a quiz.')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></p><p class="zk-sjact">${curSet ? `<a class="btn pri zk-sjgo" href="${curSet}">${nDone ? L3('Davom ettirish', 'Продолжить', 'Continue') : L3('Boshlash', 'Начать', 'Start')}</a>` : ''}<a class="btn sm${curSet ? ' ghost' : ' pri'}" href="#s/${id}/${g}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a></p>${picker}</div>${ringP}</div></div></div>
+      <h1><span class="zk-sj-ic zk-sj-ic-line" aria-hidden="true">${SJI(sj.id, 1.8)}</span> ${SN(sj)} · ${GL(sj, g)}</h1><p>${L3('Har bir mavzu: darslik sahifalari, dars mazmuni va test.', 'Каждая тема: страницы учебника, содержание урока и тест.', 'Each topic: textbook pages, the lesson and a quiz.')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></p><p class="zk-sjact">${curSet ? `<a class="btn pri zk-sjgo" href="${curSet}">${nDone ? L3('Davom ettirish', 'Продолжить', 'Continue') : L3('Boshlash', 'Начать', 'Start')}</a>` : ''}<a class="btn sm${curSet ? ' ghost' : ' pri'}" href="#s/${id}/${g}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a></p>${picker}</div>${ringP}</div></div></div>
       ${todayH}<div class="wrap" style="padding-bottom:48px">${bs.length > 1 ? `<nav class="zk-sjparts" aria-label="${L3('Darslik qismlari', 'Части учебника', 'Textbook parts')}">${bs.map((b) => `<button type="button" data-part="${b.part}"><b>${b.part}-${L3('qism', 'часть', 'part')}</b><small>${gnum(b, 1)}–${gnum(b, b.topics.length)}</small></button>`).join('')}</nav>` : ''}${parts}</div>`;
     if (window.ZKFx) ZKFx.wireToday(app);
     app.querySelectorAll('.zk-sjparts button').forEach((x) => (x.onclick = () => { const el = document.getElementById('zkbook-' + x.dataset.part); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }));
   }
   function subjectGrade(id, g) { return subjectPage(id, g); }
   // Mavzu sahifasi (1-bosqich): nomi, bo'limi, sahifalari. Darslik sahifalari va so'zlar Firebase'dan — keyingi bosqichda.
-  // Mavzu sahifasi — kimyo darsi kabi: "Dars mazmuni / Darslik / Test". Mazmun va sahifalar Firebase'da (firestore.rules: bepul mavzu, obuna, xodim).
-  const SJT = ['content', 'pages', 'quiz'];
-  let sjTab = 'content', sjLast = null;
+  // Mavzu sahifasi — kimyo darsi kabi: "Darslik / Dars mazmuni / Test". Mazmun va sahifalar Firebase'da (firestore.rules: bepul mavzu, obuna, xodim).
+  // Avval darslik sahifalari ochiladi, keyin dars mazmuni (foydalanuvchi talabi, 2026-12-23). Sahifasi yuklanmagan darslikda — darrov dars mazmuni.
+  const SJT = ['pages', 'content', 'quiz'];
+  let sjTab = 'pages', sjLast = null;
   const sjSpeech = { eng: 'en-GB', rus: 'ru-RU', math: 'en-GB', tur: 'tr-TR' };
   // Mavzu raqami kitobdagidek: 2-qism 51-mavzudan boshlanadi (book.first). Bepul mavzular — shu raqam bo'yicha (faqat 1-qism boshi)
   const gnum = (b, n) => (b && b.first ? b.first : 1) + n - 1;
@@ -583,8 +584,9 @@
     { const mine = myGrade(id); if (mine && mine !== g) return subjectPage(id); }
     const sj = SJ().get(id); const b = SJ().book(id, g, part); const tp = b && b.topics[n - 1]; if (!tp) return subjectGrade(id, g);
     const key = `${id}-${g}-${part}-${n}`;
-    if (!tab) tab = sjLast === key ? sjTab : 'content';
-    if (!SJT.includes(tab)) tab = 'content';
+    const first = !tab && sjLast !== key; // mavzu endi ochildi, tab hali tanlanmagan
+    if (!tab) tab = first ? 'pages' : sjTab;
+    if (!SJT.includes(tab)) tab = 'pages';
     sjLast = key; sjTab = tab;
     const uz = lang === 'uz'; const unit = (b.units || []).filter((x) => x.from <= n).pop();
     const base = `#s/${id}/${g}/${part}/`, nT = b.topics.length;
@@ -625,7 +627,7 @@
     };
     { const on = app.querySelector('.navl a.on'), nl = on && on.closest('.navl'); if (on && nl) nl.scrollTop += on.getBoundingClientRect().top - nl.getBoundingClientRect().top - nl.clientHeight / 2; }
     if (!open) { host.innerHTML = paywall('lesson', sj); bindPaywall(); return; }
-    if (tab === 'pages') { host.innerHTML = `<div class="panel"><div id="sjPages" class="zk-sjpages">${lazyBox()}</div></div>`; return loadSjPages(document.getElementById('sjPages'), sj, b, n, tp); }
+    if (tab === 'pages') { host.innerHTML = `<div class="panel"><div id="sjPages" class="zk-sjpages">${lazyBox()}</div></div>`; return loadSjPages(document.getElementById('sjPages'), sj, b, n, tp, first ? () => subjectTopic(id, g, part, n, 'content') : null); }
     host.innerHTML = `<div class="panel">${lazyBox()}</div>`;
     loadSjLesson(host, sj, b, n).then((Ls) => { if (Ls && host.isConnected) (tab === 'quiz' ? sjQuiz : sjContent)(host, sj, b, n, tp, Ls, key, redraw); });
   }
@@ -890,7 +892,7 @@
   }
   // Darslik sahifalari Firebase'dan (content/<fan>-<sinf>-<qism>-<sahifa>); ruxsat — firestore.rules (bepul mavzu, obuna, xodim)
   const sjPageCache = {};
-  async function loadSjPages(host, sj, b, n, tp) {
+  async function loadSjPages(host, sj, b, n, tp, onNone) {
     if (!host) return;
     const uz = lang === 'uz', bid = `${sj.id}-${b.grade}-${b.part}`;
     const open = !window.ZKAuth || ZKAuth.canPaid(sj.id) || ZKSub.lessonOpen(false, gnum(b, n), freeN());
@@ -900,19 +902,22 @@
     try {
       const idx = await B.get('contentIndex', bid);
       if (!host.isConnected) return;
+      if (!idx && onNone) return onNone();
       if (!idx) { host.innerHTML = `<div class="zk-lazy">${L3('Bu darslikning sahifalari hali yuklanmagan. Administrator ularni «Admin paneli → Darsliklar» bo‘limidan yuklaydi.', 'Страницы этого учебника ещё не загружены. Администратор загружает их в разделе «Панель администратора → Учебники».', 'This textbook’s pages have not been uploaded yet. The administrator uploads them in Admin panel → Textbooks.')}</div>`; return; }
       const docs = await Promise.all(tp.p.map((p) => { const k = `${bid}-${p}`; return sjPageCache[k] ? Promise.resolve(sjPageCache[k]) : B.get('content', k).then((d) => (d && (sjPageCache[k] = d), d)); }));
       if (!host.isConnected) return;
       const ok = docs.filter((d) => d && d.img);
+      if (!ok.length && onNone) return onNone();
       if (!ok.length) { host.innerHTML = `<div class="zk-lazy">${L3('Sahifalar topilmadi.', 'Страницы не найдены.', 'Pages not found.')}</div>`; return; }
-      host.innerHTML = `<div class="pages zk-sjimgs">${ok.map((d) => `<img src="${d.img}" alt="${esc((L3('Darslik, ', 'Учебник, ', 'Textbook, ')) + d.p + (L3('-sahifa', ' стр.', ' page')))}" loading="lazy" decoding="async" style="aspect-ratio:${d.w || 900}/${d.h || 1273}">`).join('')}</div>`;
+      host.innerHTML = `<div class="pages zk-sjimgs">${ok.map((d) => `<img src="${d.img}" alt="${esc((L3('Darslik, ', 'Учебник, ', 'Textbook, ')) + d.p + (L3('-sahifa', ' стр.', ' page')))}" loading="lazy" decoding="async" style="aspect-ratio:${d.w || 900}/${d.h || 1273}">`).join('')}</div><p class="zk-sjnext" style="margin:18px 0 0;text-align:center"><button type="button" class="btn pri" id="sjGoLesson">${L3('Dars mazmuniga o‘tish', 'Перейти к содержанию урока', 'Go to the lesson')} →</button></p>`;
+      { const gl = document.getElementById('sjGoLesson'); if (gl) gl.onclick = () => { subjectTopic(sj.id, b.grade, b.part, n, 'content'); window.scrollTo({ top: 0 }); }; }
       host.querySelectorAll('img').forEach((im) => pressable(im, () => zoomImg(im), im.alt));
       if (ok.length > 1 && document.documentElement.classList.contains('zk-kino')) sjBook(host);
     } catch (e) {
       if (!host.isConnected) return;
       if (/permission/i.test((e && (e.code || e.message)) || '')) { host.innerHTML = paywall('lesson', sj); bindPaywall(); return; }
       host.innerHTML = `<div class="zk-lazy zk-lazy-err" role="alert"><b>${L3('Sahifalar yuklanmadi', 'Страницы не загрузились', 'Pages did not load')}</b><span>${L3('Internet aloqasini tekshiring.', 'Проверьте подключение к интернету.', 'Check your internet connection.')}</span><button type="button" class="btn sec">${L3('Qayta urinish', 'Повторить', 'Try again')}</button></div>`;
-      host.querySelector('button').onclick = () => loadSjPages(host, sj, b, n, tp);
+      host.querySelector('button').onclick = () => loadSjPages(host, sj, b, n, tp, onNone);
     }
   }
   /* ---------- obuna: qulflangan bo'lim oynasi (lib/sub.js, firestore.rules: obunani faqat admin beradi) ---------- */
@@ -1019,12 +1024,30 @@
   function lesson(g, n, tab, redraw) {
     const bk = B[g]; const L = bk.lessons[n - 1]; if (!L) return list(g);
     destroyLab(); // tab almashganda oldingi 3D sahna yashirincha ishlab qolmasin
-    const ex = expsOf(g, n); const gr = GN[g]; tab = tab || 'content';
+    const ex = expsOf(g, n); const gr = GN[g]; tab = tab || 'pages';
     if (XPok()) XP.visit(g, n);
     const col = UC[unitIdx(g, n) % UC.length]; const lst = XPok() ? XP.state(g, n) : '';
     const pg = pagesOf(g, n);
     // Obuna: har bir sinfda dastlabki mavzular to'liq bepul (barcha tablari bilan), qolganlari — obuna bilan (lib/sub.js)
     const lockF = lessonOk(n) ? null : 'lesson';
+    // Darslik sahifalari (yoki tarjimasi). Tarjima fayli keyinroq yuklansa, faqat shu panel qayta chiziladi — sarlavha va tablar joyida qoladi
+    const pagesBody = () => {
+      let body = '';
+      if (pg.every((i) => altHas(g, i))) {
+        const pl = pageLang(g, pg[0], showOrig);
+        body += `<div class="panel"><div class="tr-bar"><div class="note" style="margin:0;flex:1">${t(pl === 'uz' ? 'pg_in_uz' : 'pg_in_en')}</div><button class="btn sec" id="trToggle" style="padding:8px 14px;font-size:13.5px">${t(pl === 'uz' ? 'see_en' : 'see_uz')}</button></div><div class="pages">${pg.map((i) => pimg(g, i, showOrig, `loading="lazy" alt="${t('page')} ${i}"`)).join('')}</div></div>`;
+      } else {
+        const origLang = g === 'g6' ? 'uz' : 'en';
+        const trData = window.PAGES_TR && window.PAGES_TR[g] && window.PAGES_TR[g][n - 1];
+        const showTr = lang !== origLang && trData && !showOrig;
+        const imgs = `<div class="pages">${pg.map((i) => ptag(g, i, `loading="lazy" alt="${t('page')} ${i}"`)).join('')}</div>`;
+        if (lang !== origLang && trData) {
+          body += `<div class="panel"><div class="tr-bar"><div class="note" style="margin:0;flex:1">${t(g === 'g6' ? 'tr_note_en' : 'tr_note_uz')}</div><button class="btn sec" id="trToggle" style="padding:8px 14px;font-size:13.5px">${showTr ? t('show_orig') : t('show_tr')}</button></div>
+            ${showTr ? `<div class="trpages">${trData.map((p, k) => `<article class="trpage"><div class="trp-h"><span>${GN[g]}-${L3('SINF KIMYO', 'КЛАСС, ХИМИЯ', 'GRADE CHEMISTRY')}</span><span>${t('lesson')} ${n} • ${pg[k] - (g === 'g6' ? 2 : 3)}-${t('page_n')}</span></div>${p}</article>`).join('')}</div>` : imgs}</div>`;
+        } else body += `<div class="panel"><div class="note">${t(g === 'g6' ? 'pages_note_uz' : 'pages_note_en')}</div>${imgs}</div>`;
+      }
+      return body;
+    };
     let body = '';
     if (lockF) body = paywall(lockF);
     else if (tab === 'content') {
@@ -1036,18 +1059,8 @@
       if (ex.length) body += `<div class="panel"><h3>🧪 ${t('exps_here')}</h3>${ex.map(xinline).join('')}</div>`;
       const tl = toolsOf(g, n); if (tl.length) body += `<div class="panel"><h3>🧩 ${t('tool_h')}</h3>${tl.map(toolCard).join('')}</div>`;
       if (L.fact) body += `<div class="fact"><div class="ic">🌟</div><div><b>${t('fact')}</b> ${tr(L.fact)}</div></div>`;
-    } else if (tab === 'pages' && pg.every((i) => altHas(g, i))) {
-      const pl = pageLang(g, pg[0], showOrig);
-      body += `<div class="panel"><div class="tr-bar"><div class="note" style="margin:0;flex:1">${t(pl === 'uz' ? 'pg_in_uz' : 'pg_in_en')}</div><button class="btn sec" id="trToggle" style="padding:8px 14px;font-size:13.5px">${t(pl === 'uz' ? 'see_en' : 'see_uz')}</button></div><div class="pages">${pg.map((i) => pimg(g, i, showOrig, `loading="lazy" alt="${t('page')} ${i}"`)).join('')}</div></div>`;
     } else if (tab === 'pages') {
-      const origLang = g === 'g6' ? 'uz' : 'en';
-      const trData = window.PAGES_TR && window.PAGES_TR[g] && window.PAGES_TR[g][n - 1];
-      const showTr = lang !== origLang && trData && !showOrig;
-      const imgs = `<div class="pages">${pg.map((i) => ptag(g, i, `loading="lazy" alt="${t('page')} ${i}"`)).join('')}</div>`;
-      if (lang !== origLang && trData) {
-        body += `<div class="panel"><div class="tr-bar"><div class="note" style="margin:0;flex:1">${t(g === 'g6' ? 'tr_note_en' : 'tr_note_uz')}</div><button class="btn sec" id="trToggle" style="padding:8px 14px;font-size:13.5px">${showTr ? t('show_orig') : t('show_tr')}</button></div>
-          ${showTr ? `<div class="trpages">${trData.map((p, k) => `<article class="trpage"><div class="trp-h"><span>${GN[g]}-${L3('SINF KIMYO', 'КЛАСС, ХИМИЯ', 'GRADE CHEMISTRY')}</span><span>${t('lesson')} ${n} • ${pg[k] - (g === 'g6' ? 2 : 3)}-${t('page_n')}</span></div>${p}</article>`).join('')}</div>` : imgs}</div>`;
-      } else body += `<div class="panel"><div class="note">${t(g === 'g6' ? 'pages_note_uz' : 'pages_note_en')}</div>${imgs}</div>`;
+      body += pagesBody();
     } else if (tab === 'lab') {
       if (ex.length) {
         body += `<div class="panel" style="padding:14px"><div class="seg" style="margin-bottom:12px;flex-wrap:wrap" id="exSel">${ex.map((e, i) => `<button data-x="${e.id}" class="${i ? '' : 'on'}">${e.icon} ${tr(e.title)}</button>`).join('')}</div><div class="labpage"><div class="lab-host" id="lessonLab"></div></div><div class="safety">⚠️ ${t('safety')}</div></div>`;
@@ -1059,7 +1072,7 @@
     }
     const navl = bk.lessons.map((x, i) => `<a href="#${g}-${i + 1}" class="${i + 1 === n ? 'on' : ''}"><i>${i + 1}</i>${tr(x.t)}${lessonOk(i + 1) ? '' : lockIc}</a>`).join('');
     const prev = bk.lessons[n - 2], next = bk.lessons[n];
-    const TABS = ['content', 'pages', 'lab', 'quiz']; const ti = Math.max(0, TABS.indexOf(tab)); const tp = lastTab && lastTab.key === g + '-' + n ? lastTab.i : ti; lastTab = { key: g + '-' + n, i: ti };
+    const TABS = ['pages', 'content', 'lab', 'quiz']; const ti = Math.max(0, TABS.indexOf(tab)); const tp = lastTab && lastTab.key === g + '-' + n ? lastTab.i : ti; lastTab = { key: g + '-' + n, i: ti };
     const ucs = ucStrong(col); const ucv = `--uc:${col};--uc-on:${onCol(col)};--uc-bs:${ucs[0]};--uc-os:${ucs[1]}`;
     app.innerHTML = `<div class="lesson-top" style="${ucv}"><div class="wrap">
         <div class="crumbs" style="color:var(--muted)"><a href="#home">${t('nav_home')}</a> / <a href="#${g}">${t('nav_' + g)}</a> / ${t('lesson')} ${n}</div>
@@ -1089,7 +1102,11 @@
       const jj = { ArrowRight: base + 1, ArrowLeft: base - 1, Home: 0, End: bs.length - 1 }[e.key];
       const nb = bs[(jj + bs.length) % bs.length]; if (nb) { bs.forEach((x) => (x.tabIndex = x === nb ? 0 : -1)); nb.focus(); }
     };
-    app.querySelectorAll('.pages img').forEach((im) => pressable(im, () => zoomImg(im), `${t('page')} ${(im.getAttribute('alt') || '').replace(/\D+/g, '')} — ${L3('kattalashtirish', 'увеличить', 'enlarge')}`));
+    const bindPages = () => {
+      app.querySelectorAll('.pages img').forEach((im) => pressable(im, () => zoomImg(im), `${t('page')} ${(im.getAttribute('alt') || '').replace(/\D+/g, '')} — ${L3('kattalashtirish', 'увеличить', 'enlarge')}`));
+      const tg = document.getElementById('trToggle'); if (tg) tg.onclick = () => { showOrig = !showOrig; lesson(g, n, 'pages'); };
+    };
+    bindPages();
     app.querySelectorAll('.xinline').forEach((el) => { const h4 = el.querySelector('h4'); pressable(el, () => openModal(el.dataset.x), (h4 ? h4.textContent.trim() + ' — ' : '') + (L3('3D tajribani ochish', 'открыть 3D-опыт', 'open 3D experiment'))); });
     const on = app.querySelector('.navl a.on'); const nl = on && on.closest('.navl');
     if (on && nl) { const d = on.getBoundingClientRect().top - nl.getBoundingClientRect().top; nl.scrollTop += d - nl.clientHeight / 2 + on.offsetHeight / 2; } // faqat ro'yxat suriladi, sahifa sakramaydi
@@ -1100,12 +1117,11 @@
       app.querySelectorAll('#exSel button').forEach((b) => (b.onclick = () => { app.querySelectorAll('#exSel button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); run(b.dataset.x); }));
     }
     if (!lockF && tab === 'quiz' && !window.QB) { const qz = document.getElementById('quiz'); if (qz) qz.innerHTML = lazyBox(); need('tests', () => lesson(g, n, 'quiz')); }
-    if (!lockF && tab === 'pages' && !window.PAGES_TR) need('tr', () => { if (curTab === 'pages') lesson(g, n, 'pages'); });
+    if (!lockF && tab === 'pages' && !window.PAGES_TR) { const lp = document.getElementById('lpanel'); need('tr', () => { if (lp && lp.isConnected) { lp.innerHTML = pagesBody(); bindPages(); } }); }
     if (!lockF && tab === 'quiz' && window.QB) { const run = () => runTest(document.getElementById('quiz'), QB.lessonTest(g, n), { mode: 'practice', compact: true, onNew: run, onFinish: (s, tot) => (XPok() ? XP.quiz(g, n, s, tot) : 0) });
       if (redraw) redraw(document.getElementById('quiz')); else run();
       document.getElementById('newSet').onclick = run;
     }
-    const tg = document.getElementById('trToggle'); if (tg) tg.onclick = () => { showOrig = !showOrig; lesson(g, n, 'pages'); };
   }
 
   /* ---------- test runner ---------- */
@@ -1250,7 +1266,7 @@
     document.getElementById('tgo').onclick = () => start([...TS.sel].map((k) => { const [g, n] = k.split('-'); return [g, +n]; }), TS.count, TS.diff);
     document.getElementById('tq').onclick = () => start(openLessons(), 20, 'mix');
   }
-  let curTab = 'content'; let lastTab = null; let lastAnnounced = '';
+  let curTab = 'pages'; let lastTab = null; let lastAnnounced = '';
   function xinline(e) { return `<div class="xinline" data-x="${e.id}"><div class="ic">${e.icon || '🧪'}</div><div><h4>${tr(e.title)}</h4><p>${tr(e.desc)}</p></div><span class="play">${t('watch')}</span></div>`; }
 
   function quiz(el, qs) {
@@ -1527,7 +1543,7 @@
       if (m[4]) subjectTopic(m[1], +m[2], +m[3], +m[4], undefined, redraw); else if (m[2]) subjectGrade(m[1], +m[2]); else subjectPage(m[1]);
     }
     else if (h === 'g6' || h === 'g7' || h === 'g8') { list(h); navKey = h; }
-    else if ((m = h.match(/^(g[678])-(\d+)$/))) { if (lastRoute.split('-')[0] !== m[1] || !lastRoute.match(/-\d+$/)) curTab = 'content'; lesson(m[1], +m[2], curTab, redraw); navKey = m[1]; }
+    else if ((m = h.match(/^(g[678])-(\d+)$/))) { if (lastRoute.split('-')[0] !== m[1] || !lastRoute.match(/-\d+$/)) curTab = 'pages'; lesson(m[1], +m[2], curTab, redraw); navKey = m[1]; }
     else if (h === 'tests') { testsPage(redraw); navKey = 'tests'; }
     else if ((m = h.match(/^ptable(?:-(\d+))?$/))) { if (window.PT) PT.render(app, { lang, t, tr, B, z: m[1] ? +m[1] : null }); else { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('pt', renderRoute); } navKey = 'pt'; }
     else if (h === 'me') { if (XPok()) { XP.page(app, { t, tr, B }); if (window.ZKDashboard) { const ph = app.querySelector('.page-h'); const dash = ZKDashboard.render({ lang, tr, B }); if (ph) ph.insertAdjacentHTML('afterend', dash); else app.insertAdjacentHTML('afterbegin', dash); } const sc = subCard(); if (sc) { const ph2 = app.querySelector('.page-h'); if (ph2) ph2.insertAdjacentHTML('afterend', sc); } if (window.ZKPwa) { const pc = ZKPwa.card(); if (pc) { app.insertAdjacentHTML('beforeend', `<div class="wrap zk-pwa-wrap">${pc}</div>`); ZKPwa.wire(app); } } /* profil oxirida: ilova sifatida o'rnatish */ if (window.ZKTg) ZKTg.mount(app); { const u = window.ZKAuth && ZKAuth.user, pri = u && u.role === 'student' && SJ().clsStage && SJ().clsStage(u.cls) === 'pri'; let v = null; try { v = localStorage.getItem('zk_kids'); } catch (e) { }
