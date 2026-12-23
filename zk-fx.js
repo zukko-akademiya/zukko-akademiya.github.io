@@ -412,5 +412,5 @@ html.zk-lite .zkp-in::after,html.zk-lite .zkp-bar i,html.zk-lite .zkp-flame span
     menu();
   }
 
-  window.ZKFx = { profile, wireCards, answer, burst, theme, today, wireToday, games };
+  window.ZKFx = { profile, wireCards, answer, burst, theme, today, wireToday, games, calm };
 })();
