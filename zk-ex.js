@@ -84,7 +84,7 @@
 .zkx-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .zkx-msg{min-height:1.4em;margin-top:10px;font-weight:700;color:var(--zk-ink)}
 @media (max-width:640px){.zkx-chips{grid-template-columns:repeat(2,minmax(0,1fr))}.zkx-cats{grid-template-columns:repeat(2,minmax(0,1fr))}.zkx-m{gap:8px}.zkx-m .zkx-b{padding:10px;font-size:14px;gap:6px}.zkx-m .zkx-b em{display:none}.zkx-f{grid-template-columns:1fr 1fr}.zkx-f output{grid-column:1/-1}.zkx-f output:empty{display:none}}`;
-  function css() { if (document.getElementById('zkxCss')) return; const s = document.createElement('style'); s.id = 'zkxCss'; s.textContent = CSS; document.head.appendChild(s); }
+  function css() { if (window.ZKFx && ZKFx.css) ZKFx.css(); /* .zkg-* uslublari shu yerda */ if (document.getElementById('zkxCss')) return; const s = document.createElement('style'); s.id = 'zkxCss'; s.textContent = CSS; document.head.appendChild(s); }
 
   // opt.page(bet) → { img, w, h } (kitob sahifasi); opt.say(matn) — talaffuz
   function mount(host, key, all, opt) {
@@ -104,7 +104,7 @@
     const res = () => (window.XP && XP.s && XP.s.G && XP.s.G[key] && XP.s.G[key].x) || {};
     const shake = (el) => { if (!window.ZKFx || ZKFx.calm()) return; el.classList.remove('zk-shake'); void el.offsetWidth; el.classList.add('zk-shake'); };
     const pop = (el, n) => { if (window.ZKFx) ZKFx.burst(el, n || 8); };
-    const focusTop = () => { host.scrollIntoView({ block: 'start' }); const h = host.querySelector('h3'); h.tabIndex = -1; h.focus({ preventScroll: true }); };
+    const focusTop = () => { host.scrollIntoView({ block: 'start' }); const h = host.querySelector('h3'); h.tabIndex = -1; h.style.setProperty('outline', 'none', 'important'); h.focus({ preventScroll: true }); };
 
     function menu(back) {
       const r = res(), pgs = [...new Set(exs.map((x) => x.pg).filter(Boolean))], nd = exs.filter((x, k) => id(x, k) in r).length;

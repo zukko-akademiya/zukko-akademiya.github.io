@@ -85,3 +85,15 @@ test('mashq kiritilmagan darsda «So‘z o‘yinlari» avvalgidek', async ({ pag
   await expect(page.locator('#sjGames [data-g="m"]')).toBeVisible();
   await expect(page.locator('#sjEx')).toHaveCount(0);
 });
+
+test('mashqlar ro‘yxati uslubi boshqa vidjetlarsiz ham yuklanadi', async ({ page }) => {
+  await open(page, true);
+  await expect(page.locator('#sjEx [data-x]')).toHaveCount(6);
+  // zk-fx uslubini odatda karta yoki o'yin yuklaydi; ular ekranda bo'lmagan holatni takrorlaymiz
+  await page.evaluate(() => {
+    ['zkFxCss', 'zkxCss'].forEach((id) => { const s = document.getElementById(id); if (s) s.remove(); });
+    const d = document.createElement('div'); d.id = 'exTest'; document.body.appendChild(d);
+    ZKEx.mount(d, 'x-1-1-1', [{ n: 1, type: 'tick', t: 'A', items: ['a'] }], {});
+  });
+  await expect(page.locator('#exTest .zkg-pick')).toHaveCSS('display', 'grid');
+});

@@ -8,6 +8,7 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 - Dars mazmunida `ex` ro'yxati bo'lsa, «So'z o'yinlari» o'rnida shu mavzuning darslik sahifasidagi mashqlar chiqadi (`zk-ex.js`): ustunlarga ajratish, moslashtirish, A/B/C test, yozma to'ldirish va og'zaki topshiriqlar. Javob darhol tekshiriladi, eng yaxshi foiz `zk_prog.G[dars].x` da saqlanadi, tekshiriladigan har mashq birinchi marta +3 XP.
 - `ex` yo'q darslarda «So'z o'yinlari» avvalgidek qoladi. Mashq matnlari ochiq repoda emas, Firestore'dagi dars mazmunida (ADR-0008). `firestore.rules` o'zgarmadi.
 - Mashq rasmlari kitob sahifasidan kesib ko‘rsatiladi (`pic: [bet, x0, x1, y0, y1]`): nusxa saqlanmaydi, «Darslik» tabidagi sahifa hujjati ishlatiladi. Og‘zaki mashqlarda 🔊.
+- Tuzatildi: dars to'g'ridan-to'g'ri ochilganda mashqlar ro'yxati uslubsiz (kulrang tugmalar) chiqardi — `zk-fx.js` uslubi endi mashqlar bilan birga yuklanadi.
 - Testlar: e2e `textbook-ex.spec.mjs`.
 
 ### Yutuq nishonlari va «Moliyaviy savodxonlik» ikonkasi — 3D rasmlar (2026-12-20)
