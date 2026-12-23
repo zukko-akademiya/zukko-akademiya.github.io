@@ -5,8 +5,8 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 ## [Chiqarilmagan]
 
 ### Davriy jadval: element 3D rasmlari (2026-12-20)
-- Tanlangan elementning kartasida «liquid glass» 3D rasm (ChatGPT'da yaratilgan): H, He, Li, Be, B, C, N, O, F, Ne, Na, Mg, Al, Si, P, S, Cl, Ar, K, Ca, Ti, Cr, Mn, Fe, Co, Ni, Cu, Zn, Br, Ag, Sn, I, W, Pt, Au, Hg, Pb, Ra, U, Pd — 40 ta (`assets/elementlar/<belgi>.webp`, har biri ~12 KB, faqat tanlanganda yuklanadi).
-- Rasmi bo'lmagan elementlarda karta avvalgidek; yangi element rasmi qo'shilsa, `ptable.js` dagi `EL3D` ro'yxatiga belgisini yozish kifoya.
+- Davriy jadvaldagi 118 ta elementning hammasi uchun «liquid glass» 3D rasm (ChatGPT'da yaratilgan) va ostida rasm nimani ko'rsatishini aytadigan qisqa izoh (uz/ru/en). Rasmlar `assets/elementlar/<belgi>.webp` (192×192, jami ~1,6 MB), faqat element tanlanganda bittadan yuklanadi.
+- Izohlar `ptable.js` dagi `EL3D` ro'yxatida.
 
 ### Kitobdagi mashqlar «So'z o'yinlari» o'rnida (2026-12-23)
 - Dars mazmunida `ex` ro'yxati bo'lsa, «So'z o'yinlari» o'rnida shu mavzuning darslik sahifasidagi mashqlar chiqadi (`zk-ex.js`): ustunlarga ajratish, moslashtirish, A/B/C test, yozma to'ldirish va og'zaki topshiriqlar. Javob darhol tekshiriladi, eng yaxshi foiz `zk_prog.G[dars].x` da saqlanadi, tekshiriladigan har mashq birinchi marta +3 XP.
