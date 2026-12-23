@@ -4,18 +4,22 @@
 
    ex: [{ n: kitobdagi mashq raqami, pg: bet, type, t: sarlavha, i: { uz, ru, en } ko'rsatma, ... }]
      sort  — cats: [matn], items: [{ w, emoji, a: [to'g'ri ustun raqami, ...] }]
-     match — left: [matn], right: [matn], a: [har chap qatorning o'ng raqami]  (o'ng javob takrorlanishi mumkin)
+     match — left: [matn], right: [matn], a: [har chap qatorning o'ng raqami yoki raqamlari]  (o'ng javob takrorlanishi mumkin)
      mc    — qs: [{ q, o: [variant], a: raqam yoki [raqamlar] }]
      fill  — items: [{ q, a: [qabul qilinadigan javoblar] }]
      tick  — items: [matn]  (og'zaki yoki daftarda bajariladi; baho yo'q, o'quvchi belgilaydi)
+   au: 1 — `tick` bandlari yonida 🔊 (matn o'qib beriladi).
+   Matn o'rnida { t, pic: [bet, x0, x1, y0, y1] } — kitob sahifasidan kesilgan rasm (0..1 ulushlarda; `t` ixtiyoriy). Rasm nusxasi
+   saqlanmaydi: sahifa «Darslik» tabidagi hujjatdan (content/...) olinib, kerakli joyi ko'rsatiladi. `fill` da rasm yo'q.
    Matndagi **so'z** — ajratib ko'rsatiladi. Matn o'rnida { uz, ru, en } ham bo'lishi mumkin. */
 (function () {
   'use strict';
   const lang = () => { const l = document.documentElement.lang; return l === 'en' || l === 'ru' ? l : 'uz'; };
   const L3 = (uz, ru, en) => ({ uz, ru, en })[lang()];
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const tx = (o) => (o == null ? '' : typeof o === 'object' ? o[lang()] || o.uz || o.en || '' : String(o));
-  const rich = (o) => esc(tx(o)).replace(/\*\*(.+?)\*\*/g, '<mark>$1</mark>');
+  const tx = (o) => (o == null ? '' : typeof o === 'object' ? o.t || o[lang()] || o.uz || o.en || '' : String(o));
+  const isPic = (o) => !!o && Array.isArray(o.pic) && o.pic.length === 5 && o.pic.every(Number.isFinite) && o.pic[1] >= 0 && o.pic[2] <= 1 && o.pic[2] - o.pic[1] > 0.005 && o.pic[3] >= 0 && o.pic[4] <= 1 && o.pic[4] - o.pic[3] > 0.005;
+  const rich = (o) => (isPic(o) ? `<span class="zkx-pic" data-pic="${o.pic.join(',')}" role="img" aria-label="${L3('Kitobdagi rasm', 'Картинка из учебника', 'Picture from the book')}"></span>` : '') + (tx(o) ? `<span class="tx">${esc(tx(o)).replace(/\*\*(.+?)\*\*/g, '<mark>$1</mark>')}</span>` : '');
   const list = (x) => (Array.isArray(x) ? x : []);
   const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // Yozma javob: katta-kichik harf, ortiqcha bo'shliq va tinish belgisi hisobga olinmaydi
@@ -27,7 +31,7 @@
     if (!x || !ICON[x.type]) return false;
     const idx = (a, n) => list(a).length > 0 && a.every((i) => Number.isInteger(i) && i >= 0 && i < n);
     if (x.type === 'sort') return list(x.cats).length > 1 && list(x.items).length > 0 && x.items.every((y) => y && y.w && idx(y.a, x.cats.length));
-    if (x.type === 'match') return list(x.left).length > 0 && list(x.right).length > 1 && list(x.a).length === x.left.length && idx(x.a, x.right.length);
+    if (x.type === 'match') return list(x.left).length > 0 && list(x.right).length > 1 && list(x.a).length === x.left.length && x.a.every((v) => idx([].concat(v), x.right.length));
     if (x.type === 'mc') return list(x.qs).length > 0 && x.qs.every((q) => q && q.q && list(q.o).length > 1 && idx([].concat(q.a), q.o.length));
     if (x.type === 'fill') return list(x.items).length > 0 && x.items.every((y) => y && y.q && list(y.a).length > 0);
     return list(x.items).length > 0;
@@ -72,12 +76,28 @@
 .zkx-t{display:grid;gap:8px}
 .zkx-t label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1.5px solid var(--k-line);cursor:pointer;font-weight:600;color:var(--zk-ink)}
 .zkx-t input{width:22px;height:22px;flex:0 0 auto;accent-color:#16a34a}
+.zkx-tr{display:flex;align-items:center;gap:8px}.zkx-tr label{flex:1 1 auto;min-width:0}.zkx-tr label>span{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.zkx-pic{display:block;width:110px;max-width:100%;aspect-ratio:1;border-radius:12px;background:#fff no-repeat;flex:0 0 auto}
+.zkx-pic.no{display:grid;place-items:center;font-size:28px}
+.zkx-m .zkx-pic{width:96px}.zkx-q legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.zkx-big .zkx-pic{width:min(420px,100%)}
 .zkx-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .zkx-msg{min-height:1.4em;margin-top:10px;font-weight:700;color:var(--zk-ink)}
 @media (max-width:640px){.zkx-chips{grid-template-columns:repeat(2,minmax(0,1fr))}.zkx-cats{grid-template-columns:repeat(2,minmax(0,1fr))}.zkx-m{gap:8px}.zkx-m .zkx-b{padding:10px;font-size:14px;gap:6px}.zkx-m .zkx-b em{display:none}.zkx-f{grid-template-columns:1fr 1fr}.zkx-f output{grid-column:1/-1}.zkx-f output:empty{display:none}}`;
   function css() { if (document.getElementById('zkxCss')) return; const s = document.createElement('style'); s.id = 'zkxCss'; s.textContent = CSS; document.head.appendChild(s); }
 
-  function mount(host, key, all) {
+  // opt.page(bet) → { img, w, h } (kitob sahifasi); opt.say(matn) — talaffuz
+  function mount(host, key, all, opt) {
+    opt = opt || {};
+    const pics = (el) => el.querySelectorAll('.zkx-pic').forEach(async (s) => {
+      const [p, x0, x1, y0, y1] = s.dataset.pic.split(',').map(Number); let d = null;
+      try { d = opt.page && (await opt.page(p)); } catch (e) { }
+      if (!d || !/^data:image\/(webp|jpeg|png);base64,/.test(d.img || '')) { s.classList.add('no'); s.textContent = '🖼'; return; }
+      const w = x1 - x0, h = y1 - y0;
+      s.style.aspectRatio = String((w * (d.w || 900)) / (h * (d.h || 1273)));
+      s.style.backgroundImage = `url("${d.img}")`; s.style.backgroundSize = `${100 / w}% ${100 / h}%`;
+      s.style.backgroundPosition = `${w < 1 ? (100 * x0) / (1 - w) : 0}% ${h < 1 ? (100 * y0) / (1 - h) : 0}%`;
+    });
     const exs = list(all).filter(valid); if (!host || !exs.length) return false;
     css(); host.classList.add('zkx');
     const id = (x, k) => String(x.n || k + 1);
@@ -118,7 +138,7 @@
           pop(ctx.act, 14); if (scored && pct >= 80 && window.XP && XP.confetti) XP.confetti(90);
         },
       };
-      ({ sort, match, mc, fill, tick })[x.type](x, ctx);
+      ({ sort, match, mc, fill, tick })[x.type](x, ctx); pics(ctx.body);
       focusTop();
     }
 
@@ -140,7 +160,7 @@
     }
 
     function match(x, c) {
-      const ro = shuf(x.right.map((_, i) => i)), miss = new Set(), left = x.a.slice(); let sel = null, done = 0;
+      const ro = shuf(x.right.map((_, i) => i)), miss = new Set(), left = x.a.map((v) => [].concat(v)); let sel = null, done = 0;
       const abc = (i) => String.fromCharCode(97 + i);
       c.body.innerHTML = `<div class="zkx-m" lang="en"><div>${x.left.map((t, i) => `<button type="button" class="zkx-b" data-l="${i}" aria-pressed="false"><i>${i + 1}</i><span>${rich(t)}</span></button>`).join('')}</div><div>${ro.map((r, j) => `<button type="button" class="zkx-b" data-r="${r}"><i>${abc(j)}</i><span>${rich(x.right[r])}</span></button>`).join('')}</div></div>`;
       c.count(0, x.left.length); c.say(L3('Chapdan birini, keyin o‘ngdan mosini bosing.', 'Нажми слева, затем подходящее справа.', 'Tap one on the left, then its match on the right.'));
@@ -150,9 +170,9 @@
         if (!sel) { c.say(L3('Avval chapdan birini tanlang.', 'Сначала выбери слева.', 'Choose one on the left first.')); return; }
         const i = +sel.dataset.l, r = +b.dataset.r;
         // Bir xil matnli ikki javob bo'lsa — ikkalasi ham to'g'ri
-        if (tx(x.right[r]) !== tx(x.right[x.a[i]])) { miss.add(i); shake(b); c.say(L3('Mos emas, yana urinib ko‘ring.', 'Не подходит, попробуй ещё.', 'Not a match, try again.')); return; }
+        const rt = tx(x.right[r]); if (!left[i].some((n) => n === r || (rt && tx(x.right[n]) === rt))) { miss.add(i); shake(b); c.say(L3('Mos emas, yana urinib ko‘ring.', 'Не подходит, попробуй ещё.', 'Not a match, try again.')); return; }
         sel.classList.add('ok'); sel.disabled = true; sel.setAttribute('aria-pressed', 'false'); sel.insertAdjacentHTML('beforeend', `<em>✓ ${b.querySelector('i').textContent}</em>`); pop(sel); sel = null;
-        left[i] = -1; if (!left.includes(r)) { b.classList.add('ok'); b.disabled = true; }
+        left[i] = []; if (!left.some((v) => v.includes(r))) { b.classList.add('ok'); b.disabled = true; }
         c.say(L3('To‘g‘ri!', 'Верно!', 'Correct!')); c.count(++done, x.left.length);
         if (done === x.left.length) c.end(done - miss.size, done);
       }));
@@ -160,7 +180,7 @@
 
     function mc(x, c) {
       let done = 0, good = 0;
-      c.body.innerHTML = x.qs.map((q, i) => `<fieldset class="zkx-q" data-q="${i}" lang="en"><legend>${i + 1}. ${rich(q.q)}</legend><div>${q.o.map((o, j) => `<button type="button" class="zkx-b" data-o="${j}" aria-pressed="false">${rich(o)}</button>`).join('')}</div></fieldset>`).join('');
+      c.body.innerHTML = x.qs.map((q, i) => `<fieldset class="zkx-q" data-q="${i}" lang="en"><legend><span>${i + 1}.</span>${rich(q.q)}</legend><div>${q.o.map((o, j) => `<button type="button" class="zkx-b" data-o="${j}" aria-pressed="false">${rich(o)}</button>`).join('')}</div></fieldset>`).join('');
       c.count(0, x.qs.length);
       c.body.querySelectorAll('[data-q]').forEach((f) => {
         const q = x.qs[+f.dataset.q], need = [].concat(q.a), bs = [...f.querySelectorAll('button')], pick = new Set();
@@ -207,7 +227,8 @@
     }
 
     function tick(x, c) {
-      c.body.innerHTML = `<div class="zkx-t">${x.items.map((t, i) => `<label><input type="checkbox" data-t="${i}"><span lang="en">${rich(t)}</span></label>`).join('')}</div>`;
+      c.body.innerHTML = `<div class="zkx-t${x.big ? ' zkx-big' : ''}">${x.items.map((t, i) => `<div class="zkx-tr"><label><input type="checkbox" data-t="${i}"><span lang="en">${rich(t)}</span></label>${x.au && opt.say && tx(t) ? `<button type="button" class="zk-say" data-au="${i}" aria-label="${esc(L3('Tinglash: ', 'Слушать: ', 'Listen: ') + tx(t))}"><span aria-hidden="true">🔊</span></button>` : ''}</div>`).join('')}</div>`;
+      c.body.querySelectorAll('[data-au]').forEach((b) => (b.onclick = () => opt.say(tx(x.items[+b.dataset.au]).replace(/\*\*/g, '').replace(/^[A-Z]: /, ''))));
       const bs = [...c.body.querySelectorAll('input')]; c.count(0, bs.length);
       c.say(L3('Bajarganingizni belgilang.', 'Отмечай то, что сделал.', 'Tick each one when you have done it.'));
       bs.forEach((b) => (b.onchange = () => { const n = bs.filter((z) => z.checked).length; c.count(n, bs.length); if (n === bs.length) c.end(n, n); }));

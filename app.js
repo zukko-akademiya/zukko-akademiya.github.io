@@ -696,7 +696,13 @@
     loadSjAudio(sj, b, n).then((c) => { clips = c; refresh(); });
     if (ed) host.querySelectorAll('.zk-rec').forEach((rb) => (rb.onclick = () => sjRecord(rb, sj, b, n, () => clips, (c) => { clips = c; refresh(); })));
     if (window.ZKFx) ZKFx.wireCards(host, key);
-    if (hasEx) ZKEx.mount(document.getElementById('sjEx'), key, Ls.ex);
+    if (hasEx) {
+      const bid = `${sj.id}-${b.grade}-${b.part}`;
+      ZKEx.mount(document.getElementById('sjEx'), key, Ls.ex, {
+        page: async (p) => { const k = `${bid}-${p}`; return sjPageCache[k] || (await ZKAuth.backend.get('content', k).then((d) => (d && (sjPageCache[k] = d), d))); },
+        say: canSp ? (w) => { const c = clips[auKey(w)]; if (c) playClip(c); else sjSay(w, sp); } : null,
+      });
+    }
     else if (window.ZKFx && gw.length >= 3) ZKFx.games(document.getElementById('sjGames'), key, gw, sp.slice(0, 2));
     const gq = document.getElementById('sjGoQuiz'); if (gq) gq.onclick = () => { subjectTopic(sj.id, b.grade, b.part, n, 'quiz'); window.scrollTo({ top: 0 }); };
   }
