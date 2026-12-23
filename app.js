@@ -667,7 +667,9 @@
         if (!tw || ed) return `<div class="zk-word">${em}<b lang="${sp.slice(0, 2)}">${esc(w.w)}</b><span>${esc(tw)}</span>${say(w.w)}</div>`;
         return `<div class="zk-word zk-flip"><button type="button" class="zk-flipbtn" aria-pressed="false" aria-label="${esc(L3('Kartochkani aylantirish: ', 'Перевернуть карточку: ', 'Flip card: ') + w.w)}"></button><div class="zk-fin"><div class="zk-ff">${em}<b lang="${sp.slice(0, 2)}">${esc(w.w)}</b><small class="zk-fhint" aria-hidden="true">${L3('bosing — tarjimasi', 'нажми — перевод', 'tap to translate')} ↻</small>${say(w.w)}</div><div class="zk-fb" aria-hidden="true">${em}<span class="zk-ftr">${esc(tw)}</span><small lang="${sp.slice(0, 2)}">${esc(w.w)}</small></div></div></div>`; }).join('')}</div></div>`;
     const gw = ws.filter((w) => w && w.w && sjL(w) && sjL(w) !== w.w).map((w) => ({ w: w.w, tr: sjL(w), em: w.emoji || '' }));
-    if (gw.length >= 3) h += `<div class="panel zk-games" id="sjGames"></div>`;
+    // Darslik mashqlari (Ls.ex) kiritilgan mavzuda «So'z o'yinlari» o'rnida shular chiqadi
+    const hasEx = !!window.ZKEx && ZKEx.has(Ls.ex);
+    if (hasEx) h += `<div class="panel" id="sjEx"></div>`; else if (gw.length >= 3) h += `<div class="panel zk-games" id="sjGames"></div>`;
     if (ps.length) h += `<div class="panel"><h3>💬 ${isLang ? L3('Gaplar', 'Фразы', 'Phrases') : L3('Eslab qoling', 'Запомни', 'Remember')}</h3><ul class="zk-phr">${ps.map((p) => `<li><div><b lang="${sp.slice(0, 2)}">${esc(p.t)}</b>${sjL(p) && sjL(p) !== p.t ? `<span>${esc(sjL(p))}</span>` : ''}</div>${say(p.t)}</li>`).join('')}</ul></div>`;
     if (canSp && (ws.length || ps.length)) h += `<p class="zk-novoice" id="sjNoVoice" hidden>🔇 ${L3('Bu qurilmada bu tilning ovozi o‘rnatilmagan, shuning uchun 🔊 faqat o‘qituvchi ovozi yozilgan so‘zlarda chiqadi.', 'На этом устройстве нет голоса для этого языка, поэтому 🔊 есть только у слов, записанных учителем.', 'This device has no voice for this language, so 🔊 appears only for words recorded by the teacher.')}</p>`;
     const tk = arr(Ls.tasks);
@@ -694,7 +696,14 @@
     loadSjAudio(sj, b, n).then((c) => { clips = c; refresh(); });
     if (ed) host.querySelectorAll('.zk-rec').forEach((rb) => (rb.onclick = () => sjRecord(rb, sj, b, n, () => clips, (c) => { clips = c; refresh(); })));
     if (window.ZKFx) ZKFx.wireCards(host, key);
-    if (window.ZKFx && gw.length >= 3) ZKFx.games(document.getElementById('sjGames'), key, gw, sp.slice(0, 2));
+    if (hasEx) {
+      const bid = `${sj.id}-${b.grade}-${b.part}`;
+      ZKEx.mount(document.getElementById('sjEx'), key, Ls.ex, {
+        page: async (p) => { const k = `${bid}-${p}`; return sjPageCache[k] || (await ZKAuth.backend.get('content', k).then((d) => (d && (sjPageCache[k] = d), d))); },
+        say: canSp ? (w) => { const c = clips[auKey(w)]; if (c) playClip(c); else sjSay(w, sp); } : null,
+      });
+    }
+    else if (window.ZKFx && gw.length >= 3) ZKFx.games(document.getElementById('sjGames'), key, gw, sp.slice(0, 2));
     const gq = document.getElementById('sjGoQuiz'); if (gq) gq.onclick = () => { subjectTopic(sj.id, b.grade, b.part, n, 'quiz'); window.scrollTo({ top: 0 }); };
   }
   // Bitta so'z/gapni yozish: 🎙 → ⏹ (eng ko'pi 10 soniya) → tinglash, «Saqlash» yoki «Bekor qilish»; yozuv bo'lsa — «O'chirish»
