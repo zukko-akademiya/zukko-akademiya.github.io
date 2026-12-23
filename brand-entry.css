@@ -165,3 +165,22 @@ body.zk-v3 .zk-brand-loader::after {
   animation:none!important;
  }
 }
+
+/* Kirish sahifasi: ChatGPT 3D o'quv jismlari — har biri alohida, yumshoq suzib turadi (faqat transform) */
+.zk-gfloat { display: none; }
+@media (min-width: 980px) and (min-height: 720px) {
+  .zk-gfloat { display: block; position: relative; width: min(330px, 26vw); aspect-ratio: 1180 / 1059; margin-top: 30px; pointer-events: none; }
+  .zk-gfloat img { position: absolute; height: auto; filter: drop-shadow(0 12px 14px rgba(16,50,60,.26)); animation: zkGfl 6.5s ease-in-out var(--d, 0s) infinite; }
+  .zk-gfloat .f-globe{left:36.44%;top:0;width:25.34%;--r:-2deg}
+  .zk-gfloat .f-flask{left:7.46%;top:2.27%;width:23.64%;--r:3deg}
+  .zk-gfloat .f-calc{left:66.78%;top:6.52%;width:29.58%;--r:-3deg}
+  .zk-gfloat .f-a{left:24.24%;top:33.24%;width:12.12%;--r:4deg}
+  .zk-gfloat .f-b{left:62.97%;top:34.37%;width:11.27%;--r:-4deg}
+  .zk-gfloat .f-pencil{left:0;top:38.15%;width:22.2%;--r:3deg}
+  .zk-gfloat .f-cap{left:69.75%;top:43.91%;width:30.25%;--r:-2deg}
+  .zk-gfloat .f-book{left:9.83%;top:59.58%;width:78.22%;--r:0deg}
+  .zk-gfloat .f-globe{--d:0s}.zk-gfloat .f-flask{--d:-.9s}.zk-gfloat .f-calc{--d:-1.8s}.zk-gfloat .f-a{--d:-2.7s}.zk-gfloat .f-b{--d:-3.6s}.zk-gfloat .f-pencil{--d:-4.5s}.zk-gfloat .f-cap{--d:-5.4s}.zk-gfloat .f-book{--d:-6.3s;animation-duration:8s}
+}
+@keyframes zkGfl { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-9px) rotate(var(--r, 2deg)); } }
+html.zk-lite .zk-gfloat img { animation: none; }
+@media (prefers-reduced-motion: reduce) { .zk-gfloat img { animation: none; } }
