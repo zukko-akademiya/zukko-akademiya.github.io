@@ -58,7 +58,7 @@ test('lesson tabs: sliding indicator, aria-selected and unit colour text that st
   await page.goto('/index.html#g6-1'); await waitReady(page);
   const tabs = page.locator('.lesson-top .tabs');
   await expect(tabs.locator('.tthumb')).toHaveCount(1);
-  await expect(tabs.locator('button[data-tab="content"]')).toHaveAttribute('aria-selected', 'true');
+  await expect(tabs.locator('button[data-tab="pages"]')).toHaveAttribute('aria-selected', 'true');
   await tabs.locator('button[data-tab="quiz"]').click();
   await expect(page.locator('.lesson-top .tabs button[data-tab="quiz"]')).toHaveAttribute('aria-selected', 'true');
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.tthumb')).getPropertyValue('--ti').trim())).toBe('3');
