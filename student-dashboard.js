@@ -67,6 +67,7 @@
     }
   };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const IK = (n) => '<img class="zk-ik" src="assets/ikonkalar/' + n + '.webp" width="44" height="44" alt="" loading="lazy" decoding="async">';
   const localDate = (d) => d.toLocaleDateString('sv');
   const safeNum = (x) => Math.max(0, Number(x) || 0);
   function render(ctx) {
@@ -103,18 +104,18 @@
     }
     const grades = ['g6', 'g7', 'g8'].filter((g) => ctx.B[g]);
     const quicks = [
-      ['#tests', '✅', L.qtest], ['#lab', '🧪', L.qlab],
-      ['#ptable', '🧩', L.qtable], ['#me', '🏆', L.qbadge], ['#certificate', '📜', L.qcert]
+      ['#tests', IK('clip'), L.qtest], ['#lab', IK('flask'), L.qlab],
+      ['#ptable', IK('cube'), L.qtable], ['#me', IK('trophy'), L.qbadge], ['#certificate', IK('scroll'), L.qcert]
     ];
-    if (window.ZKAuth && ZKAuth.isAdmin && ZKAuth.isAdmin()) quicks.push(['#admin', '🛡️', L.qadmin]);
-    if (window.ZKAuth && ZKAuth.isStaff && ZKAuth.isStaff()) quicks.push(['#teacher', '👩‍🏫', L.qteacher]);
+    if (window.ZKAuth && ZKAuth.isAdmin && ZKAuth.isAdmin()) quicks.push(['#admin', IK('shield'), L.qadmin]);
+    if (window.ZKAuth && ZKAuth.isStaff && ZKAuth.isStaff()) quicks.push(['#teacher', IK('board'), L.qteacher]);
     const questNames = [L.task1, L.task2, L.task3];
     return `<section class="zk-dash blk" aria-label="${L.title}">
       <div class="wrap">
         <div class="zk-dash-head"><div><span class="zk-eyebrow">⚡ ${esc(L.title)}</span><h2>${esc(L.title)}</h2><p>${esc(L.sub)}</p></div>
           <a class="btn pri zk-dash-continue" href="${cont}"><strong class="zk-dash-continue-l">▶ ${esc(L.continue)}</strong><span>${esc(label)}</span></a></div>
         <div class="zk-dash-kpis">
-          ${[[ '⚡', state.xp || 0, L.xp ], [ '⭐', done, L.done ], [ '🧪', labs, L.labs ], [ '🔥', xp.s && typeof xp.s === 'object' ? (function(){ let n=0, d=new Date(now.getFullYear(), now.getMonth(), now.getDate()); if (!safeNum((days[localDate(d)]||{}).xp)) d.setDate(d.getDate()-1); while(safeNum((days[localDate(d)]||{}).xp)){n++;d.setDate(d.getDate()-1);} return n; })() : 0, L.streak ]].map(([ic,v,title]) => `<div class="zk-dash-kpi"><span class="zk-dash-icon">${ic}</span><strong>${safeNum(v)}</strong><small>${esc(title)}</small></div>`).join('')}
+          ${[[ IK('bolt'), state.xp || 0, L.xp ], [ IK('star'), done, L.done ], [ IK('flask'), labs, L.labs ], [ IK('flame'), xp.s && typeof xp.s === 'object' ? (function(){ let n=0, d=new Date(now.getFullYear(), now.getMonth(), now.getDate()); if (!safeNum((days[localDate(d)]||{}).xp)) d.setDate(d.getDate()-1); while(safeNum((days[localDate(d)]||{}).xp)){n++;d.setDate(d.getDate()-1);} return n; })() : 0, L.streak ]].map(([ic,v,title]) => `<div class="zk-dash-kpi"><span class="zk-dash-icon">${ic}</span><strong data-count="${safeNum(v)}">${safeNum(v)}</strong><small>${esc(title)}</small></div>`).join('')}
         </div>
         <div class="zk-dash-body">
           <section class="zk-dash-panel zk-dash-week"><div class="zk-dash-label"><div><h3>📊 ${esc(L.week)}</h3><p>${esc(L.weekSub)}</p></div><b>+${totalWeek} XP</b></div>

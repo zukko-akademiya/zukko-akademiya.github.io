@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### 3D ikonkalar va jonli animatsiyalar (2026-12-20)
+- Kirish sahifasida chapda ChatGPT'da yaratilgan 3D «liquid glass» o'quv jismlari (kitob, kolba, globus, kalkulyator, qalam, qalpoq, A/B harflari) — har biri alohida, yumshoq suzib turadi (faqat transform).
+- «Mening o'quv markazim»: XP, dars, tajriba, seriya kartalari va «Tezkor kirish» tugmalarida emoji/SVG o'rniga 3D rasmlar (`assets/ikonkalar/`); «Testlar markazi» sarlavhasida ham.
+- Kartalar sahifa ochilganda birin-ketin yumshoq chiqadi, ikonkalar sekin tebranadi va sichqoncha ustiga kelganda burilib kattalashadi. Fon dog'lari animatsiyasiz qoladi; «harakatni kamaytirish» va yengil rejimda animatsiyalar o'chadi.
+- Kesh versiyasi yangilandi.
+
 ### Kitobdagi mashqlar «So'z o'yinlari» o'rnida (2026-12-23)
 - Dars mazmunida `ex` ro'yxati bo'lsa, «So'z o'yinlari» o'rnida shu mavzuning darslik sahifasidagi mashqlar chiqadi (`zk-ex.js`): ustunlarga ajratish, moslashtirish, A/B/C test, yozma to'ldirish va og'zaki topshiriqlar. Javob darhol tekshiriladi, eng yaxshi foiz `zk_prog.G[dars].x` da saqlanadi, tekshiriladigan har mashq birinchi marta +3 XP.
 - `ex` yo'q darslarda «So'z o'yinlari» avvalgidek qoladi. Mashq matnlari ochiq repoda emas, Firestore'dagi dars mazmunida (ADR-0008). `firestore.rules` o'zgarmadi.
