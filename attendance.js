@@ -95,7 +95,7 @@
       if(!state.dirty||state.loading||state.loadError)return;
       state.loading=true;draw();message(T.loading);
       try {
-        await B.set('attendance',docId(),{date:state.date,cls:state.cls,entries:state.entries,updated:Date.now(),by:ZKAuth.user.uid});
+        await B.saveAttendance(docId(),{date:state.date,cls:state.cls,entries:state.entries,updated:Date.now(),by:ZKAuth.user.uid},classStudents().map(u=>u.id));
         state.dirty=false;message(T.saved);
       }catch(e){message((ZKAuth.errMsg?ZKAuth.errMsg(e):String(e)),true);}
       finally{state.loading=false;draw();}

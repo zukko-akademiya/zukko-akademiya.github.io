@@ -576,3 +576,36 @@ test('5-sinf ingliz/rus tili: qism 7 gacha, 7-qism sahifa va dars yoziladi', asy
   await assertSucceeds(setDoc(doc(admin(), 'content/eng-5-7-124'), { ...PAGE(1), s: 'eng', g: 5, part: 7, p: 124 }));
   await assertSucceeds(setDoc(doc(admin(), 'lessons/rus-5-7-280'), { s: 'rus', g: 5, part: 7, n: 280, j: '{}', at: 1, by: 'admin1' }));
 });
+
+const diaryRow = () => ({uid:'stu1',date:'2026-12-25',grade:5,note:'Mashq',subject:'chem',author:'Dilnoza',by:'teach1',created:serverTimestamp()});
+const diaryQuery = (db,uid) => getDocs(query(collection(db,'diary'),where('uid','==',uid)));
+test('Kundalik — sinf va fan ruxsati, baho chegarasi, shaxsiy o‘qish',async()=>{
+  const t=teacher(),s=student(),a=admin(),row=diaryRow();
+  const write=(db,change={})=>setDoc(doc(db,'diary/m1'),{...row,...change});
+  await assertFails(write(t));
+  await assertSucceeds(setDoc(doc(a,'users/teach1'),{diaryClasses:['7A']},{merge:true}));
+  for (const change of [{subject:'rus'},{uid:'pend1'},{grade:6},{grade:2.5},{by:'admin1'},{author:'Other'},{extra:1}])
+    await assertFails(write(t,change));
+  await assertSucceeds(write(t));
+  await assertFails(write(t,{grade:2}));
+  await assertFails(deleteDoc(doc(t,'diary/m1')));
+  await assertFails(setDoc(doc(s,'diary/m2'),row));
+  await assertSucceeds(diaryQuery(s,'stu1'));
+  await assertSucceeds(diaryQuery(t,'stu1'));
+  await assertFails(diaryQuery(s,'stu2'));
+  await assertFails(getDocs(collection(s,'diary')));
+  await assertFails(getDoc(doc(anon(),'diary/m1')));
+  await setDoc(doc(a,'users/teach1'),{diaryClasses:[]},{merge:true});
+  await assertFails(diaryQuery(t,'stu1'));
+  await setDoc(doc(a,'users/stu1'),{disabled:true},{merge:true});
+  await assertFails(diaryQuery(s,'stu1'));
+});
+test('Davomat — o‘quvchi faqat shaxsiy nusxani o‘qiydi',async()=>{
+  const p='diaryAttendance/2026-12-25_stu1', d={date:'2026-12-25',uid:'stu1',status:'present'};
+  await assertFails(setDoc(doc(teacher(),p),d));
+  await assertFails(setDoc(doc(admin(),p),{...d,entries:{}}));
+  await assertSucceeds(setDoc(doc(admin(),p),d));
+  await assertSucceeds(getDocs(query(collection(student(),'diaryAttendance'),where('uid','==','stu1'))));
+  await assertFails(getDoc(doc(student(),'attendance/2026-12-25_7A')));
+  await assertFails(getDoc(doc(as('stu2','malika.k.7a'),p)));
+});

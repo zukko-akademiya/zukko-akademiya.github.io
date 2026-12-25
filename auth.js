@@ -157,6 +157,18 @@
       async changePassword(email, oldPw, newPw) { const d = db(); const u = uidOf(d, email); if (!u || d.auth[u].pw !== oldPw) throw err('auth/invalid-credential'); d.auth[u].pw = newPw; put(d); return wait(true); },
       async deleteAccount(email, pw) { const d = db(); const u = uidOf(d, email); if (u && d.auth[u].pw === pw) { delete d.auth[u]; put(d); } return wait(true); },
       async get(c, id) { fail(c, 'get'); const d = db(); return wait(((d.col[c] || {})[id]) || null); },
+      async saveAttendance(id,data,ids) {
+        fail('attendance','set');
+        const d=db();
+        (d.col.attendance ||= {})[id]=data;
+        const rows=d.col.diaryAttendance ||= {};
+        for (const uid of ids) {
+          const key=data.date+'_'+uid, status=data.entries[uid];
+          if (status) rows[key]={uid,date:data.date,status};
+          else delete rows[key];
+        }
+        put(d);
+      },
       async set(c, id, data, merge) { fail(c, 'set'); const d = db(); d.col[c] = d.col[c] || {}; d.col[c][id] = merge ? Object.assign({}, d.col[c][id] || {}, data) : data; put(d); return wait(true); },
       async del(c, id) { const d = db(); if (d.col[c]) delete d.col[c][id]; put(d); return wait(true); },
       async list(c, field, val) { const d = db(); return wait(Object.entries(d.col[c] || {}).filter(([, v]) => !field || v[field] === val).map(([id, v]) => Object.assign({ id }, v))); },
@@ -218,6 +230,18 @@
       async deleteAccount(email, pw) { await load(); return withSecondary(async () => { try { const c = await A.signInWithEmailAndPassword(secAuth, email, pw); await A.deleteUser(c.user); } catch (e) { if (!/user-not-found|invalid-credential/.test(e.code || '')) throw e; } return true; }); },
       // Internetsiz: Firestore'ning qurilmadagi keshidan o'qiladi (avval ochilgan darslar, sahifalar)
       async get(c, id) { await load(); const r = F.doc(fs, c, id); const s = await (navigator.onLine === false ? F.getDocFromCache(r).catch(() => null) : F.getDoc(r).catch((e) => (e && e.code === 'unavailable' ? F.getDocFromCache(r).catch(() => null) : Promise.reject(e)))); return s && s.exists() ? s.data() : null; },
+      async saveAttendance(id,data,ids) {
+        await load();
+        const batch=F.writeBatch(fs);
+        batch.set(F.doc(fs,'attendance',id),data);
+        for (const uid of ids) {
+          const ref=F.doc(fs,'diaryAttendance',data.date+'_'+uid);
+          const status=data.entries[uid];
+          if (status) batch.set(ref,{uid,date:data.date,status});
+          else batch.delete(ref);
+        }
+        await batch.commit();
+      },
       async set(c, id, data, merge) { await load(); await F.setDoc(F.doc(fs, c, id), data, { merge: !!merge }); return true; },
       async del(c, id) { await load(); await F.deleteDoc(F.doc(fs, c, id)); return true; },
       async list(c, field, val) { await load(); const q = field ? F.query(F.collection(fs, c), F.where(field, '==', val)) : F.collection(fs, c); const s = await (navigator.onLine === false ? F.getDocsFromCache(q) : F.getDocs(q).catch((e) => (e && e.code === 'unavailable' ? F.getDocsFromCache(q) : Promise.reject(e)))); return s.docs.map((d) => ms(Object.assign({ id: d.id }, d.data()))); },
@@ -658,7 +682,7 @@
     const staff = me.role === 'teacher' || me.role === 'admin';
     const nm = me.name || me.login;
     c.innerHTML = `<button type="button" aria-haspopup="true" aria-expanded="false"><span class="av">${esc(nm.trim()[0] || '?').toUpperCase()}</span><span class="nm">${esc(nm)}</span></button>
-      <div class="mn"><div class="who"><b>${esc(nm)}</b><small>${esc(me.login)} · ${t(me.role)}${me.cls ? ' · ' + esc(me.cls) : ''}</small></div>
+      <div class="mn"><a href="#kundalik">${L3("Elektron kundalik","Дневник","Diary")}</a><div class="who"><b>${esc(nm)}</b><small>${esc(me.login)} · ${t(me.role)}${me.cls ? ' · ' + esc(me.cls) : ''}</small></div>
       ${me.role === 'admin' ? `<a href="#admin">🛡 ${t('adm_panel')}</a>` : ''}${staff ? `<a href="#teacher">👩‍🏫 ${t('panel')}</a>` : ''}<a href="#me">🏆 ${L3('Mening yutuqlarim', 'Мои успехи', 'My progress')}</a>
       <button type="button" data-out>🚪 ${t('logout')}</button></div>`;
     const ub = c.querySelector('button'), setOpen = (v) => { c.classList.toggle('open', v); ub.setAttribute('aria-expanded', String(v)); };
