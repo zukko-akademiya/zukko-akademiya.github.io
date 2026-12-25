@@ -107,6 +107,7 @@
       ['#tests', IK('clip'), L.qtest], ['#lab', IK('flask'), L.qlab],
       ['#ptable', IK('cube'), L.qtable], ['#me', IK('trophy'), L.qbadge], ['#certificate', IK('scroll'), L.qcert]
     ];
+    if (window.ZKAuth?.user) quicks.unshift(['#kundalik', IK('clip'), ({en:'Diary',ru:'Дневник'})[ctx.lang] || 'Elektron kundalik']);
     if (window.ZKAuth && ZKAuth.isAdmin && ZKAuth.isAdmin()) quicks.push(['#admin', IK('shield'), L.qadmin]);
     if (window.ZKAuth && ZKAuth.isStaff && ZKAuth.isStaff()) quicks.push(['#teacher', IK('board'), L.qteacher]);
     const questNames = [L.task1, L.task2, L.task3];

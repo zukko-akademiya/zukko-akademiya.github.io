@@ -1534,6 +1534,9 @@
     }
     if (lockR) { app.innerHTML = `<div class="page-h"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a></div></div></div><div class="wrap" style="padding-bottom:48px">${paywall(lockR === 'lab' ? 'lab' : 'lesson')}</div>`; bindPaywall(); navKey = lockR; }
     else if (h === 'home' || h === '') homeRoute();
+    else if (h === 'kundalik' && window.ZKAuth?.user && window.ZKDiary) {
+      ZKDiary(app,lang); navKey='me';
+    }
     else if (h === 'kimyo') home();
     else if (h === 'pick') { pickPage(); navKey = 'pick'; }
     else if (h === 'fanlar') { subjectsPage(); navKey = 'fanlar'; }
