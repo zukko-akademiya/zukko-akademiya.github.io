@@ -205,25 +205,25 @@
     const hc = heroCont();
     const uz = lang === 'uz', ARR = '<svg class="zi zk-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
     app.innerHTML = `
-    <section class="hero zk-hero-v3"><div class="wrap">
-      <div class="zk-hero-content">
-        <div class="zk-hero-kicker"><span class="zk-live-dot"></span><span class="zk-hand">${L3('Zukko Akademiyasi · Kimyo', 'Zukko Akademiyasi · Химия', 'Zukko Academy · Chemistry')}</span> <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></div>
-        <h1>${L3('Kimyoni ko‘r.', 'Увидь химию.', 'See chemistry.')}<br> <em>${L3('Tajribada kashf et.', 'Открой её на опыте.', 'Discover it in action.')}</em></h1>
-        <p class="lead">${L3('Darsliklardagi har bir mavzu, interaktiv 3D tajribalar va testlar — 6, 7 va 8-sinflar uchun bir joyda.', 'Каждая тема учебников, интерактивные 3D-опыты и тесты — для 6, 7 и 8 классов в одном месте.', 'Every textbook topic, interactive 3D experiments and quizzes — for grades 6, 7 and 8 in one place.')}</p>
+    <section class="hero zk-hero-v3 za-sky"><div class="wrap">
+      <div class="za-copy">
+        <div class="za-sign"><img src="assets/zukko-mark.svg" alt=""> ZUKKO AKADEMIYASI</div>
+        <h1>${L3('Bugun nimani','Что изучим','What will we')}<br><span>${L3('o‘rganamiz?','сегодня?','learn today?')}</span></h1>
+        <p>${L3('Fanni tanlang yoki oxirgi darsingizni davom ettiring.', 'Выберите предмет или продолжите последний урок.', 'Choose a subject or continue your last lesson.')}</p>
+        <div class="za-actions"><a href="#fanlar">${L3('Fanlarni ko‘rish','Все предметы','All subjects')} ${ARR}</a><a href="#kundalik">${L3('Kundalik','Дневник','Diary')}</a></div>
         ${hc}
-        <div class="btns${hc ? ' zk-btns-sec' : ''}">
-          ${hc ? '' : `<a class="btn pri" href="#g6">${L3('Darslarni boshlash', 'Начать уроки', 'Start learning')} ${ARR}</a>`}
-          <a class="btn sec" href="#lab">🧪 ${L3('3D laboratoriya', '3D-лаборатория', '3D laboratory')}</a>
-          <a class="btn sec" href="#tests">✅ ${L3('Testlar', 'Тесты', 'Quizzes')}</a>
-        </div>
       </div>
-      <button type="button" class="zk-scene-toggle" id="zkSceneToggle" aria-expanded="false" aria-controls="zkScene"><span class="zk-scene-toggle-ic">⚛️</span><span class="zk-scene-toggle-t"><b>${L3('Molekulyar laboratoriya', 'Молекулярная лаборатория', 'Molecular laboratory')}</b><small>${L3('3D atom modeli — ochish uchun bosing', '3D-модель атома — нажмите, чтобы открыть', '3D atom model — tap to open')}</small></span><span class="zk-scene-toggle-ch" aria-hidden="true">⌄</span></button>
-      <div class="zk-hero-scene" id="zkScene">
-        <div class="zk-scene-top"><span>${L3('Molekulyar laboratoriya', 'Молекулярная лаборатория', 'Molecular laboratory')}</span><span class="zk-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
-        <div class="hero-art"><span class="badge3d">✦ ${L3('Interaktiv 3D', 'Интерактивное 3D', 'Interactive 3D')}</span><div class="lab-host" id="heroLab"></div></div>
-        <div class="zk-scene-bottom"><span>${L3('Atom modeli', 'Модель атома', 'Atom model')}</span><span class="zk-scene-active">${L3('Aylantirib ko‘ring', 'Вращайте', 'Spin it')}</span></div>
-        <span class="zk-float-eq" aria-hidden="true">2H₂ + O₂ → 2H₂O</span>
-      </div>
+      <nav class="za-cosmos" aria-label="${L3('Tezkor havolalar','Быстрые ссылки','Quick links')}">
+        <svg viewBox="0 0 600 370" fill="none" aria-hidden="true">
+          <g stroke="currentColor"><ellipse cx="300" cy="185" rx="279" ry="122" transform="rotate(-14 300 185)" opacity=".38"/>
+          <ellipse cx="300" cy="185" rx="246" ry="136" transform="rotate(21 300 185)" stroke-dasharray="4 7" opacity=".5"/>
+          <circle cx="300" cy="185" r="139" opacity=".17"/></g>
+          <g fill="currentColor">${Array.from({length:72},(_,k)=>`<circle cx="${(k*137)%582+9}" cy="${(k*k*19+41*k)%344+12}" r="${k%4*.42+.45}" opacity="${.2+k%5*.14}"/>`).join('')}</g>
+          <path fill="#ffcb71" d="M200 61l4 12 12 4-12 4-4 12-4-12-12-4 12-4Z M417 241l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/>
+        </svg>
+        <a class="za-world" href="#fanlar" aria-label="${L3('Fanlar','Предметы','Subjects')}"><img src="assets/hero/globe.webp" alt=""></a>
+        ${[['book','fanlar',L3('Fanlar','Предметы','Subjects')],['pencil','tests',L3('Testlar','Тесты','Quizzes')],['flask','lab',L3('3D tajribalar','3D-опыты','3D lab')],['cap','me',L3('Yutuqlarim','Достижения','My progress')]].map(([pic,url,title],i)=>`<a class="za-moon za-m${i}" href="#${url}"><img src="assets/hero/${pic}.webp" alt=""><span>${title}</span></a>`).join('')}
+      </nav>
     </div></section>
     <section class="blk zk-sj-sec"><div class="wrap"><div class="sec-h"><h2>${L3('Zukko Akademiyasi fanlari', 'Предметы Zukko Akademiyasi', 'Zukko Academy subjects')}</h2><a href="#fanlar">${L3('Barchasi', 'Все', 'All')} →</a></div><div class="zk-sjgrid">${subjectCards()}</div></div></section>
     <section class="zk-home-row"><div class="wrap">
@@ -245,27 +245,7 @@
     </div></div></section>
     <section class="blk zk-lessons-sec"><div class="wrap"><div class="zk-lpanel" id="zkLessons">${homeLessons(chemMine() || homeGrade)}</div></div></section>`;
     bindHomeLessons();
-    // Molekulyar laboratoriya: telefonda yig'ilgan holda turadi va 3D faqat ochilganda yuklanadi
-    // (kompyuterda bosh blok yonida doim ko'rinadi).
-    const host = document.getElementById('heroLab');
-    const scene = document.getElementById('zkScene'), tog = document.getElementById('zkSceneToggle');
-    const startHero = () => {
-      if (labHandle || !host.isConnected) return;
-      if (!(window.Lab && Lab.ready)) { if (window.ZKLazy) ZKLazy.three().then(startHero).catch(() => {}); return; }
-      labHandle = Lab.open(host, 'atom-model', { autoplay: true, quiet: true });
-      if (labHandle) setTimeout(() => labHandle && labHandle.seek(9), 50);
-    };
-    const compact = window.matchMedia && matchMedia('(max-width: 760px)').matches;
-    // Tezlik: 3D sahna sahifa ko'ringandan keyin, brauzer bo'shaganda quriladi — bosh sahifaga o'tish darhol bo'ladi.
-    // Kuchsiz/dasturiy grafikada (maktab kompyuterlari) 3D o'zi boshlanmaydi — sahifa qotmasin; tugma bilan ochiladi
-    if (!compact && !softGpu()) { const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200)); setTimeout(() => idle(startHero, { timeout: 800 }), 350); }
-    else if (!compact && host) { host.innerHTML = `<button type="button" class="zk-hero-play">▶ ${L3('3D modelni ko‘rish', 'Показать 3D-модель', 'Show 3D model')}</button>`; host.querySelector('button').onclick = () => { host.innerHTML = lazyBox(); startHero(); }; }
     if (window.ZKLazy) ZKLazy.prefetch();
-    tog.onclick = () => {
-      const open = !scene.classList.contains('open');
-      scene.classList.toggle('open', open); tog.setAttribute('aria-expanded', String(open)); tog.classList.toggle('open', open);
-      if (open) startHero(); else if (labHandle) { destroyLab(); host.innerHTML = ''; }
-    };
   }
   function gp(g) { if (!XPok()) return ''; const o = XP.grade(g, B[g].lessons.length); return `<div class="gpmini"><div class="xbar"><div style="width:${o.p}%"></div></div><small>⭐ ${o.done}/${o.total} • ${o.p}%</small></div>`; }
   function countExps(gr) { return Lab.list.filter((e) => (e.lessons || []).some((l) => l[0] === gr)).length; }
