@@ -552,6 +552,7 @@
       });
       return html + '</section>';
     }).join('') || `<div class="panel tc-empty zk-sjsoon">${L3(`${GL(sj, g)} uchun ${SN(sj).toLowerCase()} darsligi tez orada qo‘shiladi.`, `Учебник «${SN(sj)}» (${GL(sj, g)}) скоро появится.`, `The ${SN(sj)} textbook (${GL(sj, g)}) is coming soon.`)}</div>`;
+    if (id === 'info' && uz && bs.length) return infoPage(g, parts, curSet, bs, nAll);
     const curT = (() => { const mm = curSet.match(/\/(\d+)\/(\d+)$/); if (!mm) return null; const bb = bs.find((x) => x.part === +mm[1]); const tt = bb && bb.topics[+mm[2] - 1]; return tt ? { t: tt.t, n: gnum(bb, +mm[2]) } : null; })();
     const todayH = window.ZKFx ? ZKFx.today({ sj: { id, color: sj.color, name: SN(sj), ic: SJI(sj.id, 1.8) }, g: GL(sj, g), next: curSet ? { h: curSet, t: curT ? curT.t : '', n: curT ? curT.n : 0 } : null, done: nDone, all: nAll }) : '';
     const pct = nAll ? Math.round(nDone / nAll * 100) : 0;
@@ -562,6 +563,252 @@
     if (window.ZKFx) ZKFx.wireToday(app);
     app.querySelectorAll('.zk-sjparts button').forEach((x) => (x.onclick = () => { const el = document.getElementById('zkbook-' + x.dataset.part); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }));
   }
+  function infoPage(g, parts, curSet, bs, total) {
+    const subj = SJ().get('info'),
+      grades = availableGrades(subj),
+      last = window.XP?.s?.ls?.info;
+    const recent = last?.h?.startsWith('#s/info/' + g + '/') && /^#s\/info\/\d+\/\d+\/\d+$/.test(last.h);
+    const dest = recent ? last.h : curSet || '#s/info/' + g + '/1/1';
+    const path = dest.split('/'),
+      topic = bs.find((b) => b.part == +path[3])?.topics[+path[4] - 1];
+    const count = (b) => b.reduce((sum, x) => sum + x.topics.length, 0);
+    const icon = (d) =>
+      `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
+    const symbols = [
+      'M2 12Q12 -2 22 12Q12 26 2 12ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
+      'M5 3h14v18H5zM8 8h8M8 12h8M8 16h4',
+      'M3 4h18v13H3zM8 21h8M12 17v4',
+      'M9 3h6v5H9zM12 8v4M5 16v-4h14v4M2 16h6v5H2zM16 16h6v5h-6z',
+      'M2 5h20v14H2zM6 9h1m3 0h1m3 0h1m3 0h1M7 15h10',
+      'M4 4h16v16H4zM4 9h16M4 14h16M10 4v16',
+      'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+      'M8 6h8q4 0 5 6l1 6q-1 4-6-2H8q-5 6-6 2l1-6q1-6 5-6M6 11h4M8 9v4M16 10h.1M18 12h.1',
+    ];
+    const colors = ['#61ddff', '#b99cff', '#64e8ba', '#ffba75', '#f88ec3', '#80baff', '#63edff', '#ffcf72'];
+    const card = grades
+      .map((n) => {
+        const b = SJ().books('info', n),
+          m = count(b),
+          d = b.reduce(
+            (s, k) => s + k.topics.filter((_, i) => sjBest('info-' + n + '-' + k.part + '-' + (i + 1)) >= 70).length,
+            0,
+          );
+        return `<a class="it-grade" style="--accent:${colors[n - 1]}" href="#s/info/${n}" ${g === n ? 'aria-current="page"' : ''}><b>${GL(subj, n)}</b>${icon(symbols[n - 1])}<span>${m} mavzu · ${d} ta bajarildi</span><i><u style="width:${(100 * d) / m}%"></u></i></a>`;
+      })
+      .join('');
+    app.innerHTML = `<div class="it zk-sjhead" data-kino-tint="#2874ff"><div class="wrap">
+   <div class="it-top"><div><div class="it-bread"><a href="#home">Bosh sahifa</a>　/　<a href="#fanlar">Fanlar</a>　/　${g}-sinf</div>
+   <h1>Informatika</h1>
+   <a class="it-next" href="${dest}"><i>${path[4]}</i><span><small>${recent ? 'Oxirgi dars' : 'Navbatdagi dars'} · ${g}-sinf</small><b>${esc(topic?.t || 'Mavzular')}</b></span><strong>${recent ? 'Davom etish' : 'Boshlash'}　→</strong></a></div>
+   <div class="it-art"><svg viewBox="0 0 550 270" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+  <linearGradient id="edge" x2=".7" y2="1"><stop stop-color="#b7faff"/><stop offset=".4" stop-color="#438df5"/><stop offset="1" stop-color="#5e49de"/></linearGradient>
+  <linearGradient id="scr" x2="1" y2=".8"><stop stop-color="#11264d"/><stop offset="1" stop-color="#092046"/></linearGradient>
+  <linearGradient id="kb" x2=".9" y2="1"><stop stop-color="#79eaff"/><stop offset=".4" stop-color="#4270d8"/><stop offset="1" stop-color="#182961"/></linearGradient>
+  <pattern id="keys" width="16" height="9" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="14" height="7" rx="2" fill="#101f50" stroke="#7faaff" stroke-width=".5"/></pattern>
+  <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#82ceff" opacity=".32"/></pattern>
+  </defs>
+  <rect x="12" y="18" width="524" height="232" fill="url(#dots)"/>
+  <g transform="translate(126 56) skewY(-7)">
+  <rect x="5" y="-3" width="266" height="159" rx="12" fill="#5063b4" stroke="#b6e8ff"/>
+  <rect width="267" height="158" rx="12" fill="#091b48" stroke="url(#edge)" stroke-width="3"/>
+  <rect x="9" y="9" width="249" height="139" rx="6" fill="url(#scr)"/>
+  <path d="M10 30H257M40 30V148" stroke="#244371"/>
+  <circle cx="22" cy="20" r="3" fill="#ff838c"/><circle cx="33" cy="20" r="3" fill="#ffd15b"/><circle cx="44" cy="20" r="3" fill="#51ecb1"/>
+  <g font-family="monospace" font-size="11" fill="#7098c7"><text x="103" y="23">zukko.html</text><text x="23" y="51">1<tspan x="23" dy="19">2</tspan><tspan x="23" dy="19">3</tspan><tspan x="23" dy="19">4</tspan><tspan x="23" dy="19">5</tspan></text></g>
+  <g stroke-linecap="round" stroke-width="6"><path stroke="#be94ff" d="M56 47h45M56 124h38M132 85h50"/><path stroke="#48e5ee" d="M76 66h54M94 85h24M76 104h57"/><path stroke="#518aff" d="M112 47h53M146 104h43M144 66h67"/><path stroke="#fec177" d="M196 85h28"/></g>
+  <path d="M106 116v15" stroke="#88faff" stroke-width="2" class="it-cursor"/>
+  <path d="M0 154H266L339 204V211Q339 216 332 216H78L0 161Z" fill="#122766" stroke="#608df5"/>
+  <path d="M0 154H266L339 204Q341 209 333 209H78Z" fill="url(#kb)" stroke="#92deff"/>
+  <g transform="translate(22 158) skewX(54)"><rect width="224" height="35" fill="url(#keys)" rx="3"/><rect x="78" y="37" width="65" height="11" fill="#5688d9" stroke="#98ceff" rx="2"/></g></g>
+  <g class="it-float" transform="translate(47 78) rotate(-9)"><rect width="102" height="77" rx="20" fill="#1f4cac" stroke="#67dfff" stroke-width="2"/><path d="M30 26L17 39L30 51M72 26L85 39L72 51M57 19L44 58" stroke="#aafaff" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/></g>
+  <g class="it-float" style="animation-delay:-2s" transform="translate(404 50) rotate(10)"><rect width="82" height="65" rx="16" fill="#5844bc" stroke="#beabff" stroke-width="2"/><text x="41" y="44" text-anchor="middle" font-family="monospace" font-size="34" font-weight="bold" fill="white">{ }</text></g>
+  <path fill="#65edff" d="M83 183l5 13 13 5-13 5-5 13-5-13-13-5 13-5zM452 127l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+  </svg>
+  </div></div>
+   <div class="it-summary"><div class="it-counts">${[
+     [grades.length, 'Sinf'],
+     [grades.reduce((s, n) => s + count(SJ().books('info', n)), 0), 'Jami mavzu'],
+     [total, g + '-sinf mavzulari'],
+   ]
+     .map(([v, k]) => `<div><b>${v}</b>${k}</div>`)
+     .join('')}</div>${homeGoal()}</div>
+   <div class="it-title"><h2>Sinfingizni tanlang</h2><span>${g}-sinf tanlangan</span></div>
+   <div class="it-grid">${card}</div>
+   <div class="it-title"><h2>Amaliyot</h2><span>${g}-sinf</span></div>
+   <div class="it-tools">${[
+     ['robot', 'Kod laboratoriyasi', 'Robotni manzilga olib boring', symbols[6]],
+     ['pc', 'Virtual kompyuter', 'Qurilma va uning vazifasini toping', symbols[2]],
+     ['quiz', 'Tezkor test', '5 savol bilan bilimingizni sinang', symbols[1]],
+   ]
+     .map(
+       ([id, title, desc, d]) =>
+         `<button data-it="${id}">${icon(d)}<span><b>${title}</b><small>${desc}</small></span>↗</button>`,
+     )
+     .join('')}</div>
+   <div class="it-title"><h2>${g}-sinf darslari</h2><a href="#s/info/${g}/test">Testlar markazi →</a></div>
+   <div class="it-books">${parts}</div></div>
+   <dialog id="it-lab" aria-labelledby="it-title"><form method="dialog"><button aria-label="Yopish">×</button></form><div id="it-body"></div></dialog></div>`;
+    const modal = app.querySelector('#it-lab'),
+      body = app.querySelector('#it-body');
+    app.querySelectorAll('[data-it]').forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          modal.showModal();
+          if (btn.dataset.it === 'robot') {
+            body.innerHTML = `<h2 id="it-title">Kod laboratoriyasi</h2><p>Robotni ko‘k katakdan yulduzga olib boring. Har qatorda bitta yo‘nalish va qadam sonini yozing. Qizil kataklardan chetlab o‘ting.</p><div class="it-task"><div id="it-board"></div><div><label>Buyruqlar<textarea spellcheck="false" rows="5">o‘ng 2\npast 1</textarea></label><small>o‘ng · chap · yuqori · past</small></div></div><p role="status">Boshlanish nuqtasi — yuqori chap burchak.</p><button class="it-go">▶　Ishga tushirish</button>`;
+            const board = body.querySelector('#it-board'),
+              msg = body.querySelector('[role=status]'),
+              run = body.querySelector('.it-go'),
+              ta = body.querySelector('textarea');
+            let walls = [3, 6, 8, 11, 15, 18, 21],
+              seen = [];
+            function draw(pos) {
+              board.innerHTML = Array.from(
+                { length: 25 },
+                (_, i) =>
+                  '<i class="' +
+                  (i === pos ? 'bot' : walls.includes(i) ? 'wall' : seen.includes(i) ? 'visited' : '') +
+                  '">' +
+                  (i === pos ? '◆' : i === 24 ? '★' : walls.includes(i) ? '×' : '') +
+                  '</i>',
+              ).join('');
+            }
+            draw(0);
+            run.onclick = async () => {
+              const moves = [],
+                dirs = { ong: [1, 0], chap: [-1, 0], yuqori: [0, -1], past: [0, 1] };
+              for (const line of ta.value.trim().toLowerCase().split(/\n/)) {
+                const m = line
+                  .trim()
+                  .replace(/['‘’ʻʼ]/g, '')
+                  .match(/^(ong|chap|yuqori|past)\s+([1-4])$/);
+                if (!m) {
+                  msg.textContent = 'Yo‘nalish va 1–4 oralig‘idagi sonni yozing. Masalan, past 2.';
+                  return;
+                }
+                for (let i = 0; i < +m[2]; i++) moves.push(dirs[m[1]]);
+                if (moves.length > 48) {
+                  msg.textContent = '48 qadamdan oshmang.';
+                  return;
+                }
+              }
+              let x = 0,
+                y = 0;
+              seen = [0];
+              draw(0);
+              run.disabled = ta.disabled = true;
+              try {
+                for (const [dx, dy] of moves) {
+                  await new Promise((r) => setTimeout(r, 230));
+                  if (!modal.isConnected || !modal.open || !board.isConnected) return;
+                  x += dx;
+                  y += dy;
+                  const n = 5 * y + x;
+                  if (x < 0 || y < 0 || x > 4 || y > 4 || walls.includes(n)) {
+                    msg.textContent = 'To‘siq yoki chegara! ' + seen.length + '-qadamni tekshiring.';
+                    return;
+                  }
+                  seen.push(n);
+                  draw(n);
+                  msg.textContent = seen.length - 1 + '-qadam';
+                }
+                msg.textContent =
+                  x === 4 && y === 4 ? 'Barakalla! Robot manzilga yetdi.' : 'Yulduzga yetish uchun yana buyruq qo‘shing.';
+              } finally {
+                run.disabled = ta.disabled = false;
+              }
+            };
+            return;
+          }
+          const pc = btn.dataset.it === 'pc';
+          const qs = pc
+            ? [
+                ['Matn kiritish', 'Klaviatura', 'Monitor', 'Printer'],
+                ['Tasvirni ekranda ko‘rsatish', 'Monitor', 'Mikrofon', 'Sichqoncha'],
+                ['Hisoblash amallarini bajarish', 'Protsessor', 'Klaviatura', 'Karnay'],
+                ['Fayllarni uzoq muddat saqlash', 'SSD', 'Tezkor xotira', 'Skaner'],
+              ]
+            : g <= 4
+              ? [
+                  ['Qaysi biri axborot manbai?', 'Kitob', 'Bo‘sh quti', 'Bo‘sh varaq'],
+                  ['Matnni nima bilan yozamiz?', 'Klaviatura', 'Karnay', 'Printer'],
+                  ['Ovoz chiqaruvchi qurilma qaysi?', 'Karnay', 'Monitor tagligi', 'Sichqoncha'],
+                  ['Rasmni qog‘ozga nima chiqaradi?', 'Printer', 'Mikrofon', 'Klaviatura'],
+                  ['Parolni kimga berish mumkin?', 'Begonalarga berilmaydi', 'Har kimga', 'Internetdagi do‘stga'],
+                ]
+              : [
+                  ['1 bayt necha bit?', '8', '4', '16'],
+                  ['Nusxalash tugmalari qaysi?', 'Ctrl + C', 'Ctrl + V', 'Ctrl + X'],
+                  ['Elektron jadval formulasi qaysi belgi bilan boshlanadi?', '=', '@', '?'],
+                  ['HTML da eng yuqori darajadagi sarlavha tegi qaysi?', 'h1', 'p', 'img'],
+                  ['Algoritm nima?', 'Aniq amallar ketma-ketligi', 'Fayl nomi', 'Kompyuter qurilmasi'],
+                ];
+          let idx = 0,
+            score = 0;
+          function show() {
+            body.innerHTML = '<h2 id="it-title">' + (pc ? 'Virtual kompyuter' : 'Tezkor test') + '</h2>';
+            if (idx === qs.length) {
+              body.innerHTML +=
+                '<p>Natija — ' +
+                score +
+                ' / ' +
+                idx +
+                ' (' +
+                Math.round((100 * score) / idx) +
+                '%)</p><button class="it-go">Qayta sinash</button>';
+              body.querySelector('button').onclick = () => {
+                idx = score = 0;
+                show();
+              };
+              return;
+            }
+            const [q, ...choices] = qs[idx];
+            body.innerHTML +=
+              '<small>' +
+              (idx + 1) +
+              ' / ' +
+              qs.length +
+              '</small><h3>' +
+              q +
+              '</h3>' +
+              (pc ? '<p>Bu vazifani qaysi qurilma bajaradi?</p>' : '');
+            const right = choices[0];
+            for (let i = choices.length - 1; i > 0; i--) {
+              let j = Math.floor(Math.random() * (i + 1));
+              [choices[i], choices[j]] = [choices[j], choices[i]];
+            }
+            choices.forEach((txt) => {
+              const b = document.createElement('button');
+              b.textContent = txt;
+              b.className = 'it-option';
+              body.append(b);
+              b.onclick = () => {
+                const ok = txt === right;
+                if (ok) score++;
+                body.querySelectorAll('button').forEach((el) => {
+                  el.disabled = true;
+                  if (el.textContent === right) el.style.borderColor = '#55eab8';
+                });
+                const feedback = document.createElement('p');
+                feedback.textContent = ok ? 'To‘g‘ri!' : 'To‘g‘ri javob — ' + right;
+                body.append(feedback);
+                const next = document.createElement('button');
+                next.className = 'it-go';
+                next.textContent = idx === qs.length - 1 ? 'Natijani ko‘rish' : 'Keyingi savol →';
+                next.onclick = () => {
+                  idx++;
+                  show();
+                };
+                body.append(next);
+              };
+            });
+          }
+          show();
+        }),
+    );
+  }
+
   function subjectGrade(id, g) { return subjectPage(id, g); }
   // Mavzu sahifasi (1-bosqich): nomi, bo'limi, sahifalari. Darslik sahifalari va so'zlar Firebase'dan — keyingi bosqichda.
   // Mavzu sahifasi — kimyo darsi kabi: "Darslik / Dars mazmuni / Test". Mazmun va sahifalar Firebase'da (firestore.rules: bepul mavzu, obuna, xodim).

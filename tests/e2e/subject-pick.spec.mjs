@@ -121,3 +121,28 @@ test('Bosh sahifa → Fanlar → Sinflar → alohida fan oynasi', async ({page})
   await expect(page.locator('.zk-sjcard[href="#s/info/7"]')).toBeVisible();
   await expect(page.locator('.zk-sjcard[href="#g7"]')).toBeVisible();
 });
+
+test('Informatika — sinf, robot, qurilmalar va tezkor test', async ({page})=>{
+  await page.goto('/index.html#s/info/7'); await waitReady(page);
+  await expect(page.locator('.it-grade')).toHaveCount(8);
+  await expect(page.locator('.it-counts')).toContainText('528');
+  await page.click('[data-it=robot]');
+  await page.fill('#it-lab textarea','o‘ng 2\npast 4\no‘ng 2');
+  await page.click('#it-lab .it-go');
+  await expect(page.locator('#it-body')).toContainText('Robot manzilga yetdi');
+  await page.keyboard.press('Escape');
+  await page.click('[data-it=pc]');
+  await page.locator('.it-option',{hasText:'Klaviatura'}).click();
+  await expect(page.locator('#it-body')).toContainText('To‘g‘ri!');
+  await page.keyboard.press('Escape');
+  await page.click('[data-it=quiz]');
+  for (const answer of ['8','Ctrl + C','=','h1','Aniq amallar ketma-ketligi']){
+    await page.locator('.it-option',{hasText:answer}).click();
+    await page.click('#it-body .it-go');
+  }
+  await expect(page.locator('#it-body')).toContainText('100%');
+  await page.keyboard.press('Escape');
+  await page.click('.it-grade[href="#s/info/3"]');
+  await expect(page.locator('.it-next')).toContainText('Atrofimizdagi axborot');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+});
