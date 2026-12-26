@@ -4,6 +4,16 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Qulaylik: menyu, sinflar, 3D laboratoriya, profil (2026-12-26)
+- Yuqori menyu: «Fanlar», sinf sahifalari, profil, kundalik va panellarda ham bosh sahifadagidek — Testlar, 3D laboratoriya, Davriy jadval va Darslik yo'qolib qolmaydi (kimyo fani ochiq bo'lsa).
+- «Sinflar» menyusi: har sinf bir xil rangda, ostida «Fanlar» o'rniga shu sinfdagi fanlar soni («N ta fan»).
+- «N-sinf fanlari» sahifasi: kartalarda «1–11-sinflar · Tayyor: …» o'rniga shu sinf va undagi mavzular soni («6-sinf · N ta mavzu»).
+- Kimyo darslari ro'yxati: belgilar tushunarli («🧪 1 ta 3D», «✅ 10+ savol», izohli); keng ekranda 4 ustun; yo'l ko'rsatkichda «Bosh sahifa / Kimyo / 6-sinf».
+- 3D laboratoriya: sinf tugmalari (Barchasi, 6, 7, 8-sinf) va tajriba qidiruvi.
+- Profil: «Sinflar bo'yicha» bloki olib tashlandi (pastdagi «Sinf bo'yicha natija» bilan takrorlanardi); «Lv 5» → «5-daraja»; seriya matni «siz» bilan.
+- Telefonda bosh sahifadagi globus va tezkor havolalar ixchamroq (fanlar tezroq ko'rinadi).
+- Kesh versiyasi yangilandi.
+
 ### Tez tuzatishlar: dizayn va qulaylik (2026-12-26)
 - «Testni boshlash», «Yakunlash» va «Xatolar ustida ishlash» tugmalari shisha dizaynda oq bo'lib qolardi — endi asosiy (yashil-moviy) tugma ko'rinishida.
 - Menyudagi o'qituvchi tugmasi «Test yuborish» deb nomlandi va faqat menyu to'la (kimyo bo'limi) bo'lganda qalam belgisiga qisqaradi; boshqa sahifalarda yozuvi ko'rinadi.

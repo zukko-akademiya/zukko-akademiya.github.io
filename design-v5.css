@@ -67,3 +67,12 @@ html body.zk-v3 #app .zk-sjhead h1 { row-gap: 4px; }
 /* Davriy jadval: uzun element nomlari («Rezerfordiy», «Darmshtadtiy») katakka sig'sin, «…» bilan kesilmasin */
 html body.zk-v3 .ptcell span.ln { font-size: 7.6px; letter-spacing: -.02em; }
 html body.zk-v3 .ptcell span.ln2 { font-size: 6.6px; letter-spacing: -.03em; }
+/* Kimyo darslari ro'yxati: keng ekranda 4 ustun (o'ng tomon bo'sh qolmasin) */
+@media (min-width: 1100px) { html body.zk-v3 #app .lgrid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); } }
+/* 3D laboratoriya: sinf tugmalari va qidiruv */
+html body.zk-v3 #app .zk-labbar { justify-content: space-between; gap: 12px; }
+html body.zk-v3 #app .zk-labq { flex: 1 1 240px; max-width: 360px; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--g-bd, rgba(15,27,36,.14)); background: var(--g-bg-2, rgba(255,255,255,.7)); color: var(--g-ink, inherit); font: 500 14.5px var(--f); }
+html body.zk-v3 #app .zk-labq::placeholder { color: var(--g-mut, #64748b); }
+html body.zk-v3 #app .zk-labq:focus-visible { outline: 3px solid color-mix(in srgb, var(--g-acc, #0a7a68) 55%, transparent); outline-offset: 2px; }
+/* Telefonda bosh sahifa: globus bilan tezkor havolalar ixchamroq — fanlar tezroq ko'rinsin */
+@media (max-width: 760px) { html body.zk-v3 .za-sky .za-cosmos { max-width: 320px; } }
