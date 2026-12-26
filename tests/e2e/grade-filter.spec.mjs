@@ -48,3 +48,12 @@ test('o\'qituvchi barcha sinflarni ko\'radi', async ({ page }) => {
   await page.goto(MOCK + '#g6'); await waitReady(page);
   await expect(page).toHaveURL(/#g6$/);
 });
+
+test('Informatika — o‘quvchiga faqat o‘z sinfi va 66 mavzu',async({page})=>{
+  await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  await as(page,'s7','s/info/1');
+  await expect(page.locator('.it-grade')).toHaveCount(1);
+  await expect(page.locator('.it-grade')).toHaveAttribute('href','#s/info/7');
+  await expect(page.locator('.it-next')).toHaveAttribute('href',/^#s\/info\/7\//);
+  await expect(page.locator('.zk-sjtopic')).toHaveCount(66);
+});
