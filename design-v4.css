@@ -213,6 +213,21 @@ html.zk-glass[data-theme="dark"] body.zk-v3 header.top .zk-lang-btn { background
 html.zk-glass body.zk-v3 header.top .zk-lang-menu { background: linear-gradient(135deg, rgba(255,255,255,.97), rgba(255,255,255,.9)) !important; border: 1px solid var(--g-bd) !important; box-shadow: var(--g-hl), var(--g-sh) !important; backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); }
 html.zk-glass.zk-lite:not([data-theme="dark"]) body.zk-v3 header.top .zk-lang-menu { background: #fff !important; }
 html.zk-glass[data-theme="dark"] body.zk-v3 header.top .zk-lang-menu { background: rgba(20,32,42,.96) !important; }
+/* Qidiruv belgisi maydon bilan birga ko'tariladi. Fokusda kengayishiga tegmaymiz. */
+@media (hover: hover) {
+  html.zk-glass body.zk-v3 header.top :is(#q:not(:focus), #exBell, #uchip > button):hover {
+    background-color: var(--zk-surface-2) !important;
+    box-shadow: var(--g-hl), 0 5px 14px -7px rgba(0,0,0,.36) !important;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html.zk-glass body.zk-v3 header.top :is(.search:not(:focus-within), #exBell, #uchip > button) {
+    transition: translate .15s ease;
+  }
+  html.zk-glass body.zk-v3 header.top :is(.search:not(:focus-within), #exBell, #uchip > button):hover {
+    translate: 0 -1px;
+  }
+}
 /* Ochilgan qidiruv maydoni (1101–1600px da menyu bandlari ustiga kengayadi) — foni to'liq yopiq,
    aks holda ostidagi «3D laboratoriya», «Davriy jadval» yozuvlari matn bilan aralashib ko'rinadi */
 html.zk-glass body.zk-v3 header.top .search input#q:focus { background: #fff !important; }
