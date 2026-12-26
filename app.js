@@ -200,16 +200,15 @@
     box.querySelectorAll('[data-hg]').forEach((b) => (b.onclick = () => { const pg = homeGrade; homeGrade = b.dataset.hg; box.innerHTML = homeLessons(homeGrade, pg); box.classList.remove('zk-swap'); void box.offsetWidth; box.classList.add('zk-swap'); bindHomeLessons(); }));
   }
 
-  function home() {
-    const nL = GRADES.reduce((a, g) => a + (B[g] ? B[g].lessons.length : 0), 0);
-    const hc = heroCont();
-    const uz = lang === 'uz', ARR = '<svg class="zi zk-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-    app.innerHTML = `
+  const academyArrow = '<svg class="zi zk-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  function academyHero(hc = '', tag = 'div') {
+    const ARR = academyArrow;
+    return `
     <section class="hero zk-hero-v3 za-sky"><div class="wrap">
       <div class="za-copy">
         <div class="za-sign"><img src="assets/zukko-mark.svg" alt=""> ZUKKO AKADEMIYASI</div>
-        <h1>${L3('Bugun nimani','Что изучим','What will we')}<br><span>${L3('o‘rganamiz?','сегодня?','learn today?')}</span></h1>
-        <p>${L3('Fanni tanlang yoki oxirgi darsingizni davom ettiring.', 'Выберите предмет или продолжите последний урок.', 'Choose a subject or continue your last lesson.')}</p>
+        <${tag} class="za-title">${L3('Bugun nimani','Что изучим','What will we')}<br><span>${L3('o‘rganamiz?','сегодня?','learn today?')}</span></${tag}>
+        <p>${hc ? L3('Fanni tanlang yoki oxirgi darsingizni davom ettiring.', 'Выберите предмет или продолжите последний урок.', 'Choose a subject or continue your last lesson.') : L3('Fan tanlang, test yeching yoki 3D tajribani boshlang.', 'Выберите предмет, пройдите тест или начните 3D-опыт.', 'Choose a subject, take a quiz or start a 3D experiment.')}</p>
         <div class="za-actions"><a href="#fanlar">${L3('Fanlarni ko‘rish','Все предметы','All subjects')} ${ARR}</a><a href="#kundalik">${L3('Kundalik','Дневник','Diary')}</a></div>
         ${hc}
       </div>
@@ -224,7 +223,12 @@
         <a class="za-world" href="#fanlar" aria-label="${L3('Fanlar','Предметы','Subjects')}"><img src="assets/hero/globe.webp" alt=""></a>
         ${[['book','fanlar',L3('Fanlar','Предметы','Subjects')],['pencil','tests',L3('Testlar','Тесты','Quizzes')],['flask','lab',L3('3D tajribalar','3D-опыты','3D lab')],['cap','me',L3('Yutuqlarim','Достижения','My progress')]].map(([pic,url,title],i)=>`<a class="za-moon za-m${i}" href="#${url}"><img src="assets/hero/${pic}.webp" alt=""><span>${title}</span></a>`).join('')}
       </nav>
-    </div></section>
+    </div></section>`;
+  }
+  function home() {
+    const nL = GRADES.reduce((a, g) => a + (B[g] ? B[g].lessons.length : 0), 0);
+    const ARR = academyArrow;
+    app.innerHTML = academyHero(heroCont(), 'h1') + `
     <section class="blk zk-sj-sec"><div class="wrap"><div class="sec-h"><h2>${L3('Zukko Akademiyasi fanlari', 'Предметы Zukko Akademiyasi', 'Zukko Academy subjects')}</h2><a href="#fanlar">${L3('Barchasi', 'Все', 'All')} →</a></div><div class="zk-sjgrid">${subjectCards()}</div></div></section>
     <section class="zk-home-row"><div class="wrap">
       <div class="zk-stats">
@@ -468,9 +472,11 @@
   // Bosh sahifa: tanlangan fanning sahifasi; fan tanlanmagan bo'lsa — tanlash oynasi
   function homeRoute() {
     const cs = curSubj();
-    if (!cs) return pickPage();
     if (cs === 'chem') return home();
-    return subjectPage(cs);
+    if (cs) subjectPage(cs);
+    else pickPage();
+    // Keep the subject picker and its event handlers intact.
+    if (!app.querySelector('.za-sky')) app.insertAdjacentHTML('afterbegin', academyHero());
   }
   function buildSubjMenu() {
     const m = document.getElementById('navSubjMenu'); if (!m || !window.ZKSubjects) return;

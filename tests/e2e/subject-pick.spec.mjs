@@ -84,3 +84,22 @@ test('obuna oynasi xodimga chiqmaydi: biriktirilmagan fanda o\'qituvchiga izoh, 
   await expect(page.locator('.zk-pcard')).toHaveCount(2);
   await expect(page.locator('.zk-pick-k')).toContainText('Salom, Olim!');
 });
+
+test('Globus oddiy manzil va bosh sahifada har qanday fan tanlovida chiqadi', async ({page}) => {
+  await page.goto('/');
+  await waitReady(page);
+  for (const subject of ['-', 'math', 'chem']) {
+    await page.evaluate(id => localStorage.setItem('zk_subj', id), subject);
+    await page.goto('/');
+    await page.reload();
+    await waitReady(page);
+    for (const hash of ['', '#home']) {
+      if (hash) await go(page, 'home');
+      const globe = page.locator('.za-world img');
+      await expect(globe).toHaveCount(1);
+      await expect(globe).toBeInViewport();
+      await expect.poll(() => globe.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
+      await expect(page.locator('.za-moon')).toHaveCount(4);
+    }
+  }
+});
