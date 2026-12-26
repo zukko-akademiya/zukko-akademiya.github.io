@@ -1,14 +1,14 @@
 import { test, expect, waitReady } from './fixtures.mjs';
 
 /* Visual v3 release gates: real browser/mobile, not just stylesheet text checks. */
-test('new premium home renders dark science hero and redesigned grade sections', async ({ page }) => {
+test('new premium home renders academy globe and redesigned grade sections', async ({ page }) => {
   await page.goto('/index.html#home');
   await waitReady(page);
   await expect(page.locator('body')).toHaveClass(/zk-v3/);
   await expect(page.locator('.top .zk-school-name')).toContainText('ZUKKO');
   await expect(page.locator('.top .zk-subject')).toHaveText('KIMYO'); // bosh sahifa — tanlangan fan (kimyo)
   await expect(page.locator('#app .zk-hero-v3')).toBeVisible();
-  await expect(page.locator('#app .zk-hero-v3 h1')).toContainText('Kimyoni ko‘r.');
+  await expect(page.locator('#app .zk-hero-v3 h1')).toContainText('Bugun nimani');
   await expect(page.locator('#app .zk-bcard')).toHaveCount(3);
   await expect(page.locator('#app .zk-lpanel .zk-hunit')).toHaveCount(3);
   await expect(page.locator('#app .grades .gcard')).toHaveCount(3);

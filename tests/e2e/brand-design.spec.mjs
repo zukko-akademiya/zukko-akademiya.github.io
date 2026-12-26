@@ -67,19 +67,14 @@ test('desktop: header is one row, floating lesson nav hidden, XP toast does not 
   expect(overlap, 'XP toast must not cover the lesson title').toBe(false);
 });
 
-test('mobile: molecular lab is collapsed and opens on tap; header stays one row', async ({ page, isMobile }) => {
+test('mobile: globe shortcuts are accessible; header stays one row', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Mobile-only layout');
   await page.goto('/index.html#home'); await waitReady(page);
-  const tog = page.locator('#zkSceneToggle');
-  await expect(tog).toBeVisible();
-  await expect(tog).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('#zkScene')).toBeHidden();
-  expect(await page.locator('#heroLab canvas').count()).toBe(0);
-  await tog.click();
-  await expect(tog).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#zkScene')).toBeVisible();
-  await tog.click();
-  await expect(page.locator('#zkScene')).toBeHidden();
+  await expect(page.locator('.za-cosmos')).toBeVisible();
+  await expect(page.locator('.za-moon')).toHaveCount(4);
+  await expect(page.locator('.za-m2')).toHaveAttribute('href', '#lab');
+  await expect(page.locator('.za-actions a[href="#kundalik"]')).toBeVisible();
+  expect(await page.locator('.za-sky canvas').count()).toBe(0);
   const h = await page.evaluate(() => document.querySelector('header.top').getBoundingClientRect().height);
   expect(h).toBeLessThan(80);
   await expect(page.locator('.top .zk-subject')).toHaveText('KIMYO'); // bosh sahifa — tanlangan fan
@@ -87,11 +82,11 @@ test('mobile: molecular lab is collapsed and opens on tap; header stays one row'
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
-test('desktop: molecular lab stays visible without a toggle', async ({ page, isMobile }) => {
+test('desktop: globe shows all four shortcuts', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop-only layout');
   await page.goto('/index.html#home'); await waitReady(page);
-  await expect(page.locator('#zkSceneToggle')).toBeHidden();
-  await expect(page.locator('#zkScene')).toBeVisible();
+  expect(await page.locator('.za-moon').evaluateAll(nodes => nodes.map(n=>n.hash))).toEqual(['#fanlar','#tests','#lab','#me']);
+  await expect(page.locator('.za-world img')).toBeVisible();
 });
 
 test('new learner sees "3 steps" instead of an empty chart', async ({ page }) => {
@@ -276,10 +271,10 @@ test('periodic table fits on one screen on laptops and desktops', async ({ page,
   }
 });
 
-test('home: molecular lab card is level (not rotated)', async ({ page, isMobile }) => {
+test('home: globe navigation is level (not rotated)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop shows the card open');
   await page.goto('/index.html#home'); await waitReady(page);
-  expect(await page.locator('.zk-hero-scene').evaluate((e) => getComputedStyle(e).transform)).toBe('none');
+  expect(await page.locator('.za-cosmos').evaluate((e) => getComputedStyle(e).transform)).toBe('none');
 });
 
 test('new official logo: mark only in header, login and footer; app icons', async ({ page }) => {
@@ -305,7 +300,7 @@ test('new official logo: mark only in header, login and footer; app icons', asyn
   expect(r.mark).toContain('#075860');
 });
 
-test('speed: background is not repainted on scroll and hero 3D waits until the page is shown', async ({ page, isMobile }) => {
+test('speed: background is not repainted on scroll and globe needs no WebGL', async ({ page, isMobile }) => {
   await page.goto('/index.html#home'); await waitReady(page);
   const bg = await page.evaluate(() => ({ body: getComputedStyle(document.body).backgroundAttachment, layer: getComputedStyle(document.body, '::before').position }));
   expect(bg.body, 'no background-attachment:fixed (full repaint on every scroll step)').not.toContain('fixed');
@@ -319,8 +314,8 @@ test('speed: background is not repainted on scroll and hero 3D waits until the p
   await expect(page.locator('#app .page-h.tests')).toBeVisible();
   expect(await page.evaluate(() => !!window.QB), 'testlar bazasi #tests ochilganda yuklandi').toBe(true);
   await page.evaluate(() => { location.hash = '#home'; });
-  await expect(page.locator('#heroLab')).toBeAttached();
-  expect(await page.locator('#heroLab canvas').count(), 'hero 3D is deferred so navigation is instant').toBe(0);
+  await expect(page.locator('.za-cosmos')).toBeAttached();
+  expect(await page.locator('.za-cosmos canvas').count(), 'globe uses lightweight assets').toBe(0);
 });
 
 test('speed: weak GPUs get the light 3D mode automatically; ?gfx=hq forces full quality', async ({ page }) => {
