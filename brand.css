@@ -1,6 +1,6 @@
 /* Zukko Xalqaro Maktabi — Kimyo | Brend qatlami (2026-11-13).
    Maktab dizayn tizimi: logotip rangi (teal #00555a) + yashil + ko'k + oq,
-   serif sarlavhalar (Fraunces) va sans matn (Manrope).
+   serif sarlavhalar (Fraunces) va sans matn (Inter).
    Eng oxirida yuklanadi: eski o'yinli (to'q sariq/binafsha) va v3 qatlamlarini
    bitta uslubga keltiradi. Mantiq va tuzilma o'zgarmaydi — faqat ko'rinish. */
 
@@ -12,7 +12,7 @@
   --zk-amber:#c98a12; --zk-amber-50:#fbf3e1;
   --zk-ink:#0f2a2c; --zk-text:#2c4547; --zk-muted:#55696b; --zk-line:#d9e6e4; --zk-bg:#f4f8f7;
   --fh:'Fraunces','Iowan Old Style','Georgia',serif;
-  --f:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   /* eski tokenlar ham brendga ulanadi */
   --navy:var(--zk-teal-800); --ink:var(--zk-ink); --muted:var(--zk-muted); --line:var(--zk-line); --bg:var(--zk-bg);
   --blue:var(--zk-blue); --sky:var(--zk-blue-50); --green:var(--zk-green); --mint:var(--zk-green-50);

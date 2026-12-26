@@ -12,8 +12,8 @@ test('brand layer is loaded: teal hero, serif headings; login (brand-entry.css) 
     hero: getComputedStyle(document.querySelector('.zk-hero-v3')).backgroundColor,
     h1: getComputedStyle(document.querySelector('.zk-hero-v3 h1')).color,
     h2: getComputedStyle(document.querySelector('.sec-h h2')).fontFamily,
-    css: [...document.styleSheets].some((x) => /brand\.css/.test(x.href || '')),
-    theme: [...document.styleSheets].some((x) => /theme\.css/.test(x.href || '')),
+    css: [...document.styleSheets].some((x) => /zukko\.css/.test(x.href || '')),
+    theme: [...document.styleSheets].some((x) => /zukko\.css/.test(x.href || '')) && getComputedStyle(document.documentElement).getPropertyValue('--g-ink').trim() !== '',
   }));
   expect(s.css).toBe(true);
   expect(s.theme).toBe(true);

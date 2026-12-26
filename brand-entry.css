@@ -9,7 +9,7 @@ body.zk-v3 .zk-gate {
     radial-gradient(circle at 97% 91%,rgba(60,147,170,.17),transparent 38%),
     linear-gradient(154deg,#f7fcfa 0%,#eff7f7 56%,#eaf4f6 100%);
   color:#18354c;
-  font-family:Manrope,Nunito,system-ui,sans-serif;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));
   min-height:100dvh;
   overscroll-behavior:contain;

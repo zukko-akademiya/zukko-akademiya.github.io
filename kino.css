@@ -1,6 +1,6 @@
 /* Zukko Akademiyasi — «Kino daftar» dizayni (2026-12-01). Oxirgi yuklanadigan qatlam; faqat html.zk-kino da ishlaydi.
    G'oya: kechki kino zali ichidagi maktab daftari — qorong'i (yoki kunduzgi och) fon, nurli katak chiziqlar, mint hoshiya,
-   aurora nuri (kino.js), qo'lyozma izohlar (Caveat); sarlavhalar Unbounded, matn Manrope.
+   aurora nuri (kino.js), qo'lyozma izohlar (Caveat); sarlavhalar va matn Inter.
    Resurs: shisha xiralashtirish faqat sarlavha va kirish varag'ida; yengil rejimda (html.zk-lite) harakat va xiralashtirish o'chadi. */
 
 /* ---------- 1. Ranglar va shriftlar ---------- */
@@ -8,7 +8,7 @@ html.zk-kino {
   --k-mint: #7ef5da; --k-acc: #0a7a68; --k-ink: #0d2326; --k-mut: rgba(13,35,38,.74); --k-dim: rgba(13,35,38,.56);
   --k-glass: rgba(255,255,255,.74); --k-glass-2: rgba(255,255,255,.88); --k-line: rgba(0,85,90,.16); --k-w: 0 45 50;
   --k-node: #ffffff; --k-nav: rgba(255,255,255,.8); --k-grid: rgba(0,85,90,.07); --k-err: #c0392b;
-  --fh: 'Unbounded', 'Manrope', system-ui, sans-serif; --f: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif; --fhand: 'Caveat', cursive;
+  --fh: 'Inter', system-ui, sans-serif; --f: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; --fhand: 'Caveat', cursive;
   --zk-bg: #eef6f4; --zk-ink: var(--k-ink); --zk-text: #24393c; --zk-muted: #4d6366; --zk-line: var(--k-line);
   --zk-surface: var(--k-glass); --zk-surface-2: var(--k-glass-2); --zk-hair: var(--k-line);
   --zk-glass: var(--k-glass); --zk-glass-strong: var(--k-glass-2); --zk-glass-line: var(--k-line);
@@ -340,7 +340,7 @@ html.zk-kino body.zk-v3 .zk-hero-v3 .hero-art { border-radius: 18px; box-shadow:
   background: linear-gradient(var(--k-grid) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, var(--k-grid) 1px, transparent 1px) 0 0 / 24px 24px, radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--k-mint) 22%, transparent), transparent 62%), var(--k-node); }
 html.zk-kino body.zk-v3 .zk-hero-v3 .badge3d { background: var(--k-glass-2); color: var(--k-acc); border-color: var(--k-line); font: 700 11.5px var(--f); letter-spacing: 0; }
 html.zk-kino body.zk-v3 .zk-float-eq { font-family: var(--fhand); font-size: 22px; font-weight: 600; }
-/* sinf kartalari (6, 7, 8): raqam Unbounded, ostida «sinf» qo'lyozmada */
+/* sinf kartalari (6, 7, 8): raqam sarlavha shriftida, ostida «sinf» qo'lyozmada */
 html.zk-kino body.zk-v3 .zk-grades2 .gcard .num, html.zk-kino body.zk-v3 .zk-grades2 .gcard b.n { font-family: var(--fh); }
 
 /* Panellar: bir xil shisha varaq */
@@ -374,7 +374,7 @@ html.zk-lite body.zk-v3 .tr-res .ring { animation: none; }
 html.zk-kino body.zk-v3 .page-h h1 > .zi:first-child { width: 46px; height: 46px; padding: 0; border-radius: 0; background: none; color: var(--k-acc); stroke-width: 1.6; vertical-align: -6px; margin-right: 6px; }
 html.zk-kino body.zk-v3 .zk-scene-bottom { color: var(--k-mut); }
 html.zk-kino body.zk-v3 .zk-scene-bottom .zk-scene-active { color: var(--k-acc); }
-/* admin statistikasi: raqam Unbounded, izoh qo'lyozmada emas — oddiy, o'qilishi oson */
+/* admin statistikasi: raqam sarlavha shriftida, izoh qo'lyozmada emas — oddiy, o'qilishi oson */
 html.zk-kino body.zk-v3 #app .zk-adm-kpi b, html.zk-kino body.zk-v3 #app .kpi b, html.zk-kino body.zk-v3 #app .stat b { font-family: var(--fh); }
 
 /* ---------- 10. Admin: o'qituvchilar ro'yxati — har bir o'qituvchi alohida karta ----------
@@ -569,19 +569,19 @@ html.zk-lite .zk-star.on, html.zk-lite .zk-praise { animation: none; }
 .zk-cert-list { display: grid; gap: 24px; justify-items: center; }
 .zk-cert { width: min(100%, 1000px); aspect-ratio: 297 / 210; background: #fffdf8; color: #1d2b2d; padding: 2.4%; box-sizing: border-box; box-shadow: 0 20px 50px -20px rgb(0 0 0 / .6); container-type: inline-size; }
 .zk-cert-in { position: relative; height: 100%; box-sizing: border-box; border: .5cqw solid var(--c); outline: .18cqw solid var(--c); outline-offset: -1.3cqw; background: radial-gradient(circle at 50% 38%, var(--bg), transparent 62%); display: flex; flex-direction: column; align-items: center; text-align: center; padding: 3cqw 6cqw 2.6cqw; }
-.zk-cert-top { display: flex; align-items: center; gap: 1.2cqw; font: 700 1.7cqw/1.15 Manrope, system-ui, sans-serif; color: #00555a; text-align: left; }
+.zk-cert-top { display: flex; align-items: center; gap: 1.2cqw; font: 700 1.7cqw/1.15 Inter, system-ui, sans-serif; color: #00555a; text-align: left; }
 .zk-cert-top img { width: 4.6cqw; height: 4.6cqw; }
 .zk-cert-top small { font-weight: 600; font-size: 1.3cqw; color: #4d6366; }
-.zk-cert h1 { margin: 1.6cqw 0 0; font: 700 5.4cqw/1 Unbounded, Manrope, system-ui, sans-serif; letter-spacing: -.02em; color: #0b2a2d; }
+.zk-cert h1 { margin: 1.6cqw 0 0; font: 700 5.4cqw/1 Inter, system-ui, sans-serif; letter-spacing: -.02em; color: #0b2a2d; }
 .zk-cert-seal { margin: 1.4cqw 0 .2cqw; width: 9cqw; height: 9cqw; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, #fff 55%, var(--bg) 56%); border: .35cqw dashed var(--c); }
 .zk-cert-seal span { font-size: 5cqw; line-height: 1; }
 .zk-cert-pl { margin: .4cqw 0 0; font: 700 3cqw/1 Caveat, cursive; color: var(--c); }
-.zk-cert-nm { margin: 1cqw 0 0; font: 700 4.4cqw/1.1 Unbounded, Manrope, system-ui, sans-serif; color: #0b2a2d; border-bottom: .2cqw solid var(--c); padding: 0 3cqw .6cqw; }
-.zk-cert-tx { margin: 1.6cqw 0 0; max-width: 70cqw; font: 500 1.85cqw/1.5 Manrope, system-ui, sans-serif; color: #2b3e40; }
+.zk-cert-nm { margin: 1cqw 0 0; font: 700 4.4cqw/1.1 Inter, system-ui, sans-serif; color: #0b2a2d; border-bottom: .2cqw solid var(--c); padding: 0 3cqw .6cqw; }
+.zk-cert-tx { margin: 1.6cqw 0 0; max-width: 70cqw; font: 500 1.85cqw/1.5 Inter, system-ui, sans-serif; color: #2b3e40; }
 .zk-cert-ft { margin-top: auto; width: 100%; display: flex; justify-content: space-between; gap: 6cqw; }
 .zk-cert-ft div { display: flex; flex-direction: column; align-items: center; min-width: 24cqw; }
-.zk-cert-ft span { font: 600 1.7cqw Manrope, system-ui, sans-serif; border-bottom: .12cqw solid #8a9a9c; padding: 0 2cqw .5cqw; min-width: 100%; box-sizing: border-box; min-height: 2.6cqw; }
-.zk-cert-ft small { margin-top: .5cqw; font: 600 1.25cqw Manrope, system-ui, sans-serif; color: #6b7d80; }
+.zk-cert-ft span { font: 600 1.7cqw Inter, system-ui, sans-serif; border-bottom: .12cqw solid #8a9a9c; padding: 0 2cqw .5cqw; min-width: 100%; box-sizing: border-box; min-height: 2.6cqw; }
+.zk-cert-ft small { margin-top: .5cqw; font: 600 1.25cqw Inter, system-ui, sans-serif; color: #6b7d80; }
 @media print {
   @page { size: A4 landscape; margin: 0; }
   html.zk-printing-cert body > :not(main) { display: none !important; }

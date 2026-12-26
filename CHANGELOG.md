@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Texnik tozalash: bitta uslub fayli, shriftlar, ilova foni (2026-12-26)
+- Uslublar: 12 ta CSS fayl endi bitta `zukko.css` bo'lib yuklanadi (12 ta so'rov o'rniga 1 ta). Tartib eskisi bilan aynan bir xil, ko'rinish o'zgarmaydi. Manba fayllar joyida; o'zgartirgandan keyin `node tools/build-css.mjs` ni ishga tushiring (unit test eskirgan birlashmani ushlaydi).
+- Shriftlar: Unbounded va Manrope endi yuklanmaydi. Ular ishlatilgan uch joy — kirish oynasi, Kundalik va test sertifikatlari — saytning asosiy Inter shriftiga o'tdi.
+- Telefonda ilova ochilayotganda qora ekran o'rniga yorug' moviy fon (`manifest.webmanifest` background_color).
+- Skrinshot ish oqimi: oldin va keyin rasmlari bir xilmi, natija PR tekshiruvida ko'rinadi.
+
 ### Qulaylik: menyu, sinflar, 3D laboratoriya, profil (2026-12-26)
 - Yuqori menyu: «Fanlar», sinf sahifalari, profil, kundalik va panellarda ham bosh sahifadagidek — Testlar, 3D laboratoriya, Davriy jadval va Darslik yo'qolib qolmaydi (kimyo fani ochiq bo'lsa).
 - «Sinflar» menyusi: har sinf bir xil rangda, ostida «Fanlar» o'rniga shu sinfdagi fanlar soni («N ta fan»).

@@ -30,6 +30,15 @@ jobs:
       - name: Keyin (shu PR)
         working-directory: head
         run: SITE_ROOT=. SHOT_LABEL=keyin npx playwright test -c tests/screens/playwright.config.mjs
+      - name: Oldin va keyin farqi
+        if: always()
+        working-directory: head/screens
+        run: |
+          same=0; diff=0; list=""
+          for f in oldin/*.jpg; do n=$(basename "$f"); if [ ! -f "keyin/$n" ]; then echo "::warning title=Skrinshot yo'q::$n"; continue; fi
+            if cmp -s "$f" "keyin/$n"; then same=$((same+1)); else diff=$((diff+1)); list="$list $n"; fi; done
+          echo "::notice title=Skrinshotlar::bir xil: $same, farqli: $diff;$list"
+          { echo "Bir xil: $same, farqli: $diff"; for n in $list; do echo "- $n"; done; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: dizayn-skrinshotlari, path: head/screens/, retention-days: 14 }
