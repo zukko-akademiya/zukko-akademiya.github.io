@@ -16,7 +16,11 @@ for (const [width, height] of [[1366, 620], [768, 1024], [390, 700], [667, 320]]
     await expect(panel).toBeInViewport({ ratio: 0.99 });
     await expect(panel).toHaveCSS('overflow-y', 'auto');
     const y = await page.evaluate(() => scrollY);
-    await panel.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    // 2026-12-26: «Fanlar»dan keyin «Sinflar» va boshqa havolalar turadi — menyuning o'z oxirigacha aylantiramiz
+    await panel.evaluate(el => {
+      const last = el.querySelector('a[href="#pick"]');
+      el.scrollTop += last.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom + 12;
+    });
     await expect(menu.locator('a[href="#pick"]')).toBeInViewport({ ratio: 0.95 });
     expect(await page.evaluate(() => scrollY)).toBe(y);
     await links.last().click();

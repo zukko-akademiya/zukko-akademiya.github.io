@@ -1193,3 +1193,64 @@ html.zk-kino body.zk-v3 .it-books a.zk-sjtopic .tt {
 html.zk-kino body.zk-v3 .it-books a.zk-sjtopic .tt b {
   font-size: 14px;
 }
+
+/* Informatika: yorug' mavzuda ham sarlavhalar va hafta kunlari to'q fonda o'qilsin */
+body.zk-v3 #app .it :is(h1, h2, h3) {
+  color: #fff;
+}
+html.zk-kino body.zk-v3 #app .it .zk-sjunit {
+  color: var(--sky);
+}
+body.zk-v3 #app .it p {
+  color: var(--pale);
+}
+html.zk-glass body.zk-v3 #app .it a.zk-sjtopic .tt {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0;
+}
+html.zk-glass body.zk-v3 #app .it a.zk-sjtopic .tt b {
+  color: #fff;
+}
+html.zk-glass body.zk-v3 #app .it a.zk-sjtopic:not(.cur, .done) .n {
+  color: #91ddff;
+  background: #244778;
+  border-color: transparent;
+}
+.it .zk-goal {
+  --zk-track: #ffffff1f;
+  --zk-text: #d5e4f8;
+}
+
+/* Telefon sarlavhasi: uzun fan nomi menyu tugmasini ekrandan chiqarib yubormasin */
+@media (max-width: 760px) {
+  body.zk-v3 header.top .wrap > .logo {
+    flex: 0 1 auto;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, auto);
+  }
+  body.zk-v3 header.top .logo .zk-subject {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 440px) {
+  body.zk-v3 header.top .logo .zk-subject {
+    font-size: 11px;
+  }
+}
+/* Pastki menyu: 6 ta tugmada (kimyo) uzun «3D-лаборатория» yonidagi yozuvga tegmasin */
+@media (max-width: 760px) {
+  body.zk-v3 #bnav > a[data-nav="lab"] {
+    flex: 1.5 1 0;
+    min-width: 0;
+  }
+  body.zk-v3 #bnav > :is(a, button):not([data-nav="lab"]) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
