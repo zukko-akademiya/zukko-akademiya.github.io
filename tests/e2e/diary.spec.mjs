@@ -25,6 +25,17 @@ test('Kundalik — sinfni biriktirish, baho, davomat va shaxsiy ko‘rinish', as
   await role('t');
   await expect(page.locator('.zd')).toContainText('sinf biriktirishi kerak');
   await role('a');
+  await page.selectOption('#zd-class', '8-A');
+  await expect(page.locator('#zd-record')).toBeHidden();
+  await page.selectOption('#zd-user', 'x');
+  await expect(page.locator('.zd-owner')).toContainText('@vali');
+  await page.click('#zd-clear');
+  await page.fill('#zd-search', '@ALI');
+  await page.selectOption('#zd-user', 's');
+  await expect(page.locator('.zd-owner')).toContainText('@ali');
+  await page.fill('#zd-search', 'missing');
+  await expect(page.locator('#zd-record')).toBeHidden();
+  await page.click('#zd-clear');
   await page.locator('.zd-grants summary').click();
   await page.locator('#zd-classes [value="7-A"]').check();
   await page.locator('#zd-grant').click();
@@ -40,6 +51,7 @@ test('Kundalik — sinfni biriktirish, baho, davomat va shaxsiy ko‘rinish', as
   await role('t');
   await expect(page.locator('#zd-user option')).toHaveCount(1);
   await page.locator('#zd-add').click();
+  await expect(page.locator('.zd-target')).toContainText('@ali');
   await page.fill('#zd-form [name=note]', 'Suv formulasi');
   await page.locator('#zd-form button').click();
   await expect(page.locator('.zd-week')).toContainText('Suv formulasi');
