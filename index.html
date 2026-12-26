@@ -724,7 +724,7 @@ button,a,.ptcell{touch-action:manipulation}
 <link rel="stylesheet" href="brand.css?v=20261113-perf-02" />
 <link rel="stylesheet" href="theme-dark.css?v=20261117-a11y-01" />
 <link rel="stylesheet" href="theme.css?v=20261201-voice-01" />
-<link rel="stylesheet" href="kino.css?v=20261226-orbit-1" />
+<link rel="stylesheet" href="kino.css?v=20261226-academy-3" />
 <link rel="stylesheet" href="design-v4.css?v=20261223-elem-02" />
 <link rel="stylesheet" href="diary.css?v=20261225-2">
 </head>
@@ -735,7 +735,11 @@ button,a,.ptcell{touch-action:manipulation}
   <div class="wrap">
     <a class="logo" href="#home" aria-label="Zukko Akademiyasi"><span class="mark" aria-hidden="true"><img src="assets/zukko-mark.svg" width="139" height="314" alt="" decoding="async" fetchpriority="high"></span><div class="zk-school-name"><strong>ZUKKO</strong><small>AKADEMIYASI</small></div><span class="zk-subject" hidden></span></a>
     <nav class="main" id="nav">
-      <div class="zk-ngrp" id="navGrades" data-chem>
+      <div class="zk-ngrp" id="navSubj">
+        <button type="button" class="zk-ngrp-btn" id="navSubjBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navSubjMenu"><span data-i="nav_subj"></span><svg class="zi zk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="zk-ngrp-menu" id="navSubjMenu" role="group" hidden></div>
+      </div>
+      <div class="zk-ngrp" id="navGrades">
         <button type="button" class="zk-ngrp-btn" id="navGradesBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navGradesMenu"><span data-i="nav_grades"></span><svg class="zi zk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="zk-ngrp-menu" id="navGradesMenu" role="group" hidden>
           <a href="#g6" data-nav="g6"><span class="zk-ngrp-n g6">06</span><span class="zk-ngrp-t"><b data-i="nav_g6"></b><small data-i="ng6"></small></span></a>
@@ -743,10 +747,7 @@ button,a,.ptcell{touch-action:manipulation}
           <a href="#g8" data-nav="g8"><span class="zk-ngrp-n g8">08</span><span class="zk-ngrp-t"><b data-i="nav_g8"></b><small data-i="ng8"></small></span></a>
         </div>
       </div>
-      <div class="zk-ngrp" id="navSubj">
-        <button type="button" class="zk-ngrp-btn" id="navSubjBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navSubjMenu"><span data-i="nav_subj"></span><svg class="zi zk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-        <div class="zk-ngrp-menu" id="navSubjMenu" role="group" hidden></div>
-      </div>
+      <a id="zaTopics" hidden data-i="t_topics" data-nav="topics"></a>
       <a href="#tests" data-nav="tests" data-i="nav_tests" data-chem></a><a href="#fanlar" data-nav="sjtest" data-i="nav_tests" data-nochem class="zk-sjtests"></a>
       <a href="#lab" data-nav="lab" data-i="nav_lab" data-chem></a>
       <a href="#ptable" data-nav="pt" data-i="nav_pt" data-chem></a>
@@ -763,10 +764,10 @@ button,a,.ptcell{touch-action:manipulation}
 <main id="app" tabindex="-1"></main>
 <nav class="bnav zk-mnav" id="bnav" aria-label="Mobil navigatsiya">
   <a href="#home" data-nav="home"><i aria-hidden="true">🏠</i><span data-i="b_home"></span></a>
-  <button type="button" data-chem id="mobileGradesToggle" aria-controls="mobileGradesMenu" aria-expanded="false" aria-haspopup="true"><i aria-hidden="true">📚</i><span id="mobileGradesLabel">Sinflar</span></button>
+  <a href="#fanlar" data-nav="fanlar"><i aria-hidden="true">📚</i><span data-i="nav_subj"></span></a>
+  <button type="button" id="mobileGradesToggle" aria-controls="mobileGradesMenu" aria-expanded="false" aria-haspopup="true"><i aria-hidden="true">📚</i><span id="mobileGradesLabel">Sinflar</span></button>
   <a href="#lab" data-nav="lab" data-chem><i aria-hidden="true">🧪</i><span data-i="nav_lab"></span></a>
   <a href="#tests" data-nav="tests" data-chem><i aria-hidden="true">✅</i><span data-i="b_tests"></span></a>
-  <a href="#fanlar" data-nav="fanlar" data-nochem><i aria-hidden="true">📚</i><span data-i="nav_subj"></span></a>
   <a href="#fanlar" data-nav="sjtest" data-nochem class="zk-sjtests"><i aria-hidden="true">✅</i><span data-i="b_tests"></span></a>
   <a href="#me" data-nav="me" id="mobilePanelLink"><i id="mobilePanelIcon" aria-hidden="true">👤</i><span id="mobilePanelLabel">Profil</span></a>
   <div class="zk-mnav-menu" id="mobileGradesMenu" hidden role="group" aria-label="Sinflar">
@@ -782,7 +783,7 @@ button,a,.ptcell{touch-action:manipulation}
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const VER = '20261226-orbit-1';
+const VER = '20261226-academy-3';
 window.ZK_VER = VER;
 const load = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s + '?v=' + VER; e.onload = ok; e.onerror = no; document.body.appendChild(e); });
 // Tezlik (2026-11-17): birinchi kirishda faqat sahifani chizish uchun kerakli fayllar yuklanadi (parallel preload,

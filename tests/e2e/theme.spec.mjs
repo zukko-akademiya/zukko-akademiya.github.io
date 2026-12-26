@@ -70,7 +70,7 @@ test('lesson tabs: sliding indicator, aria-selected and unit colour text that st
 });
 
 test('home shows a continue card in the hero', async ({ page }) => {
-  await page.goto('/index.html#home'); await waitReady(page);
+  await page.goto('/index.html#kimyo'); await waitReady(page);
   const card = page.locator('#app .zk-hero-cont');
   await expect(card).toBeVisible();
   await expect(card).toHaveAttribute('href', /#g[678]-\d+/);
@@ -108,7 +108,7 @@ test('login screen has the dark mode toggle too', async ({ page }) => {
 });
 
 test('home matches the Shisha 2.0 design: stats, goal, grade cards, bento and lessons with a grade switcher', async ({ page }) => {
-  await page.goto('/index.html#home'); await waitReady(page);
+  await page.goto('/index.html#kimyo'); await waitReady(page);
   await expect(page.locator('#app .zk-stats > div')).toHaveCount(3);
   await expect(page.locator('#app .zk-goal .zk-week span')).toHaveCount(7);
   await expect(page.locator('#app .zk-grades2 .gcard')).toHaveCount(3);

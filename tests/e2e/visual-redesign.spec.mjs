@@ -6,13 +6,9 @@ test('new premium home renders academy globe and redesigned grade sections', asy
   await waitReady(page);
   await expect(page.locator('body')).toHaveClass(/zk-v3/);
   await expect(page.locator('.top .zk-school-name')).toContainText('ZUKKO');
-  await expect(page.locator('.top .zk-subject')).toHaveText('KIMYO'); // bosh sahifa — tanlangan fan (kimyo)
+  await expect(page.locator('.top .zk-subject')).toBeHidden();
   await expect(page.locator('#app .zk-hero-v3')).toBeVisible();
   await expect(page.locator('#app .zk-hero-v3 h1')).toContainText('Bugun nimani');
-  await expect(page.locator('#app .zk-bcard')).toHaveCount(3);
-  await expect(page.locator('#app .zk-lpanel .zk-hunit')).toHaveCount(3);
-  await expect(page.locator('#app .grades .gcard')).toHaveCount(3);
-  await expect(page.locator('#app .grades .zk-grade-number')).toHaveText(['6','7','8']);
 
   // Confirms the last stylesheet was fetched and the original orange hero replaced.
   const design = await page.evaluate(async () => {
@@ -27,8 +23,12 @@ test('new premium home renders academy globe and redesigned grade sections', asy
 });
 
 test('new grade cards navigate to real lessons without breaking routes', async ({ page }) => {
-  await page.goto('/index.html#home');
+  await page.goto('/index.html#kimyo');
   await waitReady(page);
+  await expect(page.locator('#app .zk-bcard')).toHaveCount(3);
+  await expect(page.locator('#app .zk-lpanel .zk-hunit')).toHaveCount(3);
+  await expect(page.locator('#app .grades .gcard')).toHaveCount(3);
+  await expect(page.locator('#app .grades .zk-grade-number')).toHaveText(['6','7','8']);
   await page.locator('.grades .gcard.g7').click();
   await expect(page).toHaveURL(/#g7$/);
   await expect(page.locator('#app .page-h.g7')).toBeVisible();
