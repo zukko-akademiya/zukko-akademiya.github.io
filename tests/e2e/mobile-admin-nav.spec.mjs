@@ -101,7 +101,7 @@ test('desktop administration keeps student directory in right column', async ({ 
 });
 
 
-test('admin page and 5-button mobile bar fit narrow 320, 360 and 390 pixel screens', async ({ page, isMobile }) => {
+test('admin page and 6-button mobile bar fit narrow 320, 360 and 390 pixel screens', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Mobile viewport-only test');
   await bootstrapAdmin(page);
   await page.evaluate(() => { location.hash = '#admin'; });
@@ -123,7 +123,7 @@ test('admin page and 5-button mobile bar fit narrow 320, 360 and 390 pixel scree
     // Brend dizayni (PR #13): pastki menyu "suzuvchi" shisha panel — chetlardan ~10px ichkarida, markazda.
     expect(layout.navWidth, 'floating bottom bar spans the viewport minus side margins').toBeGreaterThanOrEqual(width - 24);
     expect(Math.abs(layout.navLeft - layout.navRight), 'bottom bar is centred').toBeLessThanOrEqual(2);
-    expect(layout.buttons).toBe(5);
+    expect(layout.buttons).toBe(6); // 2026-12-26: «Fanlar» doim ko'rinadi
     expect(layout.panelVisible).toBe(true);
   }
 });

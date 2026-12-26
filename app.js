@@ -134,8 +134,9 @@
   // Bosh sahifa: "Davom ettirish" kartasi — saytga faqat login bilan kiriladi, demak har bir kiruvchi o'quvchi.
   function heroCont() {
     if (!XPok() || !XP.s) return '';
-    let g = 'g6', n = 1, started = false;
-    if (/^g[678]-[1-9]\d*$/.test(XP.s.last || '')) { const p = XP.s.last.split('-'); g = p[0]; n = +p[1]; started = true; }
+    const cm = chemMine(); // o'quvchi — faqat o'z sinfi darsi
+    let g = cm || 'g6', n = 1, started = false;
+    if (/^g[678]-[1-9]\d*$/.test(XP.s.last || '')) { const p = XP.s.last.split('-'); if (!cm || p[0] === cm) { g = p[0]; n = +p[1]; started = true; } }
     const L = B[g] && B[g].lessons[n - 1]; if (!L) return '';
     const col = UC[unitIdx(g, n) % UC.length], u = (B[g].units || [])[unitIdx(g, n)];
     const uz = lang === 'uz', arrow = '<svg class="zi zk-hc-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -507,8 +508,10 @@
     }
   }
   function gradeSubjects(g) {
+    const has = [...new Set(visibleSj().flatMap(availableGrades))];
+    if (!has.includes(g) && has.length === 1) { location.replace('#sinf/' + has[0]); return; } // o'quvchi — o'z sinfi
     app.innerHTML = `<div class="page-h"><div class="wrap"><a href="#home">← ${t('nav_home')}</a><h1>${L3(g+'-sinf fanlari', 'Предметы '+g+' класса', 'Grade '+g+' subjects')}</h1></div></div>
-      <div class="wrap"><div class="zk-sjgrid">${subjectCards(g) || t('nav_subj')}</div></div>`;
+      <div class="wrap">${has.includes(g) ? `<div class="zk-sjgrid">${subjectCards(g)}</div>` : `<div class="panel tc-empty">${L3('Bu sinf uchun fanlar hali qo‘shilmagan.', 'Для этого класса предметы пока не добавлены.', 'No subjects for this grade yet.')} <a href="#fanlar">${L3('Barcha fanlar', 'Все предметы', 'All subjects')} →</a></div>`}</div>`;
   }
   function buildSubjMenu() {
     const m = document.getElementById('navSubjMenu'); if (!m || !window.ZKSubjects) return;
@@ -527,7 +530,7 @@
   // Fan oynasi: faqat bitta (tanlangan) sinf ko'rinadi. O'quvchi — o'z sinfi; xodim — sinfni tanlaydi.
   function subjectPage(id, gArg) {
     const sj = SJ().get(id);
-    if (!sj) return home();
+    if (!sj) { location.replace('#fanlar'); return; }
     if (!pickable().includes(id)) { location.replace('#' + (pickable()[0] === 'chem' ? 'home' : 's/' + pickable()[0])); return; } // boshqa fan o'qituvchiga ko'rinmaydi
     const mine = myGrade(id);
     if (sj.native) { location.replace(mine >= 6 && mine <= 8 ? `#g${mine}` : '#g6'); return; }

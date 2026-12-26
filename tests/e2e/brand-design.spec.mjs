@@ -32,6 +32,8 @@ test('interface emojis are replaced by SVG icons (headings, quick links, bottom 
       .filter((e) => !e.closest('.th') && re.test(e.textContent)).map((e) => e.tagName + ':' + e.textContent.trim().slice(0, 20));
   }, EMOJI_UI.source);
   expect(left).toEqual([]);
+  // 2026-12-26: bosh sahifa umumiy, bento kartalar kimyo sahifasida
+  await page.goto('/index.html#kimyo'); await waitReady(page);
   // Shisha 2.0: tezkor havolalar o'rnida bento kartalar (davriy jadval, 3D laboratoriya, testlar);
   // 2026-12-19: laboratoriya va testlar ikonkasi — Higgsfield'da yaratilgan 3D rasm (emoji qolmaydi)
   expect(await page.locator('.zk-bcard .zk-bic.zk-bic3d img[src^="assets/kimyo/"]').count()).toBe(2);
