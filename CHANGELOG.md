@@ -4,6 +4,16 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Tez tuzatishlar: dizayn va qulaylik (2026-12-26)
+- «Testni boshlash», «Yakunlash» va «Xatolar ustida ishlash» tugmalari shisha dizaynda oq bo'lib qolardi — endi asosiy (yashil-moviy) tugma ko'rinishida.
+- Menyudagi o'qituvchi tugmasi «Test yuborish» deb nomlandi va faqat menyu to'la (kimyo bo'limi) bo'lganda qalam belgisiga qisqaradi; boshqa sahifalarda yozuvi ko'rinadi.
+- Davriy jadval: uzun element nomlari («Rezerfordiy», «Darmshtadtiy») «…» bilan kesilmaydi, kichikroq shriftda to'liq chiqadi; «1 protonlar · 1 elektronlar» o'rniga «1 proton · 1 elektron».
+- `app.js` va `ptable.js` dagi ko'rinadigan matnlarda to'g'ri apostrof (') o'rniga o‘/g‘ uchun ‘, tutuq belgisi uchun ’ (saytning qolgan qismi bilan bir xil). Sahifa sarlavhasi (`<title>`) ham.
+- Pastki qism: «Zukko Xalqaro Maktabi» ikki marta takrorlanmaydi.
+- Brauzer yorlig'i: Testlar, Davriy jadval va Elektron kundalik sahifalarida sahifa nomi chiqadi (sarlavha hali yuklanayotgan bo'lsa ham); O'qituvchi paneli nomidagi ko'rinmas belgi olib tashlandi.
+- Yordamchi kulrang matn biroz to'qlashtirildi (`--g-mut` .62 → .7): yorug' fonda kontrast ~4,3:1 dan ~5,4:1 ga.
+- Kesh versiyasi yangilandi (`sw.js`, `index.html`).
+
 ### Davriy jadval: element 3D rasmlari (2026-12-20)
 - Davriy jadvaldagi 118 ta elementning hammasi uchun «liquid glass» 3D rasm (ChatGPT'da yaratilgan) va ostida rasm nimani ko'rsatishini aytadigan qisqa izoh (uz/ru/en). Rasmlar `assets/elementlar/<belgi>.webp` (192×192, jami ~1,6 MB), faqat element tanlanganda bittadan yuklanadi.
 - Izohlar `ptable.js` dagi `EL3D` ro'yxatida.

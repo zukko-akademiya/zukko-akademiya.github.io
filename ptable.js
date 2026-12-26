@@ -202,7 +202,7 @@ Pt|Platina|Platinum|195.08
 Au|Oltin|Gold|196.97
 Hg|Simob|Mercury|200.59
 Tl|Talliy|Thallium|204.38
-Pb|Qo'rg'oshin|Lead|207.2
+Pb|Qo‘rg‘oshin|Lead|207.2
 Bi|Vismut|Bismuth|208.98
 Po|Poloniy|Polonium|[209]
 At|Astat|Astatine|[210]
@@ -243,7 +243,7 @@ Og|Oganesson|Oganesson|[294]`;
   const CAT = {
     alkali: { uz: 'Ishqoriy metallar', en: 'Alkali metals', ru: "Щелочные металлы", c: '#ff8a80' },
     alkaline: { uz: 'Ishqoriy-yer metallari', en: 'Alkaline earth metals', ru: "Щёлочноземельные металлы", c: '#ffcc80' },
-    transition: { uz: "O'tish metallari", en: 'Transition metals', ru: "Переходные металлы", c: '#f8bbd0' },
+    transition: { uz: "O‘tish metallari", en: 'Transition metals', ru: "Переходные металлы", c: '#f8bbd0' },
     post: { uz: 'Boshqa metallar', en: 'Post-transition metals', ru: "Другие металлы", c: '#b0bec5' },
     metalloid: { uz: 'Metalloidlar (yarim metallar)', en: 'Metalloids', ru: "Металлоиды (полуметаллы)", c: '#c5e1a5' },
     nonmetal: { uz: 'Nometallar', en: 'Reactive nonmetals', ru: "Неметаллы", c: '#a5d6a7' },
@@ -267,7 +267,7 @@ Og|Oganesson|Oganesson|[294]`;
   }
   const GAS = [1, 2, 7, 8, 9, 10, 17, 18, 36, 54, 86];
   const stateOf = (z) => (z >= 104 ? 'unknown' : GAS.includes(z) ? 'gas' : z === 35 || z === 80 ? 'liquid' : 'solid');
-  const STATE = { solid: { uz: 'Qattiq', en: 'Solid', ru: 'Твёрдое', c: '#90caf9' }, liquid: { uz: 'Suyuq', en: 'Liquid', ru: 'Жидкое', c: '#4dd0e1' }, gas: { uz: 'Gaz', en: 'Gas', ru: 'Газ', c: '#fff59d' }, unknown: { uz: "Noma'lum", en: 'Unknown', c: '#e0e0e0' } };
+  const STATE = { solid: { uz: 'Qattiq', en: 'Solid', ru: 'Твёрдое', c: '#90caf9' }, liquid: { uz: 'Suyuq', en: 'Liquid', ru: 'Жидкое', c: '#4dd0e1' }, gas: { uz: 'Gaz', en: 'Gas', ru: 'Газ', c: '#fff59d' }, unknown: { uz: "Noma’lum", en: 'Unknown', c: '#e0e0e0' } };
   const MET = { metal: { uz: 'Metall', en: 'Metal', ru: 'Металл', c: '#90caf9' }, metalloid: { uz: 'Metalloid', en: 'Metalloid', ru: 'Металлоид', c: '#c5e1a5' }, nonmetal: { uz: 'Nometall', en: 'Nonmetal', ru: 'Неметалл', c: '#ffcc80' } };
   const metOf = (c) => (c === 'metalloid' ? 'metalloid' : ['nonmetal', 'halogen', 'noble'].includes(c) ? 'nonmetal' : 'metal');
   const BLOCK = { s: { uz: 's-blok', en: 's-block', ru: 's-блок', c: '#ef9a9a' }, p: { uz: 'p-blok', en: 'p-block', ru: 'p-блок', c: '#fff59d' }, d: { uz: 'd-blok', en: 'd-block', ru: 'd-блок', c: '#90caf9' }, f: { uz: 'f-blok', en: 'f-block', ru: 'f-блок', c: '#a5d6a7' } };
@@ -368,7 +368,7 @@ Og|Oganesson|Oganesson|[294]`;
 
   const T = {
     title: ['Interaktiv davriy jadval', 'Interactive periodic table', "Интерактивная таблица Менделеева"],
-    sub: ["Elementni bosing — tartib raqami, massasi, elektron qavatlari, xossalari va qo'llanilishi chiqadi. Rang rejimini almashtirib, qonuniyatlarni ko'ring.", 'Click an element to see its atomic number, mass, electron shells, properties and uses. Switch the colour mode to see the patterns.', "Нажмите на элемент — появятся порядковый номер, масса, электронные слои, свойства и применение. Меняйте режим цвета, чтобы увидеть закономерности."],
+    sub: ["Elementni bosing — tartib raqami, massasi, elektron qavatlari, xossalari va qo‘llanilishi chiqadi. Rang rejimini almashtirib, qonuniyatlarni ko‘ring.", 'Click an element to see its atomic number, mass, electron shells, properties and uses. Switch the colour mode to see the patterns.', "Нажмите на элемент — появятся порядковый номер, масса, электронные слои, свойства и применение. Меняйте режим цвета, чтобы увидеть закономерности."],
     color: ['Rang bo\'yicha:', 'Colour by:', "Цвет по:"], m_cat: ['Oilalar', 'Families', "Семейства"], m_met: ['Metall / nometall', 'Metal / nonmetal', "Металл / неметалл"], m_state: ['Holati (25 °C)', 'State (25 °C)', "Состояние (25 °C)"], m_block: ['Bloklar', 'Blocks', "Блоки"], swipe: ['👆 Jadvalni barmoq bilan chapga-o\'ngga suring', '👆 Swipe the table left and right', "👆 Листайте таблицу пальцем"],
     find: ['Element qidirish (nomi, belgisi yoki raqami)…', 'Find an element (name, symbol or number)…', "Поиск элемента (название, символ или номер)…"],
     game: ['🎯 O\'yin: elementni top', '🎯 Game: find the element', "🎯 Игра: найди элемент"], explore: ['🔍 Tadqiq qilish', '🔍 Explore', "🔍 Исследовать"],
@@ -380,7 +380,7 @@ Og|Oganesson|Oganesson|[294]`;
     q_name: ['{x} elementini toping', 'Find the element {x}', "Найдите элемент {x}"], q_z: ['Tartib raqami {x} bo\'lgan elementni toping', 'Find the element with atomic number {x}', "Найдите элемент с порядковым номером {x}"], q_pg: ['{p}-davr, {g}-guruh elementini toping', 'Find the element in period {p}, group {g}', "Найдите элемент {p} периода, {g} группы"], q_sym: ['Belgisi «{x}» bo\'lgan elementni toping', 'Find the element whose symbol is “{x}”', "Найдите элемент с символом {x}"],
     right: ['To\'g\'ri! ✅', 'Correct! ✅', "Верно! ✅"], wrong: ['Afsus, bu {x}. To\'g\'ri javob ko\'rsatildi.', 'Not quite — that is {x}. The right answer is highlighted.', "Увы, это {x}. Правильный ответ подсвечен."], score: ['Natija', 'Score', "Результат"], again: ['Qaytadan o\'ynash', 'Play again', "Ещё раз"], round: ['Savol', 'Question', "Раунд"],
     done: ['O\'yin tugadi!', 'Game over!', "Игра окончена!"], lnf: ['f-elementlar pastda', 'f-block below', "f-элементы внизу"],
-    p_count: ['protonlar', 'protons', "протоны"], n_count: ['neytronlar (taxminiy)', 'neutrons (approx.)', "нейтроны (примерно)"], e_count: ['elektronlar', 'electrons', "электроны"],
+    p_count: ['proton', 'protons', "протоны"], n_count: ['neytron (taxminiy)', 'neutrons (approx.)', "нейтроны (примерно)"], e_count: ['elektron', 'electrons', "электроны"],
     pause3d: ['Animatsiyani to‘xtatish', 'Pause animation', "Остановить анимацию"], play3d: ['Animatsiyani yoqish', 'Resume animation', "Включить анимацию"], reset3d: ['3D ko‘rinishni tiklash', 'Reset 3D view', "Сбросить 3D-вид"],
     atomNote: ['Bohr sxemasi — elektronlar haqiqiy doiraviy orbitalarda harakatlanmaydi. Neytron soni yumaloqlangan massaga asoslangan taxmin.', 'Bohr schematic — electrons do not move in actual circular orbits. Neutron count is an estimate from rounded mass.', "Схема Бора — электроны не движутся по настоящим круговым орбитам. Число нейтронов — оценка по округлённой массе."],
     noUse: ['Batafsil ma’lumot uchun tegishli dars mavzularini ko‘ring.', 'See the related lessons for further details.', "Подробнее смотрите в уроках по этой теме."],
@@ -408,7 +408,7 @@ Og|Oganesson|Oganesson|[294]`;
           ${Array.from({ length: 18 }, (_, i) => `<div class="ptgh" style="grid-row:1;grid-column:${i + 2}">${i + 1}<small>${groupLabel(i + 1).replace(/^\d+ /, '')}</small></div>`).join('')}
           ${Array.from({ length: 7 }, (_, i) => `<div class="ptph" style="grid-row:${i + 2};grid-column:1">${i + 1}</div>`).join('')}
           <div class="ptcell ptph2" style="grid-row:7;grid-column:4"><b>57–71</b></div><div class="ptcell ptph2" style="grid-row:8;grid-column:4"><b>89–103</b></div>
-          ${EL.map((e) => `<button class="ptcell" data-z="${e.z}" style="grid-row:${e.row + 1};grid-column:${e.col + 1};--c:${colOf(e)}" title="${nm(e)}"><i>${e.z}</i><b>${e.s}</b><span>${nm(e)}</span><em>${e.m.replace('.', ',')}</em></button>`).join('')}
+          ${EL.map((e) => `<button class="ptcell" data-z="${e.z}" style="grid-row:${e.row + 1};grid-column:${e.col + 1};--c:${colOf(e)}" title="${nm(e)}"><i>${e.z}</i><b>${e.s}</b><span${nm(e).length > 10 ? ' class="ln2"' : nm(e).length > 8 ? ' class="ln"' : ''}>${nm(e)}</span><em>${e.m.replace('.', ',')}</em></button>`).join('')}
           <div class="ptgap" style="grid-row:9;grid-column:1/-1"></div>
         </div></div>
         <div class="ptleg" id="ptLeg"></div>
