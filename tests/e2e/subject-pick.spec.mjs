@@ -107,6 +107,10 @@ test('Bosh sahifa → Fanlar → Sinflar → alohida fan oynasi', async ({page})
   await expect(page.locator('.top .zk-subject')).toHaveText('INFORMATIKA');
   await expect(page.locator('.zk-sjhead h1')).toContainText('Informatika');
   await expect(page.locator('#navGradesMenu a[href="#s/info/7"]')).toHaveCount(1);
+  await expect(page.locator('#zaTopics')).toHaveAttribute('href', /#s\/info\/\d+\/topics/);
+  await go(page, 's/info/7/topics');
+  await expect(page.locator('.zk-sjbook').first()).toBeVisible();
+  await expect(page.locator('#nav .zk-sjtests')).toHaveAttribute('href', '#s/info/7/test');
   await expect(page.locator('.za-world')).toHaveCount(0);
   await go(page, 'home');
   await page.locator('.zk-sjcard[href="#kimyo"]').click();

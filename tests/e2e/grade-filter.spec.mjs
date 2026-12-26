@@ -18,8 +18,8 @@ test('7-sinf o\'quvchisi: faqat 7-sinf kimyosi, boshqa sinflar yashirin va yo\'n
   await expect(page.locator('.zk-grades2 .grades > *')).toHaveCount(1);
   await expect(page.locator('.zk-grades2 .grades')).toContainText('7-');
   await expect(page.locator('[data-hg]')).toHaveCount(1);
-  await expect(page.locator('nav.main a[href="#g6"]')).toHaveAttribute('hidden', '');
-  await expect(page.locator('nav.main a[href="#g8"]')).toHaveAttribute('hidden', '');
+  await expect(page.locator('nav.main a[href="#g6"]')).toHaveCount(0);
+  await expect(page.locator('nav.main a[href="#g8"]')).toHaveCount(0);
   await page.goto(MOCK + '#g6'); await waitReady(page);
   await expect(page).toHaveURL(/#g7$/);
   await page.goto(MOCK + '#g8-3'); await waitReady(page);

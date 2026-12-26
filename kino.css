@@ -637,3 +637,4 @@ html.zk-kino body.zk-v3 .za-sky .za-copy .za-title{font:750 clamp(42px,5.1vw,82p
 #navGradesMenu{max-height:min(65vh,480px);overflow-y:auto} #navGrades[hidden]{display:none!important}
 #mobileGradesMenu{max-height:65vh;overflow-y:auto}
 #mobileGradesToggle[hidden],body.za-landing #bnav>a[href="#lab"]{display:none!important}
+#zaTopics[hidden]{display:none!important}.zk-sjbook,.zk-sjsoon{scroll-margin-top:104px}

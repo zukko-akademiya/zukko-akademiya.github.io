@@ -1544,7 +1544,13 @@
       gradeMenuFor(chem ? SJ().get('chem') : sj);
       {
         const gm = h.match(/^s\/[a-z]+\/(\d+)/);
-        const gg = cur ? (myGrade(cur.id) || (gm ? +gm[1] : cur.grades[0])) : 0;
+        const gg = cur ? (myGrade(cur.id) || (gm && +gm[1]) || sjPick[cur.id] || availableGrades(cur)[0] || cur.grades[0]) : 0;
+        const topics = document.getElementById('zaTopics');
+        topics.hidden = !cur;
+        if (cur) {
+          topics.href = `#s/${cur.id}/${gg}/topics`;
+          topics.setAttribute('aria-label', SN(cur) + ' · ' + GL(cur,gg) + ' · ' + t('t_topics'));
+        } else topics.removeAttribute('href');
         document.querySelectorAll('.zk-sjtests').forEach((a) => { a.href = cur ? `#s/${cur.id}/${gg}/test` : '#fanlar'; a.hidden = !cur; });
       }
       if (chip) { const nm = sj ? SN(sj) : chem ? L3('Kimyo', 'Химия', 'Chemistry') : ''; chip.hidden = !nm; chip.textContent = nm.toUpperCase(); if (nm) chip.setAttribute('aria-label', nm); else chip.removeAttribute('aria-label'); }
@@ -1561,6 +1567,10 @@
       ZKDiary(app,lang); navKey='me';
     }
     else if (h === 'kimyo') home();
+    else if ((m = h.match(/^s\/([a-z]+)\/(\d+)\/topics$/))) {
+      subjectPage(m[1], +m[2]);
+      navKey = 'topics';
+    }
     else if ((m = h.match(/^sinf\/(\d+)$/))) gradeSubjects(+m[1]);
     else if (h === 'pick') { pickPage(); navKey = 'pick'; }
     else if (h === 'fanlar') { subjectsPage(); navKey = 'fanlar'; }
@@ -1604,6 +1614,9 @@
       const was = document.activeElement; // kutish paytida foydalanuvchi boshqa joyni tanlasa, fokusni tortib olmaymiz
       if (h1 && canF()) requestAnimationFrame(() => setTimeout(() => { const ae = document.activeElement; if (h1.isConnected && (ae === was || ae === document.body || !ae)) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); } }, 0));
     }
+    if (navKey === 'topics') requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (location.hash === '#' + h) app.querySelector('.zk-sjbook, .zk-sjsoon')?.scrollIntoView({block:'start'});
+    }));
     lastAnnounced = h;
     const gBtn = document.getElementById('navGradesBtn'); if (gBtn) { gBtn.classList.toggle('on', /^g[678]$/.test(navKey)); gradesMenu(false); }
     const sBtn = document.getElementById('navSubjBtn'); if (sBtn) sBtn.classList.toggle('on', navKey === 'fanlar');
