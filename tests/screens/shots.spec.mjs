@@ -1,4 +1,4 @@
-// Asosiy sahifalar yorug' va tungi mavzuda. Natija: screens/<SHOT_LABEL>/<qurilma>-<sahifa>-<mavzu>.png
+// Asosiy sahifalar yorug' va tungi mavzuda. Natija: screens/<SHOT_LABEL>/<qurilma>-<sahifa>-<mavzu>.jpg
 import { test } from '@playwright/test';
 
 const LABEL = process.env.SHOT_LABEL || 'keyin';
@@ -22,7 +22,7 @@ for (const theme of ['light', 'dark']) {
       await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(1200);
-      await page.screenshot({ path: `screens/${LABEL}/${info.project.name}-${name}-${theme}.png`, animations: 'disabled' });
+      await page.screenshot({ path: `screens/${LABEL}/${info.project.name}-${name}-${theme}.jpg`, type: 'jpeg', quality: 70, fullPage: true, animations: 'disabled' });
     });
   }
 }
