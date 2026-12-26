@@ -1,0 +1,35 @@
+name: Dizayn skrinshotlari
+
+# PR'dagi dizayn o'zgarishini ko'rish uchun: asosiy sahifalarni PR'dan oldin (asos) va keyin rasmga oladi.
+# Natija — PR'ning Actions sahifasida «dizayn-skrinshotlari» arxivi. Saytga hech narsa chiqarmaydi.
+on:
+  pull_request:
+    paths: ['**.css', '**.html', 'app.js', 'kino.js', 'tests/screens/**', '.github/workflows/screenshots.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    name: Oldin va keyin skrinshotlari
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: head }
+      - uses: actions/checkout@v5
+        with: { ref: '${{ github.event.pull_request.base.sha }}', path: base }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm, cache-dependency-path: head/package-lock.json }
+      - run: npm ci
+        working-directory: head
+      - run: npx playwright install --with-deps chromium
+        working-directory: head
+      - name: Oldin (PR asosi)
+        working-directory: head
+        run: SITE_ROOT=../base SHOT_LABEL=oldin npx playwright test -c tests/screens/playwright.config.mjs
+      - name: Keyin (shu PR)
+        working-directory: head
+        run: SITE_ROOT=. SHOT_LABEL=keyin npx playwright test -c tests/screens/playwright.config.mjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: dizayn-skrinshotlari, path: head/screens/, retention-days: 14 }
