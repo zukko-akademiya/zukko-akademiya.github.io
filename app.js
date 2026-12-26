@@ -276,9 +276,9 @@
       const n = i + 1; if (bk.units) { const u = bk.units.find((u) => u.from === n); if (u && !filter3d) html += `<div class="unit-h" style="--uc:${UC[unitIdx(g, n) % UC.length]};--uc-on:${onCol(UC[unitIdx(g, n) % UC.length])}"><span>${unitIdx(g, n) + 1}</span>${tr(u.t)}</div>`; }
       const ex = expsOf(g, n); if (filter3d && !ex.length) return;
       const col = UC[unitIdx(g, n) % UC.length]; const ls = XPok() ? XP.state(g, n) : ''; const best = ls ? XP.s.L[g + '-' + n].best : 0;
-      html += `<a class="lcard ${ls}${lessonOk(n) ? '' : ' locked'}" href="#${g}-${n}" style="--uc:${col};--uc-on:${onCol(col)};--i:${Math.min(cnt++, 24)}"><div class="lnum" style="background:${col};color:${onCol(col)}">${ls === 'done' ? '★' : n}</div><div><h4>${tr(L.t)}${lessonOk(n) ? '' : lockIc}</h4><div class="tags">${ls === 'done' ? `<span class="chip ok">⭐ ${best}/10</span>` : ls ? `<span class="chip st">▶ ${XP.t('st_start')}</span>` : ''}${ex.length ? `<span class="chip p">🧪 ${ex.length} 3D</span>` : ''}<span class="chip o">✅ 10+</span></div></div>${ls === 'done' ? '<span class="lstate">✓</span>' : ''}</a>`;
+      html += `<a class="lcard ${ls}${lessonOk(n) ? '' : ' locked'}" href="#${g}-${n}" style="--uc:${col};--uc-on:${onCol(col)};--i:${Math.min(cnt++, 24)}"><div class="lnum" style="background:${col};color:${onCol(col)}">${ls === 'done' ? '★' : n}</div><div><h4>${tr(L.t)}${lessonOk(n) ? '' : lockIc}</h4><div class="tags">${ls === 'done' ? `<span class="chip ok">⭐ ${best}/10</span>` : ls ? `<span class="chip st">▶ ${XP.t('st_start')}</span>` : ''}${ex.length ? `<span class="chip p" title="${L3('3D tajribalar soni', 'Количество 3D-опытов', 'Number of 3D experiments')}">🧪 ${ex.length} ${L3('ta 3D', '3D', '3D')}</span>` : ''}<span class="chip o" title="${L3('Dars testidagi savollar', 'Вопросы в тесте урока', 'Questions in the lesson test')}">✅ ${L3('10+ savol', '10+ вопросов', '10+ questions')}</span></div></div>${ls === 'done' ? '<span class="lstate">✓</span>' : ''}</a>`;
     });
-    app.innerHTML = `<div class="page-h ${g}"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / ${t('nav_' + g)}</div><h1>${t(g + '_t')}</h1><p>${t(g + '_d')}</p>${XPok() ? (() => { const o = XP.grade(g, bk.lessons.length); return `<div class="phprog"><div class="xbar big"><div style="width:${o.p}%"></div><i style="width:${Math.round((100 * (o.done + o.started)) / o.total)}%"></i></div><span>⭐ ${o.done} / ${o.total} ${XP.t('st_done').toLowerCase()} • ${o.p}%</span></div>`; })() : ''}</div></div>
+    app.innerHTML = `<div class="page-h ${g}"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / <a href="#kimyo">${L3('Kimyo', 'Химия', 'Chemistry')}</a> / ${t('nav_' + g)}</div><h1>${t(g + '_t')}</h1><p>${t(g + '_d')}</p>${XPok() ? (() => { const o = XP.grade(g, bk.lessons.length); return `<div class="phprog"><div class="xbar big"><div style="width:${o.p}%"></div><i style="width:${Math.round((100 * (o.done + o.started)) / o.total)}%"></i></div><span>⭐ ${o.done} / ${o.total} ${XP.t('st_done').toLowerCase()} • ${o.p}%</span></div>`; })() : ''}</div></div>
       <div class="wrap"><div class="toolbar"><div class="seg"><button data-f="0" class="${filter3d ? '' : 'on'}">${t('all')} (${bk.lessons.length})</button><button data-f="1" class="${filter3d ? 'on' : ''}">🧪 ${t('with3d')}</button></div><a class="btn sec" href="#book-${g}" style="padding:8px 14px;font-size:14px">📖 ${t('nav_book')}</a></div>
       <div class="lgrid">${html}</div></div>`;
     app.querySelectorAll('.seg button').forEach((b) => (b.onclick = () => { filter3d = b.dataset.f === '1'; list(g); }));
@@ -299,9 +299,12 @@
     return visibleSj().filter(sj => !grade || availableGrades(sj).includes(grade)).map((sj) => {
       const ready = sj.native ? sj.grades : [...new Set((sj.books || []).map((b) => b.grade))];
       const href = sj.native ? (grade ? "#g"+grade : sj.home) : `#s/${sj.id}${grade ? "/"+grade : ""}`;
-      const note = sj.native ? (L3('3D tajribalar, testlar, darsliklar', '3D-опыты, тесты, учебники', '3D experiments, tests, textbooks'))
+      // sinf sahifasida (#sinf/N): fanning barcha sinflari emas, shu sinfdagi mavzular soni
+      const nT = grade ? (sj.native ? ((B['g' + grade] && B['g' + grade].lessons.length) || 0) : SJ().books(sj.id, grade).reduce((a, b) => a + ((b.topics && b.topics.length) || 0), 0)) : 0;
+      const note = grade && nT ? (sj.native ? L3(`${nT} ta dars · 3D tajribalar`, `${nT} уроков · 3D-опыты`, `${nT} lessons · 3D experiments`) : L3(`${nT} ta mavzu`, `Тем: ${nT}`, `${nT} topics`))
+        : sj.native ? (L3('3D tajribalar, testlar, darsliklar', '3D-опыты, тесты, учебники', '3D experiments, tests, textbooks'))
         : ready.length ? (sj.glabels ? L3('Tayyor: ', 'Готово: ', 'Ready: ') + ready.map((g) => GL(sj, g)).join(', ') : L3(`Tayyor: ${ready.join(', ')}-sinf`, `Готово: ${ready.join(', ')} класс`, `Ready: grade ${ready.join(', ')}`)) : (L3('Tez orada', 'Скоро', 'Coming soon'));
-      return `<a class="zk-sjcard" href="${href}" style="--sj:${sj.color}">${SJ3D(sj.id, 56) ? `<span class="zk-sj-ic zk-sj-ic3d" aria-hidden="true">${SJ3D(sj.id, 56)}</span>` : `<span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span>`}<span class="zk-sj-t"><b>${SN(sj)}</b><small>${GR(sj)}</small><small class="zk-sj-rd${ready.length || sj.native ? '' : ' soon'}">${note.replace(/(\S+-(?:sinf|класс))$/, '<span class="zk-nw">$1</span>')}</small></span></a>`;
+      return `<a class="zk-sjcard" href="${href}" style="--sj:${sj.color}">${SJ3D(sj.id, 56) ? `<span class="zk-sj-ic zk-sj-ic3d" aria-hidden="true">${SJ3D(sj.id, 56)}</span>` : `<span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span>`}<span class="zk-sj-t"><b>${SN(sj)}</b><small>${grade ? GL(sj, grade) : GR(sj)}</small><small class="zk-sj-rd${ready.length || sj.native ? '' : ' soon'}">${note.replace(/(\S+-(?:sinf|класс))$/, '<span class="zk-nw">$1</span>')}</small></span></a>`;
     }).join('');
   }
   function subjectsPage() {
@@ -494,7 +497,10 @@
     menu.innerHTML = grades.map(g => {
       const dest = !sj ? 'sinf/'+g : sj.native ? 'g'+g : 's/'+sj.id+'/'+g;
       const name = sj ? GL(sj,g) : L3(g+'-sinf',g+' класс','Grade '+g);
-      return `<a href="#${dest}" data-nav="${dest}"><span class="zk-ngrp-n g${g}">${String(g).padStart(2,'0')}</span><span class="zk-ngrp-t"><b>${name}</b><small>${sj ? SN(sj) : t('nav_subj')}</small></span></a>`;
+      // umumiy menyu: har sinf bir xil rangda, ostida shu sinfda nechta fan borligi (kimyo menyusi o'z sinf ranglarini saqlaydi)
+      const n = sj ? 0 : visibleSj().filter((x) => availableGrades(x).includes(g)).length;
+      const sub = sj ? SN(sj) : L3(n + ' ta fan', 'Предметов: ' + n, n + (n === 1 ? ' subject' : ' subjects'));
+      return `<a href="#${dest}" data-nav="${dest}"><span class="zk-ngrp-n${sj ? ' g' + g : ''}">${String(g).padStart(2,'0')}</span><span class="zk-ngrp-t"><b>${name}</b><small>${sub}</small></span></a>`;
     }).join('');
     const mobile = document.getElementById('mobileGradesMenu');
     if (mobile) {
@@ -1551,10 +1557,24 @@
     draw();
   }
 
+  let labGrade = 0, labQ = ''; // 3D laboratoriya: sinf saralash va qidiruv (sahifa qayta ochilganda saqlanadi)
   function labList() {
     const groups = [[6, t('g6_t')], [7, t('g7_t')], [8, t('g8_t')]];
+    const norm = (x) => String(x || '').toLowerCase().replace(/[‘’ʻʼ`']/g, '');
+    const body = () => {
+      const q = norm(labQ.trim());
+      const html = groups.filter(([gr]) => !labGrade || labGrade === gr).map(([gr, name]) => {
+        const items = Lab.list.filter((e) => (e.lessons || []).some((l) => l[0] === gr) && ((e.lessons[0] || [])[0] === gr) && (!q || norm(tr(e.title) + ' ' + tr(e.desc)).includes(q)));
+        return items.length ? `<div class="sec-h" style="margin-top:28px"><h2>${name}</h2></div><div class="xgrid">${items.map(xcard).join('')}</div>` : '';
+      }).join('');
+      return html || `<div class="panel tc-empty" style="margin-top:28px">${L3('Bu so‘z bo‘yicha tajriba topilmadi.', 'Опыты по этому запросу не найдены.', 'No experiments match this search.')}</div>`;
+    };
     app.innerHTML = `<div class="page-h lab"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / ${t('nav_lab')}</div><h1>🧪 ${t('lab_h')}</h1><p>${t('lab_p')}</p></div></div>
-    <div class="wrap">${groups.map(([gr, name]) => `<div class="sec-h" style="margin-top:28px"><h2>${name}</h2></div><div class="xgrid">${Lab.list.filter((e) => (e.lessons || []).some((l) => l[0] === gr) && ((e.lessons[0] || [])[0] === gr)).map(xcard).join('')}</div>`).join('')}</div>`;
+    <div class="wrap"><div class="toolbar zk-labbar"><div class="seg" role="group" aria-label="${L3('Sinf', 'Класс', 'Grade')}"><button type="button" data-lg="0" class="${labGrade ? '' : 'on'}">${t('all')}</button>${groups.map(([gr]) => `<button type="button" data-lg="${gr}" class="${labGrade === gr ? 'on' : ''}">${L3(gr + '-sinf', gr + ' класс', 'Grade ' + gr)}</button>`).join('')}</div><input type="search" id="labQ" class="zk-labq" value="${labQ.replace(/"/g, '&quot;')}" placeholder="${L3('Tajriba qidirish…', 'Поиск опыта…', 'Search experiments…')}" aria-label="${L3('Tajriba qidirish', 'Поиск опыта', 'Search experiments')}" autocomplete="off"></div>
+    <div id="labBody">${body()}</div></div>`;
+    app.querySelectorAll('.zk-labbar [data-lg]').forEach((b) => (b.onclick = () => { labGrade = +b.dataset.lg; app.querySelectorAll('.zk-labbar [data-lg]').forEach((x) => x.classList.toggle('on', x === b)); document.getElementById('labBody').innerHTML = body(); }));
+    const qi = document.getElementById('labQ');
+    qi.oninput = () => { labQ = qi.value; document.getElementById('labBody').innerHTML = body(); };
   }
   function labPage(id) {
     const e = Lab.exps[id]; if (!e) return labList();
@@ -1790,7 +1810,9 @@
       applySubj();
       const cur = sj && !sj.native ? sj : null;
       if (window.ZKFx) ZKFx.theme(cur ? cur.color : null);
-      document.body.classList.toggle('zk-chemctx', chem || !!sj?.native || (landing && pickable().includes('chem')));
+      // umumiy sahifalar (fanlar ro'yxati, sinf, profil, kundalik, panellar): menyu bosh sahifadagidek — kimyo bo'limlari yo'qolib qolmaydi
+      const neutral = landing || /^(fanlar|sinf\/\d+|me|kundalik|certificate|teacher|admin|exams(\/.*)?|exam\/.+|live\/.+)$/.test(h);
+      document.body.classList.toggle('zk-chemctx', chem || !!sj?.native || (neutral && pickable().includes('chem')));
       gradeMenuFor(chem ? SJ().get('chem') : sj);
       {
         const gm = h.match(/^s\/[a-z]+\/(\d+)/);

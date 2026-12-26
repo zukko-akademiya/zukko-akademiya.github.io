@@ -218,7 +218,7 @@ html.zk-lite .zkp-in::after,html.zk-lite .zkp-bar i,html.zk-lite .zkp-flame span
           <div class="zkp-xp"><div class="zkp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="${L3('Keyingi darajagacha', 'До следующего уровня', 'To next level')}"><i style="width:${Math.max(3, p)}%"></i></div>
           <small>⚡ ${s.xp} XP · ${L3(`${lv.L + 1}-darajagacha ${left} XP qoldi`, `до уровня ${lv.L + 1}: ${left} XP`, `${left} XP to level ${lv.L + 1}`)}</small></div></div>
         <div class="zkp-streak zk-keep-emoji${sk ? '' : ' off'}"><div class="zkp-flame"><span aria-hidden="true">🔥</span><b>${sk}</b></div>
-          <small>${sk ? L3('kun ketma-ket o‘qiyapsan!', 'дней подряд — так держать!', 'days in a row — keep going!') : L3('Bugun o‘qib, seriyani boshla', 'Начни серию сегодня', 'Start a streak today')}</small>
+          <small>${sk ? L3('kun ketma-ket o‘qiyapsiz!', 'дней подряд — так держать!', 'days in a row — keep going!') : L3('Bugun o‘qib, seriyani boshlang', 'Начните серию сегодня', 'Start a streak today')}</small>
           <ol class="zkp-week" aria-label="${L3('Oxirgi 7 kun', 'Последние 7 дней', 'Last 7 days')}">${week.map((d) => `<li class="${d.on ? 'on' : ''}${d.today ? ' today' : ''}"><i aria-hidden="true"></i>${d.w}</li>`).join('')}</ol></div>
       </div>
       <div class="zkp-meds"><h3>🎖 ${L3('Nishonlarim', 'Мои значки', 'My badges')} <small>${got.length}/${ach.length}</small><a href="#zkAch">${L3('Barchasi', 'Все', 'All')} ↓</a></h3>

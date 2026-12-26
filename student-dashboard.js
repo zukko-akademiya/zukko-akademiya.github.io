@@ -102,7 +102,6 @@
       const n = Number(nStr), book = ctx.B[g], lesson = book && book.lessons[n - 1];
       if (lesson) { cont = '#' + state.last; label = ctx.tr(lesson.t); }
     }
-    const grades = ['g6', 'g7', 'g8'].filter((g) => ctx.B[g]);
     const quicks = [
       ['#tests', IK('clip'), L.qtest], ['#lab', IK('flask'), L.qlab],
       ['#ptable', IK('cube'), L.qtable], ['#me', IK('trophy'), L.qbadge], ['#certificate', IK('scroll'), L.qcert]
@@ -125,11 +124,8 @@
             </ol></div>` : `<div class="zk-bars" role="img" aria-label="${esc(L.weekSub)}">
               ${weeks.map((d,i) => `<div class="zk-bar-col"><span class="zk-bar-value">${d.value || ''}</span><div class="zk-bar-track"><div class="zk-bar-fill ${i === 6 ? 'current' : ''}" style="height:${d.value ? Math.max(5, Math.round(100 * d.value / max)) : 0}%"></div></div><small>${esc(d.text)}</small></div>`).join('')}
             </div>`}
-            <div class="zk-grade-progress"><h3>📚 ${esc(L.grade)}</h3>
-              ${grades.map((g) => { const o=xp.grade(g, ctx.B[g].lessons.length); return `<a href="#${g}" class="zk-grade-line"><span>${g.slice(1)}-${ctx.lang === 'en' ? 'grade' : 'sinf'}</span><div role="progressbar" aria-valuenow="${o.p}" aria-valuemin="0" aria-valuemax="100" aria-label="${g}"><i style="width:${o.p}%"></i></div><b>${o.done}/${o.total}</b></a>`; }).join('')}
-            </div>
           </section>
-          <section class="zk-dash-panel zk-dash-quests"><div class="zk-dash-label"><div><h3>🎯 ${esc(L.tasks)}</h3><p>${completed.filter(Boolean).length}/3</p></div><span class="zk-level">Lv ${level.L}</span></div>
+          <section class="zk-dash-panel zk-dash-quests"><div class="zk-dash-label"><div><h3>🎯 ${esc(L.tasks)}</h3><p>${completed.filter(Boolean).length}/3</p></div><span class="zk-level">${ctx.lang === 'en' ? 'Lv ' + level.L : ctx.lang === 'ru' ? 'Ур. ' + level.L : level.L + '-daraja'}</span></div>
             ${questNames.map((name,i) => `<div class="zk-quest ${completed[i]?'done':''}"><span class="zk-quest-check" aria-hidden="true">${completed[i]?'✓':i+1}</span><div><b>${esc(name)}</b><small>${completed[i]?L.ready:L.later}</small></div></div>`).join('')}
             <div class="zk-goal-line"><div class="zk-goal-track"><div style="width:${Math.min(100, Math.round(todayLessons / goal * 100))}%"></div></div><small>${Math.min(todayLessons,goal)}/${goal}</small></div>
             <h3 class="zk-actions-title">🚀 ${esc(L.quick)}</h3>
