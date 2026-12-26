@@ -6,6 +6,13 @@ test('school-logo login loads, with modern form styling and accessible show-pass
   await expect(card).toBeVisible();
   await expect(page.locator('.zk-gate .mk img')).toBeVisible();
   await expect(page.locator('.zk-gate .zk-brand-kicker')).toContainText(/zukko akademiyasi/i);
+  const center = async selector => page.locator(selector).evaluate(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const rect = el.tagName === 'IMG' ? el.getBoundingClientRect() : range.getBoundingClientRect();
+    return rect.x + rect.width / 2;
+  });
+  expect(Math.abs(await center('.zk-gintro .mk img') - await center('.zk-gintro .zk-brand-kicker'))).toBeLessThan(2);
   const logo = await page.locator('.zk-gate .mk img').evaluate(el => ({
     complete: el.complete, width: el.naturalWidth, height: el.naturalHeight
   }));

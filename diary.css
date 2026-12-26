@@ -224,3 +224,68 @@
 .zd #zd-form[hidden] {
   display: none;
 }
+.zd .zd-filters {
+  display: grid;
+  grid-template-columns: minmax(125px, 1fr) 1.3fr 2fr auto;
+  align-items: end;
+  gap: 12px;
+  border-radius: 18px;
+  background: #e6f5f1;
+  color: #00555a;
+  padding: 18px;
+  margin: 12px 0 20px;
+}
+.zd .zd-filters label {
+  display: block;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: bold;
+}
+.zd .zd-filters :is(input, select, button) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 6px 0 0;
+  height: 44px;
+  font-size: 14px;
+}
+.zd .zd-filters input {
+  cursor: text;
+}
+.zd .zd-filters button {
+  background: #00555a;
+  color: white;
+}
+.zd .zd-target {
+  width: 100%;
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+.zd .zd-owner {
+  overflow-wrap: anywhere;
+}
+.zd #zd-record[hidden],
+.zd #zd-hint[hidden] {
+  display: none !important;
+}
+.zd #zd-hint {
+  padding: 24px;
+  background: #fff;
+  color: #00555a;
+  text-align: center;
+  border-radius: 18px;
+}
+@media (max-width: 830px) {
+  .zd .zd-filters {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px;
+    gap: 8px;
+  }
+  .zd .zd-filters label:nth-child(3) {
+    grid-column: 1/-1;
+  }
+  .zd .zd-filters button {
+    grid-column: 1/-1;
+    height: 36px;
+  }
+}

@@ -84,7 +84,7 @@ html.zk-kino body.zk-v3 .zk-gate.boot .zk-boot-sub { font: 600 26px/1.1 var(--fh
 html.zk-kino .zk-gintro .mk { display: block; width: auto; height: auto; background: none; border: 0; box-shadow: none; margin: 0; padding: 0; }
 html.zk-kino .zk-gintro .mk img { display: block; width: auto; height: 92px; filter: var(--k-mkf) drop-shadow(0 0 16px rgba(126,245,218,.55)); }
 html:not([data-theme="dark"]) .zk-gintro .mk img { filter: none; }
-html.zk-kino body.zk-v3 .zk-gate .zk-gintro .zk-brand-kicker { display: block; margin: 22px 0 4px; font: 600 26px/1.1 var(--fhand); letter-spacing: 0; text-transform: none; color: var(--k-acc); }
+html.zk-kino body.zk-v3 .zk-gate .zk-gintro .zk-brand-kicker { display: block; text-align: center; margin: 12px 0 10px; font: 600 26px/1.1 var(--fhand); letter-spacing: 0; text-transform: none; color: var(--k-acc); }
 html.zk-kino body.zk-v3 .zk-gate .zk-gintro .zk-gh { position: relative; display: inline-block; margin: 0; padding-bottom: 8px; font: 600 clamp(36px, 4.4vw, 60px)/1.04 var(--fh); letter-spacing: -.02em; color: var(--zk-ink); text-align: left; }
 .zk-uline { position: absolute; left: -2%; bottom: -12px; width: 104%; height: 24px; overflow: visible; }
 .zk-uline path { fill: none; stroke: var(--k-mint); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 700; stroke-dashoffset: 700; filter: drop-shadow(0 0 8px rgba(126,245,218,.85)); animation: zkKDraw 1.2s .35s cubic-bezier(.6,0,.2,1) forwards; }
