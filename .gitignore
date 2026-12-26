@@ -27,3 +27,9 @@ serviceAccount*.json
 Thumbs.db
 tools/dark-mode/rules.json
 /screens/
+
+# Impeccable skill: faqat umumiy sozlama (.impeccable/config.json) saqlanadi, vaqtinchalik fayllar emas
+/.impeccable/*
+!/.impeccable/config.json
+/.claude/settings.local.json
+/.claude/skills/impeccable/scripts/bin/
