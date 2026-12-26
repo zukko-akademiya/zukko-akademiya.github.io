@@ -301,7 +301,7 @@
       const href = sj.native ? (grade ? "#g"+grade : sj.home) : `#s/${sj.id}${grade ? "/"+grade : ""}`;
       const note = sj.native ? (L3('3D tajribalar, testlar, darsliklar', '3D-опыты, тесты, учебники', '3D experiments, tests, textbooks'))
         : ready.length ? (sj.glabels ? L3('Tayyor: ', 'Готово: ', 'Ready: ') + ready.map((g) => GL(sj, g)).join(', ') : L3(`Tayyor: ${ready.join(', ')}-sinf`, `Готово: ${ready.join(', ')} класс`, `Ready: grade ${ready.join(', ')}`)) : (L3('Tez orada', 'Скоро', 'Coming soon'));
-      return `<a class="zk-sjcard" href="${href}" style="--sj:${sj.color}">${SJ3D(sj.id, 56) ? `<span class="zk-sj-ic zk-sj-ic3d" aria-hidden="true">${SJ3D(sj.id, 56)}</span>` : `<span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span>`}<span class="zk-sj-t"><b>${SN(sj)}</b><small>${GR(sj)}</small><small class="zk-sj-rd${ready.length || sj.native ? '' : ' soon'}">${note}</small></span></a>`;
+      return `<a class="zk-sjcard" href="${href}" style="--sj:${sj.color}">${SJ3D(sj.id, 56) ? `<span class="zk-sj-ic zk-sj-ic3d" aria-hidden="true">${SJ3D(sj.id, 56)}</span>` : `<span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span>`}<span class="zk-sj-t"><b>${SN(sj)}</b><small>${GR(sj)}</small><small class="zk-sj-rd${ready.length || sj.native ? '' : ' soon'}">${note.replace(/(\S+-(?:sinf|класс))$/, '<span class="zk-nw">$1</span>')}</small></span></a>`;
     }).join('');
   }
   function subjectsPage() {
