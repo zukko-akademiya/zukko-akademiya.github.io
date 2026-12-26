@@ -6,7 +6,9 @@ test('fan tanlanmagan: halqa → Matematika → sinf → bosh sahifa va menyu ma
   await page.goto('/index.html#home'); await waitReady(page);
   await page.evaluate(() => localStorage.setItem('zk_subj', '-'));
   await page.reload(); await waitReady(page);
+  await go(page, 'pick');
   await expect(page.locator('.zk-pick h1')).toBeVisible();
+  await expect(page.locator('.za-world img')).toBeInViewport();
   await expect(page.locator('.zk-pcard')).toHaveCount(13); // + Turk tili, Ona tili, O'qish savodxonligi, Texnologiya, Informatika, Moliyaviy savodxonlik
   await expect(page.locator('header.top .zk-subject')).toBeHidden();
   await expect(page.locator('nav.main a[href="#lab"]')).toBeHidden();
@@ -16,12 +18,14 @@ test('fan tanlanmagan: halqa → Matematika → sinf → bosh sahifa va menyu ma
   // halqadagi karta orqada bo'lishi mumkin — bosish hodisasi to'g'ridan-to'g'ri yuboriladi (halqa avval o'sha fanga buriladi)
   await page.locator('.zk-pcard', { hasText: 'Matematika' }).dispatchEvent('click');
   await expect(page.locator('.zk-gpick')).toBeVisible();
+  await expect(page.locator('.za-world')).toBeHidden();
   await expect(page.locator('.zk-pick h1')).toHaveText('Qaysi sinf?');
   await expect(page.locator('.zk-gpick .zk-gp-sj')).toContainText('Matematika');
   // orqaga — halqa qaytadi
   await page.locator('.zk-gp-back').click();
   await expect(page.locator('.zk-gpick')).toBeHidden();
   await expect(page.locator('.zk-scene')).toBeVisible();
+  await expect(page.locator('.za-world')).toBeVisible();
   await page.locator('.zk-pcard', { hasText: 'Matematika' }).dispatchEvent('click');
   const g = await page.locator('.zk-gp-g').first().getAttribute('data-g');
   await page.locator('.zk-gp-g').first().click();
@@ -49,7 +53,7 @@ test('fan tanlanmagan: halqa → Matematika → sinf → bosh sahifa va menyu ma
   await expect(page).toHaveURL(/#g7$/);
   await go(page, 'home');
   await expect(page.locator('#app .zk-hero-v3')).toBeVisible();
-  await expect(page.locator('header.top .zk-subject')).toHaveText('KIMYO');
+  await expect(page.locator('header.top .zk-subject')).toBeHidden();
   if (!(await page.evaluate(() => matchMedia('(max-width: 900px)').matches))) await expect(page.locator('nav.main a[href="#lab"]')).toBeVisible();
 
   // boshqa fanni ko'rib chiqish tanlovni o'zgartirmaydi
@@ -85,21 +89,31 @@ test('obuna oynasi xodimga chiqmaydi: biriktirilmagan fanda o\'qituvchiga izoh, 
   await expect(page.locator('.zk-pick-k')).toContainText('Salom, Olim!');
 });
 
-test('Globus oddiy manzil va bosh sahifada har qanday fan tanlovida chiqadi', async ({page}) => {
+
+test('Bosh sahifa → Fanlar → Sinflar → alohida fan oynasi', async ({page}) => {
   await page.goto('/');
   await waitReady(page);
-  for (const subject of ['-', 'math', 'chem']) {
-    await page.evaluate(id => localStorage.setItem('zk_subj', id), subject);
-    await page.goto('/');
+  for (const id of ['-', 'chem', 'info']) {
+    await page.evaluate(id => localStorage.setItem('zk_subj', id), id);
     await page.reload();
     await waitReady(page);
-    for (const hash of ['', '#home']) {
-      if (hash) await go(page, 'home');
-      const globe = page.locator('.za-world img');
-      await expect(globe).toHaveCount(1);
-      await expect(globe).toBeInViewport();
-      await expect.poll(() => globe.evaluate(el => el.naturalWidth)).toBeGreaterThan(0);
-      await expect(page.locator('.za-moon')).toHaveCount(4);
-    }
+    await expect(page.locator('.top .zk-subject')).toBeHidden();
+    await expect(page.locator('.za-world img')).toBeInViewport();
+    await expect(page.locator('#navSubj + #navGrades')).toHaveCount(1);
+    await expect(page.locator('.zk-grades2')).toHaveCount(0);
+    await expect(page.locator('#navGradesMenu a[href="#sinf/7"]')).toHaveCount(1);
   }
+  await page.locator('.zk-sjcard[href="#s/info"]').click();
+  await expect(page.locator('.top .zk-subject')).toHaveText('INFORMATIKA');
+  await expect(page.locator('.zk-sjhead h1')).toContainText('Informatika');
+  await expect(page.locator('#navGradesMenu a[href="#s/info/7"]')).toHaveCount(1);
+  await expect(page.locator('.za-world')).toHaveCount(0);
+  await go(page, 'home');
+  await page.locator('.zk-sjcard[href="#kimyo"]').click();
+  await expect(page.locator('.top .zk-subject')).toHaveText('KIMYO');
+  await expect(page.locator('#navGradesMenu a')).toHaveCount(3);
+  await expect(page.locator('.za-world')).toHaveCount(0);
+  await go(page, 'sinf/7');
+  await expect(page.locator('.zk-sjcard[href="#s/info/7"]')).toBeVisible();
+  await expect(page.locator('.zk-sjcard[href="#g7"]')).toBeVisible();
 });

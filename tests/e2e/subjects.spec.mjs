@@ -29,7 +29,7 @@ test('fanlar menyusi: har fanning o\'z oynasi, bitta tanlangan sinf; sarlavhada 
   await expect(page.locator('.zk-sjtopic')).toHaveCount(150);
   await expect(page.locator('a.zk-sjtopic[href="#s/math/1/3/50"] .n')).toHaveText('150');
   await go(page, 'home');
-  await expect(page.locator('header.top .zk-subject')).toHaveText('KIMYO'); // tanlangan fan
+  await expect(page.locator('header.top .zk-subject')).toBeHidden(); // tanlangan fan
   await go(page, 'g7');
   await expect(page.locator('header.top .zk-subject')).toHaveText('KIMYO');
   await go(page, 'fanlar');

@@ -2,11 +2,11 @@ import { test, expect, bootstrapAdmin, waitReady } from './fixtures.mjs';
 
 test('mobile bottom navigation groups grades and places personal panel at far right', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Mobile-only controls');
-  await page.goto('/index.html#home');
+  await page.goto('/index.html#kimyo');
   await waitReady(page);
   const nav = page.locator('#bnav');
   await expect(nav).toBeVisible();
-  await expect(nav.locator(':scope > a:visible')).toHaveCount(4);
+  await expect(nav.locator(':scope > a:visible')).toHaveCount(5);
   await expect(nav.locator('#mobileGradesToggle')).toBeVisible();
   await expect(nav.locator('#mobilePanelLink')).toHaveAttribute('href', '#me');
   await expect(nav.locator('#mobilePanelLink')).toHaveText(/Profil|Profile/);

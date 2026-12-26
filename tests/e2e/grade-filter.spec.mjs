@@ -13,7 +13,7 @@ async function as(page, uid, hash) { await page.evaluate((u) => localStorage.set
 const pick = (page) => page.evaluate(() => [...document.querySelectorAll('.zk-pcard')].map((b) => b.dataset.id));
 
 test('7-sinf o\'quvchisi: faqat 7-sinf kimyosi, boshqa sinflar yashirin va yo\'naltiriladi', async ({ page }) => {
-  await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  await page.goto(MOCK + '#kimyo'); await page.evaluate(seed);
   await as(page, 's7', 'kimyo');
   await expect(page.locator('.zk-grades2 .grades > *')).toHaveCount(1);
   await expect(page.locator('.zk-grades2 .grades')).toContainText('7-');
@@ -42,7 +42,7 @@ test('1-sinf o\'quvchisi kimyoni ko\'rmaydi; 5-sinfga admin bergan rus tili (3-s
 });
 
 test('o\'qituvchi barcha sinflarni ko\'radi', async ({ page }) => {
-  await page.goto(MOCK + '#home'); await page.evaluate(seed);
+  await page.goto(MOCK + '#kimyo'); await page.evaluate(seed);
   await as(page, 't1', 'kimyo');
   await expect(page.locator('.zk-grades2 .grades > *')).toHaveCount(3);
   await page.goto(MOCK + '#g6'); await waitReady(page);

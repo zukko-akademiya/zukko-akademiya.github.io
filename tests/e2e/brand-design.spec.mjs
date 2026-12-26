@@ -69,7 +69,7 @@ test('desktop: header is one row, floating lesson nav hidden, XP toast does not 
 
 test('mobile: globe shortcuts are accessible; header stays one row', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Mobile-only layout');
-  await page.goto('/index.html#home'); await waitReady(page);
+  await page.goto('/index.html#pick'); await waitReady(page);
   await expect(page.locator('.za-cosmos')).toBeVisible();
   await expect(page.locator('.za-moon')).toHaveCount(4);
   await expect(page.locator('.za-m2')).toHaveAttribute('href', '#lab');
@@ -77,14 +77,16 @@ test('mobile: globe shortcuts are accessible; header stays one row', async ({ pa
   expect(await page.locator('.za-sky canvas').count()).toBe(0);
   const h = await page.evaluate(() => document.querySelector('header.top').getBoundingClientRect().height);
   expect(h).toBeLessThan(80);
-  await expect(page.locator('.top .zk-subject')).toHaveText('KIMYO'); // bosh sahifa — tanlangan fan
+  await expect(page.locator(".top .zk-subject")).toBeHidden();
+  await page.goto("/index.html#home"); await waitReady(page);
+  await expect(page.locator('.top .zk-subject')).toBeHidden(); // bosh sahifa — tanlangan fan
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
 test('desktop: globe shows all four shortcuts', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop-only layout');
-  await page.goto('/index.html#home'); await waitReady(page);
+  await page.goto('/index.html#pick'); await waitReady(page);
   expect(await page.locator('.za-moon').evaluateAll(nodes => nodes.map(n=>n.hash))).toEqual(['#fanlar','#tests','#lab','#me']);
   await expect(page.locator('.za-world img')).toBeVisible();
 });
@@ -209,7 +211,7 @@ test('desktop: content uses the full screen width (1440 / 1920 / 2560)', async (
 
 test('desktop: "Sinflar" opens a dropdown with grades 6, 7 and 8', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop header only (phones use the bottom "Sinflar" menu)');
-  await page.goto('/index.html#home'); await waitReady(page);
+  await page.goto('/index.html#kimyo'); await waitReady(page);
   const btn = page.locator('#navGradesBtn'), menu = page.locator('#navGradesMenu');
   await expect(btn).toBeVisible();
   await expect(btn).toHaveText(/Sinflar/);
@@ -235,7 +237,7 @@ test('desktop: "Sinflar" opens a dropdown with grades 6, 7 and 8', async ({ page
 test('narrow desktop (burger): "Sinflar" expands inside the menu', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop/tablet only');
   await page.setViewportSize({ width: 1024, height: 760 });
-  await page.goto('/index.html#home'); await waitReady(page);
+  await page.goto('/index.html#kimyo'); await waitReady(page);
   await page.locator('#burger').click();
   await page.locator('#navGradesBtn').click();
   await expect(page.locator('#navGradesMenu a')).toHaveCount(3);
@@ -273,7 +275,7 @@ test('periodic table fits on one screen on laptops and desktops', async ({ page,
 
 test('home: globe navigation is level (not rotated)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Desktop shows the card open');
-  await page.goto('/index.html#home'); await waitReady(page);
+  await page.goto('/index.html#pick'); await waitReady(page);
   expect(await page.locator('.za-cosmos').evaluate((e) => getComputedStyle(e).transform)).toBe('none');
 });
 
@@ -313,7 +315,7 @@ test('speed: background is not repainted on scroll and globe needs no WebGL', as
   await page.evaluate(() => { location.hash = '#tests'; });
   await expect(page.locator('#app .page-h.tests')).toBeVisible();
   expect(await page.evaluate(() => !!window.QB), 'testlar bazasi #tests ochilganda yuklandi').toBe(true);
-  await page.evaluate(() => { location.hash = '#home'; });
+  await page.evaluate(() => { location.hash = '#pick'; });
   await expect(page.locator('.za-cosmos')).toBeAttached();
   expect(await page.locator('.za-cosmos canvas').count(), 'globe uses lightweight assets').toBe(0);
 });

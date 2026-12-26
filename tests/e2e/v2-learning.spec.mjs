@@ -4,7 +4,7 @@ import { test, expect, bootstrapAdmin } from './fixtures.mjs';
 test('home dashboard and personal certificate are available after sign-in', async ({ page }) => {
   await bootstrapAdmin(page);
   // Shisha 2.0: bosh sahifada "Davom ettirish" va kunlik maqsad; to'liq o'quv markazi — "Mening yutuqlarim" sahifasida
-  await expect(page.locator('#app .zk-hero-cont')).toBeVisible();
+  await expect(page.locator('#app .za-world')).toBeVisible();
   await expect(page.locator('#app .zk-goal')).toBeVisible();
   await page.evaluate(() => { location.hash = '#me'; });
   await expect(page.locator('.zk-dash')).toBeVisible();

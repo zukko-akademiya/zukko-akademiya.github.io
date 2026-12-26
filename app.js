@@ -201,7 +201,9 @@
   }
 
   const academyArrow = '<svg class="zi zk-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  function academyHero(hc = '', tag = 'div') {
+  function academyHero(selected = false) {
+    const tag = selected ? 'h1' : 'div';
+    const hc = selected && pickable().includes('chem') && XPok() && /^g[678]-/.test(XP.s?.last || '') ? heroCont() : '';
     const ARR = academyArrow;
     return `
     <section class="hero zk-hero-v3 za-sky"><div class="wrap">
@@ -228,8 +230,12 @@
   function home() {
     const nL = GRADES.reduce((a, g) => a + (B[g] ? B[g].lessons.length : 0), 0);
     const ARR = academyArrow;
-    app.innerHTML = academyHero(heroCont(), 'h1') + `
-    <section class="blk zk-sj-sec"><div class="wrap"><div class="sec-h"><h2>${L3('Zukko Akademiyasi fanlari', 'Предметы Zukko Akademiyasi', 'Zukko Academy subjects')}</h2><a href="#fanlar">${L3('Barchasi', 'Все', 'All')} →</a></div><div class="zk-sjgrid">${subjectCards()}</div></div></section>
+    app.innerHTML = `
+    <section class="page-h"><div class="wrap">
+      <div class="crumbs"><a href="#home">${t('nav_home')}</a> / <a href="#fanlar">${t('nav_subj')}</a></div>
+      <h1>${L3('Kimyo','Химия','Chemistry')}</h1>
+      ${heroCont()}
+    </div></section>
     <section class="zk-home-row"><div class="wrap">
       <div class="zk-stats">
         <div><b>${nL}</b><span>${L3('ta dars, 3 ta darslik', 'уроков, 3 учебника', 'lessons, 3 textbooks')}</span></div>
@@ -288,10 +294,10 @@
   // Fan ikonkalari: «liquid glass» 3D rasmlar (assets/fanlar/<id>.webp; Higgsfield, fin — ChatGPT)
   const SJ3D_IDS = ['chem', 'math', 'eng', 'rus', 'art', 'sport', 'life', 'tech', 'info', 'ona', 'oqish', 'tur', 'fin'];
   const SJ3D = (id, sz) => SJ3D_IDS.includes(id) ? `<img class="zk-sj3d" src="assets/fanlar/${id}.webp" width="${sz}" height="${sz}" alt="" loading="lazy" decoding="async">` : '';
-  function subjectCards() {
-    return visibleSj().map((sj) => {
+  function subjectCards(grade) {
+    return visibleSj().filter(sj => !grade || availableGrades(sj).includes(grade)).map((sj) => {
       const ready = sj.native ? sj.grades : [...new Set((sj.books || []).map((b) => b.grade))];
-      const href = sj.native ? sj.home : `#s/${sj.id}`;
+      const href = sj.native ? (grade ? "#g"+grade : sj.home) : `#s/${sj.id}${grade ? "/"+grade : ""}`;
       const note = sj.native ? (L3('3D tajribalar, testlar, darsliklar', '3D-опыты, тесты, учебники', '3D experiments, tests, textbooks'))
         : ready.length ? (sj.glabels ? L3('Tayyor: ', 'Готово: ', 'Ready: ') + ready.map((g) => GL(sj, g)).join(', ') : L3(`Tayyor: ${ready.join(', ')}-sinf`, `Готово: ${ready.join(', ')} класс`, `Ready: grade ${ready.join(', ')}`)) : (L3('Tez orada', 'Скоро', 'Coming soon'));
       return `<a class="zk-sjcard" href="${href}" style="--sj:${sj.color}">${SJ3D(sj.id, 56) ? `<span class="zk-sj-ic zk-sj-ic3d" aria-hidden="true">${SJ3D(sj.id, 56)}</span>` : `<span class="zk-sj-ic" aria-hidden="true">${sj.icon}</span>`}<span class="zk-sj-t"><b>${SN(sj)}</b><small>${GR(sj)} · ${note}</small></span></a>`;
@@ -401,7 +407,7 @@
     const A = window.ZKAuth, nm = A && A.user && A.user.name ? String(A.user.name).split(' ')[0] : '';
     const hi = nm ? L3(`Salom, ${esc(nm)}!`, `Привет, ${esc(nm)}!`, `Hi, ${esc(nm)}!`) : L3('Xush kelibsiz!', 'Добро пожаловать!', 'Welcome!');
     const arr = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
-    app.innerHTML = `<section class="zk-pick zk-ringpage" data-kino-tint="${(items[0] || {}).color || '#7ef5da'}"><div class="wrap">
+    app.innerHTML = academyHero() + `<section class="zk-pick zk-ringpage" data-kino-tint="${(items[0] || {}).color || '#7ef5da'}"><div class="wrap">
       <div class="zk-pick-h"><div><span class="zk-pick-k zk-hand">${hi}</span>
         <h1>${L3('Qaysi fanni o‘rganamiz?', 'Какой предмет изучаем?', 'Which subject shall we learn?')}</h1>
         <p>${L3('Halqani aylantiring yoki strelkalarni bosing. Kartani bosing — fan ochiladi.', 'Вращайте кольцо или нажимайте стрелки. Нажмите на карточку — откроется предмет.', 'Spin the ring or use the arrows. Tap a card to open the subject.')}</p></div>
@@ -434,13 +440,14 @@
     // Fan ochilganda sinf tanlanadi (o'quvchining sinfi ma'lum bo'lsa — to'g'ridan-to'g'ri o'z sinfiga)
     const gp = app.querySelector('.zk-gpick'), hH = app.querySelector('.zk-pick-h h1'), hP = app.querySelector('.zk-pick-h p'), h0 = [hH.textContent, hP.textContent];
     const gradesOf = (sj) => (sj.native ? sj.grades : sj.grades.filter((g) => SJ().books(sj.id, g).length));
-    const closeG = () => { sec.classList.remove('gp'); gp.hidden = true; gp.innerHTML = ''; hH.textContent = h0[0]; hP.textContent = h0[1]; busy = false; cards[idx].classList.remove('opening'); cards[idx].focus(); };
+    const closeG = () => { app.querySelector('.za-sky').hidden = false; sec.classList.remove('gp'); gp.hidden = true; gp.innerHTML = ''; hH.textContent = h0[0]; hP.textContent = h0[1]; busy = false; cards[idx].classList.remove('opening'); cards[idx].focus(); };
     const showG = (sj) => {
       const gs = gradesOf(sj);
       hH.textContent = L3('Qaysi sinf?', 'Какой класс?', 'Which grade?');
       hP.textContent = L3(`${SN(sj)}: sinfni tanlang — mavzular ochiladi.`, `${SN(sj)}: выберите класс — откроются темы.`, `${SN(sj)}: choose a grade to see the topics.`);
       gp.innerHTML = `<div class="zk-gp-top"><button type="button" class="zk-ib zk-gp-back" aria-label="${L3('Fanlarga qaytish', 'Назад к предметам', 'Back to subjects')}">${arr('M15 5l-7 7 7 7')}</button><span class="zk-gp-sj" style="--k:${sj.color}"><span class="zk-pc-ic">${SJI(sj.id, 1.6)}</span>${SN(sj)}</span></div>
         ${['pri', 'up'].map((st) => { const l = gs.filter((g) => (sj.native ? (g <= 4 ? 'pri' : 'up') : SJ().stage(sj.id, g)) === st); return l.length ? `<section class="zk-gp-sec"><h3 class="zk-gp-h">${SJ().stageName(st, lang)}</h3><div class="zk-gp-grid" role="list">${l.map((g, k) => { const lb = sj.glabels ? sj.glabels[g] : String(g); return `<a role="listitem" class="zk-gp-g" href="${sj.native ? '#g' + g : `#s/${sj.id}/${g}`}" data-g="${g}" style="--k:${sj.color};--i:${gs.indexOf(g)}"><b>${esc(lb)}</b>${sj.glabels ? '' : `<small>${L3('sinf', 'класс', 'grade')}</small>`}</a>`; }).join('')}</div></section>` : ''; }).join('')}`;
+      app.querySelector('.za-sky').hidden = true;
       sec.classList.add('gp'); gp.hidden = false; sec.setAttribute('data-kino-tint', sj.color); if (window.ZKKino) ZKKino.sync();
       gp.querySelector('.zk-gp-back').onclick = closeG;
       gp.querySelectorAll('.zk-gp-g').forEach((a) => (a.onclick = () => { setSubj(sj.id); sjPick[sj.id] = +a.dataset.g; }));
@@ -449,7 +456,7 @@
     };
     const open = (i) => {
       if (busy) return; busy = true; const id = items[i].id;
-      const go = () => { const sj = items[i], mine = myGrade(id); if (!mine && gradesOf(sj).length) return showG(sj); setSubj(id); if (location.hash === '#home' || !location.hash) renderRoute(); else location.hash = '#home'; };
+      const go = () => { if (!sec.isConnected) return; const sj = items[i], mine = myGrade(id); if (!mine && gradesOf(sj).length) return showG(sj); setSubj(id); location.hash = sj.native ? sj.home : '#s/' + id; };
       if (i !== idx) { ang = -i * step + Math.round((ang + i * step) / 360) * 360; set(); setTimeout(go, calm ? 0 : 650); } else if (calm) go(); else { cards[i].classList.add('opening'); setTimeout(go, 380); }
     };
     app.querySelectorAll('.zk-ring-nav button').forEach((b) => (b.onclick = () => turn(+b.dataset.d)));
@@ -469,20 +476,45 @@
     const onR = () => { if (!document.body.contains(ring)) return removeEventListener('resize', onR); lay(); };
     addEventListener('resize', onR, { passive: true });
   }
-  // Bosh sahifa: tanlangan fanning sahifasi; fan tanlanmagan bo'lsa — tanlash oynasi
   function homeRoute() {
-    const cs = curSubj();
-    if (cs === 'chem') return home();
-    if (cs) subjectPage(cs);
-    else pickPage();
-    // Keep the subject picker and its event handlers intact.
-    if (!app.querySelector('.za-sky')) app.insertAdjacentHTML('afterbegin', academyHero());
+    app.innerHTML = academyHero(true) + `
+    <section class="blk zk-sj-sec"><div class="wrap"><div class="sec-h"><h2>${L3('Zukko Akademiyasi fanlari', 'Предметы Zukko Akademiyasi', 'Zukko Academy subjects')}</h2><a href="#fanlar">${L3('Barchasi', 'Все', 'All')} →</a></div><div class="zk-sjgrid">${subjectCards()}</div></div></section>
+    <div class="wrap" style="padding-bottom:80px">${homeGoal()}</div>`;
+  }
+
+  function availableGrades(sj) {
+    const mine = myGrade(sj.id);
+    return sj.grades.filter(g => (!mine || mine === g) && (sj.native || SJ().books(sj.id, g).length));
+  }
+  function gradeMenuFor(sj) {
+    const menu = document.getElementById('navGradesMenu');
+    const grades = sj ? availableGrades(sj) : [...new Set(visibleSj().flatMap(availableGrades))].sort((a,b)=>a-b);
+    document.getElementById('navGrades').hidden = !grades.length;
+    menu.innerHTML = grades.map(g => {
+      const dest = !sj ? 'sinf/'+g : sj.native ? 'g'+g : 's/'+sj.id+'/'+g;
+      const name = sj ? GL(sj,g) : L3(g+'-sinf',g+' класс','Grade '+g);
+      return `<a href="#${dest}" data-nav="${dest}"><span class="zk-ngrp-n g${g}">${String(g).padStart(2,'0')}</span><span class="zk-ngrp-t"><b>${name}</b><small>${sj ? SN(sj) : t('nav_subj')}</small></span></a>`;
+    }).join('');
+    const mobile = document.getElementById('mobileGradesMenu');
+    if (mobile) {
+      document.getElementById('mobileGradesToggle').hidden = !grades.length;
+      mobile.querySelectorAll('a').forEach(a => a.remove());
+      for (const link of menu.querySelectorAll('a')) {
+        const item = link.cloneNode(false);
+        item.innerHTML = `<span class="zk-grade-pill">${link.querySelector('.zk-ngrp-n').textContent}</span><span>${link.querySelector('b').textContent}</span><span class="zk-arrow">›</span>`;
+        mobile.append(item);
+      }
+    }
+  }
+  function gradeSubjects(g) {
+    app.innerHTML = `<div class="page-h"><div class="wrap"><a href="#home">← ${t('nav_home')}</a><h1>${L3(g+'-sinf fanlari', 'Предметы '+g+' класса', 'Grade '+g+' subjects')}</h1></div></div>
+      <div class="wrap"><div class="zk-sjgrid">${subjectCards(g) || t('nav_subj')}</div></div>`;
   }
   function buildSubjMenu() {
     const m = document.getElementById('navSubjMenu'); if (!m || !window.ZKSubjects) return;
     const vis = visibleSj(); m._k = vis.map((x) => x.id).join() + lang;
     m.innerHTML = vis.map((sj) => `<a href="${sj.native ? sj.home : '#s/' + sj.id}" data-nav="fanlar"><span class="zk-ngrp-n zk-sj-n zk-sj-n-line" style="--sj:${sj.color}" aria-hidden="true">${SJI(sj.id)}</span><span class="zk-ngrp-t"><b>${SN(sj)}</b><small>${sj.glabels ? GR(sj) : `${gradeRange(sj)}-${L3('sinf', 'класс', 'grade')}`}</small></span></a>`).join('')
-      + `<a href="#pick" data-nav="pick" class="zk-ngrp-pick"><span class="zk-ngrp-n" aria-hidden="true">⇄</span><span class="zk-ngrp-t"><b>${t('b_pick')}</b><small>${L3('Bosh sahifa tanlangan fanga moslashadi', 'Главная подстроится под предмет', 'Home adapts to the chosen subject')}</small></span></a>`;
+      + `<a href="#pick" data-nav="pick" class="zk-ngrp-pick"><span class="zk-ngrp-n" aria-hidden="true">⇄</span><span class="zk-ngrp-t"><b>${t('b_pick')}</b><small>${L3('Fan va sinfni tanlang', 'Выберите предмет и класс', 'Choose a subject and grade')}</small></span></a>`;
   }
   // O'quvchining sinfi (profil: "7A" → 7). Xodim yoki sinfi noma'lum — null (sinf tanlanadi)
   // Fan bo'yicha darslik darajasi (admin belgilaydi, settings/site.levels): masalan «5-SINF → rus tili 3-sinf darsligi»
@@ -1503,14 +1535,19 @@
     { // sarlavhadagi fan nomi faqat fan tanlanganda: fan sahifalari (#s/<fan>) va kimyo bo'limlari; bosh sahifa va boshqa joylarda — yashirin
       const chip = document.querySelector('header.top .zk-subject'); const sm = h.match(/^s\/([a-z]+)/); const sj = sm && window.ZKSubjects ? ZKSubjects.get(sm[1]) : null;
       const chem = /^(kimyo|g[678](-\d+)?|lab(-.+)?|tests|ptable(-\d+)?|book-g[678])$/.test(h);
-      const hs = (h === 'home' || h === '') && curSubj() ? SJ().get(curSubj()) : null; // bosh sahifa — tanlangan fan
-      applySubj(); const sjx = sj && !sj.native ? sj : null; if (window.ZKFx) ZKFx.theme(sjx ? sjx.color : hs && !hs.native ? hs.color : null); document.body.classList.toggle('zk-chemctx', chem || (sj && sj.native) || (!sjx && curSubj() === 'chem'));
-      { // boshqa fan menyusidagi «Testlar» — shu fanning testlar markazi (o'quvchi — o'z sinfi)
-        const cur = sjx || (!chem && curSubj() && curSubj() !== 'chem' ? SJ().get(curSubj()) : null), gm = h.match(/^s\/[a-z]+\/(\d+)/);
+      const landing = h === 'home' || !h;
+      document.body.classList.toggle('za-landing', landing);
+      applySubj();
+      const cur = sj && !sj.native ? sj : null;
+      if (window.ZKFx) ZKFx.theme(cur ? cur.color : null);
+      document.body.classList.toggle('zk-chemctx', chem || !!sj?.native || (landing && pickable().includes('chem')));
+      gradeMenuFor(chem ? SJ().get('chem') : sj);
+      {
+        const gm = h.match(/^s\/[a-z]+\/(\d+)/);
         const gg = cur ? (myGrade(cur.id) || (gm ? +gm[1] : cur.grades[0])) : 0;
         document.querySelectorAll('.zk-sjtests').forEach((a) => { a.href = cur ? `#s/${cur.id}/${gg}/test` : '#fanlar'; a.hidden = !cur; });
       }
-      if (chip) { const nm = sj ? SN(sj) : hs ? SN(hs) : chem ? L3('Kimyo', 'Химия', 'Chemistry') : ''; chip.hidden = !nm; chip.textContent = nm.toUpperCase(); if (nm) chip.setAttribute('aria-label', nm); else chip.removeAttribute('aria-label'); }
+      if (chip) { const nm = sj ? SN(sj) : chem ? L3('Kimyo', 'Химия', 'Chemistry') : ''; chip.hidden = !nm; chip.textContent = nm.toUpperCase(); if (nm) chip.setAttribute('aria-label', nm); else chip.removeAttribute('aria-label'); }
     }
     { const cm = chemMine(), gm = h.match(/^(?:book-)?(g[678])(?:-\d+)?$/); if (cm && gm && gm[1] !== cm) { location.replace('#' + (h.startsWith('book-') ? 'book-' : '') + cm); return; } } // o'quvchi boshqa sinf kimyosini ochmaydi
     let lockR = null, lm;
@@ -1524,6 +1561,7 @@
       ZKDiary(app,lang); navKey='me';
     }
     else if (h === 'kimyo') home();
+    else if ((m = h.match(/^sinf\/(\d+)$/))) gradeSubjects(+m[1]);
     else if (h === 'pick') { pickPage(); navKey = 'pick'; }
     else if (h === 'fanlar') { subjectsPage(); navKey = 'fanlar'; }
     else if ((m = h.match(/^s\/([a-z]+)\/(\d+)\/test$/))) { navKey = 'sjtest'; subjectTests(m[1], +m[2], redraw); }
