@@ -64,3 +64,6 @@ html.zk-kino[data-theme="dark"] body.zk-v3 .zk-gate.zk-gate:not(.boot) > .card::
 }
 /* Fan sarlavhasi ikki qatorga tushganda qatorlar orasi ixcham */
 html body.zk-v3 #app .zk-sjhead h1 { row-gap: 4px; }
+/* Davriy jadval: uzun element nomlari («Rezerfordiy», «Darmshtadtiy») katakka sig'sin, «…» bilan kesilmasin */
+html body.zk-v3 .ptcell span.ln { font-size: 7.6px; letter-spacing: -.02em; }
+html body.zk-v3 .ptcell span.ln2 { font-size: 6.6px; letter-spacing: -.03em; }

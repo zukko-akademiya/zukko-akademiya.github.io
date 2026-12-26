@@ -11,7 +11,7 @@ html.zk-glass {
   --g-bd: rgba(255,255,255,.65);
   --g-hl: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.25), inset 1px 0 0 rgba(255,255,255,.5), inset -1px 0 0 rgba(255,255,255,.2);
   --g-sh: 0 24px 48px -24px rgba(16,40,60,.28), 0 2px 6px -2px rgba(16,40,60,.08);
-  --g-ink: #0f1b24; --g-mut: rgba(15,27,36,.62); --g-acc: var(--sjc, #0a7a68);
+  --g-ink: #0f1b24; --g-mut: rgba(15,27,36,.7); --g-acc: var(--sjc, #0a7a68);
   --zk-ink: var(--g-ink); --k-ink: var(--g-ink); --zk-text: #1d2b35; --zk-muted: var(--g-mut); --k-dim: var(--g-mut); --k-mut: var(--g-mut);
   --k-glass: rgba(255,255,255,.5); --k-glass-2: rgba(255,255,255,.66); --zk-surface: rgba(255,255,255,.5); --zk-surface-2: rgba(255,255,255,.66);
   --k-line: rgba(255,255,255,.6); --zk-line: rgba(15,27,36,.08); --k-node: rgba(255,255,255,.7); --zk-lift: var(--g-hl), var(--g-sh);
@@ -91,10 +91,10 @@ html.zk-glass body.zk-v3 #app .zk-sjring .fg { filter: none; }
 html.zk-glass body.zk-v3 #app .zk-sjring b { color: var(--g-ink); font-family: var(--fh); font-weight: 700; letter-spacing: -.04em; }
 
 /* ================= 6. Tugmalar — shisha kapsulalar ================= */
-html.zk-glass body.zk-v3 #app :is(.btn.pri, .zk-sjgo, .zkt-play) { border-radius: 999px !important; font-weight: 600 !important; color: #fff !important; border: 1px solid rgba(255,255,255,.35) !important;
+html.zk-glass body.zk-v3 #app :is(.btn.pri, .btn.grn, .zk-sjgo, .zkt-play) { border-radius: 999px !important; font-weight: 600 !important; color: #fff !important; border: 1px solid rgba(255,255,255,.35) !important;
   background: linear-gradient(180deg, color-mix(in srgb, var(--g-acc) 80%, #fff), var(--g-acc)) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 6px rgba(0,0,0,.12), 0 12px 24px -12px var(--g-acc) !important; }
-html.zk-glass body.zk-v3 #app .btn:not(.pri) { border-radius: 999px; background: var(--g-bg-2); border: 1px solid var(--g-bd); box-shadow: var(--g-hl); color: var(--g-ink); backdrop-filter: var(--g-blur); }
+html.zk-glass body.zk-v3 #app .btn:not(.pri):not(.grn) { border-radius: 999px; background: var(--g-bg-2); border: 1px solid var(--g-bd); box-shadow: var(--g-hl); color: var(--g-ink); backdrop-filter: var(--g-blur); }
 html.zk-glass body.zk-v3 #app :is(.btn.pri, .btn, .zk-sjgo, .zkt-play) { transition: transform .2s cubic-bezier(.3,1.6,.5,1), box-shadow .2s; }
 html.zk-glass body.zk-v3 #app :is(.btn, .zk-sjgo, .zkt-play):active { transform: scale(.96); }
 
@@ -361,8 +361,8 @@ html body.zk-v3 .zk-gate .sw .lnk:focus-visible { outline: 2px solid currentColo
   html.zk-glass body.zk-v3 header.top.zk-nc .wrap { gap: 4px; }
   html.zk-glass body.zk-v3 header.top.zk-nc nav.main { gap: 0; }
   html.zk-glass body.zk-v3 header.top.zk-nc nav.main :is(a, .zk-ngrp-btn) { padding: 8px 7px; font-size: 13px; }
-  html.zk-glass body.zk-v3 header.top.zk-nc nav.main #navExams { font-size: 0; padding-inline: 10px; }
-  html.zk-glass body.zk-v3 header.top.zk-nc nav.main #navExams :is(svg, img, i) { width: 17px; height: 17px; font-size: 16px; }
+  html.zk-glass body.zk-v3.zk-chemctx header.top.zk-nc nav.main #navExams { font-size: 0; padding-inline: 10px; }
+  html.zk-glass body.zk-v3.zk-chemctx header.top.zk-nc nav.main #navExams :is(svg, img, i) { width: 17px; height: 17px; font-size: 16px; }
   /* zk-lc: oxirgi bosqich — logotipda faqat belgi va fan nomi («ZUKKO AKADEMIYASI» yozuvi aria-label da qoladi) */
   html.zk-glass body.zk-v3 header.top.zk-lc .logo .zk-school-name { display: none !important; }
 }
@@ -452,8 +452,8 @@ html.zk-glass body.zk-v3 .zkp-bar i { animation-iteration-count: 2; }
 @media (hover: hover) {
   html.zk-glass body.zk-v3 #app :is(.zk-sjcard, .lcard, .gcard, .zk-bcard) { transition: transform .35s cubic-bezier(.2,.9,.3,1.2), box-shadow .35s; }
   html.zk-glass body.zk-v3 #app :is(.zk-sjcard, .zk-bcard):hover { transform: translateY(-4px); box-shadow: var(--g-hl), 0 0 0 1.5px color-mix(in srgb, var(--sj, var(--g-acc)) 35%, transparent), 0 26px 44px -22px color-mix(in srgb, var(--sj, var(--g-acc)) 55%, rgba(16,40,60,.5)) !important; }
-  html.zk-glass body.zk-v3 #app :is(.btn.pri, .zk-sjgo, .zkt-play):hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 6px rgba(0,0,0,.12), 0 16px 30px -12px var(--g-acc) !important; }
-  html.zk-glass body.zk-v3 #app .btn:not(.pri):hover { transform: translateY(-1px); }
+  html.zk-glass body.zk-v3 #app :is(.btn.pri, .btn.grn, .zk-sjgo, .zkt-play):hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 6px rgba(0,0,0,.12), 0 16px 30px -12px var(--g-acc) !important; }
+  html.zk-glass body.zk-v3 #app .btn:not(.pri):not(.grn):hover { transform: translateY(-1px); }
 }
 html.zk-glass body.zk-v3 #app :is(.zk-sjcard, .zk-bcard, a.zk-sjtopic, .lcard):active { transform: scale(.98); transition-duration: .1s; }
 

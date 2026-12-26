@@ -203,7 +203,7 @@
     "Yakunlash": ["Завершить","Finish"],
     "Davom etish": ["Продолжить","Continue"],
     "Testlar bo'limi uchun tizimga kiring.": ["Войдите, чтобы открыть раздел тестов.","Sign in to access tests."],
-    "📝 Testlar (yuborish)": ["📝 Тесты (отправка)","📝 Assign tests"],
+    "📝 Test yuborish": ["📝 Отправить тест","📝 Assign tests"],
     "Muddat:": ["Срок:","Due:"],
     "Jami:": ["Всего:","Total:"],
     "Variantlar:": ["Варианты:","Versions:"],
@@ -1708,7 +1708,7 @@ html[data-theme=dark] .ex-g,body.dark .ex-g{background:rgba(22,163,74,.2);color:
   function refreshLabels() {
     const a = A(), link = document.getElementById('navExams');
     if (!a || !a.user || !link) return;
-    link.textContent = a.isStaff() ? ui("📝 Testlar (yuborish)") : ui("📝 Mening testlarim");
+    link.textContent = a.isStaff() ? ui("📝 Test yuborish") : ui("📝 Mening testlarim");
     link.title = link.textContent.replace(/^\S+\s/, '');
     if (!a.isStaff() && document.getElementById('exBell')) bell();
   }

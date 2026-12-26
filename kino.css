@@ -307,9 +307,9 @@ html.zk-lite a.zk-gp-g { animation: none; }
   html.zk-kino body.zk-v3 .top .lang button { padding-inline: 8px; }
 }
 @media (min-width: 1101px) and (max-width: 1440px) {
-  /* «Testlar (yuborish)» — faqat qalam belgisi (to'liq nomi title va ekran o'quvchida qoladi) */
-  html.zk-kino body.zk-v3 nav.main #navExams { font-size: 0; padding-inline: 11px; }
-  html.zk-kino body.zk-v3 nav.main #navExams :is(svg, img, i) { width: 17px; height: 17px; font-size: 16px; }
+  /* «Test yuborish» — menyu to'la (kimyo bo'limi) bo'lgandagina faqat qalam belgisi (to'liq nomi title va ekran o'quvchida qoladi) */
+  html.zk-kino body.zk-v3.zk-chemctx nav.main #navExams { font-size: 0; padding-inline: 11px; }
+  html.zk-kino body.zk-v3.zk-chemctx nav.main #navExams :is(svg, img, i) { width: 17px; height: 17px; font-size: 16px; }
 }
 
 /* ---------- 8. Kino uslubi butun saytda: kimyo bosh sahifasi, yorliqlar, testlar, panellar ---------- */
