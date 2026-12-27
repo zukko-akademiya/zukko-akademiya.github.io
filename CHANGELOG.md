@@ -4,6 +4,9 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Testlar markazi: yopishqoq «Testni boshlash» ixchamroq (2026-12-27)
+- Past ekranda faqat «Testni boshlash» yopishib turadi, ixcham to'q fonli chiziqda; «Tasodifiy 20 ta savol» joyida qoladi. Oldin ikkala tugma sozlamalarni to'sib qo'yardi.
+
 ### Dizayn tahlili, 1-guruh: telefon menyulari, profil, testlar (2026-12-27)
 - Yuqori menyu: sahifa surilganda kapsula tepasidagi bo'shliqdan matn ko'rinmaydi — kapsula ortida yuqoridan so'nib boruvchi xira qatlam.
 - Telefonda pastki menyu hamma sahifada bir xil 5 band (Bosh, Fanlar, Sinflar, Testlar, Profil); 3D laboratoriya menyuda va dars sahifasidagi «3D tajriba» bo'limida qoladi. Foni quyuqroq, orqasidagi matn ko'rinmaydi.

@@ -61,6 +61,9 @@ test('testlar: past noutbuk ekranida ham «Testni boshlash» ko‘rinib turadi',
   await open(page, 'tests');
   const go = page.locator('#tgo');
   await expect(go).toBeVisible();
+  const bar = await page.locator('.ts-go').boundingBox();
+  expect(bar.height, 'yopishqoq chiziq ixcham: sozlamalarni ko‘p to‘smaydi').toBeLessThanOrEqual(80);
+  await expect(page.locator('.ts-go #tq')).toHaveCount(0);
   const b = await go.boundingBox();
   expect(b.y + b.height, '«Testni boshlash» ekranda').toBeLessThanOrEqual(640);
   await page.mouse.wheel(0, 400); await page.waitForTimeout(200);
