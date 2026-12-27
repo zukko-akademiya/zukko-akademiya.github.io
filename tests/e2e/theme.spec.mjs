@@ -62,11 +62,17 @@ test('lesson tabs: sliding indicator, aria-selected and unit colour text that st
   await tabs.locator('button[data-tab="quiz"]').click();
   await expect(page.locator('.lesson-top .tabs button[data-tab="quiz"]')).toHaveAttribute('aria-selected', 'true');
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('.tthumb')).getPropertyValue('--ti').trim())).toBe('3');
-  // 1-bo'lim to'q sariq (#ff7a1a): oq matn o'qilmaydi -> raqam to'q rangda
+  // Bo'lim rangi ustidagi raqam o'qiladigan bo'lsin (katta matn, kamida 3:1); 2026-12-27 dan ranglar yashil–moviy
   await page.goto('/index.html#g6'); await waitReady(page);
   await expect(page.locator('.lcard .lnum').first()).toBeVisible();
-  const num = await page.evaluate(() => getComputedStyle(document.querySelector('.lcard .lnum')).color);
-  expect(num).toBe('rgb(15, 42, 44)');
+  const ratio = await page.evaluate(() => {
+    const el = document.querySelector('.lcard .lnum'), cs = getComputedStyle(el);
+    const rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+    const lum = (c) => { const v = rgb(c).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const a = lum(cs.color), b = lum(cs.backgroundColor);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(3);
 });
 
 test('home shows a continue card in the hero', async ({ page }) => {

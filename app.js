@@ -76,7 +76,8 @@
   const visG = () => { const m = chemMine(); return m ? [m] : GRADES; };
   // Darslik bo'limlari ranglari — oldingi versiyadagidek (foydalanuvchi talabi, 2026-11-13).
   // Dars sahifasida ham shu bo'lim rangi ishlatiladi (--uc).
-  const UC = ['#ff7a1a', '#8b5cf6', '#22c55e', '#ec4899', '#0ea5e9', '#f59e0b', '#14b8a6', '#ef4444', '#6366f1', '#84cc16'];
+  // 2026-12-27: bo'lim ranglari maktab ranglari oilasida (yashil–moviy), oldin kamalak ranglari edi
+  const UC = ['#0f766e', '#0369a1', '#15803d', '#0e7490', '#1d4ed8', '#047857', '#0284c7', '#3f6212', '#155e75', '#1e40af'];
   // Bo'lim rangi ustidagi matn rangi: oq yetarli o'qilmasa (WCAG, katta matn 3:1) — to'q rang.
   const onCol = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4))); const L = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; return 1.05 / (L + 0.05) >= 3 ? '#ffffff' : '#0f2a2c'; };
   // Kichik matn uchun (4.5:1): bo'lim rangi o'zi yetmasa — biroz to'qroq fon + oq matn.
@@ -262,7 +263,7 @@
   function countExps(gr) { return Lab.list.filter((e) => (e.lessons || []).some((l) => l[0] === gr)).length; }
   function xcard(e) {
     const all = lessonsOfExp(e), MAXC = 3;
-    const ls = all.slice(0, MAXC).map((x) => `<span class="chip ${x.g === 'g7' ? 'g' : x.g === 'g8' ? 'p' : ''}">${GN[x.g]}-${L3('sinf', 'кл.', 'gr')} • ${x.n}</span>`).join(' ')
+    const ls = all.slice(0, MAXC).map((x) => `<span class="chip ${x.g === 'g7' ? 'g' : x.g === 'g8' ? 'p' : ''}">${L3(`${GN[x.g]}-sinf, ${x.n}-dars`, `${GN[x.g]} кл., урок ${x.n}`, `Gr ${GN[x.g]}, lesson ${x.n}`)}</span>`).join(' ')
       + (all.length > MAXC ? ` <span class="chip more" title="${esc(all.slice(MAXC).map((x) => GN[x.g] + '-' + x.n).join(', '))}">+${all.length - MAXC}</span>` : '');
     const lk = !labOk(e.id);
     return `<a class="xcard${lk ? ' locked' : ''}" href="#lab-${e.id}"><div class="th">${e.icon || '🧪'}</div><div class="bd"><h4>${tr(e.title)}${lk ? lockIc : ''}</h4><p>${tr(e.desc)}</p><div class="tags">${ls}</div><span class="go">${t('watch')}</span></div></a>`;

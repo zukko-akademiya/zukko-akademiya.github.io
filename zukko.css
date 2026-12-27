@@ -5174,3 +5174,29 @@ html body.zk-v3 .me-grid:not(:has(> :nth-child(2))) { grid-template-columns: 1fr
   }
   html[data-theme="dark"] body.zk-v3 .tsetup .ts-go { background: rgba(14, 24, 28, .96); }
 }
+
+/* ================= 8. Dizayn tahlili, 2-guruh (2026-12-27) ================= */
+/* 8.1 Fan kartalari: matn yuqoridan boshlanadi — ikki qatorli nom («Jismoniy tarbiya») bo'lsa ham
+   bir qatordagi sarlavhalar bir balandlikda turadi */
+html body.zk-v3 #app .zk-sjcard { align-items: flex-start; }
+html body.zk-v3 #app .zk-sjcard .zk-sj-t { padding-top: 2px; }
+
+/* 8.3 Qo'lyozma shrift (Caveat) faqat kirish oynasi, tabrik va natija yozuvlarida qoladi.
+   Ilova ichidagi kichik yorliqlar va bo'lim sarlavhalari — boshqa sahifalardagidek Inter. */
+html.zk-kino body.zk-v3 #app .zkp-id small.zk-hand,
+html.zk-kino body.zk-v3 #app .zk-hc-t small {
+  font: 650 13px/1.3 var(--f); letter-spacing: .02em; color: var(--k-acc, #0a7a68); text-shadow: none;
+}
+html.zk-kino body.zk-v3 #app .zkp-id small.zk-hand { margin-bottom: 4px; }
+html.zk-kino body.zk-v3 #app .tlist .tu-h {
+  font: 700 13.5px/1.3 var(--f); letter-spacing: .01em; text-transform: none; text-shadow: none;
+  color: color-mix(in srgb, var(--k-acc, #0a7a68) 80%, var(--zk-ink));
+}
+html.zk-kino body.zk-v3 #app .zk-sjunit {
+  font: 700 clamp(18px, 1.6vw, 22px)/1.2 var(--fh); letter-spacing: -.01em; text-shadow: none; color: var(--g-ink, var(--zk-ink));
+}
+
+/* 8.5 3D laboratoriya kartalari: ikonka bloki pastroq, ikonka kattaroq — karta ortiqcha baland bo'lmasin */
+@media (min-width: 761px) {
+  html body.zk-v3 #app .xcard .th { height: 92px; font-size: 50px; }
+}
