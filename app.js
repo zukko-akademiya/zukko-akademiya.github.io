@@ -76,8 +76,7 @@
   const visG = () => { const m = chemMine(); return m ? [m] : GRADES; };
   // Darslik bo'limlari ranglari — oldingi versiyadagidek (foydalanuvchi talabi, 2026-11-13).
   // Dars sahifasida ham shu bo'lim rangi ishlatiladi (--uc).
-  // 2026-12-27: bo'lim ranglari maktab ranglari oilasida (yashil–moviy), oldin kamalak ranglari edi
-  const UC = ['#0f766e', '#0369a1', '#15803d', '#0e7490', '#1d4ed8', '#047857', '#0284c7', '#3f6212', '#155e75', '#1e40af'];
+  const UC = ['#ff7a1a', '#8b5cf6', '#22c55e', '#ec4899', '#0ea5e9', '#f59e0b', '#14b8a6', '#ef4444', '#6366f1', '#84cc16'];
   // Bo'lim rangi ustidagi matn rangi: oq yetarli o'qilmasa (WCAG, katta matn 3:1) — to'q rang.
   const onCol = (hex) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4))); const L = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; return 1.05 / (L + 0.05) >= 3 ? '#ffffff' : '#0f2a2c'; };
   // Kichik matn uchun (4.5:1): bo'lim rangi o'zi yetmasa — biroz to'qroq fon + oq matn.

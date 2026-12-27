@@ -10,7 +10,8 @@ test('fan kartasi: sinflar oralig‘i va «Tayyor» alohida qatorda, kartalar bi
   await expect(card.locator('.zk-sj-rd')).toContainText('Tayyor');
   await expect(page.locator('.zk-sj-sec .sec-h > a')).toHaveCSS('white-space', 'nowrap');
   if (!(await isMobile(page))) {
-    // bir qatordagi kartalar balandligi teng
+    // bir qatordagi kartalar balandligi teng (paydo bo'lish animatsiyasi tugagach o'lchanadi)
+    await page.$$eval('.zk-sj-sec .zk-sjcard', (els) => Promise.all(els.flatMap((e) => e.getAnimations().map((a) => a.finished.catch(() => {})))));
     const hs = await page.locator('.zk-sj-sec .zk-sjcard').evaluateAll((els) => {
       const top = els[0].getBoundingClientRect().top;
       return els.filter((e) => Math.abs(e.getBoundingClientRect().top - top) < 2).map((e) => Math.round(e.getBoundingClientRect().height));
