@@ -27,7 +27,7 @@ test('RU tugmasi: html lang=ru, menyu va sahifalar ruscha, qayta yuklanganda saq
 
   // "Mening natijalarim" sahifasi ruscha
   await go(page, 'me');
-  await expect(page.locator('#app')).toContainText('Значки');
+  await expect(page.locator('#app')).toContainText('Мои значки'); // 2026-12-27: nishonlar profil qatorida
 
   // qayta yuklash — til saqlanadi
   await page.reload(); await waitReady(page);
