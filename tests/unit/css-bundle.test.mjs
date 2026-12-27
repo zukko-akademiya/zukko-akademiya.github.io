@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildCss, SOURCES, checkClosed } from '../../tools/build-css.mjs';
+import { buildCss, SOURCES, checkClosed, slim } from '../../tools/build-css.mjs';
 
 const read = (p) => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 
@@ -20,6 +20,10 @@ test('har bir manba fayl o\'zi yopiq: izoh, satr va qavslar', () => {
   for (const f of SOURCES) checkClosed(read(f), f);
   assert.throws(() => checkClosed('a{b:c', 'x'), /yopilmagan/);
   assert.throws(() => checkClosed('/* a', 'x'), /izoh/);
+});
+
+test('slim: izohlar olib tashlanadi, satr ichidagi matn va qoidalar qoladi', () => {
+  assert.equal(slim('/* izoh */\n.a { content: "/* emas */ \\" x"; }\n\n  /* b */ .b{c:d}\n'), '.a { content: "/* emas */ \\" x"; }\n.b{c:d}\n');
 });
 
 test('ishlatilmaydigan shriftlar yuklanmaydi va uslublarda qolmagan', () => {

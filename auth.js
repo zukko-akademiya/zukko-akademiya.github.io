@@ -346,6 +346,7 @@
     me = { uid: u.uid, login: prof.login || u.email.split('@')[0], name: prof.name || '', role: prof.role || 'student', cls: prof.cls || '', sub: prof.sub || null, subs: prof.subs || null, subjects: Array.isArray(prof.subjects) ? prof.subjects : null };
     const sameOwner = LS.get('zk_prog_owner') === u.uid;
     let local = sameOwner ? readLocal() : null; // boshqa odamning natijasi qolib ketmasin
+    if (!sameOwner && LS.get('zk_prog_owner')) ['zk_sjp', 'zk_hist', 'zk_run'].forEach((k) => LS.del(k));
     const bak = parse(LS.get(BAK(u.uid))); if (bak) local = mergeProg(local, bak);
     const remoteData = parse(remote && remote.data);
     const merged = mergeProg(local, remoteData);
@@ -704,7 +705,7 @@
     }
     try { await B.signOut(); } catch (e) { }
     try { if (window.ZKChemBooks) ZKChemBooks.clear(); } catch (e) { } // kimyo darslari nusxasi chiqqandan keyin qolmasin
-    LS.del(PKEY); LS.del('zk_prog_owner'); LS.del('zk_dirty'); LS.del('zk_hist'); // test tarixi keyingi foydalanuvchiga ko'rinmasin
+    LS.del(PKEY); LS.del('zk_prog_owner'); LS.del('zk_dirty'); LS.del('zk_hist'); LS.del('zk_sjp'); LS.del('zk_run'); // test tarixi, mavzu natijalari va yarim qolgan test keyingi foydalanuvchiga ko'rinmasin
     location.hash = '#home'; location.reload();
   }
 

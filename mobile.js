@@ -31,7 +31,7 @@
       const text = link.querySelector('span:nth-child(2)');
       if (text) text.textContent = L3(number + '-sinf', number + ' класс', 'Grade ' + number);
     });
-    gradesToggle.classList.toggle('on', /^(?:g[678](?:-|$)|book-g[678]$)/.test(h));
+    gradesToggle.classList.toggle('on', /^(?:g[678](?:-|$)|book-g[678]$|sinf\/\d+$)/.test(h));
     panelLink.classList.toggle('on', h === target || (target === 'me' && h === 'certificate'));
   }
   if (gradesToggle && gradesMenu) {
