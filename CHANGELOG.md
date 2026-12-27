@@ -4,9 +4,8 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
-### Dizayn tahlili, 2-guruh: kartalar, ranglar, shrift, 3D lab (2026-12-27)
+### Dizayn tahlili, 2-guruh: kartalar, shrift, 3D lab (2026-12-27)
 - Fan kartalari: matn yuqoridan boshlanadi — ikki qatorli nomli fanlarda ham bir qatordagi sarlavhalar bir chiziqda.
-- Bo'lim va dars raqamlari ranglari maktab ranglari oilasida (yashil–moviy); oldin to'q sariq, binafsha, pushti, qizil edi.
 - Qo'lyozma shrift (Caveat) ilova ichidagi kichik yorliqlarda («Mening profilim», «Davom ettirish», test va fan bo'limlari) o'rniga Inter; kirish oynasi, tabrik va natijalarda qoladi.
 - 3D laboratoriya kartalari: ikonka bloki pastroq, ikonka kattaroq; dars belgilari «6-sinf, 4-dars».
 
