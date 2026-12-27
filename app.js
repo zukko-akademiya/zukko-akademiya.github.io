@@ -1136,7 +1136,7 @@
           <div class="ts-f" role="group" aria-labelledby="tsl1"><label id="tsl1">${t('t_count')}</label>${seg('count', [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}</div>
           <div class="ts-f" role="group" aria-labelledby="tsl2"><label id="tsl2">${t('t_diff')}</label>${seg('diff', [['mix', t('t_mix')], ['easy', t('easy')], ['medium', t('medium')], ['hard', t('hard')]])}</div>
           <div class="ts-f" role="group" aria-labelledby="tsl3"><label id="tsl3">${t('t_mode')}</label><div class="modes"><label><input type="radio" name="md" value="practice" ${S.mode === 'practice' ? 'checked' : ''}> ${t('t_practice')}</label><label><input type="radio" name="md" value="exam" ${S.mode === 'exam' ? 'checked' : ''}> ${t('t_exam')}</label></div></div>
-          <button class="btn grn big" id="tgo">▶ ${t('t_start')}</button><div id="terr" class="terr" role="alert"></div></div></div></div></div>`;
+          <div class="ts-go"><button class="btn grn big" id="tgo">▶ ${t('t_start')}</button><div id="terr" class="terr" role="alert"></div></div></div></div></div></div>`;
     const updC = () => (document.getElementById('selc').textContent = `(${S.sel.size} ${t('t_selected')})`); updC();
     app.querySelectorAll('.tlist input').forEach((c) => (c.onchange = () => { c.checked ? S.sel.add(c.dataset.k) : S.sel.delete(c.dataset.k); updC(); }));
     app.querySelectorAll('[data-seg]').forEach((sg) => sg.querySelectorAll('button').forEach((bt) => (bt.onclick = () => { const k = sg.dataset.seg; S[k] = k === 'count' ? +bt.dataset.v : bt.dataset.v; sg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === bt)); })));
@@ -1523,7 +1523,7 @@
         <div class="ts-f" role="group" aria-labelledby="tsl1"><label id="tsl1">${t('t_count')}</label>${seg('count', TS.count, [[10, '10'], [20, '20'], [30, '30'], [50, '50']])}</div>
         <div class="ts-f" role="group" aria-labelledby="tsl2"><label id="tsl2">${t('t_diff')}</label>${seg('diff', TS.diff, [['mix', t('t_mix')], ['easy', t('easy')], ['medium', t('medium')], ['hard', t('hard')]])}</div>
         <div class="ts-f" role="group" aria-labelledby="tsl3"><label id="tsl3">${t('t_mode')}</label><div class="modes"><label><input type="radio" name="md" value="practice" ${TS.mode === 'practice' ? 'checked' : ''}> ${t('t_practice')}</label><label><input type="radio" name="md" value="exam" ${TS.mode === 'exam' ? 'checked' : ''}> ${t('t_exam')}</label></div></div>
-        <button class="btn grn big" id="tgo">▶ ${t('t_start')}</button><button class="btn sec big" id="tq" style="margin-top:8px">${t('t_quick')}</button><div id="terr" class="terr" role="alert"></div></div>
+        <div class="ts-go"><button class="btn grn big" id="tgo">▶ ${t('t_start')}</button><button class="btn sec big" id="tq" style="margin-top:8px">${t('t_quick')}</button><div id="terr" class="terr" role="alert"></div></div></div>
         ${hist.length ? `<div class="panel"><h3>🕘 ${t('history')}</h3>${hist.map((h) => `<div class="hist"><span>${new Date(h.d).toLocaleDateString()} — ${h.title}</span><b>${h.s}/${h.n}</b></div>`).join('')}</div>` : ''}
       </div></div></div>`;
     const updC = () => (document.getElementById('selc').textContent = `(${TS.sel.size} ${t('t_selected')})`); updC();

@@ -5,7 +5,7 @@
   const copy = {
     uz: {
       title: "Mening o‘quv markazim", sub: "Natijalaringiz, haftalik faollik va keyingi qadamingiz — bir joyda.",
-      xp: "To‘plangan XP", done: "O‘zlashtirilgan dars", labs: "Ko‘rilgan tajriba", streak: "Ketma-ket kun",
+      xp: "To‘plangan XP", done: "O‘zlashtirilgan dars", labs: "Ko‘rilgan tajriba", streak: "Ketma-ket kun", badges: "Olingan nishon",
       week: "Oxirgi 7 kun", weekSub: "Kun davomida ishlangan XP (shaxsiy statistika)",
       continue: "Darsni davom ettirish", start: "Birinchi darsni boshlash",
       grade: "Sinflar bo‘yicha", finished: "tugallangan",
@@ -19,7 +19,7 @@
     },
     en: {
       title: "My learning dashboard", sub: "Progress, weekly activity and your next step in one place.",
-      xp: "Total XP", done: "Lessons mastered", labs: "Experiments completed", streak: "Day streak",
+      xp: "Total XP", done: "Lessons mastered", labs: "Experiments completed", streak: "Day streak", badges: "Badges earned",
       week: "Last 7 days", weekSub: "XP earned per day (personal history)",
       continue: "Continue learning", start: "Start first lesson",
       grade: "By grade", finished: "completed",
@@ -38,6 +38,7 @@
       done: "Уроков освоено",
       labs: "Опытов пройдено",
       streak: "Дней подряд",
+      badges: "Получено значков",
       week: "Последние 7 дней",
       weekSub: "XP за каждый день (личная история)",
       continue: "Продолжить учёбу",
@@ -115,7 +116,7 @@
         <div class="zk-dash-head"><div><span class="zk-eyebrow">⚡ ${esc(L.title)}</span><h2>${esc(L.title)}</h2><p>${esc(L.sub)}</p></div>
           <a class="btn pri zk-dash-continue" href="${cont}"><strong class="zk-dash-continue-l">▶ ${esc(L.continue)}</strong><span>${esc(label)}</span></a></div>
         <div class="zk-dash-kpis">
-          ${[[ IK('bolt'), state.xp || 0, L.xp ], [ IK('star'), done, L.done ], [ IK('flask'), labs, L.labs ], [ IK('flame'), xp.s && typeof xp.s === 'object' ? (function(){ let n=0, d=new Date(now.getFullYear(), now.getMonth(), now.getDate()); if (!safeNum((days[localDate(d)]||{}).xp)) d.setDate(d.getDate()-1); while(safeNum((days[localDate(d)]||{}).xp)){n++;d.setDate(d.getDate()-1);} return n; })() : 0, L.streak ]].map(([ic,v,title]) => `<div class="zk-dash-kpi"><span class="zk-dash-icon">${ic}</span><strong data-count="${safeNum(v)}">${safeNum(v)}</strong><small>${esc(title)}</small></div>`).join('')}
+          ${[[ IK('bolt'), state.xp || 0, L.xp ], [ IK('star'), done, L.done ], [ IK('flask'), labs, L.labs ], [ IK('trophy'), state.ach && typeof state.ach === 'object' ? Object.keys(state.ach).length : 0, L.badges ]].map(([ic,v,title]) => `<div class="zk-dash-kpi"><span class="zk-dash-icon">${ic}</span><strong data-count="${safeNum(v)}">${safeNum(v)}</strong><small>${esc(title)}</small></div>`).join('')}
         </div>
         <div class="zk-dash-body">
           <section class="zk-dash-panel zk-dash-week"><div class="zk-dash-label"><div><h3>📊 ${esc(L.week)}</h3><p>${esc(L.weekSub)}</p></div><b>+${totalWeek} XP</b></div>

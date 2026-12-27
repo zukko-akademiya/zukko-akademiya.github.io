@@ -5134,3 +5134,41 @@ html body.zk-v3 #app .zk-labq::placeholder { color: var(--g-mut, #64748b); }
 html body.zk-v3 #app .zk-labq:focus-visible { outline: 3px solid color-mix(in srgb, var(--g-acc, #0a7a68) 55%, transparent); outline-offset: 2px; }
 /* Telefonda bosh sahifa: globus bilan tezkor havolalar ixchamroq — fanlar tezroq ko'rinsin */
 @media (max-width: 760px) { html body.zk-v3 .za-sky .za-cosmos { max-width: 320px; } }
+
+/* ================= 7. Dizayn tahlili, 1-guruh (2026-12-27) ================= */
+/* 7.1 Yuqori menyu: sahifa surilganda kapsula tepasidagi bo'shliqdan matn ko'rinib qolmasin.
+   Kapsula ortida yuqoridan pastga so'nib boruvchi xira (blur) qatlam. */
+html body.zk-v3 header.top::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: calc(-1 * clamp(10px, 2vw, 28px)); right: calc(-1 * clamp(10px, 2vw, 28px));
+  top: calc(-10px - env(safe-area-inset-top)); bottom: -14px;
+  background: linear-gradient(to bottom, rgba(236, 246, 247, .55), rgba(236, 246, 247, 0));
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
+html[data-theme="dark"] body.zk-v3 header.top::before { background: linear-gradient(to bottom, rgba(4, 12, 14, .6), rgba(4, 12, 14, 0)); }
+@media (max-width: 760px) {
+  html body.zk-v3 header.top::before { left: -8px; right: -8px; top: calc(-8px - env(safe-area-inset-top)); }
+}
+
+@media (max-width: 760px) {
+  /* 7.2 Pastki menyu hamma sahifada bir xil 5 band: Bosh, Fanlar, Sinflar, Testlar, Profil
+     (3D laboratoriya menyu va dars sahifasidagi «3D tajriba» bo'limida qoladi). */
+  /* 7.3 Pastki menyu foni quyuqroq: orqasidagi sarlavhalar ko'rinib turmasin */
+  html.zk-glass body.zk-v3 nav.bnav.zk-mnav { background: linear-gradient(135deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .80)) !important; }
+  html.zk-glass[data-theme="dark"] body.zk-v3 nav.bnav.zk-mnav { background: linear-gradient(135deg, rgba(22, 34, 40, .94), rgba(12, 20, 24, .90)) !important; }
+  /* 7.2 Darsdagi suzuvchi «‹ 13 / 35 ›» darslik rasmini to'smasin: o'rniga sarlavha yonidagi ‹ › tugmalar */
+  html body.zk-v3 .fnav { display: none !important; }
+  html body.zk-v3 .lesson-top .lhead .lnav { display: flex; margin-left: auto; }
+}
+
+/* 7.4 Profil: nishonlar bir joyda (yuqoridagi qatorda hammasi), pastdagi takror panel olib tashlandi */
+html body.zk-v3 .me-grid:not(:has(> :nth-child(2))) { grid-template-columns: 1fr; }
+
+/* 7.5 Testlar: kichik noutbuk ekranida ham «Testni boshlash» ko'rinib tursin — sozlamalar pastida yopishib turadi */
+@media (min-width: 961px) {
+  html body.zk-v3 .tsetup .ts-go {
+    position: sticky; bottom: 12px; z-index: 2; margin: 14px -10px -6px; padding: 10px; border-radius: 22px;
+    background: var(--g-bg-2, rgba(255, 255, 255, .78)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  }
+}

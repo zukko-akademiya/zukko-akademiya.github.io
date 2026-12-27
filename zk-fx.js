@@ -63,6 +63,8 @@ html:not([data-theme="dark"]) .zkp-emo{background:linear-gradient(145deg,#d9fbf3
 .zkp-med i::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-120%);animation:zkpShine 4.5s ease-in-out infinite;animation-delay:calc(var(--i)*.35s)}
 @keyframes zkpShine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 .zkp-med b{display:block;font-size:12.5px;line-height:1.2;color:var(--zk-ink)}
+.zkp-med small{display:block;margin-top:3px;font-size:11px;line-height:1.25;color:var(--zk-muted)}
+@media (min-width:761px){.zkp-row{flex-wrap:wrap;overflow:visible}}
 .zkp-med.off i{background:rgba(var(--k-w,0 45 50)/.08);border:2px dashed rgba(var(--k-w,0 45 50)/.25);box-shadow:none;filter:grayscale(1);opacity:.55}
 .zkp-med.off i::after{display:none}
 .zkp-med.off b{color:var(--zk-muted);font-weight:600}
@@ -204,9 +206,9 @@ html.zk-lite .zkp-in::after,html.zk-lite .zkp-bar i,html.zk-lite .zkp-flame span
     const wd = { uz: ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'], ru: ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], en: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] }[lang()];
     const now = new Date(), week = [];
     for (let i = 6; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); week.push({ on: !!((s.days[day(d)] || {}).xp), w: wd[d.getDay()], today: i === 0 }); }
-    const ach = X.ACH || [], got = ach.filter((a) => s.ach[a.id]).sort((a, b) => (s.ach[b.id] || 0) - (s.ach[a.id] || 0)), next = ach.filter((a) => !s.ach[a.id]).slice(0, Math.max(2, 7 - got.length));
+    const ach = X.ACH || [], got = ach.filter((a) => s.ach[a.id]).sort((a, b) => (s.ach[b.id] || 0) - (s.ach[a.id] || 0)), next = ach.filter((a) => !s.ach[a.id]);
     const nm = (a) => (a[lang()] || a.uz);
-    const med = (a, i, on) => `<div class="zkp-med${on ? '' : ' off'}" style="--i:${i}" title="${esc(nm(a)[1])}"><i class="zkp-med3d" aria-hidden="true"><img class="zk-ach3d" src="assets/yutuqlar/${a.id}.webp" width="72" height="72" alt="" decoding="async"></i><b>${esc(nm(a)[0])}</b></div>`;
+    const med = (a, i, on) => `<div class="zkp-med${on ? '' : ' off'}" style="--i:${i}" title="${esc(nm(a)[1])}"><i class="zkp-med3d" aria-hidden="true"><img class="zk-ach3d" src="assets/yutuqlar/${a.id}.webp" width="72" height="72" alt="" decoding="async"></i><b>${esc(nm(a)[0])}</b><small>${esc(nm(a)[1])}</small></div>`;
     const cls = u && u.cls ? `<span>🏫 ${esc(u.cls)} ${L3('sinf', 'класс', 'class')}</span>` : '';
     const av = avOf(s, u);
     const html = `<section class="zkp" aria-label="${L3('Mening profilim', 'Мой профиль', 'My profile')}"><div class="wrap">
@@ -214,20 +216,18 @@ html.zk-lite .zkp-in::after,html.zk-lite .zkp-bar i,html.zk-lite .zkp-flame span
         <div style="position:relative"><button type="button" class="zkp-av zk-keep-emoji" id="zkpAv" aria-haspopup="true" aria-expanded="false" aria-label="${L3('Avatarni almashtirish', 'Сменить аватар', 'Change avatar')}"><span class="zkp-ring"></span><span class="zkp-emo" aria-hidden="true">${av}</span><span class="zkp-lv" aria-hidden="true">${lv.L}</span><span class="zkp-edit" aria-hidden="true">✎</span></button>
           <div class="zkp-pick zk-keep-emoji" id="zkpPick" hidden role="group" aria-label="${L3('Avatar tanlang', 'Выберите аватар', 'Choose an avatar')}"><p>${L3('Avataringni tanla', 'Выбери аватар', 'Pick your avatar')}</p>${AV.map((a) => `<button type="button" data-av="${a}" aria-pressed="${a === av}">${a}</button>`).join('')}</div></div>
         <div class="zkp-id">${X.badge ? `<span class="zkp-rkbig" title="${esc(X.rank(lv.L))}">${X.badge(lv.L, 96)}</span>` : ''}<small class="zk-hand">${L3('Mening profilim', 'Мой профиль', 'My profile')}</small><h1>${esc(name)}</h1>
-          <div class="zkp-chips"><span class="zkp-rank">${X.badge ? X.badge(lv.L, 26) : '🏅'} ${L3(`Zukko ${lv.L}-daraja`, `Zukko · уровень ${lv.L}`, `Zukko level ${lv.L}`)} · ${esc(X.rank(lv.L))}</span>${cls}<span>🎖 ${got.length}/${ach.length}</span></div>
+          <div class="zkp-chips"><span class="zkp-rank">${X.badge ? X.badge(lv.L, 26) : '🏅'} ${L3(`Zukko ${lv.L}-daraja`, `Zukko · уровень ${lv.L}`, `Zukko level ${lv.L}`)} · ${esc(X.rank(lv.L))}</span>${cls}</div>
           <div class="zkp-xp"><div class="zkp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="${L3('Keyingi darajagacha', 'До следующего уровня', 'To next level')}"><i style="width:${Math.max(3, p)}%"></i></div>
           <small>⚡ ${s.xp} XP · ${L3(`${lv.L + 1}-darajagacha ${left} XP qoldi`, `до уровня ${lv.L + 1}: ${left} XP`, `${left} XP to level ${lv.L + 1}`)}</small></div></div>
         <div class="zkp-streak zk-keep-emoji${sk ? '' : ' off'}"><div class="zkp-flame"><span aria-hidden="true">🔥</span><b>${sk}</b></div>
           <small>${sk ? L3('kun ketma-ket o‘qiyapsiz!', 'дней подряд — так держать!', 'days in a row — keep going!') : L3('Bugun o‘qib, seriyani boshlang', 'Начните серию сегодня', 'Start a streak today')}</small>
           <ol class="zkp-week" aria-label="${L3('Oxirgi 7 kun', 'Последние 7 дней', 'Last 7 days')}">${week.map((d) => `<li class="${d.on ? 'on' : ''}${d.today ? ' today' : ''}"><i aria-hidden="true"></i>${d.w}</li>`).join('')}</ol></div>
       </div>
-      <div class="zkp-meds"><h3>🎖 ${L3('Nishonlarim', 'Мои значки', 'My badges')} <small>${got.length}/${ach.length}</small><a href="#zkAch">${L3('Barchasi', 'Все', 'All')} ↓</a></h3>
+      <div class="zkp-meds"><h3>🎖 ${L3('Nishonlarim', 'Мои значки', 'My badges')} <small>${got.length}/${ach.length}</small></h3>
         <div class="zkp-row zk-keep-emoji">${got.map((a, i) => med(a, i, true)).join('')}${next.map((a, i) => med(a, i, false)).join('')}</div></div>
     </div></section>`;
     const ph = app.querySelector('.page-h.me');
     if (ph) ph.insertAdjacentHTML('beforebegin', html); else app.insertAdjacentHTML('afterbegin', html);
-    const achs = app.querySelector('.achs'); if (achs && achs.closest('.panel')) achs.closest('.panel').id = 'zkAch';
-    const all = app.querySelector('.zkp-meds a'); if (all) all.onclick = (e) => { e.preventDefault(); const t = document.getElementById('zkAch'); if (t) t.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); };
     const btn = app.querySelector('#zkpAv'), pick = app.querySelector('#zkpPick');
     const close = () => { pick.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
     btn.onclick = () => { const o = pick.hidden; pick.hidden = !o; btn.setAttribute('aria-expanded', String(o)); if (o) { const c = pick.querySelector('[aria-pressed="true"]') || pick.querySelector('button'); c.focus(); } };

@@ -4,6 +4,14 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Dizayn tahlili, 1-guruh: telefon menyulari, profil, testlar (2026-12-27)
+- Yuqori menyu: sahifa surilganda kapsula tepasidagi bo'shliqdan matn ko'rinmaydi — kapsula ortida yuqoridan so'nib boruvchi xira qatlam.
+- Telefonda pastki menyu hamma sahifada bir xil 5 band (Bosh, Fanlar, Sinflar, Testlar, Profil); 3D laboratoriya menyuda va dars sahifasidagi «3D tajriba» bo'limida qoladi. Foni quyuqroq, orqasidagi matn ko'rinmaydi.
+- Telefonda dars sahifasi: suzuvchi «‹ 13 / 35 ›» darslik rasmini to'smaydi — o'rniga sarlavha yonida ‹ › tugmalar.
+- Profil: nishonlar bitta joyda — yuqoridagi qatorda hammasi, har birining ostida qanday olinishi yozilgan; pastdagi takror «Nishonlar» paneli va «🎖 9/17» belgisi olib tashlandi. O'quv markazidagi to'rtinchi ko'rsatkich «Ketma-ket kun» o'rniga «Olingan nishon» (seriya yuqoridagi kartada).
+- Testlar markazi: kichik noutbuk ekranida «Testni boshlash» sozlamalar pastida yopishib turadi, har doim ko'rinadi.
+- Skrinshotlar: dars, profil va testlar sahifalari ham rasmga olinadi.
+
 ### Texnik tozalash: bitta uslub fayli, shriftlar, ilova foni (2026-12-26)
 - Uslublar: 12 ta CSS fayl endi bitta `zukko.css` bo'lib yuklanadi (12 ta so'rov o'rniga 1 ta). Tartib eskisi bilan aynan bir xil, ko'rinish o'zgarmaydi. Manba fayllar joyida; o'zgartirgandan keyin `node tools/build-css.mjs` ni ishga tushiring (unit test eskirgan birlashmani ushlaydi).
 - Shriftlar: Unbounded va Manrope endi yuklanmaydi. Ular ishlatilgan uch joy — kirish oynasi, Kundalik va test sertifikatlari — saytning asosiy Inter shriftiga o'tdi.

@@ -6,7 +6,7 @@ test('mobile bottom navigation groups grades and places personal panel at far ri
   await waitReady(page);
   const nav = page.locator('#bnav');
   await expect(nav).toBeVisible();
-  await expect(nav.locator(':scope > a:visible')).toHaveCount(5);
+  await expect(nav.locator(':scope > a:visible')).toHaveCount(4); // Bosh, Fanlar, Testlar, Profil (+ Sinflar tugmasi)
   await expect(nav.locator('#mobileGradesToggle')).toBeVisible();
   await expect(nav.locator('#mobilePanelLink')).toHaveAttribute('href', '#me');
   await expect(nav.locator('#mobilePanelLink')).toHaveText(/Profil|Profile/);
