@@ -5,6 +5,7 @@
   "description": "Zukko Akademiyasi — Zukko Xalqaro Maktabi interaktiv o'quv sayti",
   "scripts": {
     "serve": "node tests/serve.mjs",
+    "build:css": "node tools/build-css.mjs",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "node --test \"tests/unit/*.test.mjs\"",
     "test:e2e": "playwright test",

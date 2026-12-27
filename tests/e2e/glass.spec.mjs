@@ -8,7 +8,7 @@ test('liquid glass yoqilgan: shisha panellar, fan rangidagi fon; ?dz=0 eski koâ€
   await expect(page.locator('html')).toHaveClass(/zk-glass/);
   const s = await page.evaluate(() => {
     const h = document.querySelector('header.top .wrap');
-    return { bf: getComputedStyle(h).backdropFilter, font: getComputedStyle(document.body).fontFamily, css: [...document.styleSheets].some((x) => /design-v4\.css/.test(x.href || '')) };
+    return { bf: getComputedStyle(h).backdropFilter, font: getComputedStyle(document.body).fontFamily, css: [...document.styleSheets].some((x) => /zukko\.css/.test(x.href || '')) };
   });
   expect(s.css).toBe(true);
   expect(s.bf).toContain('blur');

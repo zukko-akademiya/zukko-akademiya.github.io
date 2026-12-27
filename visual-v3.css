@@ -2,7 +2,7 @@
    Visual redesign, not a patch over the old playful/orange UI.
    Loaded LAST so it deliberately supersedes legacy theme declarations. */
 :root {
-  --f:'Manrope','Nunito',system-ui,-apple-system,sans-serif;
+  --f:'Inter','Nunito',system-ui,-apple-system,sans-serif;
   --navy:#10253c;--ink:#12263c;--muted:#66768a;
   --blue:#245cd9;--sky:#e8f2ff;--green:#1e976f;--mint:#e5f8ed;
   --orange:#dc854b;--purple:#6555c9;--pri:#245cd9;--pri-d:#1747b3;
