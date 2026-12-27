@@ -5200,3 +5200,24 @@ html.zk-kino body.zk-v3 #app .zk-sjunit {
 @media (min-width: 761px) {
   html body.zk-v3 #app .xcard .th { height: 92px; font-size: 50px; }
 }
+
+/* ================= 9. Dizayn tahlili, 3-guruh (2026-12-27) ================= */
+/* 9.1 Tungi rejim: e'lon chizig'i loyqa yashil-sariq emas — to'q fon, sariq chiziq va matn */
+html[data-theme="dark"] body.zk-v3 #zkAnn { background: rgba(14, 22, 26, .92); color: #f4d08f; border-bottom: 1px solid rgba(244, 202, 120, .38); }
+html[data-theme="dark"] body.zk-v3 #zkAnn button { color: #f4d08f; }
+/* 9.1 Tungi rejim foni: pushti-binafsha dog' o'rniga maktabning yashil-moviy rangi */
+html.zk-glass[data-theme="dark"] { --b4: #0e7490; }
+/* 9.1 Yuqoridagi daraja halqasi tungi rejimda «pirog» bo'lib ko'rinmasin: ichi to'q, yo'li xira */
+html[data-theme="dark"] body.zk-v3 .xpw .xl { background: conic-gradient(#34d399 calc(var(--p) * 1%), rgba(255, 255, 255, .14) 0); }
+html[data-theme="dark"] body.zk-v3 .xpw .xl::before { background: #10202a; }
+html[data-theme="dark"] body.zk-v3 .xpw .xl b { color: #a7f3d0; }
+
+/* 9.2 Telefonda fanlar ikki ustunda, ixcham kartalar: ro'yxat ikki baravar qisqa */
+@media (min-width: 340px) and (max-width: 560px) {
+  html body.zk-v3 #app .zk-sjgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  html body.zk-v3 #app .zk-sjcard { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; }
+  html.zk-glass body.zk-v3 #app .zk-sj-ic.zk-sj-ic3d, html body.zk-v3 #app .zk-sjcard .zk-sj-ic { width: 44px; height: 44px; }
+  html body.zk-v3 #app .zk-sj-t { min-width: 0; }
+  html body.zk-v3 #app .zk-sj-t b { font-size: 15.5px; overflow-wrap: normal; hyphens: auto; }
+  html body.zk-v3 #app .zk-sj-t small { font-size: 12.5px; }
+}
