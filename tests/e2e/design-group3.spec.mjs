@@ -8,6 +8,8 @@ test('telefon: bosh sahifada fanlar ikki ustunda, matn karta ichida, yonga suril
   test.skip(!isMobile, 'Telefon ekrani');
   for (const h of ['home', 'fanlar']) {
     await open(page, h);
+    // paydo bo'lish animatsiyasi (zkPopIn) tugagach o'lchaymiz
+    await page.$$eval('#app .zk-sjgrid .zk-sjcard', (els) => Promise.all(els.flatMap((e) => e.getAnimations().map((a) => a.finished.catch(() => {})))));
     const cards = await page.$$eval('#app .zk-sjgrid .zk-sjcard', (els) => els.map((c) => {
       const r = c.getBoundingClientRect(), t = c.querySelector('.zk-sj-t').getBoundingClientRect(), i = c.querySelector('.zk-sj-ic').getBoundingClientRect();
       const box = (x) => ({ x: x.x, y: x.y, width: x.width, height: x.height });
