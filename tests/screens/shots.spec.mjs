@@ -10,6 +10,9 @@ const PAGES = [
   ['sinf-5', '/index.html#sinf/5'],
   ['informatika-5', '/index.html#s/info/5'],
   ['kimyo-7', '/index.html#g7'],
+  ['dars-6', '/index.html#g6-2'],
+  ['profil', '/index.html#me'],
+  ['testlar', '/index.html#tests'],
 ];
 
 for (const theme of ['light', 'dark']) {
