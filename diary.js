@@ -30,7 +30,7 @@ window.ZKDiary = async function (app, lang = 'uz') {
         )
       : [{ ...me, id: me.uid }];
     if (!students.length) {
-      root.textContent =
+      const none =
         staff && !admin
           ? L(
               'Administrator kundalik uchun sinf biriktirishi kerak.',
@@ -38,6 +38,8 @@ window.ZKDiary = async function (app, lang = 'uz') {
               'Администратор должен назначить класс.',
             )
           : L('O‘quvchi topilmadi', 'No students found', 'Учеников нет');
+      root.innerHTML = `<div class="zd-none"><h1>${L('Elektron kundalik', 'E-diary', 'Электронный дневник')}</h1><p>${none}</p>
+        <div class="zd-none-a"><a class="btn" href="#${admin ? 'admin' : 'teacher'}">${admin ? L('Boshqaruv paneli', 'Admin panel', 'Панель управления') : L('O‘qituvchi paneli', 'Teacher panel', 'Панель учителя')}</a><a class="btn sec" href="#exams">${L('Testlar va uy vazifalari', 'Tests and homework', 'Тесты и домашние задания')}</a></div></div>`;
       return;
     }
     let id = students.some((s) => s.id === sessionStorage.zk_diary_uid)

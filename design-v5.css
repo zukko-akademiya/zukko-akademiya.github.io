@@ -204,3 +204,29 @@ html body.zk-v3 #app .crumbs a { display: inline-block; padding: 6px 4px; margin
   html[lang="ru"] body.zk-v3 .ptcell span { font-size: 7.2px; letter-spacing: -.04em; }
   html[lang="ru"] body.zk-v3 .ptcell span:is(.ln, .ln2) { font-size: 5.9px; }
 }
+
+/* ================= 11. Kirgan foydalanuvchi sahifalari (2026-12-28) ================= */
+/* 11.1 Tanlangan filtr tugmasi: tungi rejimda fon och yashil, shuning uchun yozuv to'q */
+html[data-theme="dark"] body.zk-v3 #tcBody .tc-chips button.on { color: #06251f; }
+html body.zk-v3 #tcBody .tc-chips button.on small { opacity: 1; }
+html[data-theme="dark"] body.zk-v3 #tcBody .tc-metric b { color: var(--zk-ink); }
+
+/* 11.2 Jadval: qator tugmalari bosishga qulay, ustun nomi so'z o'rtasidan bo'linmaydi */
+html body.zk-v3 #tcBody .tc-act button { min-height: 36px; }
+html body.zk-v3 #adBody table.ad th { overflow-wrap: normal; word-break: normal; hyphens: none; }
+
+/* 11.3 Kundalik: o'quvchisi yo'q xodim uchun */
+html body.zk-v3 #app .zd-none { padding: 32px 0 56px; max-width: 60ch; }
+html body.zk-v3 #app .zd-none h1 { margin: 0 0 8px; }
+html body.zk-v3 #app .zd-none-a { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+@media (max-width: 600px) {
+  /* 11.4 Testlar bo'limlari: notekis uch qatorli kapsula o'rniga ikki ustunli to'r */
+  html.zk-glass body.zk-v3 #app .seg.ex-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 5px; border-radius: 24px; }
+  html body.zk-v3 #app .seg.ex-tabs > button { justify-content: center; min-height: 44px; padding: 6px 8px; }
+  html body.zk-v3 #app .seg.ex-tabs > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* 11.5 Ikki tugmali tanlov ekranga sig'adi */
+  html body.zk-v3 #tcBody .tc-chips:has(> [data-sa]) { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
+  html body.zk-v3 #tcBody .tc-chips > [data-sa] { white-space: normal; padding: 6px 10px; line-height: 1.25; }
+  html body.zk-v3 #tcBody .tc-act button { min-height: 40px; }
+}

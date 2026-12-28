@@ -178,7 +178,7 @@
     "Ishlangan": ["Отвечено","Answered"],
     "Test yuklanmoqda…": ["Загрузка теста…","Loading test…"],
     "Test topilmadi yoki sizga yuborilmagan.": ["Тест не найден или вам не назначен.","Test not found or not assigned to you."],
-    "Bu test hali boshlanmagan.": ["Этот тест ещё не начался.","This test has not started yet."],
+    "Bo'limlar": ["Разделы","Sections"],
     "📴 Internet yo'q — javoblar qurilmada saqlandi, ulanganda yuboriladi": ["📴 Нет сети. Ответы сохранены на устройстве и будут отправлены при подключении.","📴 Offline. Answers are saved on this device and will be sent when you reconnect."],
     "⚠️ Saqlanmadi, qayta urinilmoqda": ["⚠️ Не удалось сохранить. Повторяем попытку","⚠️ Could not save. Retrying"],
     "⏳ Saqlanmoqda…": ["⏳ Сохранение…","⏳ Saving…"],
@@ -890,7 +890,7 @@
     if (hpre && hpre.subj) { st.tab = 'hw'; setTimeout(() => hwForm(hpre, app), 0); }
     const u = A().user;
     app.innerHTML = `<div class="page-h"><div class="wrap"><div class="crumbs"><a href="#home">${ui("Bosh sahifa")}</a> ${ui("/ Testlar")}</div><h1>${ui("📝 Testlar va uy vazifalari")}</h1><p class="sub">${ui("Test yarating, uy vazifasi bering, sinfga yuboring va natijalarni real vaqtda kuzating.")}</p></div></div>
-      <div class="wrap ex-wrap"><div class="seg ex-tabs" role="tablist"><button data-t="tests" class="${st.tab === 'tests' ? 'on' : ''}">${ui("📚 Testlarim")}</button><button data-t="sent" class="${st.tab === 'sent' ? 'on' : ''}">${ui("📤 Yuborilganlar")}</button><button data-t="hw" class="${st.tab === 'hw' ? 'on' : ''}">${ui("🏠 Uy vazifalari")}</button><button data-t="wk" class="${st.tab === 'wk' ? 'on' : ''}">${ui("🏆 Haftalik reyting")}</button><button data-t="new" class="${st.tab === 'new' ? 'on' : ''}">${ui("➕ Yangi test")}</button></div><div id="exBody" class="ex-body"><div class="zk-lazy" role="status"><span class="zk-lazy-spin"></span>${ui("Yuklanmoqda…")}</div></div></div>`;
+      <div class="wrap ex-wrap"><div class="seg ex-tabs" role="group" aria-label="${ui("Bo'limlar")}"><button data-t="tests" class="${st.tab === 'tests' ? 'on' : ''}">${ui("📚 Testlarim")}</button><button data-t="sent" class="${st.tab === 'sent' ? 'on' : ''}">${ui("📤 Yuborilganlar")}</button><button data-t="hw" class="${st.tab === 'hw' ? 'on' : ''}">${ui("🏠 Uy vazifalari")}</button><button data-t="wk" class="${st.tab === 'wk' ? 'on' : ''}">${ui("🏆 Haftalik reyting")}</button><button data-t="new" class="${st.tab === 'new' ? 'on' : ''}">${ui("➕ Yangi test")}</button></div><div id="exBody" class="ex-body"><div class="zk-lazy" role="status"><span class="zk-lazy-spin"></span>${ui("Yuklanmoqda…")}</div></div></div>`;
     app.querySelectorAll('.ex-tabs button').forEach((b) => { b.onclick = () => { st.tab = b.dataset.t; if (st.tab === 'new') st.edit = null; teacherPage(app); }; });
     const body = app.querySelector('#exBody');
     if (st.tab === 'new') return editor(body, draft ? draft.t : st.edit, app, draft?.vi);
@@ -1069,7 +1069,7 @@
   async function sentList(body, app, u) {
     let list = []; try { list = (await B().list('examAssign', 'owner', u.uid)).filter((a) => !isHw(a) && !isWk(a)); } catch (e) { body.innerHTML = `<p class="ex-err">${ui("Yuklanmadi:")} ${esc(e.code || e.message)}</p>`; return; }
     list.sort((a, b) => (b.created || 0) - (a.created || 0));
-    if (!list.length) { body.innerHTML = `<div class="ex-empty"><p>${ui("Hali test yuborilmagan.")}</p></div>`; return; }
+    if (!list.length) { body.innerHTML = `<div class="ex-empty"><p>${ui("Hali test yuborilmagan.")}</p><button class="btn" id="exToTests">${ui("📚 Testlarim")}</button></div>`; body.querySelector('#exToTests').onclick = () => { st.tab = 'tests'; teacherPage(app); }; return; }
     const now = Date.now();
     body.innerHTML = `<div class="ex-grid">${list.map((a) => `<a class="ex-tc" href="#${isLive(a) ? 'live' : 'exams/a'}/${a.id}"><div class="ex-tc-h"><b>${isLive(a) ? '🎮 ' : ''}${esc(a.title)}</b>${lvTag(a.level)}</div><p class="ex-mut">${esc(subjName(a.subj))} · ${esc(a.cls)} · ${a.uids.length} ${ui("o'quvchi")}</p><p class="ex-mut">${a.nq} ${ui("savol ·")} ${a.dur} ${ui("daq ·")} ${fmtD(a.start)} — ${fmtD(a.end)}</p><span class="ex-st ${now > a.end ? 'off' : now < a.start ? 'wait' : 'on'}">${now > a.end ? ui("Yakunlangan") : now < a.start ? ui("Kutilmoqda") : ui("Faol")}</span></a>`).join('')}</div>`;
   }
@@ -1559,6 +1559,15 @@
   let runStop = null;
   // Til o'zgarsa taymer va javoblarni qayta yaratmay, ochiq savolni yangilaymiz.
   const redraw = new WeakMap();
+  // Havola orqali kelgan, lekin hali boshlanmagan test: shu yerning o'zida boshlanadi
+  function startPage(app, as) {
+    if (!S2.assigns.some((x) => x.id === as.id)) S2.assigns.push(as);
+    const s = stateOf(as), all = `<a class="btn sec" href="#exams">${ui("Mening testlarim")}</a>`;
+    app.innerHTML = `<div class="page-h"><div class="wrap"><div class="crumbs"><a href="#home">${ui("Bosh sahifa")}</a> / <a href="#exams">${ui("Mening testlarim")}</a></div><h1>${esc(as.title)}</h1></div></div>
+      <div class="wrap ex-wrap ex-start">${s === 'new' ? notifCard(as) : `<p class="ex-warn">${s === 'soon' ? opensAt(as.start) : ui("Test muddati tugagan")}</p>`}<p>${all}</p></div>`;
+    const go = app.querySelector('[data-start]');
+    if (go) go.onclick = async () => { go.disabled = true; if (await startAttempt(as.id)) runPage(app, as.id); else go.disabled = false; };
+  }
   async function runPage(app, aid) {
     if (runStop) runStop();
     startWatch();
@@ -1569,7 +1578,7 @@
     as.id = aid;
     let at = myLatest(aid);
     if (!at) { const l = await b.query('examAttempts', 'uid', '==', uid).catch(() => []); l.filter((t) => t.aid === aid).forEach((t) => { if (!at || (t.n || 1) > (at.n || 1)) at = t; }); }
-    if (!at) { app.innerHTML = `<div class="wrap"><p class="ex-warn">${ui("Bu test hali boshlanmagan.")}</p><a class="btn" href="#exams">${ui("Mening testlarim")}</a></div>`; return; }
+    if (!at) return startPage(app, as);
     const id = at.id || `${aid}_${uid}_${at.n || 1}`;
     if (typeof at.startedAt !== 'number') { const f = await b.getT('examAttempts', id); if (f) at = Object.assign(f, { id }); }
     const qs = QS(as, at.v || 0), r = rng(id);

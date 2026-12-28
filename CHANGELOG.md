@@ -4,6 +4,13 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Skillar bo'yicha tekshiruv, 2-bosqich: o'qituvchi, administrator va o'quvchi sahifalari (2026-12-28)
+- O'quvchi test havolasini ochsa va uni hali boshlamagan bo'lsa, «Bu test hali boshlanmagan» degan bo'sh sahifa o'rniga test haqida ma'lumot va «Boshlash» tugmasi chiqadi; ochilmagan yoki muddati o'tgan testda sababi yoziladi.
+- Tungi rejim: o'qituvchi va administrator panellarida tanlangan sinf va fan tugmalari yozuvi o'qiladi (oldin och yashil ustida oq edi); ko'rsatkichlar binafsha emas, sayt rangida.
+- Telefon: «Testlar va uy vazifalari» bo'limlari ikki ustunli tartibli to'rda; «Fan obunachilari / Barcha o'quvchilar» o'ng chetda kesilmaydi.
+- Kundalik: sinf biriktirilmagan o'qituvchiga sarlavha, izoh va panelga havolalar; «Yuborilganlar» bo'sh bo'lsa, testlarga o'tish tugmasi.
+- Qulaylik: jadvaldagi «Yangi parol» va «O'chirish» tugmalari balandroq; yonga suriladigan jadvallar klaviatura bilan suriladi; o'qituvchi qo'shish maydonlari va bo'limlar ekran o'quvchida to'g'ri o'qiladi.
+
 ### Skillar bo'yicha tekshiruv: yarim qolgan test, telefon, o'qilishi (2026-12-27)
 - Testlar markazi (kimyo va boshqa fanlar): test yarmida sahifa yopilsa yoki yangilansa, javoblar shu qurilmada saqlanadi va «Tugallanmagan test bor» kartasidan davom ettiriladi. Bitta oxirgi test, 24 soat; imtihon rejimida vaqt to'xtamaydi.
 - Fan mavzulari: tugatilgan mavzular endi hisobga saqlangan natijadan ham olinadi — boshqa qurilmadan kirganda ko'rinadi. Hisobdan chiqqanda qurilmadagi mavzu natijalari o'chadi: umumiy kompyuterda keyingi o'quvchiga oldingisining yulduzchalari chiqmaydi.
