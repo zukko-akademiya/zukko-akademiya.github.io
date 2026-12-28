@@ -4,6 +4,15 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Skillar bo'yicha tekshiruv: yarim qolgan test, telefon, o'qilishi (2026-12-27)
+- Testlar markazi (kimyo va boshqa fanlar): test yarmida sahifa yopilsa yoki yangilansa, javoblar shu qurilmada saqlanadi va «Tugallanmagan test bor» kartasidan davom ettiriladi. Bitta oxirgi test, 24 soat; imtihon rejimida vaqt to'xtamaydi.
+- Fan mavzulari: tugatilgan mavzular endi hisobga saqlangan natijadan ham olinadi — boshqa qurilmadan kirganda ko'rinadi. Hisobdan chiqqanda qurilmadagi mavzu natijalari o'chadi: umumiy kompyuterda keyingi o'quvchiga oldingisining yulduzchalari chiqmaydi.
+- Tuzatildi: fan testidagi xato javob ostidagi «Mavzuni o'rganish» havolasi bosh sahifaga olib borardi, endi o'sha mavzuni ochadi.
+- Darsligi yo'q sinf sahifasida bo'sh testlar markazi tugmasi o'rniga tayyor sinflarga havola.
+- Telefon: test sinflari va 5–11-sinflar bitta qatorda; davriy jadvalda element nomlarining pasti kesilmaydi; pastki menyudagi «Profil» belgisi sahifadan sahifaga o'zgarmaydi; sinf sahifasida «Sinflar» belgilanadi («Bosh» emas).
+- O'qilishi: och kulrang yozuvlar kontrasti WCAG AA (4,5:1) darajasida; yo'l ko'rsatkich havolalarining bosiladigan joyi kattaroq; sarlavha darajalari ekran o'quvchi uchun tartibda.
+- `zukko.css` izohlarsiz yig'iladi: siqilgan hajmi 82 KB → 68 KB. Izohlar manba fayllarda qoladi, qoidalar o'zgarmagan.
+
 ### Dizayn tahlili, 3-guruh: tungi rejim va telefonda fanlar (2026-12-27)
 - Tungi rejim: e'lon chizig'i to'q fonda sariq yozuv bilan (oldin loyqa yashil-sariq); fondagi pushti-binafsha dog' o'rniga yashil-moviy; yuqoridagi daraja halqasi ichi to'q, «pirog» bo'lib ko'rinmaydi.
 - Telefonda bosh sahifa va «Fanlar»: fan kartalari ikki ustunda, ixcham (ikonka tepada, matn ostida) — ro'yxat ikki baravar qisqa.

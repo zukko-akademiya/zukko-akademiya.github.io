@@ -32,12 +32,25 @@ export function checkClosed(css, name) {
   if (/@import|@charset/i.test(css.replace(/\/\*[\s\S]*?\*\//g, ''))) throw new Error(`${name}: @import/@charset birlashtirishda ishlamaydi`);
 }
 
+// Izoh va bo'sh joylarsiz: fayl har kirishda yuklanadi, izohlar esa manba fayllarda qoladi.
+// Qoidalar, tartib va satr ichidagi matn ("…", '…') o'zgarmaydi.
+export function slim(css) {
+  let out = '', i = 0;
+  while (i < css.length) {
+    const c = css[i];
+    if (c === '/' && css[i + 1] === '*') { i = css.indexOf('*/', i + 2) + 2; continue; }
+    if (c === '"' || c === "'") { let j = i + 1; while (css[j] !== c) j += css[j] === '\\' ? 2 : 1; out += css.slice(i, j + 1); i = j + 1; continue; }
+    out += c; i++;
+  }
+  return out.split('\n').map((l) => l.trim()).filter(Boolean).join('\n') + '\n';
+}
+
 export function buildCss(root = ROOT) {
   let out = '/* AVTOMATIK YARATILGAN — qo\'lda o\'zgartirmang. Manba: ' + SOURCES.join(', ') + '. Yangilash: node tools/build-css.mjs */\n';
   for (const f of SOURCES) {
     const css = fs.readFileSync(path.join(root, f), 'utf8').replace(/^\uFEFF/, '');
     checkClosed(css, f);
-    out += `\n/* ===== ${f} ===== */\n` + css + (css.endsWith('\n') ? '' : '\n');
+    out += `/* ===== ${f} ===== */\n` + slim(css);
   }
   return out;
 }

@@ -412,7 +412,7 @@ Og|Oganesson|Oganesson|[294]`;
           <div class="ptgap" style="grid-row:9;grid-column:1/-1"></div>
         </div></div>
         <div class="ptleg" id="ptLeg"></div>
-        <div class="panel ptles"><h4>📚 ${tt('lessons')}</h4><div class="ptlinks">${LESSONS.map(([g, n]) => { const L = ctx.B[g].lessons[n - 1]; return L ? `<a href="#${g}-${n}"><span class="snum ${g}">${n}</span>${ctx.tr(L.t)}</a>` : ''; }).join('')}</div></div>
+        <div class="panel ptles"><h4 aria-level="3">📚 ${tt('lessons')}</h4><div class="ptlinks">${LESSONS.map(([g, n]) => { const L = ctx.B[g].lessons[n - 1]; return L ? `<a href="#${g}-${n}"><span class="snum ${g}">${n}</span>${ctx.tr(L.t)}</a>` : ''; }).join('')}</div></div>
       </div>`;
     const grid = host.querySelector('#ptGrid'), det = host.querySelector('#ptDet');
     const cells = [...grid.querySelectorAll('button.ptcell')];
@@ -440,7 +440,7 @@ Og|Oganesson|Oganesson|[294]`;
       det.innerHTML = `<div class="ptcard"><div class="ptc1"><div class="ptbig" style="--c:${CAT[e.cat].c}"><i>${e.z}</i><b>${e.s}</b><span>${nm(e)}</span><em>${e.m.replace('.', ',')}</em></div><div class="pt-shell-summary"><b>${tt('shells')}</b><div>${sh.join(' · ')}</div><small>${e.z} ${tt('p_count')} · ${e.z} ${tt('e_count')}</small></div>
           <div class="pt3d" id="pt3d"><div class="pt3d-fallback">⚛️ ${nm(e)}</div><div class="pt3d-note">${tt('atomNote')}</div></div>
           <div class="pt3d-controls"><button type="button" id="pt3dPause">⏸ ${tt('pause3d')}</button><button type="button" id="pt3dReset">↺ ${tt('reset3d')}</button></div></div>
-        <div class="ptinfo">${EL3D[e.s] ? `<figure class="pt-fig"><img class="pt-el3d" src="assets/elementlar/${e.s}.webp" width="112" height="112" alt="" decoding="async"><figcaption>${L3(...EL3D[e.s])}</figcaption></figure>` : ''}<h3>${nm(e)} <small>${lang === 'en' ? e.uz : e.en}</small></h3>
+        <div class="ptinfo">${EL3D[e.s] ? `<figure class="pt-fig"><img class="pt-el3d" src="assets/elementlar/${e.s}.webp" width="112" height="112" alt="" decoding="async"><figcaption>${L3(...EL3D[e.s])}</figcaption></figure>` : ''}<h3 aria-level="2">${nm(e)} <small>${lang === 'en' ? e.uz : e.en}</small></h3>
           <div class="ptkv"><span>${tt('z')}</span><b>${e.z}</b><span>${tt('ar')}</span><b>${e.m.replace('.', ',')}</b><span>${tt('period')} / ${tt('group')}</span><b>${e.period} / ${e.row >= 9 ? (e.row === 9 ? L3('lantanoid', 'лантаноид', 'lanthanide') : L3('aktinoid', 'актиноид', 'actinide')) : groupLabel(e.group)}</b>
           <span>${tt('family')}</span><b><i class="dot" style="background:${CAT[e.cat].c}"></i>${lbl(CAT[e.cat])}</b><span>${tt('state')}</span><b>${lbl(STATE[e.state])}</b>
           <span>${tt('shells')}</span><b>${sh.join(', ')}</b>${v ? `<span>${tt('val')}</span><b>${v}</b>` : ''}</div></div>

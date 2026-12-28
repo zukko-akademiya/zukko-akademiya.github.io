@@ -14,6 +14,7 @@ for (const scheme of ['dark', 'light']) {
     await page.locator('#q').click();
     await expect(page.locator('#q')).toBeFocused();
     await expect.poll(() => page.locator('#q').evaluate((q) => q.getBoundingClientRect().width)).toBeGreaterThan(250); // kengayish animatsiyasi tugaguncha
+    await page.locator('#q').evaluate((q) => Promise.all([...q.getAnimations(), ...(q.closest('.search')?.getAnimations() || [])].map((x) => x.finished.catch(() => {})))); // 250px — hali yarmi: oxirigacha kutamiz
     const r = await page.evaluate(() => {
       const q = document.getElementById('q'), qb = q.getBoundingClientRect();
       const under = [...document.querySelectorAll('header.top nav.main a, header.top nav.main button')]

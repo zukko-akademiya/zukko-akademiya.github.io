@@ -223,8 +223,8 @@ html.zk-lite .zkp-in::after,html.zk-lite .zkp-bar i,html.zk-lite .zkp-flame span
           <small>${sk ? L3('kun ketma-ket o‘qiyapsiz!', 'дней подряд — так держать!', 'days in a row — keep going!') : L3('Bugun o‘qib, seriyani boshlang', 'Начните серию сегодня', 'Start a streak today')}</small>
           <ol class="zkp-week" aria-label="${L3('Oxirgi 7 kun', 'Последние 7 дней', 'Last 7 days')}">${week.map((d) => `<li class="${d.on ? 'on' : ''}${d.today ? ' today' : ''}"><i aria-hidden="true"></i>${d.w}</li>`).join('')}</ol></div>
       </div>
-      <div class="zkp-meds"><h3>🎖 ${L3('Nishonlarim', 'Мои значки', 'My badges')} <small>${got.length}/${ach.length}</small></h3>
-        <div class="zkp-row zk-keep-emoji">${got.map((a, i) => med(a, i, true)).join('')}${next.map((a, i) => med(a, i, false)).join('')}</div></div>
+      <div class="zkp-meds"><h3 aria-level="2">🎖 ${L3('Nishonlarim', 'Мои значки', 'My badges')} <small>${got.length}/${ach.length}</small></h3>
+        <div class="zkp-row zk-keep-emoji" tabindex="0" role="group" aria-label="${L3('Nishonlarim', 'Мои значки', 'My badges')}">${got.map((a, i) => med(a, i, true)).join('')}${next.map((a, i) => med(a, i, false)).join('')}</div></div>
     </div></section>`;
     const ph = app.querySelector('.page-h.me');
     if (ph) ph.insertAdjacentHTML('beforebegin', html); else app.insertAdjacentHTML('afterbegin', html);

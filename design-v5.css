@@ -163,3 +163,44 @@ html[data-theme="dark"] body.zk-v3 .xpw .xl b { color: #a7f3d0; }
   html body.zk-v3 #app .zk-sj-t b { font-size: 15.5px; overflow-wrap: normal; hyphens: auto; }
   html body.zk-v3 #app .zk-sj-t small { font-size: 12.5px; }
 }
+
+/* ================= 10. Skillar bo'yicha tekshiruv (2026-12-27) ================= */
+/* 10.1 Tugallanmagan testni davom ettirish kartasi (testlar markazi) */
+html body.zk-v3 #app .zk-resume { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 16px; }
+html body.zk-v3 #app .zk-resume h2 { font-size: 18px; line-height: 1.3; margin: 0 0 2px; letter-spacing: -.01em; }
+html body.zk-v3 #app .zk-resume p { margin: 0; color: var(--g-mut, var(--zk-muted)); font-size: 14.5px; }
+html body.zk-v3 #app .zk-resume-b { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* 10.2 Darsligi hali yo'q sinf: tayyor sinflarga havola */
+html body.zk-v3 #app .zk-ready { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+html body.zk-v3 #app .zk-ready span { color: var(--g-mut, var(--zk-muted)); font-size: 14px; margin-right: 4px; }
+
+/* 10.3 Kontrast (WCAG AA 4,5:1): qisman shaffof yozuvlar yorug' fonda o'qilishi qiyin edi */
+html body.zk-v3 #app .crumbs { opacity: 1; }
+html body.zk-v3 .ptgh small { opacity: 1; }
+html body.zk-v3 #app :is(.zk-dash-kpi small, .pthint) { color: var(--g-mut, var(--zk-muted)); }
+html body.zk-v3 .ptcell i { opacity: 1; }
+html.zk-glass:not([data-theme="dark"]) body.zk-v3 #app .sec-h > a { color: color-mix(in srgb, var(--g-acc) 78%, #000); }
+
+/* 10.4 Bosish joyi: yo'l ko'rsatkich havolalari ko'rinishi o'zgarmaydi, bosiladigan joyi kattaroq */
+html body.zk-v3 #app .crumbs a { display: inline-block; padding: 6px 4px; margin: -6px -4px; }
+
+@media (max-width: 600px) {
+  /* 10.5 Testlar: «Hammasi», «6-sinf» so'z o'rtasidan bo'linmaydi */
+  html body.zk-v3 #app .ts-row .seg { display: flex; width: 100%; }
+  html body.zk-v3 #app .ts-row .seg > button { flex: 1 1 auto; min-height: 40px; padding: 7px 6px; font-size: 13px; white-space: nowrap; }
+  html body.zk-v3 #app .toolbar .seg > button { min-height: 40px; }
+  /* 10.6 Fan sahifasi: 5–11-sinflar bitta qatorda, «11» yolg'iz pastga tushmaydi; tugma yozuvi o'rtada */
+  html body.zk-v3 #app .zk-stg { width: 100%; }
+  html body.zk-v3 #app .zk-stg .zk-sjpick:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(auto-fit, minmax(32px, 1fr)); gap: 2px; width: 100%; }
+  html body.zk-v3 #app .zk-stg .zk-sjpick a { min-width: 0; min-height: 40px; padding: 0 4px; display: grid; place-items: center; }
+  html body.zk-v3 #app .zk-stg .zk-sjpick:not(:has(> :nth-child(5))) a { min-width: 44px; }
+  html body.zk-v3 #app .zk-sjact .btn { justify-content: center; min-height: 44px; }
+  /* 10.7 Davriy jadval: element nomining pasti kesilmaydi («Litiy», «Kaliy») */
+  html body.zk-v3 .ptcell { min-height: 52px; padding: 3px 2px; aspect-ratio: auto; }
+  html body.zk-v3 .ptcell i { line-height: 11px; padding-left: 2px; }
+  html body.zk-v3 .ptcell span { font-size: 8.2px; letter-spacing: -.02em; line-height: 13px; min-height: 13px; }
+  html body.zk-v3 .ptcell span:is(.ln, .ln2) { font-size: 6.6px; letter-spacing: -.035em; }
+  html[lang="ru"] body.zk-v3 .ptcell span { font-size: 7.2px; letter-spacing: -.04em; }
+  html[lang="ru"] body.zk-v3 .ptcell span:is(.ln, .ln2) { font-size: 5.9px; }
+}

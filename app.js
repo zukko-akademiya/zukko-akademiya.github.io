@@ -265,7 +265,7 @@
     const ls = all.slice(0, MAXC).map((x) => `<span class="chip ${x.g === 'g7' ? 'g' : x.g === 'g8' ? 'p' : ''}">${L3(`${GN[x.g]}-sinf, ${x.n}-dars`, `${GN[x.g]} кл., урок ${x.n}`, `Gr ${GN[x.g]}, lesson ${x.n}`)}</span>`).join(' ')
       + (all.length > MAXC ? ` <span class="chip more" title="${esc(all.slice(MAXC).map((x) => GN[x.g] + '-' + x.n).join(', '))}">+${all.length - MAXC}</span>` : '');
     const lk = !labOk(e.id);
-    return `<a class="xcard${lk ? ' locked' : ''}" href="#lab-${e.id}"><div class="th">${e.icon || '🧪'}</div><div class="bd"><h4>${tr(e.title)}${lk ? lockIc : ''}</h4><p>${tr(e.desc)}</p><div class="tags">${ls}</div><span class="go">${t('watch')}</span></div></a>`;
+    return `<a class="xcard${lk ? ' locked' : ''}" href="#lab-${e.id}"><div class="th">${e.icon || '🧪'}</div><div class="bd"><h4 aria-level="3">${tr(e.title)}${lk ? lockIc : ''}</h4><p>${tr(e.desc)}</p><div class="tags">${ls}</div><span class="go">${t('watch')}</span></div></a>`;
   }
 
   let filter3d = false;
@@ -276,7 +276,7 @@
       const n = i + 1; if (bk.units) { const u = bk.units.find((u) => u.from === n); if (u && !filter3d) html += `<div class="unit-h" style="--uc:${UC[unitIdx(g, n) % UC.length]};--uc-on:${onCol(UC[unitIdx(g, n) % UC.length])}"><span>${unitIdx(g, n) + 1}</span>${tr(u.t)}</div>`; }
       const ex = expsOf(g, n); if (filter3d && !ex.length) return;
       const col = UC[unitIdx(g, n) % UC.length]; const ls = XPok() ? XP.state(g, n) : ''; const best = ls ? XP.s.L[g + '-' + n].best : 0;
-      html += `<a class="lcard ${ls}${lessonOk(n) ? '' : ' locked'}" href="#${g}-${n}" style="--uc:${col};--uc-on:${onCol(col)};--i:${Math.min(cnt++, 24)}"><div class="lnum" style="background:${col};color:${onCol(col)}">${ls === 'done' ? '★' : n}</div><div><h4>${tr(L.t)}${lessonOk(n) ? '' : lockIc}</h4><div class="tags">${ls === 'done' ? `<span class="chip ok">⭐ ${best}/10</span>` : ls ? `<span class="chip st">▶ ${XP.t('st_start')}</span>` : ''}${ex.length ? `<span class="chip p" title="${L3('3D tajribalar soni', 'Количество 3D-опытов', 'Number of 3D experiments')}">🧪 ${ex.length} ${L3('ta 3D', '3D', '3D')}</span>` : ''}<span class="chip o" title="${L3('Dars testidagi savollar', 'Вопросы в тесте урока', 'Questions in the lesson test')}">✅ ${L3('10+ savol', '10+ вопросов', '10+ questions')}</span></div></div>${ls === 'done' ? '<span class="lstate">✓</span>' : ''}</a>`;
+      html += `<a class="lcard ${ls}${lessonOk(n) ? '' : ' locked'}" href="#${g}-${n}" style="--uc:${col};--uc-on:${onCol(col)};--i:${Math.min(cnt++, 24)}"><div class="lnum" style="background:${col};color:${onCol(col)}">${ls === 'done' ? '★' : n}</div><div><h4 aria-level="2">${tr(L.t)}${lessonOk(n) ? '' : lockIc}</h4><div class="tags">${ls === 'done' ? `<span class="chip ok">⭐ ${best}/10</span>` : ls ? `<span class="chip st">▶ ${XP.t('st_start')}</span>` : ''}${ex.length ? `<span class="chip p" title="${L3('3D tajribalar soni', 'Количество 3D-опытов', 'Number of 3D experiments')}">🧪 ${ex.length} ${L3('ta 3D', '3D', '3D')}</span>` : ''}<span class="chip o" title="${L3('Dars testidagi savollar', 'Вопросы в тесте урока', 'Questions in the lesson test')}">✅ ${L3('10+ savol', '10+ вопросов', '10+ questions')}</span></div></div>${ls === 'done' ? '<span class="lstate">✓</span>' : ''}</a>`;
     });
     app.innerHTML = `<div class="page-h ${g}"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / <a href="#kimyo">${L3('Kimyo', 'Химия', 'Chemistry')}</a> / ${t('nav_' + g)}</div><h1>${t(g + '_t')}</h1><p>${t(g + '_d')}</p>${XPok() ? (() => { const o = XP.grade(g, bk.lessons.length); return `<div class="phprog"><div class="xbar big"><div style="width:${o.p}%"></div><i style="width:${Math.round((100 * (o.done + o.started)) / o.total)}%"></i></div><span>⭐ ${o.done} / ${o.total} ${XP.t('st_done').toLowerCase()} • ${o.p}%</span></div>`; })() : ''}</div></div>
       <div class="wrap"><div class="toolbar"><div class="seg"><button data-f="0" class="${filter3d ? '' : 'on'}">${t('all')} (${bk.lessons.length})</button><button data-f="1" class="${filter3d ? 'on' : ''}">🧪 ${t('with3d')}</button></div><a class="btn sec" href="#book-${g}" style="padding:8px 14px;font-size:14px">📖 ${t('nav_book')}</a></div>
@@ -560,14 +560,14 @@
         html += `<a class="zk-sjtopic${lk ? ' locked' : ''}${done ? ' done' : ''}${isCur ? ' cur' : ''}" href="#s/${id}/${g}/${b.part}/${n}" style="--sj:${sj.color}"><span class="n">${gnum(b, n)}</span><span class="tt"><b>${esc(tp.t)}${lk ? lockIc : ''}${sjBest(`${id}-${g}-${b.part}-${n}`) >= 70 ? ' <span class="zk-sjstar" aria-label="' + L3('test topshirilgan', 'тест пройден', 'quiz passed') + '">⭐</span>' : ''}</b>${(tp[lang] || tp.uz) && (tp[lang] || tp.uz) !== tp.t ? `<small>${esc(tp[lang] || tp.uz)}</small>` : ''}</span></a>`;
       });
       return html + '</section>';
-    }).join('') || `<div class="panel tc-empty zk-sjsoon">${L3(`${GL(sj, g)} uchun ${SN(sj).toLowerCase()} darsligi tez orada qo‘shiladi.`, `Учебник «${SN(sj)}» (${GL(sj, g)}) скоро появится.`, `The ${SN(sj)} textbook (${GL(sj, g)}) is coming soon.`)}</div>`;
+    }).join('') || `<div class="panel tc-empty zk-sjsoon">${L3(`${GL(sj, g)} uchun ${SN(sj).toLowerCase()} darsligi tez orada qo‘shiladi.`, `Учебник «${SN(sj)}» (${GL(sj, g)}) скоро появится.`, `The ${SN(sj)} textbook (${GL(sj, g)}) is coming soon.`)}${!mine && withBook.length ? `<div class="zk-ready"><span>${L3('Hozir tayyor:', 'Уже доступно:', 'Available now:')}</span>${withBook.map((x) => `<a class="btn sec sm" href="#s/${id}/${x}">${GL(sj, x)}</a>`).join('')}</div>` : ''}</div>`;
     if (id === 'info' && uz && bs.length) return infoPage(g, parts, curSet, bs, nAll);
     const curT = (() => { const mm = curSet.match(/\/(\d+)\/(\d+)$/); if (!mm) return null; const bb = bs.find((x) => x.part === +mm[1]); const tt = bb && bb.topics[+mm[2] - 1]; return tt ? { t: tt.t, n: gnum(bb, +mm[2]) } : null; })();
     const todayH = window.ZKFx ? ZKFx.today({ sj: { id, color: sj.color, name: SN(sj), ic: SJI(sj.id, 1.8) }, g: GL(sj, g), next: curSet ? { h: curSet, t: curT ? curT.t : '', n: curT ? curT.n : 0 } : null, done: nDone, all: nAll }) : '';
     const pct = nAll ? Math.round(nDone / nAll * 100) : 0;
     const ringP = nAll ? `<div class="zk-sjring" role="img" aria-label="${L3(`${nDone} / ${nAll} mavzu tugatilgan`, `Пройдено тем: ${nDone} из ${nAll}`, `${nDone} of ${nAll} topics done`)}"><svg viewBox="0 0 190 190" aria-hidden="true"><circle class="tr" cx="95" cy="95" r="86"/><circle class="fg" cx="95" cy="95" r="86" style="stroke-dashoffset:${(540 * (1 - pct / 100)).toFixed(1)}"/></svg><div><b>${nDone}/${nAll}</b><small>${L3('mavzu tugatildi', 'тем пройдено', 'topics done')}</small></div></div>` : '';
     app.innerHTML = `<div class="page-h zk-sjhead" style="--sj:${sj.color}" data-kino-tint="${sj.color}"><div class="wrap"><div class="zk-sjhero"><div><div class="crumbs"><a href="#home">${t('nav_home')}</a> / ${SN(sj)}</div>
-      <h1><span class="zk-sj-ic zk-sj-ic-line" aria-hidden="true">${SJI(sj.id, 1.8)}</span> ${SN(sj)} · <span class="zk-nw">${GL(sj, g)}</span></h1><p>${L3('Har bir mavzu: darslik sahifalari, dars mazmuni va test.', 'Каждая тема: страницы учебника, содержание урока и тест.', 'Each topic: textbook pages, the lesson and a quiz.')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></p><p class="zk-sjact">${curSet ? `<a class="btn pri zk-sjgo" href="${curSet}">${nDone ? L3('Davom ettirish', 'Продолжить', 'Continue') : L3('Boshlash', 'Начать', 'Start')}</a>` : ''}<a class="btn sm${curSet ? ' ghost' : ' pri'}" href="#s/${id}/${g}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a></p>${picker}</div>${ringP}</div></div></div>
+      <h1><span class="zk-sj-ic zk-sj-ic-line" aria-hidden="true">${SJI(sj.id, 1.8)}</span> ${SN(sj)} · <span class="zk-nw">${GL(sj, g)}</span></h1><p>${L3('Har bir mavzu: darslik sahifalari, dars mazmuni va test.', 'Каждая тема: страницы учебника, содержание урока и тест.', 'Each topic: textbook pages, the lesson and a quiz.')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></p><p class="zk-sjact">${curSet ? `<a class="btn pri zk-sjgo" href="${curSet}">${nDone ? L3('Davom ettirish', 'Продолжить', 'Continue') : L3('Boshlash', 'Начать', 'Start')}</a>` : ''}${bs.length ? `<a class="btn sm${curSet ? ' ghost' : ' pri'}" href="#s/${id}/${g}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a>` : ''}</p>${picker}</div>${ringP}</div></div></div>
       ${todayH}<div class="wrap" style="padding-bottom:48px">${bs.length > 1 ? `<nav class="zk-sjparts" aria-label="${L3('Darslik qismlari', 'Части учебника', 'Textbook parts')}">${bs.map((b) => `<button type="button" data-part="${b.part}"><b>${b.part}-${L3('qism', 'часть', 'part')}</b><small>${gnum(b, 1)}–${gnum(b, b.topics.length)}</small></button>`).join('')}</nav>` : ''}${parts}</div>`;
     if (window.ZKFx) ZKFx.wireToday(app);
     app.querySelectorAll('.zk-sjparts button').forEach((x) => (x.onclick = () => { const el = document.getElementById('zkbook-' + x.dataset.part); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }));
@@ -828,7 +828,9 @@
   // Mavzu raqami kitobdagidek: 2-qism 51-mavzudan boshlanadi (book.first). Bepul mavzular — shu raqam bo'yicha (faqat 1-qism boshi)
   const gnum = (b, n) => (b && b.first ? b.first : 1) + n - 1;
   // Eng yaxshi natija foizda (0–100); eski 5 savollik natijalar (0–5) foizga aylantiriladi. ⭐ — 70% va undan yuqori
-  const sjBest = (k, v) => { try { const o = JSON.parse(localStorage.getItem('zk_sjp') || '{}'); const cur = o[k] == null ? null : (o[k] <= 5 ? o[k] * 20 : o[k]); if (v == null) return cur; if (!(cur >= v)) { o[k] = v; localStorage.setItem('zk_sjp', JSON.stringify(o)); } } catch (e) { } return null; };
+  // Mavzu natijasi (%): shu qurilmadagi (zk_sjp) va hisobga saqlangan (zk_prog.S, 0–10 ball) natijaning kattasi —
+  // o'quvchi boshqa qurilmadan kirganda ham tugatgan mavzulari ko'rinadi
+  const sjBest = (k, v) => { try { const o = JSON.parse(localStorage.getItem('zk_sjp') || '{}'); const loc = o[k] == null ? null : (o[k] <= 5 ? o[k] * 20 : o[k]), acc = XPok() && XP.s && XP.s.S ? XP.s.S[String(k).slice(0, 60)] : null; const cur = loc == null && acc == null ? null : Math.max(loc || 0, (Number(acc) || 0) * 10); if (v == null) return cur; if (!(cur >= v)) { o[k] = v; localStorage.setItem('zk_sjp', JSON.stringify(o)); } } catch (e) { } return null; };
   function sjSay(txt, lng) {
     try { if (!window.speechSynthesis || !txt) return false; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(txt)); u.lang = lng; u.rate = 0.85; speechSynthesis.speak(u); return true; } catch (e) { return false; }
   }
@@ -1126,9 +1128,10 @@
     const seg = (name, opts) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(S[name]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
     const list = books.map((b) => (books.length > 1 ? `<div class="tg-h">${esc(b.title)}</div>` : '') + b.topics.map((tp, i) => { const n = i + 1, k = b.part + '-' + n, u = (b.units || []).find((x) => x.from === n), o = ok(b, n);
       return `${u ? `<div class="tu-h">${esc(lang === 'uz' ? u.t.uz : u.t.orig)}</div>` : ''}<label class="tl${o ? '' : ' locked'}"><input type="checkbox" data-k="${k}" ${S.sel.has(k) ? 'checked' : ''} ${o ? '' : 'disabled'}><span class="lnum s" style="background:${col};color:${onCol(col)}">${gnum(b, n)}</span><span>${esc(tp.t)}${(tp[lang] || tp.uz) && (tp[lang] || tp.uz) !== tp.t ? ` <small style="color:var(--muted)">· ${esc(tp[lang] || tp.uz)}</small>` : ''}</span>${o ? '' : lockIc}</label>`; }).join('')).join('');
+    const at = `s/${id}/${g}`, pend = runLoad(at);
     app.innerHTML = header + `
-      <div class="wrap" id="tWrap"><div class="tsetup">
-        <div class="panel ts-l"><h3>📚 ${t('t_topics')} <small id="selc" style="font-weight:600;color:var(--muted);font-size:13px"></small></h3>
+      <div class="wrap" id="tWrap">${runBanner(pend)}<div class="tsetup">
+        <div class="panel ts-l"><h3 aria-level="2">📚 ${t('t_topics')} <small id="selc" style="font-weight:600;color:var(--muted);font-size:13px"></small></h3>
           <div class="ts-row"><button class="btn sec sm" id="sa">${t('t_all')}</button><button class="btn sec sm" id="sn">${t('t_none')}</button></div>
           ${all.some((x) => !ok(x.b, x.n)) ? `<div class="zk-lock-note">🔒 ${L3(`Obunasiz dastlabki ${freeN()} ta mavzu ochiq.`, `Без подписки открыты первые ${freeN()} темы.`, `Without a subscription the first ${freeN()} topics are open.`)}</div>` : ''}
           <div class="tlist">${list}</div></div>
@@ -1143,6 +1146,7 @@
     app.querySelectorAll('input[name=md]').forEach((r) => (r.onchange = () => (S.mode = r.value)));
     document.getElementById('sa').onclick = () => { S.sel = new Set(all.filter((x) => ok(x.b, x.n)).map((x) => x.k)); app.querySelectorAll('.tlist input:not(:disabled)').forEach((c) => (c.checked = true)); updC(); };
     document.getElementById('sn').onclick = () => { S.sel = new Set(); app.querySelectorAll('.tlist input').forEach((c) => (c.checked = false)); updC(); };
+    wireResume(pend, { onNew: () => subjectTests(id, g), onBack: () => subjectTests(id, g) });
     document.getElementById('tgo').onclick = async () => {
       const err = document.getElementById('terr'), btn = document.getElementById('tgo');
       const sel = all.filter((x) => S.sel.has(x.k)); if (!sel.length) { err.textContent = t('t_pick'); return; }
@@ -1154,7 +1158,7 @@
       const Ps = ready.map((r) => { const P = SJQ.pool(id, r.Ls, lessons); const meta = { g: 's', n: r.x.n, ttl: `${gnum(r.x.b, r.x.n)}. ${r.x.tp.t}`, href: `#s/${id}/${g}/${r.x.b.part}/${r.x.n}` }; ['easy', 'medium', 'hard'].forEach((d) => P[d].forEach((q) => Object.assign(q, meta))); return P; });
       const P = SJQ.merge(Ps), want = SJQ.plan(S.count, S.diff);
       const go = () => { const items = SJQ.take(P, want).sort(() => Math.random() - 0.5); const w = document.getElementById('tWrap'); w.innerHTML = '<div class="panel tr-panel"><div id="tRun"></div></div>';
-        runTest(document.getElementById('tRun'), items, { mode: S.mode, title: `${SN(sj)} — ${L3('test', 'тест', 'test')} (${ready.length} ${L3('mavzu', 'тем', 'topics')})`, onNew: go, onBack: () => subjectTests(id, g), focus: true }); window.scrollTo({ top: 0 }); };
+        runTest(document.getElementById('tRun'), items, { mode: S.mode, title: `${SN(sj)} — ${L3('test', 'тест', 'test')} (${ready.length} ${L3('mavzu', 'тем', 'topics')})`, onNew: go, onBack: () => subjectTests(id, g), focus: true, keep: at }); window.scrollTo({ top: 0 }); };
       go();
     };
   }
@@ -1359,8 +1363,8 @@
           <div class="pn">${prev ? `<a href="#${g}-${n - 1}"><small>${t('prev')}</small>${tr(prev.t)}</a>` : '<span style="flex:1"></span>'}${next ? `<a class="r" href="#${g}-${n + 1}"><small>${t('next')}</small>${tr(next.t)}</a>` : '<span style="flex:1"></span>'}</div>
         </div>
         <aside class="side">
-          ${ex.length ? `<div class="panel"><h4>🧪 ${t('t_lab')}</h4>${ex.map((e) => `<a href="#lab-${e.id}" class="sidex">${e.icon} ${tr(e.title)}</a>`).join('')}</div>` : ''}
-          <div class="panel"><h4>📚 ${t('all_lessons')}</h4><div class="navl">${navl}</div></div>
+          ${ex.length ? `<div class="panel"><h4 aria-level="2">🧪 ${t('t_lab')}</h4>${ex.map((e) => `<a href="#lab-${e.id}" class="sidex">${e.icon} ${tr(e.title)}</a>`).join('')}</div>` : ''}
+          <div class="panel"><h4 aria-level="2">📚 ${t('all_lessons')}</h4><div class="navl">${navl}</div></div>
         </aside>
       </div>
       <div class="fnav">${prev ? `<a href="#${g}-${n - 1}" title="${esc(tr(prev.t))}">‹ <span>${t('prev').replace(/[←→]/g, '').trim()}</span></a>` : '<span class="off">‹</span>'}<b>${n} / ${bk.lessons.length}</b>${next ? `<a href="#${g}-${n + 1}" title="${esc(tr(next.t))}"><span>${t('next').replace(/[←→]/g, '').trim()}</span> ›</a>` : '<span class="off">›</span>'}</div>`;
@@ -1408,9 +1412,41 @@
   const DL = { easy: 'easy', medium: 'medium', hard: 'hard' };
   function lessonTitle(it) { if (it.ttl) return it.ttl; const L = B[it.g].lessons[it.n - 1]; return `${GN[it.g]}-${t('grade')} • ${t('lesson')} ${it.n}: ${tr(L.t)}`; }
   const uzL = () => lang === 'uz';
+  // Yarim qolgan test (2026-12-27): testlar markazidagi javoblar shu qurilmada saqlanadi — sahifa yopilsa yoki yangilansa,
+  // «Davom ettirish» bilan o'sha joydan davom etadi. Bitta (oxirgi) test, 24 soat; imtihon vaqti to'xtamaydi.
+  const RUN_KEY = 'zk_run', RUN_TTL = 24 * 3600e3;
+  const runUid = () => (window.ZKAuth && ZKAuth.user && ZKAuth.user.uid) || '';
+  const examLimit = (n) => n * 60;
+  function runLoad(at) {
+    try {
+      const r = JSON.parse(localStorage.getItem(RUN_KEY) || 'null');
+      if (!r || r.at !== at || r.uid !== runUid() || !Array.isArray(r.items) || !r.items.length || !Array.isArray(r.ans) || r.ans.length !== r.items.length) return null;
+      if (Date.now() - r.t > RUN_TTL || (r.mode === 'exam' && (Date.now() - r.start) / 1000 >= examLimit(r.items.length))) { runClear(); return null; }
+      return r;
+    } catch (e) { return null; }
+  }
+  function runClear() { try { localStorage.removeItem(RUN_KEY); } catch (e) { } }
+  function runBanner(r) {
+    if (!r) return '';
+    const n = r.ans.filter((x) => x != null).length, left = r.mode === 'exam' ? Math.max(1, Math.ceil((examLimit(r.items.length) - (Date.now() - r.start) / 1000) / 60)) : 0;
+    return `<section class="panel zk-resume" aria-labelledby="zkResH"><div><h2 id="zkResH">${L3('Tugallanmagan test bor', 'Есть незаконченный тест', 'You have an unfinished test')}</h2><p>${L3(`${r.items.length} ta savoldan ${n} tasiga javob berilgan`, `Отвечено: ${n} из ${r.items.length}`, `${n} of ${r.items.length} questions answered`)}${left ? L3(` · ${left} daqiqa qoldi`, ` · осталось ${left} мин`, ` · ${left} min left`) : ''}</p></div>
+      <div class="zk-resume-b"><button type="button" class="btn pri" id="runGo">${L3('Davom ettirish', 'Продолжить', 'Continue')}</button><button type="button" class="btn sec" id="runDel">${L3('O‘chirish', 'Удалить', 'Discard')}</button></div></section>`;
+  }
+  function wireResume(r, opts) {
+    const go = document.getElementById('runGo'), del = document.getElementById('runDel'); if (!r || !go) return;
+    del.onclick = () => { runClear(); const b = app.querySelector('.zk-resume'); if (b) b.remove(); const h = app.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
+    go.onclick = () => {
+      if (!runLoad(r.at)) { opts.onBack(); return; } // imtihon vaqti shu orada tugagan
+      document.getElementById('tWrap').innerHTML = '<div class="panel tr-panel"><div id="tRun"></div></div>';
+      runTest(document.getElementById('tRun'), r.items, Object.assign({ mode: r.mode, title: r.title, focus: true, keep: r.at, resume: r }, opts)); window.scrollTo({ top: 0 });
+    };
+  }
   function runTest(el, items, opts = {}) {
     const st = { i: 0, ans: items.map(() => null), done: false, start: Date.now(), timer: null };
-    const exam = opts.mode === 'exam'; const limit = exam ? items.length * 60 : 0;
+    const exam = opts.mode === 'exam'; const limit = exam ? examLimit(items.length) : 0;
+    if (opts.resume) { const r = opts.resume; st.ans = r.ans.slice(); st.i = Math.min(Math.max(0, r.i | 0), items.length - 1); st.start = exam ? r.start : Date.now() - (r.spent || 0); }
+    // tovush yozuvi (au) saqlanmaydi: hajmi katta, davom ettirilganda brauzer ovozi o'qiydi
+    const keep = () => { if (!opts.keep || st.done) return; try { localStorage.setItem(RUN_KEY, JSON.stringify({ at: opts.keep, uid: runUid(), t: Date.now(), mode: opts.mode, title: opts.title, start: st.start, spent: Date.now() - st.start, i: st.i, ans: st.ans, items }, (k, v) => (k === 'au' ? undefined : v))); } catch (e) { runClear(); } };
     function clearT() { if (st.timer) { clearInterval(st.timer); st.timer = null; } }
     const tmText = () => { const left = Math.max(0, limit - Math.floor((Date.now() - st.start) / 1000)); return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; };
     if (exam) st.timer = setInterval(() => { const left = limit - Math.floor((Date.now() - st.start) / 1000); const tEl = el.querySelector('.tm'); if (!document.body.contains(el)) return clearT(); if (left <= 0) { finish(); return; } if (tEl) tEl.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; }, 1000);
@@ -1436,7 +1472,7 @@
       { const sb = el.querySelector('.tr-say'); if (sb) { const lc = /-/.test(it.sayLang || '') ? it.sayLang : ({ eng: 'en-GB', rus: 'ru-RU', en: 'en-GB', tur: 'tr-TR' }[it.sayLang] || 'en-GB'); const play = () => (it.au ? playClip(it.au) : sjSay(it.say, lc)); sb.onclick = play; if (!it.au && !window.speechSynthesis) sb.remove(); else if (st.spoken !== st.i) { st.spoken = st.i; setTimeout(play, 250); } } }
       el.querySelectorAll('.tr-opts button').forEach((b) => (b.onclick = () => {
         if (b.getAttribute('aria-disabled') === 'true') return;
-        st.ans[st.i] = +b.dataset.k; const was = st.i; if (exam && st.i < items.length - 1) { st.i++; } draw();
+        st.ans[st.i] = +b.dataset.k; const was = st.i; if (exam && st.i < items.length - 1) { st.i++; } keep(); draw();
         if (!exam && window.ZKFx) ZKFx.answer(el, st.ans[was] === items[was].a);
         if (!exam) { const fb = el.querySelector('.tr-fb'); if (fb) say(fb.textContent); const nx = el.querySelector('#qn,#qf'); if (nx) { nx.focus({ preventScroll: true }); if (nx.scrollIntoView) nx.scrollIntoView({ block: 'nearest' }); } }
         else if (st.i !== was) fq(); else { const o = el.querySelector(`.tr-opts [data-k="${st.ans[st.i]}"]`); if (o) o.focus({ preventScroll: true }); }
@@ -1454,7 +1490,7 @@
     }
     function finish() {
       if (st.done) return;
-      clearT(); st.done = true; st.secs = Math.round((Date.now() - st.start) / 1000);
+      clearT(); st.done = true; if (opts.keep) runClear(); st.secs = Math.round((Date.now() - st.start) / 1000);
       save(); st.gain = opts.onFinish ? opts.onFinish(score(), items.length) || 0 : 0;
       results(true);
       { const an = document.getElementById('zkAnnounce'); if (an) an.textContent = `${t('res_h')}: ${score()} / ${items.length}`; const h = el.querySelector('.tr-res h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } if (!opts.compact) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90 }); }
@@ -1473,7 +1509,7 @@
           <div class="btns">${wrong.length ? `<button class="btn grn" id="rw">${t('retry_wrong')} (${wrong.length})</button>` : ''}<button class="btn pri" id="rn">${t('new_test')}</button>${opts.onBack ? `<button class="btn sec" id="rb">${t('back_setup')}</button>` : ''}</div></div></div>
         <h4>${t('by_diff')}</h4><div class="bars">${['easy', 'medium', 'hard'].filter((d) => by[d].n).map((d) => `<div class="bar"><span class="dchip ${d}">${t(d)}</span><div class="bt"><div class="bf ${d}" style="width:${100 * by[d].ok / by[d].n}%"></div></div><b>${by[d].ok}/${by[d].n}</b></div>`).join('')}</div>
         ${Object.keys(topics).length > 1 ? `<h4>${t('by_topic')}</h4><div class="tops">${Object.values(topics).sort((a, b) => a.ok / a.n - b.ok / b.n).map((x) => `<a href="${x.it.href || `#${x.it.g}-${x.it.n}`}" class="top-row"><span>${lessonTitle(x.it)}</span><b class="${x.ok === x.n ? 'g' : x.ok / x.n < 0.5 ? 'r' : ''}">${x.ok}/${x.n}</b></a>`).join('')}</div>` : ''}
-        <h4>${t('review')}</h4><div class="rev">${items.map((it, k) => { const a = st.ans[k], ok = a === it.a; return `<div class="rev-i ${ok ? 'ok' : 'bad'}"><div class="rev-h"><span class="num">${k + 1}</span><span class="dchip ${it.d}">${t(it.d)}</span><span class="rev-q">${tr(it.q)}</span></div>${ok ? `<div class="rev-a ok">✓ ${tr(it.o[it.a])}</div>` : `<div class="rev-a bad">✗ ${t('your')}: ${a == null ? t('noans') : tr(it.o[a])}</div><div class="rev-a ok">✓ ${t('correct_a')}: ${tr(it.o[it.a])}</div><a class="rev-l" href="#${it.g}-${it.n}">📘 ${t('study')}</a>`}</div>`; }).join('')}</div>
+        <h4>${t('review')}</h4><div class="rev">${items.map((it, k) => { const a = st.ans[k], ok = a === it.a; return `<div class="rev-i ${ok ? 'ok' : 'bad'}"><div class="rev-h"><span class="num">${k + 1}</span><span class="dchip ${it.d}">${t(it.d)}</span><span class="rev-q">${tr(it.q)}</span></div>${ok ? `<div class="rev-a ok">✓ ${tr(it.o[it.a])}</div>` : `<div class="rev-a bad">✗ ${t('your')}: ${a == null ? t('noans') : tr(it.o[a])}</div><div class="rev-a ok">✓ ${t('correct_a')}: ${tr(it.o[it.a])}</div><a class="rev-l" href="${it.href || `#${it.g}-${it.n}`}">📘 ${t('study')}</a>`}</div>`; }).join('')}</div>
       </div>`;
       // Kino daftar: ball 0 dan sanaladi (halqa CSS bilan to'ladi), 70% va undan yuqori — uchqunlar
       if (animate && document.documentElement.classList.contains('zk-kino')) {
@@ -1481,7 +1517,7 @@
         if (rb0 && !calmR && pct > 0) { const t0 = performance.now(); const tick = (now) => { const k = Math.min(1, (now - t0) / 1300), e = 1 - Math.pow(1 - k, 3); rb0.textContent = Math.round(pct * e) + '%'; if (k < 1 && rb0.isConnected) requestAnimationFrame(tick); }; rb0.textContent = '0%'; requestAnimationFrame(tick); }
         if (pct >= 70 && window.ZKKino && ZKKino.burst) setTimeout(() => ZKKino.burst(el.querySelector('.res-top')), 500);
       }
-      const rw = el.querySelector('#rw'); if (rw) rw.onclick = () => runTest(el, wrong.map((x) => Object.assign({}, x)), Object.assign({}, opts, { mode: 'practice', onFinish: null }));
+      const rw = el.querySelector('#rw'); if (rw) rw.onclick = () => runTest(el, wrong.map((x) => Object.assign({}, x)), Object.assign({}, opts, { mode: 'practice', onFinish: null, keep: null, resume: null }));
       el.querySelector('#rn').onclick = () => (opts.onNew ? opts.onNew() : null);
       const rb = el.querySelector('#rb'); if (rb) rb.onclick = opts.onBack;
     }
@@ -1513,9 +1549,10 @@
       return html;
     }).join('');
     const seg = (name, val, opts) => `<div class="seg" data-seg="${name}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(TS[name]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+    const pend = runLoad('tests');
     app.innerHTML = header + `
-    <div class="wrap" id="tWrap"><div class="tsetup">
-      <div class="panel ts-l"><h3>📚 ${t('t_topics')} <small id="selc" style="font-weight:600;color:var(--muted);font-size:13px"></small></h3>
+    <div class="wrap" id="tWrap">${runBanner(pend)}<div class="tsetup">
+      <div class="panel ts-l"><h3 aria-level="2">📚 ${t('t_topics')} <small id="selc" style="font-weight:600;color:var(--muted);font-size:13px"></small></h3>
         <div class="ts-row">${chemMine() ? '' : seg('grade', TS.grade, [['both', t('t_both')], ['g6', t('nav_g6')], ['g7', t('nav_g7')], ['g8', t('nav_g8')]])}<button class="btn sec sm" id="sa">${t('t_all')}</button><button class="btn sec sm" id="sn">${t('t_none')}</button></div>
         ${fullAccess() ? '' : `<div class="zk-lock-note">🔒 ${pt('t_lock', { n: freeN() })} <a href="#g6-${freeN() + 1}">${pt('me_more')}</a></div>`}
         <div class="tlist">${groups}</div></div>
@@ -1532,9 +1569,11 @@
     app.querySelectorAll('input[name=md]').forEach((r) => (r.onchange = () => (TS.mode = r.value)));
     document.getElementById('sa').onclick = () => { TS.sel = new Set(openLessons().map((x) => x.join('-'))); testsPage(); const f = document.getElementById('sa'); if (f) f.focus({ preventScroll: true }); };
     document.getElementById('sn').onclick = () => { TS.sel = new Set(); testsPage(); const f = document.getElementById('sn'); if (f) f.focus({ preventScroll: true }); };
+    const tOpts = { onBack: () => testsPage(), onFinish: (s) => { if (XPok()) XP.test(s); return s; } };
+    wireResume(pend, Object.assign({ onNew: () => testsPage() }, tOpts));
     const start = (sel, count, diff) => {
       if (!sel.length) { document.getElementById('terr').textContent = t('t_pick'); return; }
-      const go = () => { const items = QB.build(sel, count, diff); const w = document.getElementById('tWrap'); w.innerHTML = '<div class="panel tr-panel"><div id="tRun"></div></div>'; runTest(document.getElementById('tRun'), items, { mode: TS.mode, title: `${t('nav_tests')} (${sel.length} ${L3('mavzu', 'тем', 'topics')})`, onNew: go, onBack: () => testsPage(), focus: true, onFinish: (s) => { if (XPok()) XP.test(s); return s; } }); window.scrollTo({ top: 0 }); };
+      const go = () => { const items = QB.build(sel, count, diff); const w = document.getElementById('tWrap'); w.innerHTML = '<div class="panel tr-panel"><div id="tRun"></div></div>'; runTest(document.getElementById('tRun'), items, { mode: TS.mode, title: `${t('nav_tests')} (${sel.length} ${L3('mavzu', 'тем', 'topics')})`, onNew: go, focus: true, keep: 'tests', ...tOpts }); window.scrollTo({ top: 0 }); };
       go();
     };
     document.getElementById('tgo').onclick = () => start([...TS.sel].map((k) => { const [g, n] = k.split('-'); return [g, +n]; }), TS.count, TS.diff);
@@ -1843,7 +1882,7 @@
       subjectPage(m[1], +m[2]);
       navKey = 'topics';
     }
-    else if ((m = h.match(/^sinf\/(\d+)$/))) gradeSubjects(+m[1]);
+    else if ((m = h.match(/^sinf\/(\d+)$/))) { gradeSubjects(+m[1]); navKey = h; }
     else if (h === 'pick') { pickPage(); navKey = 'pick'; }
     else if (h === 'fanlar') { subjectsPage(); navKey = 'fanlar'; }
     else if ((m = h.match(/^s\/([a-z]+)\/(\d+)\/test$/))) { navKey = 'sjtest'; subjectTests(m[1], +m[2], redraw); }
@@ -1891,7 +1930,7 @@
       if (location.hash === '#' + h) app.querySelector('.zk-sjbook, .zk-sjsoon')?.scrollIntoView({block:'start'});
     }));
     lastAnnounced = h;
-    const gBtn = document.getElementById('navGradesBtn'); if (gBtn) { gBtn.classList.toggle('on', /^g[678]$/.test(navKey)); gradesMenu(false); }
+    const gBtn = document.getElementById('navGradesBtn'); if (gBtn) { gBtn.classList.toggle('on', /^(g[678]|sinf\/\d+)$/.test(navKey)); gradesMenu(false); }
     const sBtn = document.getElementById('navSubjBtn'); if (sBtn) sBtn.classList.toggle('on', navKey === 'fanlar');
     if (XPok()) XP.refresh();
     /* yangi sahifa elementlari #app.enter ostida o'z-o'zidan animatsiya oladi — majburiy qayta hisoblash (offsetWidth) shart emas, u har o'tishda butun sahifani ikki marta joylashtirardi */
