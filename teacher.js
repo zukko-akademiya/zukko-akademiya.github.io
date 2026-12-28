@@ -599,9 +599,9 @@ table.tc.resp .tc-act{justify-content:flex-start}table.tc.resp .tc-bar{width:cal
     if (!ZKAuth.isAdmin()) { st.tab = 'res'; return results(); }
     const list = (st.users || []).filter((u) => u.role === 'teacher' || u.role === 'admin');
     body().innerHTML = `<div class="panel"><h3>${t('t_add')}</h3><div class="tc-form" style="grid-template-columns:1fr 1fr 1fr">
-        <div><label>${t('t_name')}</label><input id="tcTN" placeholder="Karimova Dilnoza"></div>
-        <div><label>${t('t_login')}</label><input id="tcTL" placeholder="dilnoza.k" autocapitalize="none" spellcheck="false"></div>
-        <div><label>${t('t_pass')}</label><input id="tcTP" value="${mkPass()}"></div></div>
+        <div><label for="tcTN">${t('t_name')}</label><input id="tcTN" placeholder="Karimova Dilnoza"></div>
+        <div><label for="tcTL">${t('t_login')}</label><input id="tcTL" placeholder="dilnoza.k" autocapitalize="none" spellcheck="false"></div>
+        <div><label for="tcTP">${t('t_pass')}</label><input id="tcTP" value="${mkPass()}"></div></div>
         <div class="tc-sjrow" role="group" aria-label="${L3('Fanlari', 'Предметы', 'Subjects')}"><span class="tc-mut">${L3('Fanlari:', 'Предметы:', 'Subjects:')}</span> ${sjChecks('tcTS', ['chem'])}</div>
         <button class="btn pri" id="tcTGo" style="margin-top:14px">${t('t_add')}</button><div id="tcTOut"></div></div>
       <div class="panel"><h3>${t('t_list')} <span class="tc-mut">(${list.length})</span></h3><div class="tc-tlist">

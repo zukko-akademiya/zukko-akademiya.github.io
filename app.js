@@ -1826,10 +1826,15 @@
     const v = String(b.classList.contains('on')); if (b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v);
     if (!b.hasAttribute('type')) b.type = 'button';
   });
+  // Yonga suriladigan jadvallar klaviatura bilan ham surilsin (Tab, keyin strelkalar).
+  const syncScroll = (root) => root.querySelectorAll('.ad-tw, .tc-wrap, .ex-tbl-w, .ad-students-panel').forEach((e) => {
+    const on = e.scrollWidth > e.clientWidth + 1 || (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY));
+    if (on && !e.hasAttribute('tabindex')) { e.tabIndex = 0; e.setAttribute('role', 'region'); e.setAttribute('aria-label', L3('Jadval', 'Таблица', 'Table')); }
+  });
   try {
     const appEl = document.getElementById('app');
     if (appEl && 'MutationObserver' in window) new MutationObserver((ms) => {
-      for (const m of ms) { if (m.type === 'childList') { if (!syncPressed._q) { syncPressed._q = 1; requestAnimationFrame(() => { syncPressed._q = 0; syncPressed(appEl); }); } return; } const tg = m.target; if (tg.parentElement && tg.parentElement.matches('.seg,.modes,#tcTabs,.tc-chips')) { syncPressed(tg.parentElement); } }
+      for (const m of ms) { if (m.type === 'childList') { if (!syncPressed._q) { syncPressed._q = 1; requestAnimationFrame(() => { syncPressed._q = 0; syncPressed(appEl); syncScroll(appEl); }); } return; } const tg = m.target; if (tg.parentElement && tg.parentElement.matches('.seg,.modes,#tcTabs,.tc-chips')) { syncPressed(tg.parentElement); } }
     }).observe(appEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   } catch (e) { }
   function renderRoute(reason) {
