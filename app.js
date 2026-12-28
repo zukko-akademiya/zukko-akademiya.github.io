@@ -262,7 +262,7 @@
   function countExps(gr) { return Lab.list.filter((e) => (e.lessons || []).some((l) => l[0] === gr)).length; }
   function xcard(e) {
     const all = lessonsOfExp(e), MAXC = 3;
-    const ls = all.slice(0, MAXC).map((x) => `<span class="chip ${x.g === 'g7' ? 'g' : x.g === 'g8' ? 'p' : ''}">${GN[x.g]}-${L3('sinf', 'кл.', 'gr')} • ${x.n}</span>`).join(' ')
+    const ls = all.slice(0, MAXC).map((x) => `<span class="chip ${x.g === 'g7' ? 'g' : x.g === 'g8' ? 'p' : ''}">${L3(`${GN[x.g]}-sinf, ${x.n}-dars`, `${GN[x.g]} кл., урок ${x.n}`, `Gr ${GN[x.g]}, lesson ${x.n}`)}</span>`).join(' ')
       + (all.length > MAXC ? ` <span class="chip more" title="${esc(all.slice(MAXC).map((x) => GN[x.g] + '-' + x.n).join(', '))}">+${all.length - MAXC}</span>` : '');
     const lk = !labOk(e.id);
     return `<a class="xcard${lk ? ' locked' : ''}" href="#lab-${e.id}"><div class="th">${e.icon || '🧪'}</div><div class="bd"><h4>${tr(e.title)}${lk ? lockIc : ''}</h4><p>${tr(e.desc)}</p><div class="tags">${ls}</div><span class="go">${t('watch')}</span></div></a>`;

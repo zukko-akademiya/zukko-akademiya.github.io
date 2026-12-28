@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Dizayn tahlili, 2-guruh: kartalar, shrift, 3D lab (2026-12-27)
+- Fan kartalari: matn yuqoridan boshlanadi — ikki qatorli nomli fanlarda ham bir qatordagi sarlavhalar bir chiziqda.
+- Qo'lyozma shrift (Caveat) ilova ichidagi kichik yorliqlarda («Mening profilim», «Davom ettirish», test va fan bo'limlari) o'rniga Inter; kirish oynasi, tabrik va natijalarda qoladi.
+- 3D laboratoriya kartalari: ikonka bloki pastroq, ikonka kattaroq; dars belgilari «6-sinf, 4-dars».
+
 ### Testlar markazi: yopishqoq «Testni boshlash» ixchamroq (2026-12-27)
 - Past ekranda faqat «Testni boshlash» yopishib turadi, ixcham to'q fonli chiziqda; «Tasodifiy 20 ta savol» joyida qoladi. Oldin ikkala tugma sozlamalarni to'sib qo'yardi.
 
