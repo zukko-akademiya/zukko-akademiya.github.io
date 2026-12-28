@@ -72,7 +72,7 @@ test('«Bugungi dars» kartasi, fan rangi va so‘z o‘yinlari', async ({ page 
       wk1: { owner: 't2', title: 'Haftalik reyting', subj: '', start: ws, end: ws + 7 * 864e5, cls: 'pri', uids: ['s1'], vmap: {}, vars: [{ qs: [] }], board: { on: false }, nq: 0, wk: { ws, st: 'pri', top: [{ u: 'x', n: 'Malika', cl: '3B', c: 30, k: 3 }, { u: 's1', n: 'Vali', cl: '3A', c: 12, k: 1 }], cls: [], upd: now }, created: now } };
   });
   await page.evaluate(seed);
-  await page.evaluate(() => { const db = JSON.parse(localStorage.getItem('zk_mock_db')); db.col.examAssign = window.__ex; localStorage.setItem('zk_mock_db', JSON.stringify(db)); });
+  await page.evaluate(() => { const db = JSON.parse(localStorage.getItem('zk_mock_db')); db.col.examAssign = window.__ex; db.col.lessonIndex = { 'rus-3-1': { count: 50 } }; localStorage.setItem('zk_mock_db', JSON.stringify(db)); });
   await open(page, 's/rus/3/1/1'); // oxirgi mavzu yoziladi
   await expect(page.locator('html')).toHaveClass(/zk-sjtheme/);
   // So'z o'yinlari: juftini top

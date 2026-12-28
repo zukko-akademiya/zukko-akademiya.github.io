@@ -568,8 +568,9 @@
     const ringP = nAll ? `<div class="zk-sjring" role="img" aria-label="${L3(`${nDone} / ${nAll} mavzu tugatilgan`, `Пройдено тем: ${nDone} из ${nAll}`, `${nDone} of ${nAll} topics done`)}"><svg viewBox="0 0 190 190" aria-hidden="true"><circle class="tr" cx="95" cy="95" r="86"/><circle class="fg" cx="95" cy="95" r="86" style="stroke-dashoffset:${(540 * (1 - pct / 100)).toFixed(1)}"/></svg><div><b>${nDone}/${nAll}</b><small>${L3('mavzu tugatildi', 'тем пройдено', 'topics done')}</small></div></div>` : '';
     app.innerHTML = `<div class="page-h zk-sjhead" style="--sj:${sj.color}" data-kino-tint="${sj.color}"><div class="wrap"><div class="zk-sjhero"><div><div class="crumbs"><a href="#home">${t('nav_home')}</a> / ${SN(sj)}</div>
       <h1><span class="zk-sj-ic zk-sj-ic-line" aria-hidden="true">${SJI(sj.id, 1.8)}</span> ${SN(sj)} · <span class="zk-nw">${GL(sj, g)}</span></h1><p>${L3('Har bir mavzu: darslik sahifalari, dars mazmuni va test.', 'Каждая тема: страницы учебника, содержание урока и тест.', 'Each topic: textbook pages, the lesson and a quiz.')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></p><p class="zk-sjact">${curSet ? `<a class="btn pri zk-sjgo" href="${curSet}">${nDone ? L3('Davom ettirish', 'Продолжить', 'Continue') : L3('Boshlash', 'Начать', 'Start')}</a>` : ''}${bs.length ? `<a class="btn sm${curSet ? ' ghost' : ' pri'}" href="#s/${id}/${g}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a>` : ''}</p>${picker}</div>${ringP}</div></div></div>
-      ${todayH}<div class="wrap" style="padding-bottom:48px">${bs.length > 1 ? `<nav class="zk-sjparts" aria-label="${L3('Darslik qismlari', 'Части учебника', 'Textbook parts')}">${bs.map((b) => `<button type="button" data-part="${b.part}"><b>${b.part}-${L3('qism', 'часть', 'part')}</b><small>${gnum(b, 1)}–${gnum(b, b.topics.length)}</small></button>`).join('')}</nav>` : ''}${parts}</div>`;
+      <div class="wrap" id="sjSoon"></div>${todayH}<div class="wrap" style="padding-bottom:48px">${bs.length > 1 ? `<nav class="zk-sjparts" aria-label="${L3('Darslik qismlari', 'Части учебника', 'Textbook parts')}">${bs.map((b) => `<button type="button" data-part="${b.part}"><b>${b.part}-${L3('qism', 'часть', 'part')}</b><small>${gnum(b, 1)}–${gnum(b, b.topics.length)}</small></button>`).join('')}</nav>` : ''}${parts}</div>`;
     if (window.ZKFx) ZKFx.wireToday(app);
+    if (bs.length) sjSoon(sj, bs);
     app.querySelectorAll('.zk-sjparts button').forEach((x) => (x.onclick = () => { const el = document.getElementById('zkbook-' + x.dataset.part); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }));
   }
   function infoPage(g, parts, curSet, bs, total) {
@@ -856,11 +857,13 @@
   const canRec = (sj) => { const u = window.ZKAuth && ZKAuth.user; if (!u) return false; return u.role === 'admin' || (u.role === 'teacher' && (Array.isArray(u.subjects) ? u.subjects : ['chem']).includes(sj.id)); };
   const recOk = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   const recMime = () => { try { return ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || ''; } catch (e) { return ''; } };
+  let sjAuto = '';
   function subjectTopic(id, g, part, n, tab, redraw) {
     { const mine = myGrade(id); if (mine && mine !== g) return subjectPage(id); }
     const sj = SJ().get(id); const b = SJ().book(id, g, part); const tp = b && b.topics[n - 1]; if (!tp) return subjectGrade(id, g);
     const key = `${id}-${g}-${part}-${n}`;
-    const first = !tab && sjLast !== key; // mavzu endi ochildi, tab hali tanlanmagan
+    const first = !tab && (sjLast !== key || sjAuto === key); // mavzu endi ochildi, tab hali tanlanmagan (yuklanish paytida qayta chizilsa ham)
+    sjAuto = first ? key : '';
     if (!tab) tab = first ? 'pages' : sjTab;
     if (!SJT.includes(tab)) tab = 'pages';
     sjLast = key; sjTab = tab;
@@ -886,9 +889,9 @@
         <div><div id="lpanel" role="tabpanel" aria-labelledby="ltab-${tab}"><div id="sjBody"></div></div>
           <div class="pn">${prev ? `<a href="${base}${n - 1}"><small>${t('prev')}</small>${esc(prev.t)}</a>` : '<span style="flex:1"></span>'}${next ? `<a class="r" href="${base}${n + 1}"><small>${t('next')}</small>${esc(next.t)}</a>` : '<span style="flex:1"></span>'}</div>
         </div>
-        <aside class="side"><div class="panel"><h4>📖 ${L3('Darslikda', 'В учебнике', 'In the textbook')}</h4><p class="zk-sjref">${unit ? esc(uz ? unit.t.uz : unit.t.orig) + '<br>' : ''}${L3('sahifalar', 'страницы', 'pages')} ${tp.p.join(', ')}</p></div>
-          ${window.ZKAuth && ZKAuth.user && ZKAuth.isStaff && ZKAuth.isStaff() ? `<div class="panel zk-sjcomp"><h4>🏆 ${L3('Sinfga musobaqa', 'Соревнование для класса', 'Class challenge')}</h4><p class="tc-mut">${L3('Shu mavzu savollaridan 10 talik test tuziladi. Yuborgach, kim ko‘p to‘g‘ri va tez yechgani reytingda chiqadi.', 'Из вопросов этой темы составится тест из 10 вопросов. Рейтинг покажет, кто ответил верно и быстрее.', 'A 10-question test is built from this topic. The ranking shows who answered correctly and fastest.')}</p><button type="button" class="btn sm pri" id="sjComp">${L3('Test tuzib yuborish', 'Составить и отправить', 'Build and send')}</button></div><div class="panel zk-sjhw"><h4>🏠 ${L3('Uy vazifasi', 'Домашнее задание', 'Homework')}</h4><p class="tc-mut">${L3('Darslik topshiriqlarini darsda va uyga bo‘lasiz (masalan, 4 tasi darsda, 2 tasi uyga). Saytdagi 10 ta mashq avtomatik baholanadi.', 'Разделите задания учебника на классные и домашние (например, 4 в классе, 2 дома). 10 упражнений на сайте проверяются автоматически.', 'Split textbook tasks into class and home work (e.g. 4 in class, 2 at home). 10 exercises on the site are graded automatically.')}</p><button type="button" class="btn sm sec" id="sjHw">${L3('Uy vazifasi berish', 'Задать на дом', 'Set homework')}</button></div>` : ''}
-          <div class="panel"><h4>📚 ${L3('Barcha mavzular', 'Все темы', 'All topics')}</h4><div class="navl">${navl}</div></div></aside>
+        <aside class="side"><div class="panel"><h4 aria-level="2">📖 ${L3('Darslikda', 'В учебнике', 'In the textbook')}</h4><p class="zk-sjref">${unit ? esc(uz ? unit.t.uz : unit.t.orig) + '<br>' : ''}${L3('sahifalar', 'страницы', 'pages')} ${tp.p.join(', ')}</p></div>
+          ${window.ZKAuth && ZKAuth.user && ZKAuth.isStaff && ZKAuth.isStaff() ? `<div class="panel zk-sjcomp"><h4 aria-level="2">🏆 ${L3('Sinfga musobaqa', 'Соревнование для класса', 'Class challenge')}</h4><p class="tc-mut">${L3('Shu mavzu savollaridan 10 talik test tuziladi. Yuborgach, kim ko‘p to‘g‘ri va tez yechgani reytingda chiqadi.', 'Из вопросов этой темы составится тест из 10 вопросов. Рейтинг покажет, кто ответил верно и быстрее.', 'A 10-question test is built from this topic. The ranking shows who answered correctly and fastest.')}</p><button type="button" class="btn sm pri" id="sjComp">${L3('Test tuzib yuborish', 'Составить и отправить', 'Build and send')}</button></div><div class="panel zk-sjhw"><h4 aria-level="2">🏠 ${L3('Uy vazifasi', 'Домашнее задание', 'Homework')}</h4><p class="tc-mut">${L3('Darslik topshiriqlarini darsda va uyga bo‘lasiz (masalan, 4 tasi darsda, 2 tasi uyga). Saytdagi 10 ta mashq avtomatik baholanadi.', 'Разделите задания учебника на классные и домашние (например, 4 в классе, 2 дома). 10 упражнений на сайте проверяются автоматически.', 'Split textbook tasks into class and home work (e.g. 4 in class, 2 at home). 10 exercises on the site are graded automatically.')}</p><button type="button" class="btn sm sec" id="sjHw">${L3('Uy vazifasi berish', 'Задать на дом', 'Set homework')}</button></div>` : ''}
+          <div class="panel"><h4 aria-level="2">📚 ${L3('Barcha mavzular', 'Все темы', 'All topics')}</h4><div class="navl">${navl}</div></div></aside>
       </div>`;
     const host = document.getElementById('sjBody');
     { const hb = document.getElementById('sjHw'); if (hb) hb.onclick = () => { try { sessionStorage.setItem('zk_hw_from', JSON.stringify({ subj: id, g, part, n, title: `${gn}. ${tp.t}`, ref: `#s/${id}/${g}/${part}/${n}` })); } catch (e) { } location.hash = '#exams'; }; }
@@ -907,6 +910,39 @@
     host.innerHTML = `<div class="panel">${lazyBox()}</div>`;
     loadSjLesson(host, sj, b, n).then((Ls) => { if (Ls && host.isConnected) (tab === 'quiz' ? sjQuiz : sjContent)(host, sj, b, n, tp, Ls, key, redraw); });
   }
+  // Darslik qismi saytga yuklanganmi: { pages, lessons }. Yuklangani eslab qolinadi, yuklanmagani har safar qayta so'raladi. Bilib bo'lmasa — null.
+  const sjReadyCache = {};
+  async function sjReady(sj, b) {
+    const id = `${sj.id}-${b.grade}-${b.part}`; if (sjReadyCache[id]) return sjReadyCache[id];
+    const B = window.ZKAuth && ZKAuth.user && ZKAuth.backend; if (!B) return null;
+    try {
+      const [p, l] = await Promise.all([B.get('contentIndex', id), B.get('lessonIndex', id)]);
+      const r = { pages: !!p, lessons: !!(l && l.count) }; if (r.pages && r.lessons) sjReadyCache[id] = r; return r;
+    } catch (e) { return null; }
+  }
+  const adminBooks = () => (window.ZKAuth && ZKAuth.user && ZKAuth.isAdmin() ? `<a class="btn sec sm" href="#admin">${L3('Admin panelidan yuklash', 'Загрузить в панели администратора', 'Upload in the admin panel')}</a>` : '');
+  // Mavzuning darsi (content) yoki sahifalari (pages) yo'q: nima borligi aytiladi va o'sha joyga tugma beriladi
+  async function sjMissing(box, sj, b, n, what) {
+    if (!box) return;
+    const other = what === 'pages' ? 'content' : 'pages', r = await sjReady(sj, b);
+    if (!box.isConnected) return;
+    const has = r && (other === 'pages' ? r.pages : r.lessons);
+    box.className = 'zk-lazy zk-none';
+    box.innerHTML = `<b>${what === 'pages' ? L3('Bu darslikning sahifalari hali yuklanmagan', 'Страницы этого учебника ещё не загружены', 'This textbook’s pages have not been uploaded yet') : L3('Bu mavzuning dars mazmuni hali yuklanmagan', 'Содержание этой темы ещё не загружено', 'This topic’s lesson has not been uploaded yet')}</b>
+      <span>${has ? (other === 'pages' ? L3('Hozircha mavzuni darslik sahifalaridan o‘qing.', 'Пока читайте тему по страницам учебника.', 'For now, read the topic in the textbook pages.') : L3('Hozircha dars mazmunini o‘qing.', 'Пока читайте содержание урока.', 'For now, read the lesson.')) : L3('Tez orada qo‘shiladi. Hozircha boshqa fanni tanlang.', 'Скоро появится. Пока выберите другой предмет.', 'Coming soon. For now, choose another subject.')}</span>
+      <div class="zk-none-a">${has ? `<button type="button" class="btn pri sm">${other === 'pages' ? L3('Darslikni ochish', 'Открыть учебник', 'Open the textbook') : L3('Darsni ochish', 'Открыть урок', 'Open the lesson')}</button>` : `<a class="btn sec sm" href="#fanlar">${L3('Fanlar', 'Предметы', 'Subjects')}</a>`}${adminBooks()}</div>`;
+    const go = box.querySelector('button'); if (go) go.onclick = () => { subjectTopic(sj.id, b.grade, b.part, n, other); window.scrollTo({ top: 0 }); };
+  }
+  // Fan sahifasi: hali yuklanmagan qismlar haqida izoh; hech bir qismi tayyor bo'lmasa, «Boshlash» bo'sh darsga olib bormaydi
+  async function sjSoon(sj, bs) {
+    const host = document.getElementById('sjSoon'); if (!host) return;
+    const rs = await Promise.all(bs.map((b) => sjReady(sj, b)));
+    if (!host.isConnected || rs.includes(null)) return;
+    const miss = bs.filter((b, i) => !rs[i].pages && !rs[i].lessons); if (!miss.length) return;
+    const all = miss.length === bs.length, nums = miss.map((b) => b.part).join(', ');
+    if (all) app.querySelectorAll('.zk-sjgo, .zk-sjact a[href$="/test"], a.zkt-go').forEach((x) => x.remove());
+    host.innerHTML = `<div class="panel zk-soon" role="status"><div><b>${all ? L3('Bu darslik hali yuklanmagan', 'Этот учебник ещё не загружен', 'This textbook has not been uploaded yet') : L3(`${nums}-qism hali yuklanmagan`, `Ещё не загружены части: ${nums}`, `Not uploaded yet: part ${nums}`)}</b><span>${all ? L3('Mavzular ro‘yxati tayyor, sahifalar va darslar tez orada qo‘shiladi.', 'Список тем готов, страницы и уроки скоро появятся.', 'The topic list is ready; pages and lessons are coming soon.') : L3('Qolgan qismlar ochiq.', 'Остальные части открыты.', 'The other parts are open.')}</span></div><div class="zk-none-a">${all ? `<a class="btn sec sm" href="#fanlar">${L3('Boshqa fanlar', 'Другие предметы', 'Other subjects')}</a>` : ''}${adminBooks()}</div></div>`;
+  }
   // Dars mazmuni Firebase'dan: lessons/<fan>-<sinf>-<qism>-<mavzu> (j — JSON matn; faqat admin yozadi)
   const sjLessonCache = {};
   async function loadSjLesson(host, sj, b, n) {
@@ -918,7 +954,7 @@
     try {
       const d = await B.get('lessons', k);
       if (!host.isConnected) return null;
-      if (!d || !d.j) return msg(L3('Bu mavzuning dars mazmuni hali yuklanmagan. Administrator uni «Admin paneli → Darsliklar» bo‘limidan yuklaydi. Hozircha «Darslik» tabini ko‘ring.', 'Содержание этой темы ещё не загружено. Администратор загружает его в разделе «Панель администратора → Учебники». Пока откройте вкладку «Учебник».', 'This topic’s lesson has not been uploaded yet. The administrator uploads it in Admin panel → Textbooks. Meanwhile, see the Textbook tab.'));
+      if (!d || !d.j) { msg(''); sjMissing(host.querySelector('.zk-lazy'), sj, b, n, 'content'); return null; }
       const Ls = JSON.parse(d.j); return (sjLessonCache[k] = Ls);
     } catch (e) {
       if (!host.isConnected) return null;
@@ -936,10 +972,10 @@
     let h = '';
     if (Ls.goal) h += `<div class="keyq"><div class="ic">🎯</div><div><b>${L3('Bugun o‘rganamiz', 'Сегодня узнаем', 'Today we learn')}</b>${esc(sjL(Ls.goal))}</div></div>`;
     const sm = arr(Ls.summary && (Ls.summary[lang] || Ls.summary.uz));
-    if (sm.length) h += `<div class="panel"><h3>💡 ${t('main_ideas')}</h3><ul class="pts">${sm.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    if (sm.length) h += `<div class="panel"><h3 aria-level="2">💡 ${t('main_ideas')}</h3><ul class="pts">${sm.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
     const ws = arr(Ls.words), ps = arr(Ls.phrases);
     if (ed && (ws.length || ps.length)) h += `<div class="note zk-recnote" id="sjRecNote">🎙 <b>${L3('Ovoz yozish', 'Запись голоса', 'Voice recording')}:</b> ${L3('so‘z yonidagi 🎙 ni bosing, so‘zni ayting va ⏹ bilan to‘xtating. Tinglab ko‘rib, «Saqlash»ni bosing — o‘quvchilar 🔊 da shu ovozni eshitadi.', 'нажмите 🎙 рядом со словом, произнесите его и остановите ⏹. Прослушайте и нажмите «Сохранить» — ученики услышат вашу запись по 🔊.', 'press 🎙 next to a word, say it and stop with ⏹. Listen, then press “Save” — students will hear your recording on 🔊.')} <span class="zk-reccnt"></span></div>`;
-    if (ws.length) h += `<div class="panel zk-wpanel"><h3>${isLang ? '🗣 ' + L3('Yangi so‘zlar', 'Новые слова', 'New words') : '📖 ' + L3('Asosiy tushunchalar', 'Основные понятия', 'Key ideas')}<span class="zk-fcount" hidden></span><button type="button" class="btn sec sm zk-flipall" hidden>↻ ${L3('Hammasini aylantirish', 'Перевернуть все', 'Flip all')}</button></h3>
+    if (ws.length) h += `<div class="panel zk-wpanel"><h3 aria-level="2">${isLang ? '🗣 ' + L3('Yangi so‘zlar', 'Новые слова', 'New words') : '📖 ' + L3('Asosiy tushunchalar', 'Основные понятия', 'Key ideas')}<span class="zk-fcount" hidden></span><button type="button" class="btn sec sm zk-flipall" hidden>↻ ${L3('Hammasini aylantirish', 'Перевернуть все', 'Flip all')}</button></h3>
       <div class="zk-words">${ws.map((w) => { const tw = sjL(w) === w.w ? '' : sjL(w), em = w.emoji ? `<span class="em" aria-hidden="true">${esc(w.emoji)}</span>` : '';
         // Aylanadigan kartochka: old tomonda so'z, bosilsa orqada tarjima (o'qituvchi ovoz yozayotganda va tarjima bo'lmasa — oddiy kartochka)
         if (!tw || ed) return `<div class="zk-word">${em}<b lang="${sp.slice(0, 2)}">${esc(w.w)}</b><span>${esc(tw)}</span>${say(w.w)}</div>`;
@@ -948,10 +984,10 @@
     // Darslik mashqlari (Ls.ex) kiritilgan mavzuda «So'z o'yinlari» o'rnida shular chiqadi
     const hasEx = !!window.ZKEx && ZKEx.has(Ls.ex);
     if (hasEx) h += `<div class="panel" id="sjEx"></div>`; else if (gw.length >= 3) h += `<div class="panel zk-games" id="sjGames"></div>`;
-    if (ps.length) h += `<div class="panel"><h3>💬 ${isLang ? L3('Gaplar', 'Фразы', 'Phrases') : L3('Eslab qoling', 'Запомни', 'Remember')}</h3><ul class="zk-phr">${ps.map((p) => `<li><div><b lang="${sp.slice(0, 2)}">${esc(p.t)}</b>${sjL(p) && sjL(p) !== p.t ? `<span>${esc(sjL(p))}</span>` : ''}</div>${say(p.t)}</li>`).join('')}</ul></div>`;
+    if (ps.length) h += `<div class="panel"><h3 aria-level="2">💬 ${isLang ? L3('Gaplar', 'Фразы', 'Phrases') : L3('Eslab qoling', 'Запомни', 'Remember')}</h3><ul class="zk-phr">${ps.map((p) => `<li><div><b lang="${sp.slice(0, 2)}">${esc(p.t)}</b>${sjL(p) && sjL(p) !== p.t ? `<span>${esc(sjL(p))}</span>` : ''}</div>${say(p.t)}</li>`).join('')}</ul></div>`;
     if (canSp && (ws.length || ps.length)) h += `<p class="zk-novoice" id="sjNoVoice" hidden>🔇 ${L3('Bu qurilmada bu tilning ovozi o‘rnatilmagan, shuning uchun 🔊 faqat o‘qituvchi ovozi yozilgan so‘zlarda chiqadi.', 'На этом устройстве нет голоса для этого языка, поэтому 🔊 есть только у слов, записанных учителем.', 'This device has no voice for this language, so 🔊 appears only for words recorded by the teacher.')}</p>`;
     const tk = arr(Ls.tasks);
-    if (tk.length) h += `<div class="panel"><h3>✏️ ${L3('Darslikdagi topshiriqlar', 'Задания в учебнике', 'Textbook activities')}</h3><ol class="zk-tasks">${tk.map((x) => `<li>${esc(sjL(x))}</li>`).join('')}</ol></div>`;
+    if (tk.length) h += `<div class="panel"><h3 aria-level="2">✏️ ${L3('Darslikdagi topshiriqlar', 'Задания в учебнике', 'Textbook activities')}</h3><ol class="zk-tasks">${tk.map((x) => `<li>${esc(sjL(x))}</li>`).join('')}</ol></div>`;
     h += `<div class="fact"><div class="ic">✅</div><div><b>${L3('Bilimingni sinab ko‘r', 'Проверь себя', 'Check yourself')}</b> ${L3('10 ta savol: 3 ta oson, 4 ta o‘rtacha, 3 ta qiyin.', '10 вопросов: 3 лёгких, 4 средних, 3 трудных.', '10 questions: 3 easy, 4 medium, 3 hard.')} <button type="button" class="btn pri sm" id="sjGoQuiz">${L3('Testni boshlash', 'Начать тест', 'Start quiz')}</button></div></div>`;
     host.innerHTML = h;
     let clips = sjAudioCache[auDoc(sj, b, n)] || {};
@@ -1181,7 +1217,7 @@
       const idx = await B.get('contentIndex', bid);
       if (!host.isConnected) return;
       if (!idx && onNone) return onNone();
-      if (!idx) { host.innerHTML = `<div class="zk-lazy">${L3('Bu darslikning sahifalari hali yuklanmagan. Administrator ularni «Admin paneli → Darsliklar» bo‘limidan yuklaydi.', 'Страницы этого учебника ещё не загружены. Администратор загружает их в разделе «Панель администратора → Учебники».', 'This textbook’s pages have not been uploaded yet. The administrator uploads them in Admin panel → Textbooks.')}</div>`; return; }
+      if (!idx) { host.innerHTML = '<div class="zk-lazy"></div>'; sjMissing(host.firstChild, sj, b, n, 'pages'); return; }
       const docs = await Promise.all(tp.p.map((p) => { const k = `${bid}-${p}`; return sjPageCache[k] ? Promise.resolve(sjPageCache[k]) : B.get('content', k).then((d) => (d && (sjPageCache[k] = d), d)); }));
       if (!host.isConnected) return;
       const ok = docs.filter((d) => d && d.img);
@@ -1209,6 +1245,16 @@
       exp: 'Obunangiz {d} kuni tugagan.', re: 'Obuna yoqildimi? Tekshirish', free: 'Bepul darslarga qaytish',
       me_h: 'Obuna', me_on: 'Faol — {d} gacha', me_left: '{n} kun qoldi', me_off: "Obuna yo‘q — har sinfda dastlabki {n} ta mavzu bepul", me_exp: 'Tugagan: {d}', me_more: 'Batafsil',
       t_lock: 'Obunasiz faqat har sinfdagi dastlabki {n} ta mavzu testlari ochiq. Qolganlari 🔒 belgisi bilan.',
+    },
+    ru: {
+      lesson: 'Этот урок открывается по подписке', lab: 'Этот опыт открывается по подписке', tests: 'Тесты по этим темам открываются по подписке', pages: 'Остальные страницы учебника открываются по подписке',
+      p: 'Первые {n} темы каждого класса бесплатны: урок, 3D-опыт, тест и страницы учебника. Остальные открываются по подписке.',
+      inc: ['Все уроки 6, 7 и 8 классов', 'Все 3D-опыты', 'Тесты и экзамены по всем темам', 'Все страницы учебника и их перевод'],
+      plans: 'Тарифы', d_month: '30 дней', d_quarter: '3 месяца', d_year: 'до 30 июня', how: 'Как получить?',
+      how_def: 'Для оплаты обратитесь в администрацию школы или к учителю. После оплаты администратор включит подписку.',
+      exp: 'Ваша подписка закончилась {d}.', re: 'Подписку включили? Проверить', free: 'К бесплатным урокам',
+      me_h: 'Подписка', me_on: 'Активна до {d}', me_left: 'осталось дней: {n}', me_off: 'Подписки нет. В каждом классе бесплатны первые {n} темы', me_exp: 'Закончилась: {d}', me_more: 'Подробнее',
+      t_lock: 'Без подписки открыты тесты только по первым {n} темам каждого класса. Остальные отмечены 🔒.',
     },
     en: {
       lesson: 'This lesson is available with a subscription', lab: 'This experiment is available with a subscription', tests: 'Tests on these topics are available with a subscription', pages: 'The rest of the textbook is available with a subscription',
