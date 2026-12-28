@@ -4,6 +4,13 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Fan va dars sahifalari: yuklanmagan darslik, ruscha obuna oynasi (2026-12-28)
+- Darslik (yoki uning qismi) hali yuklanmagan bo'lsa, fan sahifasida shu haqda izoh chiqadi; hech bir qismi tayyor bo'lmasa, «Boshlash» va testlar markazi tugmalari bo'sh darsga olib bormaydi. Yuklangach izoh o'zi yo'qoladi.
+- Mavzu sahifasida o'quvchiga «Admin panelidan yuklaydi» degan ko'rsatma o'rniga nima qilish mumkinligi yoziladi (tayyor bo'lsa darslikni yoki darsni ochish, bo'lmasa boshqa fanlar); administratorga yuklash sahifasiga tugma.
+- Tuzatildi: mavzu yuklanayotganda sahifa qayta chizilsa (masalan, til almashsa), dars o'rniga «sahifalar yuklanmagan» ko'rinib qolardi.
+- Ruscha: obuna oynasi va testlar qulfi izohi rus tilida (oldin o'zbekcha chiqardi); «Изобразительное искусство» kartadan chiqib ketmaydi.
+- Telefon: mavzu tarjimasi tugmalar ostiga kirmaydi; «Fanni almashtirish» bosiladigan joyi kattaroq; Informatikada qulflangan mavzu raqamlari o'qiladi; sarlavha darajalari tartibda.
+
 ### Skillar bo'yicha tekshiruv, 2-bosqich: o'qituvchi, administrator va o'quvchi sahifalari (2026-12-28)
 - O'quvchi test havolasini ochsa va uni hali boshlamagan bo'lsa, «Bu test hali boshlanmagan» degan bo'sh sahifa o'rniga test haqida ma'lumot va «Boshlash» tugmasi chiqadi; ochilmagan yoki muddati o'tgan testda sababi yoziladi.
 - Tungi rejim: o'qituvchi va administrator panellarida tanlangan sinf va fan tugmalari yozuvi o'qiladi (oldin och yashil ustida oq edi); ko'rsatkichlar binafsha emas, sayt rangida.

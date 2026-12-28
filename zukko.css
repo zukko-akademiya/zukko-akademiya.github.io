@@ -4701,3 +4701,18 @@ html body.zk-v3 #tcBody .tc-chips:has(> [data-sa]) { display: grid; grid-templat
 html body.zk-v3 #tcBody .tc-chips > [data-sa] { white-space: normal; padding: 6px 10px; line-height: 1.25; }
 html body.zk-v3 #tcBody .tc-act button { min-height: 40px; }
 }
+html body.zk-v3 #app .zk-none { flex-direction: column; text-align: center; gap: 6px; color: var(--zk-ink); }
+html body.zk-v3 #app .zk-none b { font-size: 17px; line-height: 1.35; }
+html body.zk-v3 #app :is(.zk-none, .zk-soon) span { color: var(--g-mut, var(--zk-muted)); font-size: 14.5px; }
+html body.zk-v3 #app .zk-none-a { display: flex; flex-wrap: wrap; gap: 8px; }
+html body.zk-v3 #app .zk-none .zk-none-a { justify-content: center; margin-top: 10px; }
+html body.zk-v3 #app .zk-soon { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 16px 0; }
+html body.zk-v3 #app .zk-soon :is(b, span) { display: block; }
+html body.zk-v3 #app .zk-none-a .btn { min-height: 40px; }
+html body.zk-v3 #app .zk-sj-t { flex: 1; min-width: 0; }
+html body.zk-v3 #app .zk-sj-t b { hyphens: auto; hyphenate-limit-chars: 14 5 5; overflow-wrap: break-word; max-width: 100%; }
+html.zk-kino body.zk-v3 #app .it a.zk-sjtopic.locked { opacity: .86; }
+html body.zk-v3 #app .zk-chg { padding: 8px 4px; margin: -8px 0 -8px 4px; }
+@media (max-width: 600px) {
+html body.zk-v3 #app .lesson-top .zk-sjsub { margin: 8px 0 10px; }
+}
