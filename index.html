@@ -773,7 +773,7 @@ button,a,.ptcell{touch-action:manipulation}
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const VER = '20261228-kitob-1';
+const VER = '20261229-xato-1';
 window.ZK_VER = VER;
 const load = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s + '?v=' + VER; e.onload = ok; e.onerror = no; document.body.appendChild(e); });
 // Tezlik (2026-11-17): birinchi kirishda faqat sahifani chizish uchun kerakli fayllar yuklanadi (parallel preload,
@@ -834,6 +834,7 @@ await Promise.all([authP.catch(() => null), contentP.catch(() => null)]);
 if (window.ZKChemBooks) await ZKChemBooks.load().catch(() => {});
 const failed = [];
 for (const s of USER) await load(s).catch(() => failed.push(s));
+load('xato.js').catch(() => {}); // xatolar ustida ishlash: sahifa chizilishini kutdirmaydi, tayyor bo'lgach «zk:mist» hodisasi
 window.ZKBooted = true; // testlar va boshqa skriptlar uchun: asosiy fayllar yuklandi
 if (window.ZKAuth && ZKAuth.user) ZKAuth.chip();
 if (window.ZKAuth && ZKAuth.isStaff && ZKAuth.isStaff()) window.ZKLazy.staff().catch(() => {});

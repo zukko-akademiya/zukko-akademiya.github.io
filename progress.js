@@ -96,7 +96,7 @@
   function nDone(s, g) { return Object.entries(s.L).filter(([k, v]) => v.done && (!g || k.startsWith(g + '-'))).length; }
   function load() {
     let s; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
-    s = s || {}; s.xp = s.xp || 0; s.L = s.L || {}; s.labs = s.labs || {}; s.days = s.days || {}; s.goal = s.goal || 2; s.ach = s.ach || {}; s.goalDone = s.goalDone || {}; s.S = s.S || {}; s.cards = s.cards || {}; s.ls = s.ls || {}; s.G = s.G || {};
+    s = s || {}; s.xp = s.xp || 0; s.L = s.L || {}; s.labs = s.labs || {}; s.days = s.days || {}; s.goal = s.goal || 2; s.ach = s.ach || {}; s.goalDone = s.goalDone || {}; s.S = s.S || {}; s.cards = s.cards || {}; s.ls = s.ls || {}; s.G = s.G || {}; s.M = s.M || {}; // M — xatolar ustida ishlash (xato.js)
     return s;
   }
   let st = load();
@@ -250,8 +250,8 @@
       </div>
     </div>`;
     app.querySelectorAll('.goalseg button').forEach((b) => (b.onclick = () => { st.goal = +b.dataset.g; save(); const d = st.days[day()]; if (d && d.ls.length >= st.goal && !st.goalDone[day()]) { st.goalDone[day()] = 1; save(); add(10, t('goal_done')); confetti(120); } page(app, ctx); refresh(); }));
-    document.getElementById('xpReset').onclick = () => { if (confirm(t('reset_q'))) { st = { xp: 0, L: {}, labs: {}, days: {}, goal: 2, ach: {}, goalDone: {}, S: {}, cards: {} }; save(); page(app, ctx); refresh(); } };
+    document.getElementById('xpReset').onclick = () => { if (confirm(t('reset_q'))) { st = { xp: 0, L: {}, labs: {}, days: {}, goal: 2, ach: {}, goalDone: {}, S: {}, cards: {}, ls: {}, G: {}, M: {} }; save(); page(app, ctx); refresh(); } };
   }
 
-  window.XP = { t, add, visit, lab, quiz, sjQuiz, cards, setAv, setLast, game, exercise, streak, best, ACH, nSj, nCards, test, state, grade, homeCard, page, refresh, toast, confetti, level, rank, rankI, badge, get s() { return st; } };
+  window.XP = { t, save, add, visit, lab, quiz, sjQuiz, cards, setAv, setLast, game, exercise, streak, best, ACH, nSj, nCards, test, state, grade, homeCard, page, refresh, toast, confetti, level, rank, rankI, badge, get s() { return st; } };
 })();

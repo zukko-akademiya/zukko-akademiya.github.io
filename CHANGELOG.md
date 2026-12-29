@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Xatolar ustida ishlash (2026-12-29)
+- Dars testlari, testlar markazi, «Tezkor so'zlar», kitob mashqlari va o'qituvchi testida (javoblari ochilgach) xato qilingan savol va so'zlar yig'iladi va 2 kundan keyin takrorlashga chiqadi. To'g'ri topilsa, bir haftadan keyin yana bir marta so'raladi va o'zlashtirilgan hisoblanadi; xato bo'lsa, boshidan.
+- Mashg'ulot ichida xato savol to'g'ri topilguncha qaytib chiqadi. Birinchi urinishdagi har bir to'g'ri javob +2 XP.
+- Yangi `#xatolar` sahifasi; takrorlash vaqti kelganda bosh sahifa va fan sahifasida karta chiqadi, profilda doim turadi. O'zbek, rus va ingliz tillarida.
+- Ma'lumot o'quvchining natijalari bilan birga saqlanadi (boshqa qurilmada ham ko'rinadi); Firestore qoidalari o'zgarmagan. Rasmli savollar hozircha kirmaydi.
+
 ### Fan va dars sahifalari: yuklanmagan darslik, ruscha obuna oynasi (2026-12-28)
 - Darslik (yoki uning qismi) hali yuklanmagan bo'lsa, fan sahifasida shu haqda izoh chiqadi; hech bir qismi tayyor bo'lmasa, «Boshlash» va testlar markazi tugmalari bo'sh darsga olib bormaydi. Yuklangach izoh o'zi yo'qoladi.
 - Mavzu sahifasida o'quvchiga «Admin panelidan yuklaydi» degan ko'rsatma o'rniga nima qilish mumkinligi yoziladi (tayyor bo'lsa darslikni yoki darsni ochish, bo'lmasa boshqa fanlar); administratorga yuklash sahifasiga tugma.
