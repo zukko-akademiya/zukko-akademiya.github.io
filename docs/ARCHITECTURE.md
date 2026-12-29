@@ -10,6 +10,7 @@ Zukko Kimyo — build bosqichi yo'q statik sayt (oddiy HTML + JavaScript), GitHu
 | `firebase-config.js` | Firebase web sozlamalari (maxfiy emas). Bo'sh bo'lsa — sayt loginsiz ishlaydi |
 | `auth.js` | Login, ro'yxatdan o'tish, chiqish, natijani serverga sinxronlash, `ZKAuth` API. Ikki backend: Firebase va `mock` (sinov) |
 | `admin.js` | Administrator paneli (`#admin`, faqat admin): statistika, faollik grafigi, sinflar, eng faol o'quvchilar, qiyin darslar, sayt sozlamalari, eksport, parolni o'zgartirish |
+| `parents.js` | Administrator panelidagi «Ota-onalarga haftalik hisobot» bo'limi: Telegram havolalari, namuna, yuborish ([ADR-0011](adr/0011-parent-reports.md)) |
 | `lib/stats.js` | Administrator paneli statistikasi — sof funksiyalar (DOM'siz), `window.ZKStats`; Node'da unit testlanadi |
 | `teacher.js` | O'qituvchi paneli (`#teacher`): o'qituvchi uchun faqat natijalar (kuzatish); administrator uchun yana o'quvchi qo'shish, arizalar, sinf kodlari, obunalar, o'qituvchilar |
 | `app.js` | Asosiy SPA: marshrutlar (`#home`, `#g6`…`#g8-12`, `#tests`, `#lab`, `#ptable`, `#book-g7`, `#me`, `#teacher`), dars sahifalari, test markazi |
