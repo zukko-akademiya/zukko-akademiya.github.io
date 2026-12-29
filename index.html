@@ -773,7 +773,7 @@ button,a,.ptcell{touch-action:manipulation}
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const VER = '20261228-kitob-1';
+const VER = '20261229-ota-ona-1';
 window.ZK_VER = VER;
 const load = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s + '?v=' + VER; e.onload = ok; e.onerror = no; document.body.appendChild(e); });
 // Tezlik (2026-11-17): birinchi kirishda faqat sahifani chizish uchun kerakli fayllar yuklanadi (parallel preload,
@@ -787,7 +787,7 @@ const LAZY = {
   tests: ['tests.js', 'tests-g8.js'],
   tr: ['pages-tr.js'],
   pt: ['ptable-3d.js', 'ptable.js'],
-  staff: ['attendance.js', 'admin-weekly.js', 'lib/stats.js', 'teacher.js', 'admin-mobile.js', 'admin.js'],
+  staff: ['attendance.js', 'admin-weekly.js', 'parents.js', 'lib/stats.js', 'teacher.js', 'admin-mobile.js', 'admin.js'],
 };
 const pre = (href, rel, as) => { const l = document.createElement('link'); l.rel = rel; if (as) l.as = as; if (rel === 'modulepreload' || as === 'script') l.crossOrigin = /^https?:/.test(href) ? 'anonymous' : null; l.href = href; document.head.appendChild(l); };
 // Tezlik (2026-12-17): kirmagan foydalanuvchiga (kirish oynasi) sayt mazmuni va asosiy skriptlar oldindan yuklanmaydi —
