@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### O'qituvchi uchun sinf tahlili (2026-12-29)
+- «Testlar va uy vazifalari» sahifasida yangi «📈 Sinf tahlili» bo'limi: sinf, fan va davr tanlanadi.
+- Ko'p xato qilingan mavzular (xato foizi va shu mavzuda natijasi past o'quvchilar), orqada qolayotgan o'quvchilar sababi bilan, eng qiyin savollar va ko'p tanlangan xato javob, barcha o'quvchilar jadvali.
+- «PDF / chop etish»: A4 varaq, brauzerning chop etish oynasidan PDF qilib saqlanadi.
+- Manba — o'qituvchi yuborgan testlar, uy vazifalari va jonli testlar. Firestore qoidalari o'zgarmagan.
+
 ### Ota-onalarga haftalik hisobot (2026-12-29)
 - Telegram bot ota-onaga har hafta bolaning natijasi, faolligi va bajarilmagan vazifalarini yuboradi.
 - Administrator paneli → «Ota-onalarga haftalik hisobot»: o'quvchi yoki butun sinf uchun bir martalik havola, hisobot namunasi, ota-onani uzish, hisobotni hozir yuborish.

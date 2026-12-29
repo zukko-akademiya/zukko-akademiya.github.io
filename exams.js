@@ -890,13 +890,17 @@
     if (hpre && hpre.subj) { st.tab = 'hw'; setTimeout(() => hwForm(hpre, app), 0); }
     const u = A().user;
     app.innerHTML = `<div class="page-h"><div class="wrap"><div class="crumbs"><a href="#home">${ui("Bosh sahifa")}</a> ${ui("/ Testlar")}</div><h1>${ui("📝 Testlar va uy vazifalari")}</h1><p class="sub">${ui("Test yarating, uy vazifasi bering, sinfga yuboring va natijalarni real vaqtda kuzating.")}</p></div></div>
-      <div class="wrap ex-wrap"><div class="seg ex-tabs" role="group" aria-label="${ui("Bo'limlar")}"><button data-t="tests" class="${st.tab === 'tests' ? 'on' : ''}">${ui("📚 Testlarim")}</button><button data-t="sent" class="${st.tab === 'sent' ? 'on' : ''}">${ui("📤 Yuborilganlar")}</button><button data-t="hw" class="${st.tab === 'hw' ? 'on' : ''}">${ui("🏠 Uy vazifalari")}</button><button data-t="wk" class="${st.tab === 'wk' ? 'on' : ''}">${ui("🏆 Haftalik reyting")}</button><button data-t="new" class="${st.tab === 'new' ? 'on' : ''}">${ui("➕ Yangi test")}</button></div><div id="exBody" class="ex-body"><div class="zk-lazy" role="status"><span class="zk-lazy-spin"></span>${ui("Yuklanmoqda…")}</div></div></div>`;
+      <div class="wrap ex-wrap"><div class="seg ex-tabs" role="group" aria-label="${ui("Bo'limlar")}"><button data-t="tests" class="${st.tab === 'tests' ? 'on' : ''}">${ui("📚 Testlarim")}</button><button data-t="sent" class="${st.tab === 'sent' ? 'on' : ''}">${ui("📤 Yuborilganlar")}</button><button data-t="hw" class="${st.tab === 'hw' ? 'on' : ''}">${ui("🏠 Uy vazifalari")}</button><button data-t="wk" class="${st.tab === 'wk' ? 'on' : ''}">${ui("🏆 Haftalik reyting")}</button><button data-t="cls" class="${st.tab === 'cls' ? 'on' : ''}">${l3("📈 Sinf tahlili", "📈 Анализ класса", "📈 Class analysis")}</button><button data-t="new" class="${st.tab === 'new' ? 'on' : ''}">${ui("➕ Yangi test")}</button></div><div id="exBody" class="ex-body"><div class="zk-lazy" role="status"><span class="zk-lazy-spin"></span>${ui("Yuklanmoqda…")}</div></div></div>`;
     app.querySelectorAll('.ex-tabs button').forEach((b) => { b.onclick = () => { st.tab = b.dataset.t; if (st.tab === 'new') st.edit = null; teacherPage(app); }; });
     const body = app.querySelector('#exBody');
     if (st.tab === 'new') return editor(body, draft ? draft.t : st.edit, app, draft?.vi);
     if (st.tab === 'tests') return testList(body, app, u);
     if (st.tab === 'hw') return hwList(body, app, u);
     if (st.tab === 'wk') { wkPublish(true); return wkTeacher(body); }
+    if (st.tab === 'cls') { // alohida fayl (class-report.js) — faqat shu bo'lim ochilganda yuklanadi
+      ZKLazy.classReport().then(() => { if (body.isConnected) ZKClassReport.render(body); }).catch((e) => { body.innerHTML = `<p class="ex-err">${ui("Yuklanmadi:")} ${esc((e && e.message) || '')}</p>`; });
+      return;
+    }
     return sentList(body, app, u);
   }
   async function testList(body, app, u) {
@@ -1742,6 +1746,6 @@ html[data-theme=dark] .ex-g,body.dark .ex-g{background:rgba(22,163,74,.2);color:
     if (w) { const top = w.wk.top || [], i = top.findIndex((t) => t.u === uid); rank = { i: i >= 0 ? i + 1 : 0, c: i >= 0 ? top[i].c : 0, n: top.length, st: w.wk.st }; }
     return { todo, rank, ready: S2.stops.length > 0 };
   }
-  window.ZKExam = { render, boot, today, refreshLabels, _grade: gradeAttempt, _rng: rng, _fx: fx, _rows: rowsToQs, _csv: parseCsv, _toQ: toQ, _paras: parseTestParas, _pdf: readPdf };
+  window.ZKExam = { _kit: { esc, fx, l3, subjName, clsOpts, pctTag, fmtD, gradeAll }, render, boot, today, refreshLabels, _grade: gradeAttempt, _rng: rng, _fx: fx, _rows: rowsToQs, _csv: parseCsv, _toQ: toQ, _paras: parseTestParas, _pdf: readPdf };
   boot();
 })();
