@@ -335,7 +335,7 @@ html.zk-lite .zkp-in::after,html.zk-lite .zkp-bar i,html.zk-lite .zkp-flame span
 
   /* ---------- So'z o'yinlari ---------- */
   const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  function games(host, key, words, ln) {
+  function games(host, key, words, ln, meta) {
     if (!host || !words || words.length < 3) return; css();
     const G = () => (window.XP && XP.s && XP.s.G && XP.s.G[key]) || {};
     const say = (w) => { try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w); u.lang = ({ ru: 'ru-RU', en: 'en-GB', tr: 'tr-TR' })[ln] || 'en-GB'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) { } };
@@ -397,6 +397,7 @@ html.zk-lite .zkp-in::after,html.zk-lite .zkp-bar i,html.zk-lite .zkp-flame span
           if (busy || !timer) return; busy = true;
           const ok = b.dataset.ok === '1';
           b.classList.add(ok ? 'ok' : 'bad');
+          if (window.ZKMist && opts.length > 1) ZKMist.rec(Object.assign({ w: c.w, q: { uz: `${esc(c.em ? c.em + ' ' : '')}«${esc(c.w)}» so‘zining ma’nosi qaysi?`, ru: `${esc(c.em ? c.em + ' ' : '')}Что означает «${esc(c.w)}»?`, en: `${esc(c.em ? c.em + ' ' : '')}What does «${esc(c.w)}» mean?` }, o: opts.map((x) => esc(x.tr)), a: opts.indexOf(c) }, meta || {}), ok);
           if (ok) { score++; combo++; host.querySelector('[data-sc]').textContent = score; burst(b, combo >= 3 ? 14 : 8); }
           else { combo = 0; const r = oEl.querySelector('[data-ok="1"]'); if (r) r.classList.add('ok'); if (!calm()) { wEl.classList.remove('zk-shake'); void wEl.offsetWidth; wEl.classList.add('zk-shake'); } }
           setTimeout(() => { busy = false; if (timer) next(); }, ok ? 280 : 700);

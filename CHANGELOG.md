@@ -10,6 +10,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 - O'qituvchi: «Testlar va uy vazifalari → Sinflar bellashuvi» — joriy oy, o'tgan oylar va 1–3-o'rin sinflariga chop etiladigan yorliq.
 - Birinchi oy — 2026-yil dekabr. Firestore qoidalari o'zgarmadi (`class-cup.js` boshidagi izohga qarang).
 
+### Xatolar ustida ishlash (2026-12-29)
+- Dars testlari, testlar markazi, «Tezkor so'zlar», kitob mashqlari va o'qituvchi testida (javoblari ochilgach) xato qilingan savol va so'zlar yig'iladi va 2 kundan keyin takrorlashga chiqadi. To'g'ri topilsa, bir haftadan keyin yana bir marta so'raladi va o'zlashtirilgan hisoblanadi; xato bo'lsa, boshidan.
+- Mashg'ulot ichida xato savol to'g'ri topilguncha qaytib chiqadi. Birinchi urinishdagi har bir to'g'ri javob +2 XP.
+- Yangi `#xatolar` sahifasi; takrorlash vaqti kelganda bosh sahifa va fan sahifasida karta chiqadi, profilda doim turadi. O'zbek, rus va ingliz tillarida.
+- Ma'lumot o'quvchining natijalari bilan birga saqlanadi (boshqa qurilmada ham ko'rinadi); Firestore qoidalari o'zgarmagan. Rasmli savollar hozircha kirmaydi.
+
 ### Ota-onalarga haftalik hisobot (2026-12-29)
 - Telegram bot ota-onaga har hafta bolaning natijasi, faolligi va bajarilmagan vazifalarini yuboradi.
 - Administrator paneli → «Ota-onalarga haftalik hisobot»: o'quvchi yoki butun sinf uchun bir martalik havola, hisobot namunasi, ota-onani uzish, hisobotni hozir yuborish.

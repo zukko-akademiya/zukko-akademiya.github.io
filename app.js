@@ -1011,14 +1011,15 @@
     loadSjAudio(sj, b, n).then((c) => { clips = c; refresh(); });
     if (ed) host.querySelectorAll('.zk-rec').forEach((rb) => (rb.onclick = () => sjRecord(rb, sj, b, n, () => clips, (c) => { clips = c; refresh(); })));
     if (window.ZKFx) ZKFx.wireCards(host, key);
+    const meta = { ttl: `${SN(sj)} · ${GL(sj, b.grade)} • ${gnum(b, n)}. ${tp.t}`, href: `#s/${sj.id}/${b.grade}/${b.part}/${n}` }; // xatolar ro'yxatida qaysi mavzudan ekani
     if (hasEx) {
       const bid = `${sj.id}-${b.grade}-${b.part}`;
       ZKEx.mount(document.getElementById('sjEx'), key, Ls.ex, {
         page: async (p) => { const k = `${bid}-${p}`; return sjPageCache[k] || (await ZKAuth.backend.get('content', k).then((d) => (d && (sjPageCache[k] = d), d))); },
-        say: canSp ? (w) => { const c = clips[auKey(w)]; if (c) playClip(c); else sjSay(w, sp); } : null,
+        say: canSp ? (w) => { const c = clips[auKey(w)]; if (c) playClip(c); else sjSay(w, sp); } : null, meta,
       });
     }
-    else if (window.ZKFx && gw.length >= 3) ZKFx.games(document.getElementById('sjGames'), key, gw, sp.slice(0, 2));
+    else if (window.ZKFx && gw.length >= 3) ZKFx.games(document.getElementById('sjGames'), key, gw, sp.slice(0, 2), meta);
     const gq = document.getElementById('sjGoQuiz'); if (gq) gq.onclick = () => { subjectTopic(sj.id, b.grade, b.part, n, 'quiz'); window.scrollTo({ top: 0 }); };
   }
   // Bitta so'z/gapni yozish: 🎙 → ⏹ (eng ko'pi 10 soniya) → tinglash, «Saqlash» yoki «Bekor qilish»; yozuv bo'lsa — «O'chirish»
@@ -1094,14 +1095,14 @@
         const tw = trOf(w, w.w), em = w.emoji ? w.emoji + ' ' : '';
         // oson: so'z → ma'nosi; rasm → so'z
         let r = opts(tw, allW.map((x) => trOf(x, x.w)), (x) => x.uz + '|' + x.ru);
-        if (r) easy.push({ q: uzs ? T3(`${em}«${w.w}» — bu nima?`, `${em}Как по-русски «${w.w}»?`, `${em}What is «${w.w}» in English?`) : T3(`${em}«${w.w}» so‘zining ma’nosi qaysi?`, `${em}Что означает «${w.w}»?`, `${em}What does «${w.w}» mean?`), o: r.o, a: r.a, d: 'easy' });
-        if (w.emoji) { r = opts(w.w, allW.filter((x) => x.emoji !== w.emoji).map((x) => x.w)); if (r) easy.push({ q: T3(`<span class="tr-em">${w.emoji}</span> Rasmga mos so‘zni toping`, `<span class="tr-em">${w.emoji}</span> Найди слово к картинке`, `<span class="tr-em">${w.emoji}</span> Find the word for the picture`), o: r.o, a: r.a, d: 'easy' }); }
+        if (r) easy.push({ q: uzs ? T3(`${em}«${w.w}» — bu nima?`, `${em}Как по-русски «${w.w}»?`, `${em}What is «${w.w}» in English?`) : T3(`${em}«${w.w}» so‘zining ma’nosi qaysi?`, `${em}Что означает «${w.w}»?`, `${em}What does «${w.w}» mean?`), o: r.o, a: r.a, d: 'easy', w: w.w });
+        if (w.emoji) { r = opts(w.w, allW.filter((x) => x.emoji !== w.emoji).map((x) => x.w)); if (r) easy.push({ q: T3(`<span class="tr-em">${w.emoji}</span> Rasmga mos so‘zni toping`, `<span class="tr-em">${w.emoji}</span> Найди слово к картинке`, `<span class="tr-em">${w.emoji}</span> Find the word for the picture`), o: r.o, a: r.a, d: 'easy', w: w.w }); }
         // o'rtacha: ma'nosi → so'z
         r = opts(w.w, allW.map((x) => x.w));
-        if (r) medium.push({ q: uzs ? T3(`Qaysi tushuncha: «${tw.uz}»?`, `Какое слово значит «${tw.ru}»?`, `Which word means «${tw.en}»?`) : T3(`Qaysi so‘z «${tw.uz}» degani?`, `Какое слово значит «${tw.ru}»?`, `Which word means «${tw.en}»?`), o: r.o, a: r.a, d: 'medium' });
+        if (r) medium.push({ q: uzs ? T3(`Qaysi tushuncha: «${tw.uz}»?`, `Какое слово значит «${tw.ru}»?`, `Which word means «${tw.en}»?`) : T3(`Qaysi so‘z «${tw.uz}» degani?`, `Какое слово значит «${tw.ru}»?`, `Which word means «${tw.en}»?`), o: r.o, a: r.a, d: 'medium', w: w.w });
         // qiyin: tinglab topish
         r = canSay(w.w) && opts(w.w, allW.map((x) => x.w));
-        if (r) hard.push({ q: T3('Tinglang va eshitgan so‘zingizni tanlang', 'Послушай и выбери услышанное слово', 'Listen and choose the word you hear'), o: r.o, a: r.a, d: 'hard', say: w.w, sayLang: lng, au: CL[auKey(w.w)] || '' });
+        if (r) hard.push({ q: T3('Tinglang va eshitgan so‘zingizni tanlang', 'Послушай и выбери услышанное слово', 'Listen and choose the word you hear'), o: r.o, a: r.a, d: 'hard', w: w.w, say: w.w, sayLang: lng, au: CL[auKey(w.w)] || '' });
       });
       // o'rtacha: darsdagi tayyor savollar
       (L.quiz || []).filter((q) => q && Array.isArray(q.o) && q.a >= 0 && q.a < q.o.length).forEach((q) => {
@@ -1519,7 +1520,7 @@
       { const sb = el.querySelector('.tr-say'); if (sb) { const lc = /-/.test(it.sayLang || '') ? it.sayLang : ({ eng: 'en-GB', rus: 'ru-RU', en: 'en-GB', tur: 'tr-TR' }[it.sayLang] || 'en-GB'); const play = () => (it.au ? playClip(it.au) : sjSay(it.say, lc)); sb.onclick = play; if (!it.au && !window.speechSynthesis) sb.remove(); else if (st.spoken !== st.i) { st.spoken = st.i; setTimeout(play, 250); } } }
       el.querySelectorAll('.tr-opts button').forEach((b) => (b.onclick = () => {
         if (b.getAttribute('aria-disabled') === 'true') return;
-        st.ans[st.i] = +b.dataset.k; const was = st.i; if (exam && st.i < items.length - 1) { st.i++; } keep(); draw();
+        st.ans[st.i] = +b.dataset.k; const was = st.i; if (!exam && window.ZKMist) ZKMist.rec(items[was], st.ans[was] === items[was].a); if (exam && st.i < items.length - 1) { st.i++; } keep(); draw();
         if (!exam && window.ZKFx) ZKFx.answer(el, st.ans[was] === items[was].a);
         if (!exam) { const fb = el.querySelector('.tr-fb'); if (fb) say(fb.textContent); const nx = el.querySelector('#qn,#qf'); if (nx) { nx.focus({ preventScroll: true }); if (nx.scrollIntoView) nx.scrollIntoView({ block: 'nearest' }); } }
         else if (st.i !== was) fq(); else { const o = el.querySelector(`.tr-opts [data-k="${st.ans[st.i]}"]`); if (o) o.focus({ preventScroll: true }); }
@@ -1537,7 +1538,7 @@
     }
     function finish() {
       if (st.done) return;
-      clearT(); st.done = true; if (opts.keep) runClear(); st.secs = Math.round((Date.now() - st.start) / 1000);
+      clearT(); st.done = true; if (opts.keep) runClear(); if (exam && window.ZKMist) items.forEach((it, k) => { if (st.ans[k] != null) ZKMist.rec(it, st.ans[k] === it.a); }); st.secs = Math.round((Date.now() - st.start) / 1000);
       save(); st.gain = opts.onFinish ? opts.onFinish(score(), items.length) || 0 : 0;
       results(true);
       { const an = document.getElementById('zkAnnounce'); if (an) an.textContent = `${t('res_h')}: ${score()} / ${items.length}`; const h = el.querySelector('.tr-res h3'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } if (!opts.compact) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90 }); }
@@ -1553,7 +1554,7 @@
         ${document.documentElement.classList.contains('zk-kids') ? (() => { const ns = pct >= 90 ? 3 : pct >= 70 ? 2 : pct >= 40 ? 1 : 0; const w = [L3('Yana bir urinib ko‘r!', 'Попробуй ещё раз!', 'Try once more!'), L3('Yaxshi harakat!', 'Хорошая попытка!', 'Nice try!'), L3('Ofarin!', 'Молодец!', 'Well done!'), L3('Barakalla! Sen zo‘rsan!', 'Браво! Ты супер!', 'Amazing! You rock!')][ns]; return `<div class="zk-stars" role="img" aria-label="${L3(`3 yulduzdan ${ns} ta`, `${ns} из 3 звёзд`, `${ns} of 3 stars`)}">${[0, 1, 2].map((i) => `<svg class="zk-star${i < ns ? ' on' : ''}" style="--i:${i}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.3l-5.6 2.9 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>`).join('')}<p class="zk-praise">${w}</p></div>`; })() : ''}
         <div class="res-top"><img class="zk-res-art" src="assets/natija/${pct >= 86 ? 'a' : pct >= 56 ? 'b' : 'c'}.webp" width="120" height="120" alt="" decoding="async"><div class="ring${pct < 50 ? ' low' : ''}" style="--p:${pct}"><b data-to="${pct}">${pct}%</b><small>${s}/${items.length}</small></div>
           <div><span class="zk-res-word" aria-hidden="true">${pct >= 86 ? L3('Zo‘r natija!', 'Отлично!', 'Excellent!') : pct >= 71 ? L3('Yaxshi!', 'Хорошо!', 'Good job!') : pct >= 56 ? L3('Yomon emas', 'Неплохо', 'Not bad') : L3('Yana bir bor urinib ko‘ring', 'Попробуйте ещё раз', 'Give it another try')}</span><h3>${t('res_h')}: ${s} / ${items.length}</h3><p class="res-mark">${t('res_grade')}: <b class="m${mark}">${mark}</b> &nbsp;•&nbsp; ⏱ ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}${st.gain ? ` &nbsp;<span class="xpgain">⚡ +${st.gain} XP</span>` : ''}</p>
-          <div class="btns">${wrong.length ? `<button class="btn grn" id="rw">${t('retry_wrong')} (${wrong.length})</button>` : ''}<button class="btn pri" id="rn">${t('new_test')}</button>${opts.onBack ? `<button class="btn sec" id="rb">${t('back_setup')}</button>` : ''}</div></div></div>
+          <div class="btns">${wrong.length ? `<button class="btn grn" id="rw">${t('retry_wrong')} (${wrong.length})</button>` : ''}<button class="btn pri" id="rn">${t('new_test')}</button>${opts.onBack ? `<button class="btn sec" id="rb">${t('back_setup')}</button>` : ''}</div></div></div>${window.ZKMist ? ZKMist.note(items.filter((it, k) => st.ans[k] != null && st.ans[k] !== it.a).length) : ''}
         <h4>${t('by_diff')}</h4><div class="bars">${['easy', 'medium', 'hard'].filter((d) => by[d].n).map((d) => `<div class="bar"><span class="dchip ${d}">${t(d)}</span><div class="bt"><div class="bf ${d}" style="width:${100 * by[d].ok / by[d].n}%"></div></div><b>${by[d].ok}/${by[d].n}</b></div>`).join('')}</div>
         ${Object.keys(topics).length > 1 ? `<h4>${t('by_topic')}</h4><div class="tops">${Object.values(topics).sort((a, b) => a.ok / a.n - b.ok / b.n).map((x) => `<a href="${x.it.href || `#${x.it.g}-${x.it.n}`}" class="top-row"><span>${lessonTitle(x.it)}</span><b class="${x.ok === x.n ? 'g' : x.ok / x.n < 0.5 ? 'r' : ''}">${x.ok}/${x.n}</b></a>`).join('')}</div>` : ''}
         <h4>${t('review')}</h4><div class="rev">${items.map((it, k) => { const a = st.ans[k], ok = a === it.a; return `<div class="rev-i ${ok ? 'ok' : 'bad'}"><div class="rev-h"><span class="num">${k + 1}</span><span class="dchip ${it.d}">${t(it.d)}</span><span class="rev-q">${tr(it.q)}</span></div>${ok ? `<div class="rev-a ok">✓ ${tr(it.o[it.a])}</div>` : `<div class="rev-a bad">✗ ${t('your')}: ${a == null ? t('noans') : tr(it.o[a])}</div><div class="rev-a ok">✓ ${t('correct_a')}: ${tr(it.o[it.a])}</div><a class="rev-l" href="${it.href || `#${it.g}-${it.n}`}">📘 ${t('study')}</a>`}</div>`; }).join('')}</div>
@@ -1840,6 +1841,17 @@
   q.onblur = () => setTimeout(() => { clearTimeout(srchSay._t); sres.classList.remove('on'); q.setAttribute('aria-expanded', 'false'); }, 200);
   sres.onclick = () => { q.value = ''; sres.classList.remove('on'); };
 
+  // «Xatolar ustida ishlash» (xato.js) uchun: mavzu nomi va tinglash savollarining ovozi (o'qituvchi yozuvi darsdan qayta olinadi)
+  const mistCtx = {
+    title: (it) => (B[it.g] && B[it.g].lessons[it.n - 1] ? lessonTitle({ g: it.g, n: it.n }) : L3('Kimyo', 'Химия', 'Chemistry')),
+    prep: (items) => Promise.all(items.filter((x) => x.say).map(async (x) => {
+      const m = (x.h || '').match(/^#s\/([a-z]+)\/(\d+)\/(\d+)\/(\d+)$/), sj = m && SJ().get(m[1]); if (!sj) return;
+      x.au = (await loadSjAudio(sj, { grade: +m[2], part: +m[3] }, +m[4]))[auKey(x.say)] || '';
+    })),
+    canPlay: (it) => !!it.au || (!!window.speechSynthesis && hasVoice(it.sl) !== false),
+    play: (it) => (it.au ? playClip(it.au) : sjSay(it.say, it.sl || 'en-GB')),
+  };
+
   /* ---------- router ---------- */
   let lastRoute = '';
   // Sahifalar orasida silliq o'tish: View Transitions API (Chrome/Edge 111+, Safari 18+) bilan
@@ -1902,7 +1914,7 @@
       const cur = sj && !sj.native ? sj : null;
       if (window.ZKFx) ZKFx.theme(cur ? cur.color : null);
       // umumiy sahifalar (fanlar ro'yxati, sinf, profil, kundalik, panellar): menyu bosh sahifadagidek — kimyo bo'limlari yo'qolib qolmaydi
-      const neutral = landing || /^(fanlar|sinf\/\d+|me|kundalik|certificate|teacher|admin|exams(\/.*)?|exam\/.+|live\/.+)$/.test(h);
+      const neutral = landing || /^(fanlar|sinf\/\d+|me|xatolar|kundalik|certificate|teacher|admin|exams(\/.*)?|exam\/.+|live\/.+)$/.test(h);
       document.body.classList.toggle('zk-chemctx', chem || !!sj?.native || (neutral && pickable().includes('chem')));
       gradeMenuFor(chem ? SJ().get('chem') : sj);
       {
@@ -1949,6 +1961,7 @@
     else if (h === 'me') { if (XPok()) { XP.page(app, { t, tr, B }); if (window.ZKDashboard) { const ph = app.querySelector('.page-h'); const dash = ZKDashboard.render({ lang, tr, B }); if (ph) ph.insertAdjacentHTML('afterend', dash); else app.insertAdjacentHTML('afterbegin', dash); } const sc = subCard(); if (sc) { const ph2 = app.querySelector('.page-h'); if (ph2) ph2.insertAdjacentHTML('afterend', sc); } if (window.ZKPwa) { const pc = ZKPwa.card(); if (pc) { app.insertAdjacentHTML('beforeend', `<div class="wrap zk-pwa-wrap">${pc}</div>`); ZKPwa.wire(app); } } /* profil oxirida: ilova sifatida o‘rnatish */ if (window.ZKTg) ZKTg.mount(app); { const u = window.ZKAuth && ZKAuth.user, pri = u && u.role === 'student' && SJ().clsStage && SJ().clsStage(u.cls) === 'pri'; let v = null; try { v = localStorage.getItem('zk_kids'); } catch (e) { }
         if (pri || v !== null) { const on = kidsOn(); app.insertAdjacentHTML('beforeend', `<div class="wrap zk-pwa-wrap"><section class="panel zk-kids-card"><div><h3>🧸 ${L3('Kichiklar ko‘rinishi', 'Режим для младших', 'Kids view')}</h3><p class="tc-mut">${L3('Katta tugmalar, yorqin ranglar, kamroq matn va yulduzchali natija.', 'Крупные кнопки, яркие цвета, меньше текста и звёзды за результат.', 'Big buttons, bright colours, less text and stars for results.')}</p></div><button type="button" class="btn ${on ? 'sec' : 'pri'}" id="kidsTg" aria-pressed="${on}">${on ? L3('O‘chirish', 'Выключить', 'Turn off') : L3('Yoqish', 'Включить', 'Turn on')}</button></section></div>`);
           app.querySelector('#kidsTg').onclick = () => { try { localStorage.setItem('zk_kids', kidsOn() ? '0' : '1'); } catch (e) { } renderRoute(); }; } } if (window.ZKFx) ZKFx.profile(app, { lang }); } else home(); navKey = 'me'; }
+    else if (h === 'xatolar' && XPok()) { if (window.ZKMist) ZKMist.page(app, mistCtx, !newPage && reason === 'language'); else app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; navKey = 'me'; }
     else if (h === 'certificate') { if (window.ZKCertificate && XPok()) ZKCertificate.render(app, { lang, B }); else home(); navKey = 'me'; }
     else if (h === 'admin' && window.ZKAuth && ZKAuth.isAdmin()) { if (window.ZKA) ZKA.render(app, { t, tr, B, lang, GC }); else { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('staff', renderRoute); } navKey = 'admin'; }
     else if (h === 'teacher' && window.ZKAuth && ZKAuth.isStaff()) { if (window.ZKT) ZKT.render(app, { t, tr, B, lang, GC }); else { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('staff', renderRoute); } navKey = 'teacher'; }
@@ -1957,6 +1970,7 @@
     else if ((m = h.match(/^lab-(.+)$/))) { labPage(m[1]); navKey = 'lab'; }
     else if ((m = h.match(/^book-(g[678])$/))) { book(m[1], bookPos[m[1]]); navKey = 'book'; }
     else homeRoute();
+    if (window.ZKMist) ZKMist.place(app, h);
     if (newPage) { toTop(); requestAnimationFrame(toTop); } // silliq scroll emas — darhol yuqoriga (rasmlar yuklansa ham)
     lastRoute = h;
     document.querySelectorAll('nav.main a, .bnav a').forEach((a) => {
@@ -1989,6 +2003,7 @@
     app.classList.toggle('enter', !document.documentElement.classList.contains('zk-vt'));
   }
   window.addEventListener('hashchange', route);
+  window.addEventListener('zk:mist', () => { const h = location.hash.slice(1) || 'home'; if (h === 'xatolar') renderRoute(); else ZKMist.place(app, h); }, { once: true });
   document.querySelectorAll('.lang button[data-lang]').forEach((b) => (b.onclick = () => { const inMenu = !!b.closest('#langMenu'); if (inMenu) { langMenu(false); const lb = document.getElementById('langBtn'); if (lb) lb.focus({ preventScroll: true }); } setLang(b.dataset.lang); }));
   // Til tanlash — pastga ochiladigan menyu (UZ / RU / EN)
   function langMenu(open) {

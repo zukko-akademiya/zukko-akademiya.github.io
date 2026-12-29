@@ -98,6 +98,14 @@
       s.style.backgroundImage = `url("${d.img}")`; s.style.backgroundSize = `${100 / w}% ${100 / h}%`;
       s.style.backgroundPosition = `${w < 1 ? (100 * x0) / (1 - w) : 0}% ${h < 1 ? (100 * y0) / (1 - h) : 0}%`;
     });
+    // Xato javoblar «Xatolar ustida ishlash»ga (xato.js). Rasmli bandlar kirmaydi: kitob sahifasi u yerda ochilmaydi
+    const plain = (o) => (o && !isPic(o) && tx(o) ? (typeof o === 'object' && !o.t ? Object.fromEntries(['uz', 'ru', 'en'].filter((l) => o[l]).map((l) => [l, bold(o[l])])) : bold(tx(o))) : '');
+    const bold = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    const mist = (x, q, right, others, ok) => {
+      if (!window.ZKMist) return; const r = plain(right), o = [...new Set(others.map(plain).filter((v) => v && JSON.stringify(v) !== JSON.stringify(r)))].slice(0, 3);
+      if (!r || !o.length || !plain(q)) return;
+      ZKMist.rec(Object.assign({ i: plain(x.i), q: plain(q), o: [r].concat(o), a: 0 }, opt.meta || {}), ok);
+    };
     const exs = list(all).filter(valid); if (!host || !exs.length) return false;
     css(); host.classList.add('zkx');
     const id = (x, k) => String(x.n || k + 1);
@@ -152,7 +160,7 @@
       c.body.querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => {
         if (!sel) { c.say(L3('Avval so‘zni tanlang.', 'Сначала выбери слово.', 'Choose a word first.')); return; }
         const i = +sel.dataset.w, y = items[i];
-        if (!y.a.includes(+b.dataset.c)) { miss.add(i); shake(sel); c.say(L3(`«${y.w}» bu ustunga mos emas. Yana o‘ylab ko‘ring.`, `«${y.w}» сюда не подходит. Подумай ещё.`, `“${y.w}” does not fit here. Think again.`)); return; }
+        if (!y.a.includes(+b.dataset.c)) { if (!miss.has(i)) mist(x, (y.emoji ? y.emoji + ' ' : '') + y.w, x.cats[y.a[0]], x.cats.filter((_, n) => !y.a.includes(n)), false); miss.add(i); shake(sel); c.say(L3(`«${y.w}» bu ustunga mos emas. Yana o‘ylab ko‘ring.`, `«${y.w}» сюда не подходит. Подумай ещё.`, `“${y.w}” does not fit here. Think again.`)); return; }
         const s = document.createElement('span'); s.lang = 'en'; s.textContent = y.w; b.parentElement.appendChild(s); pop(s);
         sel.remove(); sel = null; c.say(L3('To‘g‘ri!', 'Верно!', 'Correct!')); c.count(++done, items.length);
         if (done === items.length) c.end(done - miss.size, done);
@@ -170,7 +178,7 @@
         if (!sel) { c.say(L3('Avval chapdan birini tanlang.', 'Сначала выбери слева.', 'Choose one on the left first.')); return; }
         const i = +sel.dataset.l, r = +b.dataset.r;
         // Bir xil matnli ikki javob bo'lsa — ikkalasi ham to'g'ri
-        const rt = tx(x.right[r]); if (!left[i].some((n) => n === r || (rt && tx(x.right[n]) === rt))) { miss.add(i); shake(b); c.say(L3('Mos emas, yana urinib ko‘ring.', 'Не подходит, попробуй ещё.', 'Not a match, try again.')); return; }
+        const rt = tx(x.right[r]); if (!left[i].some((n) => n === r || (rt && tx(x.right[n]) === rt))) { if (!miss.has(i)) { const own = [].concat(x.a[i]); mist(x, x.left[i], x.right[own[0]], shuf(x.right.filter((_, n) => !own.includes(n))), false); } miss.add(i); shake(b); c.say(L3('Mos emas, yana urinib ko‘ring.', 'Не подходит, попробуй ещё.', 'Not a match, try again.')); return; }
         sel.classList.add('ok'); sel.disabled = true; sel.setAttribute('aria-pressed', 'false'); sel.insertAdjacentHTML('beforeend', `<em>✓ ${b.querySelector('i').textContent}</em>`); pop(sel); sel = null;
         left[i] = []; if (!left.some((v) => v.includes(r))) { b.classList.add('ok'); b.disabled = true; }
         c.say(L3('To‘g‘ri!', 'Верно!', 'Correct!')); c.count(++done, x.left.length);
@@ -191,6 +199,7 @@
           const ok = need.every((n) => pick.has(n));
           bs.forEach((z, n) => { z.disabled = true; z.setAttribute('aria-pressed', 'false'); if (need.includes(n)) z.classList.add('ok'); else if (pick.has(n)) z.classList.add('bad'); });
           if (ok) { good++; pop(b); } else shake(b);
+          if (need.length === 1) mist(x, q.q, q.o[need[0]], shuf(q.o.filter((_, n) => n !== need[0])), ok);
           c.say(ok ? L3('To‘g‘ri!', 'Верно!', 'Correct!') : L3('Noto‘g‘ri. To‘g‘ri javob yashil rangda.', 'Неверно. Правильный ответ выделен зелёным.', 'Not right. The correct answer is green.'));
           c.count(++done, x.qs.length); if (done === x.qs.length) c.end(good, done);
         }));
@@ -199,6 +208,7 @@
 
     function fill(x, c) {
       const miss = new Set(), okd = new Set(); let tries = 0;
+      const wrong = (i) => { if (!miss.has(i) && window.ZKMist && plain(x.items[i].q)) ZKMist.rec(Object.assign({ i: plain(x.i), q: plain(x.items[i].q), t: x.items[i].a }, opt.meta || {}), false); miss.add(i); };
       c.body.innerHTML = x.items.map((y, i) => `<div class="zkx-f" data-f="${i}"><label for="zkxF${i}" lang="en">${i + 1}. ${rich(y.q)}</label><input id="zkxF${i}" lang="en" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="60"><output for="zkxF${i}"></output></div>`).join('');
       c.act.innerHTML = `<button type="button" class="btn pri" data-chk>${L3('Tekshirish', 'Проверить', 'Check')}</button><button type="button" class="btn sec" data-show hidden>${L3('Javobni ko‘rsatish', 'Показать ответы', 'Show answers')}</button>`;
       c.count(0, x.items.length);
@@ -210,7 +220,7 @@
           const inp = r.querySelector('input'), out = r.querySelector('output'), v = norm(inp.value); r.classList.remove('bad'); out.textContent = '';
           if (!v) { blank++; return; }
           if (x.items[i].a.some((a) => norm(a) === v)) { okd.add(i); r.classList.add('ok'); inp.readOnly = true; out.textContent = '✓'; pop(inp); }
-          else { miss.add(i); r.classList.add('bad'); out.textContent = '✗'; shake(inp); }
+          else { wrong(i); r.classList.add('bad'); out.textContent = '✗'; shake(inp); }
         });
         tries++; c.count(okd.size, rows.length);
         if (okd.size === rows.length) { c.end(rows.length - miss.size, rows.length); return; }
@@ -221,7 +231,7 @@
       c.act.querySelector('[data-chk]').onclick = check;
       c.body.onkeydown = (e) => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); const i = rows.indexOf(e.target.closest('[data-f]')), n = rows.slice(i + 1).find((r) => !r.querySelector('input').readOnly); if (n) n.querySelector('input').focus(); else check(); };
       showB.onclick = () => {
-        rows.forEach((r, i) => { const inp = r.querySelector('input'); inp.readOnly = true; if (okd.has(i)) return; miss.add(i); r.classList.add('bad'); r.querySelector('output').textContent = '✗'; inp.value = x.items[i].a[0]; });
+        rows.forEach((r, i) => { const inp = r.querySelector('input'); inp.readOnly = true; if (okd.has(i)) return; wrong(i); r.classList.add('bad'); r.querySelector('output').textContent = '✗'; inp.value = x.items[i].a[0]; });
         c.end(rows.length - miss.size, rows.length);
       };
     }
