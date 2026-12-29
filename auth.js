@@ -296,6 +296,7 @@
     if (typeof a === 'boolean' || typeof b === 'boolean') return !!(a || b);
     if (Array.isArray(a) && Array.isArray(b)) return [...new Set([...a, ...b])];
     if (typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) {
+      if (typeof a._u === 'number' && typeof b._u === 'number') return a._u >= b._u ? a : b; // xatolar (xato.js): yozuv bo'laklab aralashmaydi, yangisi olinadi
       const o = {}; new Set([...Object.keys(a), ...Object.keys(b)]).forEach((k) => (o[k] = mergeProg(a[k], b[k]))); return o;
     }
     return a === '' ? b : a;

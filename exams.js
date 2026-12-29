@@ -1456,10 +1456,23 @@
     const a = A(); if (!a || !a.user || a.isStaff() || S2.stops.length) return;
     syncClock().then(() => { if (skew) { bell(); rerender(); } });
     const b = B(), uid = a.user.uid;
-    S2.stops.push(b.watch('examAssign', 'uids', 'array-contains', uid, (l) => { S2.assigns = l.filter((x) => !x.wk && !x.live); S2.wk = l.filter((x) => x.wk); S2.live = l.filter((x) => x.live); bell(); rerender(); }));
+    S2.stops.push(b.watch('examAssign', 'uids', 'array-contains', uid, (l) => { S2.assigns = l.filter((x) => !x.wk && !x.live); S2.wk = l.filter((x) => x.wk); S2.live = l.filter((x) => x.live); mistakes(); bell(); rerender(); }));
     S2.stops.push(b.watch('examAttempts', 'uid', '==', uid, (l) => { S2.atts = l; bell(); rerender(); }));
-    S2.stops.push(b.watch('examResults', 'uid', '==', uid, (l) => { S2.res = {}; l.forEach((r) => { S2.res[r.id] = r; }); rerender(); }));
+    S2.stops.push(b.watch('examResults', 'uid', '==', uid, (l) => { S2.res = {}; l.forEach((r) => { S2.res[r.id] = r; }); mistakes(); rerender(); }));
   }
+  // Javoblari ochilgan natijalardagi xatolar «Xatolar ustida ishlash»ga tushadi (xato.js); rasmli savollar kirmaydi
+  function mistakes() {
+    if (!window.ZKMist) return;
+    Object.values(S2.res).forEach((r) => {
+      const as = r.reveal && S2.assigns.find((x) => x.id === r.aid); if (!as) return;
+      const qs = QS(as, r.v || 0), out = [];
+      (r.detail || []).forEach((d) => { const q = qs.find((x) => x.id === d.id); if (!q || q.img || d.ok || d.a == null || d.c == null) return;
+        const m = { q: fx(q.t), ttl: as.title || '', href: /^#s\/[\w-]+\/\d+\/\d+\/\d+$/.test(as.ref || '') ? as.ref : '' };
+        out.push(q.k === 'txt' ? Object.assign(m, { t: String(d.c).split(';').map((x) => x.trim()).filter(Boolean) }) : Object.assign(m, { o: (q.o || []).map(fx), a: d.c })); });
+      if (out.length) ZKMist.importWrong(out, r.at || 0);
+    });
+  }
+  window.addEventListener('zk:mist', mistakes, { once: true });
   const rerender = () => { if (location.hash === '#exams' && document.getElementById('exStuPage')) studentPage(document.getElementById('app')); };
   function bell() {
     const host = document.querySelector('header.top .wrap'); if (!host || !A() || !A().user || A().isStaff()) return;
