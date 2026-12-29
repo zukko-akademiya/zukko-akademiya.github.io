@@ -1,8 +1,10 @@
 /* Zukko Akademiyasi — Telegram bot bilan bog'lanish (telegram-bot/worker.mjs).
-   window.ZKTg = { notify(aid), mount(appEl) }
+   window.ZKTg = { notify(aid), mount(appEl), post(path, body), weekly(now, onStep) }
    - notify: o'qituvchi uy vazifasi / test / jonli test yuborgach, bot o'quvchilarga xabar beradi.
      Bot hujjatni Firestore'dan o'qituvchining o'z tokeni bilan o'qiydi, shuning uchun soxta xabar yuborib bo'lmaydi.
    - mount: «Mening sahifam»da o'quvchi uchun «Telegram'ni ulash» kartasi.
+   - weekly: ota-onalarga o'tgan haftaning hisoboti. Bot hisobotni xodimning tokeni bilan o'qiydi, shuning uchun
+     yuborishni saytni ochgan administrator (yoki kimyo o'qituvchisi) brauzeri boshlab beradi — dushanba 12:00 dan.
    Xato bo'lsa jim o'tadi: bot ishlamasa ham sayt odatdagidek ishlayveradi. */
 (function () {
   var API = 'https://zukko-bot.murtazayev0001.workers.dev';
@@ -57,5 +59,34 @@
       host.innerHTML = html(linked); wire(host);
     }
   }
-  window.ZKTg = { notify: notify, mount: mount };
+  // Bot har chaqiruvda bir necha bolaga yuboradi va davomini (next) qaytaradi
+  async function weekly(now, onStep) {
+    var cur = '', sum = { sent: 0, failed: 0 };
+    for (var i = 0; i < 200; i++) {
+      var j = await post('/weekly', { cur: cur, now: !!now });
+      if (!j.ok) throw Object.assign(new Error(j.error || 'err'), { code: j.error });
+      if (j.wait) return { wait: true };
+      sum.sent += j.sent || 0; sum.failed += j.failed || 0; if (onStep) onStep(sum);
+      if (!j.next) return sum;
+      cur = j.next;
+    }
+    return sum;
+  }
+  var DAY = 864e5, TZ = 5 * 36e5, HALF = 30 * 6e4;
+  function nextMonday(now) { var d = Math.floor((now + TZ) / DAY); return (d - ((d + 3) % 7) + 7) * DAY - TZ + 12 * 36e5; }
+  var busy = false;
+  async function autoWeekly() {
+    var a = window.ZKAuth, u = a && a.user, B = backend();
+    if (busy || !u || !a.isStaff || !a.isStaff() || !B || !B.idToken) return;
+    var key = 'zk_wr_' + u.uid, now = Date.now(), next = now + HALF;
+    try { if (+localStorage.getItem(key) > now) return; } catch (e) { return; }
+    busy = true;
+    try { var r = await weekly(false); if (!r.wait && !r.failed) next = nextMonday(now); }
+    catch (e) { if (e.code === 'forbidden') next = now + DAY; } // bu o'qituvchi natijalarni o'qiy olmaydi
+    busy = false;
+    try { localStorage.setItem(key, String(next)); } catch (e) { }
+  }
+  setTimeout(autoWeekly, 45000); setInterval(autoWeekly, HALF);
+
+  window.ZKTg = { notify: notify, mount: mount, post: post, weekly: weekly, auto: autoWeekly };
 })();

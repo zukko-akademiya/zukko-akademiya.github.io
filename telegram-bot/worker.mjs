@@ -1,4 +1,5 @@
-// Zukko Akademiyasi — Telegram bot: menyu, Mini App (1-bosqich) va bildirishnomalar (2-bosqich).
+// Zukko Akademiyasi — Telegram bot: menyu, Mini App (1-bosqich), bildirishnomalar (2-bosqich)
+// va ota-onalarga haftalik hisobot (3-bosqich).
 // Cloudflare Workers'da ishlaydi. Token bu faylda YO'Q: u Cloudflare'da
 // maxfiy o'zgaruvchi sifatida saqlanadi (BOT_TOKEN, WEBHOOK_SECRET).
 // O'rnatish: telegram-bot/README.md
@@ -45,7 +46,7 @@ function reply(cmd, name, app) {
     case 'jonli':
       return { text: '🎮 Jonli test boshlanganda saytda «Jonli test: Qo\'shilish» tugmasi chiqadi. Saytga kiring va o\'qituvchi belgisini kuting.', kb: one('🎮 Saytga kirish', '#exams', app) };
     case 'yordam':
-      return { text: 'ℹ️ Bu bot Zukko Akademiyasi saytining bo\'limlarini tez ochadi va yangi uy vazifasi, test va jonli test haqida xabar beradi.\n\nXabar olish uchun saytda «Mening sahifam» → «Telegram\'ni ulash» tugmasini bosing.\n\nBuyruqlar:\n/menu — sayt bo\'limlari\n/fanlar — fanlar va darsliklar\n/testlar — testlar va uy vazifalari\n/jonli — jonli test\n/stop — xabarlarni o\'chirish', kb: { inline_keyboard: [[{ text: '📋 Bosh menyu', callback_data: 'menu' }]] } };
+      return { text: 'ℹ️ Bu bot Zukko Akademiyasi saytining bo\'limlarini tez ochadi va yangi uy vazifasi, test va jonli test haqida xabar beradi.\n\nXabar olish uchun saytda «Mening sahifam» → «Telegram\'ni ulash» tugmasini bosing.\n\nOta-onalar: farzandingizning haftalik hisobotini olish uchun maktab administratoridan shaxsiy havola so\'rang.\n\nBuyruqlar:\n/menu — sayt bo\'limlari\n/fanlar — fanlar va darsliklar\n/testlar — testlar va uy vazifalari\n/jonli — jonli test\n/stop — xabarlarni o\'chirish', kb: { inline_keyboard: [[{ text: '📋 Bosh menyu', callback_data: 'menu' }]] } };
     default:
       return { text: 'Kerakli bo\'limni tanlang 👇', kb: { inline_keyboard: links(app) } };
   }
@@ -174,9 +175,12 @@ async function deliver(env, id, uids, m) {
   return { sent, queued: rest.length };
 }
 
+const newCode = () => [...crypto.getRandomValues(new Uint8Array(12))].map((b) => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 56]).join('');
+
 async function linkChat(env, code, chatId) {
   const uid = await env.ZK.get('code:' + code);
-  if (!uid) return tg(env, 'sendMessage', { chat_id: chatId, text: '⚠️ Havola eskirgan. Saytda «Mening sahifam» → «Telegram\'ni ulash» tugmasini qayta bosing.' });
+  if (!uid) { const kid = await env.ZK.get('pcode:' + code); if (kid) return linkParent(env, code, kid, chatId); }
+  if (!uid) return tg(env, 'sendMessage', { chat_id: chatId, text: '⚠️ Havola eskirgan yoki ishlatilgan. O\'quvchi: saytda «Mening sahifam» → «Telegram\'ni ulash» tugmasini qayta bosing. Ota-ona: maktabdan yangi havola so\'rang.' });
   await env.ZK.delete('code:' + code);
   const old = await env.ZK.get('u:' + uid);
   if (old && old !== String(chatId)) await env.ZK.delete('c:' + old);
@@ -187,7 +191,190 @@ async function linkChat(env, code, chatId) {
 async function unlinkChat(env, chatId) {
   const uid = await env.ZK.get('c:' + chatId);
   if (uid) { await env.ZK.delete('u:' + uid); await env.ZK.delete('c:' + chatId); }
+  const kids = await dropParentChat(env, chatId);
+  if (kids) return tg(env, 'sendMessage', { chat_id: chatId, text: '🔕 Haftalik hisobot' + (uid ? ' va xabarlar' : '') + ' o\'chirildi. Hisobotni qayta yoqish uchun maktabdan yangi havola so\'rang.' });
   return tg(env, 'sendMessage', { chat_id: chatId, text: uid ? '🔕 Xabarlar o\'chirildi. Qayta yoqish uchun saytda «Telegram\'ni ulash» tugmasini bosing.' : 'Bu chat hech qaysi hisobga ulanmagan.' });
+}
+
+// ───────────── 3-bosqich: ota-onalarga haftalik hisobot ─────────────
+// KV: pcode:<kod> → bola uid (bir martalik, 7 kun) · p:<uid> → [chat, …] (metadata: { n, w }) ·
+// pc:<chat> → [uid, …] · wa:<hafta> → shu haftaga tegishli topshiriqlar (2 soat kesh).
+// Havolani FAQAT administrator yaratadi. KV'da ism yoki baho saqlanmaydi (faqat uid va chat raqami):
+// hisobot har safar Firestore'dan xodimning o'z tokeni bilan o'qiladi, ya'ni firestore.rules amal qiladi.
+const TZ = 5 * 3600e3, DAY = 86400e3, WEEK = 7 * DAY;
+const PARENTS_MAX = 3; // bitta bolaga
+const KIDS_BATCH = 8; // bitta so'rovda (8 × 3 xabar + Firestore ≤ 50 tashqi so'rov)
+const fail = (code) => Object.assign(new Error(code), { code });
+const DOCS = `projects/${PROJECT}/databases/(default)/documents`;
+
+// Toshkent bo'yicha oxirgi TUGAGAN hafta (dushanba 00:00)
+export const lastWeek = (now = Date.now()) => { const d = Math.floor((now + TZ) / DAY); return (d - ((d + 3) % 7)) * DAY - TZ - WEEK; };
+const ymd = (ms) => new Date(ms + TZ).toISOString().slice(0, 10);
+const dm = (ms) => fmtT(ms).slice(0, 5);
+
+async function fsPost(token, method, body) {
+  const r = await fetch(`https://firestore.googleapis.com/v1/${DOCS}:${method}`, { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 403) throw fail('forbidden');
+  if (!r.ok) throw fail('firestore');
+  return r.json();
+}
+const fsObj = (d) => fsVal({ mapValue: { fields: d.fields || {} } });
+// Bir so'rovda ko'p hujjat: { 'users/abc': {...} }; yo'q hujjatlar natijada bo'lmaydi
+async function fsMany(token, paths, fields) {
+  const out = {};
+  if (!paths.length) return out;
+  for (const x of await fsPost(token, 'batchGet', { documents: paths.map((p) => `${DOCS}/${p}`), mask: { fieldPaths: fields } })) if (x.found) out[x.found.name.split('/documents/')[1]] = fsObj(x.found);
+  return out;
+}
+async function staff(token, uid) {
+  const u = (await fsMany(token, ['users/' + uid], ['role', 'disabled']))['users/' + uid];
+  if (!u || u.disabled || (u.role !== 'admin' && u.role !== 'teacher')) throw fail('forbidden');
+  return u.role;
+}
+const okUid = (x) => typeof x === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(x);
+const okKid = (u) => !!u && u.role === 'student' && !u.disabled && u.status !== 'pending';
+
+const readList = async (env, key) => { try { return JSON.parse((await env.ZK.get(key)) || '[]'); } catch (e) { return []; } };
+const putKid = (env, uid, chats, w) => (chats.length ? env.ZK.put('p:' + uid, JSON.stringify(chats), { metadata: { n: chats.length, w: w || 0 } }) : env.ZK.delete('p:' + uid));
+async function kidMeta(env, uid) { const k = (await env.ZK.list({ prefix: 'p:' + uid })).keys.find((x) => x.name === 'p:' + uid); return (k && k.metadata) || {}; }
+async function putChat(env, chat, kids) { if (kids.length) await env.ZK.put('pc:' + chat, JSON.stringify(kids)); else await env.ZK.delete('pc:' + chat); }
+async function allKids(env) {
+  const out = []; let cursor;
+  do { const l = await env.ZK.list({ prefix: 'p:', cursor }); l.keys.forEach((k) => out.push({ uid: k.name.slice(2), n: (k.metadata || {}).n || 0, w: (k.metadata || {}).w || 0 })); cursor = l.list_complete === false ? l.cursor : null; } while (cursor);
+  return out;
+}
+
+async function linkParent(env, code, kid, chatId) {
+  const chats = await readList(env, 'p:' + kid);
+  if (!chats.includes(chatId)) {
+    if (chats.length >= PARENTS_MAX) return tg(env, 'sendMessage', { chat_id: chatId, text: `⚠️ Bu o'quvchiga ${PARENTS_MAX} ta ota-ona ulangan. Maktab administratoriga murojaat qiling.` });
+    await putKid(env, kid, [...chats, chatId], (await kidMeta(env, kid)).w);
+  }
+  await env.ZK.delete('pcode:' + code);
+  const kids = await readList(env, 'pc:' + chatId);
+  if (!kids.includes(kid)) await putChat(env, chatId, [...kids, kid]);
+  return tg(env, 'sendMessage', { chat_id: chatId, text: '✅ <b>Haftalik hisobot yoqildi!</b>\nHar hafta boshida farzandingizning o\'tgan haftadagi natijalari, faolligi va bajarilmagan vazifalari shu yerga keladi.\n\nYana bir farzandingiz bo\'lsa, uning havolasini ham shu yerda oching.\nO\'chirish uchun: /stop', parse_mode: 'HTML' });
+}
+async function dropParent(env, uid, chats) { // chats berilmasa — hammasi
+  const cur = await readList(env, 'p:' + uid), gone = chats || cur;
+  await putKid(env, uid, cur.filter((c) => !gone.includes(c)), (await kidMeta(env, uid)).w);
+  for (const c of gone) await putChat(env, c, (await readList(env, 'pc:' + c)).filter((k) => k !== uid));
+}
+async function dropParentChat(env, chatId) {
+  const kids = await readList(env, 'pc:' + chatId);
+  for (const k of kids) await dropParent(env, k, [chatId]);
+  return kids.length;
+}
+
+// Administrator: { do: 'list' } | { do: 'code', uids } | { do: 'off', uid } | { do: 'preview', uid }
+async function parentsApi(env, uid, body) {
+  if ((await staff(body.token, uid)) !== 'admin') throw fail('forbidden');
+  if (body.do === 'list') return { ok: true, week: lastWeek(), kids: await allKids(env) };
+  if (body.do === 'code') {
+    const uids = [...new Set(Array.isArray(body.uids) ? body.uids : [])];
+    if (!uids.length || uids.length > 60 || !uids.every(okUid)) throw fail('bad');
+    const us = await fsMany(body.token, uids.map((u) => 'users/' + u), ['role', 'disabled', 'status']), urls = {};
+    for (const u of uids) {
+      if (!okKid(us['users/' + u])) continue;
+      const code = newCode();
+      await env.ZK.put('pcode:' + code, u, { expirationTtl: 7 * 86400 });
+      urls[u] = `https://t.me/${BOT}?start=${code}`;
+    }
+    return { ok: true, urls };
+  }
+  if (!okUid(body.uid)) throw fail('bad');
+  if (body.do === 'off') { await dropParent(env, body.uid); return { ok: true }; }
+  if (body.do === 'preview') { const ws = lastWeek(); return { ok: true, text: (await reports(env, body.token, [body.uid], ws))[body.uid] || null }; }
+  throw fail('bad');
+}
+
+// Shu haftaga tegishli topshiriqlar: muddati hafta boshidan keyin (test va uy vazifasi; jonli test va reyting emas)
+async function weekAssigns(env, token, ws) {
+  const key = 'wa:' + ws, c = await env.ZK.get(key);
+  if (c) return JSON.parse(c);
+  const rows = await fsPost(token, 'runQuery', { structuredQuery: { from: [{ collectionId: 'examAssign' }], select: { fields: ['title', 'start', 'end', 'tries', 'live.st', 'wk.ws'].map((fieldPath) => ({ fieldPath })) }, where: { fieldFilter: { field: { fieldPath: 'end' }, op: 'GREATER_THAN_OR_EQUAL', value: { timestampValue: new Date(ws).toISOString() } } } } });
+  const list = rows.filter((x) => x.document).map((x) => Object.assign({ id: x.document.name.split('/').pop() }, fsObj(x.document))).filter((a) => !a.wk && !a.live && a.start < Date.now());
+  const who = await fsMany(token, list.map((a) => 'examAssign/' + a.id), ['uids']);
+  const out = list.map((a) => ({ id: a.id, t: String(a.title || 'Topshiriq').slice(0, 120), s: a.start, e: a.end, n: Math.min(5, a.tries || 1), u: (who['examAssign/' + a.id] || {}).uids || [] }));
+  await env.ZK.put(key, JSON.stringify(out), { expirationTtl: 7200 });
+  return out;
+}
+
+async function reports(env, token, uids, ws) {
+  const as = await weekAssigns(env, token, ws), us = await fsMany(token, uids.map((u) => 'users/' + u), ['name', 'login', 'cls', 'role', 'disabled', 'status']);
+  const ids = [];
+  for (const u of uids) as.forEach((a) => { if (a.u.includes(u)) for (let n = 1; n <= a.n; n++) ids.push(`${a.id}_${u}_${n}`); });
+  const prog = await fsMany(token, uids.map((u) => 'progress/' + u), ['data']); // o'qish huquqi: administrator yoki kimyo o'qituvchisi
+  const got = {};
+  for (let i = 0; i < ids.length; i += 150) {
+    const part = ids.slice(i, i + 150);
+    Object.assign(got, await fsMany(token, part.flatMap((x) => ['examAttempts/' + x, 'examResults/' + x]), ['startedAt', 'correct', 'total', 'pct']));
+  }
+  const out = {};
+  for (const u of uids) {
+    const user = us['users/' + u];
+    if (!okKid(user)) { out[u] = null; continue; }
+    let days = {}; try { days = JSON.parse((prog['progress/' + u] || {}).data || '{}').days || {}; } catch (e) { days = {}; }
+    out[u] = reportText(user, u, as.filter((a) => a.u.includes(u)), got, days, ws);
+  }
+  return out;
+}
+
+const cap = (l, n, f) => l.slice(0, n).map(f).join('\n') + (l.length > n ? `\n… va yana ${l.length - n} ta` : '');
+export function reportText(user, uid, as, got, days, ws, now = Date.now()) {
+  const we = ws + WEEK, done = [], missed = [], open = [];
+  let checking = 0;
+  as.forEach((a) => {
+    let any = false, best = null, inWeek = false;
+    for (let n = 1; n <= a.n; n++) {
+      const at = got[`examAttempts/${a.id}_${uid}_${n}`], r = got[`examResults/${a.id}_${uid}_${n}`];
+      if (!at) continue;
+      any = true;
+      if (!(at.startedAt >= ws && at.startedAt < we)) continue;
+      inWeek = true;
+      if (r && (!best || r.correct > best.correct)) best = r;
+    }
+    if (best) done.push({ t: a.t, c: best.correct, n: best.total, p: Math.round(best.pct || 0) }); else if (inWeek) checking++;
+    if (!any && a.e < we) missed.push(a); else if (!any && a.e > now) open.push(a);
+  });
+  let active = 0, xp = 0;
+  for (let i = 0; i < 7; i++) { const x = Number((days[ymd(ws + i * DAY)] || {}).xp) || 0; if (x > 0) { active++; xp += x; } }
+  const avg = done.length ? Math.round(done.reduce((s, x) => s + x.p, 0) / done.length) : 0;
+  const L = [`📊 <b>Haftalik hisobot</b> (${dm(ws)} — ${dm(we - DAY)})`, `👤 <b>${esc(user.name || user.login)}</b>${user.cls ? ', ' + esc(user.cls) : ''}`, ''];
+  L.push('<b>Natijalar</b>');
+  L.push(done.length ? `✅ Bajarilgan topshiriqlar: ${done.length} ta, o'rtacha natija ${avg}%\n` + cap(done, 8, (x) => `• ${esc(x.t)}: ${x.c}/${x.n} (${x.p}%)`) : checking ? '' : 'Bu hafta test yoki uy vazifasi topshirmagan.');
+  if (checking) L.push(`🕒 Tekshirilmoqda: ${checking} ta`);
+  L.push('', '<b>Faollik</b>', active ? `📅 Saytda ${active} kun shug'ullangan, ${xp} XP to'plagan` : '📅 Bu hafta saytda mustaqil shug\'ullanmagan', '');
+  L.push(missed.length ? `<b>Bajarilmagan vazifalar: ${missed.length} ta</b>\n` + cap(missed.sort((a, b) => a.e - b.e), 8, (a) => `❌ ${esc(a.t)} (muddati ${fmtT(a.e)} edi)`) : '<b>Bajarilmagan vazifalar</b>\n👍 Muddati o\'tib ketgan vazifa yo\'q');
+  if (open.length) L.push('', '<b>Hali ulgursa bo\'ladi</b>', cap(open.sort((a, b) => a.e - b.e), 8, (a) => `⏳ ${esc(a.t)}: ${fmtT(a.e)} gacha`));
+  return L.filter((x, i) => x !== '' || L[i - 1] !== '').join('\n');
+}
+
+// Xodim sayti chaqiradi: { cur, now }. Har chaqiruvda KIDS_BATCH bola; javobdagi next bilan davom etiladi.
+// Avtomatik yuborish: dushanba 12:00 dan (o'qituvchilar brauzeri natijalarni baholab ulgursin), 9:00–21:00 orasida.
+export const sendTime = (now = Date.now()) => { const h = new Date(now + TZ).getUTCHours(); return h >= 9 && h < 21 && now >= lastWeek(now) + WEEK + 12 * 3600e3; };
+async function weeklyApi(env, uid, body) {
+  const role = await staff(body.token, uid), ws = lastWeek();
+  if (body.now ? role !== 'admin' : !sendTime()) { if (body.now) throw fail('forbidden'); return { ok: true, wait: true }; }
+  const cur = String(body.cur || ''), todo = (await allKids(env)).filter((k) => k.w !== ws && k.uid > cur).sort((a, b) => (a.uid < b.uid ? -1 : 1));
+  const part = todo.slice(0, KIDS_BATCH);
+  if (!part.length) return { ok: true, week: ws, sent: 0, next: null };
+  const texts = await reports(env, body.token, part.map((k) => k.uid), ws);
+  let sent = 0, failed = 0;
+  for (const { uid: kid, w } of part) {
+    if (!texts[kid]) { await dropParent(env, kid); continue; } // o'quvchi o'chirilgan
+    const chats = await readList(env, 'p:' + kid), gone = [];
+    let good = 0, bad = 0;
+    for (const c of chats) {
+      let r = null; try { r = await tg(env, 'sendMessage', { chat_id: c, text: texts[kid], parse_mode: 'HTML' }); } catch (e) { r = null; }
+      if (r && r.ok) good++; else if (r && r.error_code === 403) gone.push(c); else bad++; // 403 — botni bloklagan
+    }
+    sent += good; failed += bad;
+    // Bitta yozuv (KV: bir kalitga sekundiga 1 marta). Hech kimga yetmagan bo'lsa belgilanmaydi — keyingi safar qayta uriniladi.
+    await putKid(env, kid, chats.filter((c) => !gone.includes(c)), good || !bad ? ws : w);
+    for (const c of gone) await putChat(env, c, (await readList(env, 'pc:' + c)).filter((x) => x !== kid));
+  }
+  return { ok: true, week: ws, sent, failed, next: todo.length > part.length ? part[part.length - 1].uid : null };
 }
 
 function cors(request) {
@@ -206,7 +393,7 @@ export async function api(request, env, path) {
   if (!uid) return out({ ok: false, error: 'auth' }, 401);
 
   if (path === '/link') { // saytdagi «Telegram'ni ulash» → bir martalik kod → t.me/<bot>?start=<kod>
-    const code = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 56]).join('');
+    const code = newCode();
     await env.ZK.put('code:' + code, uid, { expirationTtl: 600 });
     return out({ ok: true, url: `https://t.me/${BOT}?start=${code}`, linked: !!(await env.ZK.get('u:' + uid)) });
   }
@@ -221,6 +408,10 @@ export async function api(request, env, path) {
     await env.ZK.put('n:' + aid, '1', { expirationTtl: 30 * 86400 });
     if (!a.live && a.end - Date.now() > 26 * 3600e3) await env.ZK.put('r:' + aid, JSON.stringify({ title: a.title, topic: a.topic, end: a.end, hw: a.hw ? 1 : 0, uids: a.uids }), { expirationTtl: Math.ceil((a.end - Date.now()) / 1000) + 3600 });
     return out(Object.assign({ ok: true }, await deliver(env, aid, a.uids, assignMessage(a, aid))));
+  }
+  if (path === '/parents' || path === '/weekly') {
+    try { return out(await (path === '/parents' ? parentsApi : weeklyApi)(env, uid, body)); }
+    catch (e) { return out({ ok: false, error: e.code || 'server' }, e.code === 'forbidden' ? 403 : e.code === 'bad' ? 400 : 502); }
   }
   return out({ ok: false, error: 'path' }, 404);
 }
@@ -265,7 +456,7 @@ export default {
       return json({ webhook: hook, commands: cmds, menu, bot: me.ok ? '@' + me.result.username : me });
     }
 
-    if (['/link', '/notify', '/status'].includes(url.pathname)) return api(request, env, url.pathname);
+    if (['/link', '/notify', '/status', '/parents', '/weekly'].includes(url.pathname)) return api(request, env, url.pathname);
 
     if (request.method === 'POST' && url.pathname === '/') {
       if (request.headers.get('x-telegram-bot-api-secret-token') !== env.WEBHOOK_SECRET) return new Response('forbidden', { status: 403 });

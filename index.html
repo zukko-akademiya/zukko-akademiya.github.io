@@ -65,7 +65,7 @@ try { var zl = localStorage.getItem('zk_lang'); if (zl === 'ru' || zl === 'en') 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Zukko Akademiyasi">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.webmanifest?v=20261229-talaffuz-1">
+<link rel="manifest" href="manifest.webmanifest?v=20261229-talaffuz-2">
 <link rel="icon" type="image/svg+xml" href="assets/zukko-school-app-icon.svg?v=20261113-logo-03">
 <link rel="alternate icon" type="image/png" href="assets/zukko-app-192.png">
 <link rel="apple-touch-icon" href="assets/zukko-apple-180.png">
@@ -717,7 +717,7 @@ button,a,.ptcell{touch-action:manipulation}
 @keyframes hintout{to{opacity:0;visibility:hidden}}
 </style>
 <!-- 12 ta uslub fayli bitta zukko.css ga birlashtirilgan (tools/build-css.mjs); manbalar o'sha nomlar bilan turibdi -->
-<link rel="stylesheet" href="zukko.css?v=20261229-talaffuz-1" />
+<link rel="stylesheet" href="zukko.css?v=20261229-talaffuz-2" />
 </head>
 <body class="zk-v3">
 <button type="button" class="zk-skip" id="zkSkip">Asosiy qismga o‘tish</button>
@@ -773,7 +773,7 @@ button,a,.ptcell{touch-action:manipulation}
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-const VER = '20261229-talaffuz-1';
+const VER = '20261229-talaffuz-2';
 window.ZK_VER = VER;
 const load = (s) => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s + '?v=' + VER; e.onload = ok; e.onerror = no; document.body.appendChild(e); });
 // Tezlik (2026-11-17): birinchi kirishda faqat sahifani chizish uchun kerakli fayllar yuklanadi (parallel preload,
@@ -788,7 +788,7 @@ const LAZY = {
   tr: ['pages-tr.js'],
   speak: ['zk-speak.js'],
   pt: ['ptable-3d.js', 'ptable.js'],
-  staff: ['attendance.js', 'admin-weekly.js', 'lib/stats.js', 'teacher.js', 'admin-mobile.js', 'admin.js'],
+  staff: ['attendance.js', 'admin-weekly.js', 'parents.js', 'lib/stats.js', 'teacher.js', 'admin-mobile.js', 'admin.js'],
 };
 const pre = (href, rel, as) => { const l = document.createElement('link'); l.rel = rel; if (as) l.as = as; if (rel === 'modulepreload' || as === 'script') l.crossOrigin = /^https?:/.test(href) ? 'anonymous' : null; l.href = href; document.head.appendChild(l); };
 // Tezlik (2026-12-17): kirmagan foydalanuvchiga (kirish oynasi) sayt mazmuni va asosiy skriptlar oldindan yuklanmaydi —

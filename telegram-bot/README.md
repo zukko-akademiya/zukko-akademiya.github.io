@@ -14,7 +14,13 @@ Bot topshiriqni Firestore'dan **o'qituvchining o'z tokeni bilan** o'qiydi va ega
 shuning uchun begona odam soxta xabar yubora olmaydi. Firestore qoidalari o'zgarmagan.
 /stop — xabarlarni o'chirish.
 
-**Keyingi bosqich:** 3) haftalik reyting e'loni.
+**3-bosqich (ota-onalarga haftalik hisobot):** administrator paneli → «Ota-onalarga haftalik hisobot» bo'limida
+o'quvchi uchun bir martalik havola yaratiladi (7 kun, bir kishiga, bitta bolaga 3 kishigacha). Ota-ona uni ochgach, har hafta
+bolaning natijasi, faolligi va bajarilmagan vazifalari keladi. Hisobot dushanba 12:00 dan (9:00–21:00 orasida)
+administrator yoki kimyo o'qituvchisi saytni ochganda yuboriladi: bot ma'lumotni **o'sha xodimning tokeni bilan** o'qiydi,
+Cloudflare'da bazaga doimiy kalit saqlanmaydi. /stop — hisobotni o'chirish. Yangi sozlama kerak emas, faqat yangi kodni joylash.
+
+**Keyingi bosqich:** haftalik reyting e'loni.
 
 Bot bepul **Cloudflare Workers**'da ishlaydi (kuniga 100 000 so'rovgacha bepul).
 Sayt GitHub Pages'da qoladi, unga hech narsa o'zgarmaydi.
