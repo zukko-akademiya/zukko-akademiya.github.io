@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### O'qish tezligi mashqi (2026-12-29)
+- Yangi sahifa `#oqish-tezligi`: o'quvchi matnni o'qiydi, 3 ta savolga javob beradi va daqiqasiga nechta so'z o'qiganini ko'radi. 42 ta matn: o'zbekcha 18, ruscha 12, inglizcha 12; olti daraja (1-sinfdan 9–11-sinfgacha).
+- O'sish: oxirgi natija, rekord, birinchi natijaga nisbatan farq, grafik va ro'yxat — har til uchun alohida. Natijalar hisob bilan sinxronlanadi (`zk_prog.R`), Firestore qoidalari o'zgarmaydi.
+- Matn tushunilmasa (3 tadan 2 tadan kam to'g'ri javob) yoki tezlik haddan tashqari katta bo'lsa, natija hisobga olinmaydi. Boshqa oynaga o'tilganda vaqt to'xtab turadi.
+- Birinchi o'qilgan matn +10 XP, yangi rekord +5 XP. Havolalar: bosh sahifa, «Fanlar», Ona tili, O'qish savodxonligi, Rus va Ingliz tili sahifalari, profil.
+
 ### Fan va dars sahifalari: yuklanmagan darslik, ruscha obuna oynasi (2026-12-28)
 - Darslik (yoki uning qismi) hali yuklanmagan bo'lsa, fan sahifasida shu haqda izoh chiqadi; hech bir qismi tayyor bo'lmasa, «Boshlash» va testlar markazi tugmalari bo'sh darsga olib bormaydi. Yuklangach izoh o'zi yo'qoladi.
 - Mavzu sahifasida o'quvchiga «Admin panelidan yuklaydi» degan ko'rsatma o'rniga nima qilish mumkinligi yoziladi (tayyor bo'lsa darslikni yoki darsni ochish, bo'lmasa boshqa fanlar); administratorga yuklash sahifasiga tugma.

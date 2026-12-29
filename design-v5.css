@@ -256,3 +256,14 @@ html body.zk-v3 #app .zk-chg { padding: 8px 4px; margin: -8px 0 -8px 4px; }
   /* 12.4 Mavzu tarjimasi oldingi/keyingi tugmalari ostiga kirib qolmaydi */
   html body.zk-v3 #app .lesson-top .zk-sjsub { margin: 8px 0 10px; }
 }
+
+/* ================= 13. «O'qish tezligi» havolasi (2026-12-29) ================= */
+html body.zk-v3 #app .zk-readcard { display: flex; align-items: center; gap: 16px; margin: 18px 0; padding: 16px 20px; border-radius: 24px; border: 1px solid var(--k-line); background: var(--k-glass-2); box-shadow: var(--zk-lift); color: var(--zk-ink); text-decoration: none; }
+html body.zk-v3 #app .zk-readcard img { flex: none; width: 56px; height: 56px; object-fit: contain; }
+html body.zk-v3 #app .zk-readcard > span { flex: 1; min-width: 0; }
+html body.zk-v3 #app .zk-readcard :is(b, small) { display: block; }
+html body.zk-v3 #app .zk-readcard b { font-size: 18px; line-height: 1.25; }
+html body.zk-v3 #app .zk-readcard small { margin-top: 3px; font-size: 14.5px; line-height: 1.4; color: var(--zk-muted); }
+html body.zk-v3 #app .zk-readcard svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+html body.zk-v3 #app .zk-readcard:hover { border-color: var(--k-acc); }
+html body.zk-v3 #app .zk-readcard:focus-visible { outline: 3px solid var(--k-acc); outline-offset: 2px; }
