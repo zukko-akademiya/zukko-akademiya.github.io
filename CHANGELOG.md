@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### O'qituvchi uchun sinf tahlili (2026-12-29)
+- «Testlar va uy vazifalari» sahifasida yangi «📈 Sinf tahlili» bo'limi: sinf, fan va davr tanlanadi.
+- Ko'p xato qilingan mavzular (xato foizi va shu mavzuda natijasi past o'quvchilar), orqada qolayotgan o'quvchilar sababi bilan, eng qiyin savollar va ko'p tanlangan xato javob, barcha o'quvchilar jadvali.
+- «PDF / chop etish»: A4 varaq, brauzerning chop etish oynasidan PDF qilib saqlanadi.
+- Manba — o'qituvchi yuborgan testlar, uy vazifalari va jonli testlar. Firestore qoidalari o'zgarmagan.
+
 ### Fan va dars sahifalari: yuklanmagan darslik, ruscha obuna oynasi (2026-12-28)
 - Darslik (yoki uning qismi) hali yuklanmagan bo'lsa, fan sahifasida shu haqda izoh chiqadi; hech bir qismi tayyor bo'lmasa, «Boshlash» va testlar markazi tugmalari bo'sh darsga olib bormaydi. Yuklangach izoh o'zi yo'qoladi.
 - Mavzu sahifasida o'quvchiga «Admin panelidan yuklaydi» degan ko'rsatma o'rniga nima qilish mumkinligi yoziladi (tayyor bo'lsa darslikni yoki darsni ochish, bo'lmasa boshqa fanlar); administratorga yuklash sahifasiga tugma.
