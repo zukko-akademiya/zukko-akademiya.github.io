@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Sinflar bellashuvi: oylik (2026-12-29)
+- Sinf birgalikda ball yig'adi: shu oyda baholangan o'qituvchi testlari, uy vazifalari va jonli testlardagi to'g'ri javoblar. O'rin o'quvchi boshiga ball bo'yicha; 1–4 va 5–11-sinflar alohida; 3 tadan kam o'quvchili sinf kirmaydi.
+- G'olib yangi oyda o'zi e'lon qilinadi (saytni birinchi bo'lib xodim ochganda) va keyin o'zgarmaydi: bosh sahifada, fan sahifasida, qo'ng'iroqchada va «Mening testlarim»da.
+- O'qituvchi: «Testlar va uy vazifalari → Sinflar bellashuvi» — joriy oy, o'tgan oylar va 1–3-o'rin sinflariga chop etiladigan yorliq.
+- Birinchi oy — 2026-yil dekabr. Firestore qoidalari o'zgarmadi (`class-cup.js` boshidagi izohga qarang).
+
 ### Xatolar ustida ishlash (2026-12-29)
 - Dars testlari, testlar markazi, «Tezkor so'zlar», kitob mashqlari va o'qituvchi testida (javoblari ochilgach) xato qilingan savol va so'zlar yig'iladi va 2 kundan keyin takrorlashga chiqadi. To'g'ri topilsa, bir haftadan keyin yana bir marta so'raladi va o'zlashtirilgan hisoblanadi; xato bo'lsa, boshidan.
 - Mashg'ulot ichida xato savol to'g'ri topilguncha qaytib chiqadi. Birinchi urinishdagi har bir to'g'ri javob +2 XP.
