@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Sinflar bellashuvi: oylik (2026-12-29)
+- Sinf birgalikda ball yig'adi: shu oyda baholangan o'qituvchi testlari, uy vazifalari va jonli testlardagi to'g'ri javoblar. O'rin o'quvchi boshiga ball bo'yicha; 1–4 va 5–11-sinflar alohida; 3 tadan kam o'quvchili sinf kirmaydi.
+- G'olib yangi oyda o'zi e'lon qilinadi (saytni birinchi bo'lib xodim ochganda) va keyin o'zgarmaydi: bosh sahifada, fan sahifasida, qo'ng'iroqchada va «Mening testlarim»da.
+- O'qituvchi: «Testlar va uy vazifalari → Sinflar bellashuvi» — joriy oy, o'tgan oylar va 1–3-o'rin sinflariga chop etiladigan yorliq.
+- Birinchi oy — 2026-yil dekabr. Firestore qoidalari o'zgarmadi (`class-cup.js` boshidagi izohga qarang).
+
 ### Fan va dars sahifalari: yuklanmagan darslik, ruscha obuna oynasi (2026-12-28)
 - Darslik (yoki uning qismi) hali yuklanmagan bo'lsa, fan sahifasida shu haqda izoh chiqadi; hech bir qismi tayyor bo'lmasa, «Boshlash» va testlar markazi tugmalari bo'sh darsga olib bormaydi. Yuklangach izoh o'zi yo'qoladi.
 - Mavzu sahifasida o'quvchiga «Admin panelidan yuklaydi» degan ko'rsatma o'rniga nima qilish mumkinligi yoziladi (tayyor bo'lsa darslikni yoki darsni ochish, bo'lmasa boshqa fanlar); administratorga yuklash sahifasiga tugma.

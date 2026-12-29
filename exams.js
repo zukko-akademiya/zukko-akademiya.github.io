@@ -44,6 +44,7 @@
     "📚 Testlarim": ["📚 Мои тесты","📚 My tests"],
     "📤 Yuborilganlar": ["📤 Отправленные","📤 Sent"],
     "🏠 Uy vazifalari": ["🏠 Домашние задания","🏠 Homework"],
+    "🏫 Sinflar bellashuvi": ["🏫 Соревнование классов","🏫 Class competition"],
     "🏆 Haftalik reyting": ["🏆 Рейтинг за неделю","🏆 Weekly leaderboard"],
     "➕ Yangi test": ["➕ Новый тест","➕ New test"],
     "Yuklanmoqda…": ["Загрузка…","Loading…"],
@@ -550,14 +551,14 @@
     const PL = [[ui("1-o‘rin"), '#d4a017', '#fff6d6'], [ui("2-o‘rin"), '#8a9aa6', '#eef3f6'], [ui("3-o‘rin"), '#b8733e', '#fbeee3']];
     const dd = new Date(), MON = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
     const date = lang() !== "uz" ? dd.toLocaleDateString(locale(), {day:"numeric", month:"long", year:"numeric"}) : `${dd.getFullYear()}-yil ${dd.getDate()}-${MON[dd.getMonth()]}`;
-    const sheet = (x, i) => `<section class="zk-cert" style="--c:${PL[i][1]};--bg:${PL[i][2]}">
+    const sheet = (x, i) => `<section class="zk-cert" style="--c:${PL[x.i ?? i][1]};--bg:${PL[x.i ?? i][2]}">
         <div class="zk-cert-in">
           <div class="zk-cert-top"><img src="assets/zukko-mark.svg" alt=""><span>${ui("Zukko Akademiyasi")}<br><small>${ui("Zukko Xalqaro Maktabi")}</small></span></div>
           <h1>${ui("Maqtov yorlig‘i")}</h1>
-          <div class="zk-cert-seal" aria-hidden="true"><span>${MEDAL[i]}</span></div>
-          <p class="zk-cert-pl">${PL[i][0]}</p>
+          <div class="zk-cert-seal" aria-hidden="true"><span>${MEDAL[x.i ?? i]}</span></div>
+          <p class="zk-cert-pl">${PL[x.i ?? i][0]}</p>
           <p class="zk-cert-nm">${esc(x.n)}</p>
-          <p class="zk-cert-tx">${live ? `«${esc(as.title)}${ui("» jonli testida")} ${x.c} ${ui("ball to‘plab")}` : `«${esc(as.title)}${ui("» musobaqasida")} ${x.c} ${ui("ta to‘g‘ri javob (")}${x.t} ${ui("tadan) va")} ${fmtT(x.s * 1000)} ${ui("vaqt bilan")}`} <b>${PL[i][0]}${ui("ni")}</b> ${ui("egallagani uchun taqdirlanadi.")}</p>
+          <p class="zk-cert-tx">${x.tx ? esc(x.tx) : live ? `«${esc(as.title)}${ui("» jonli testida")} ${x.c} ${ui("ball to‘plab")}` : `«${esc(as.title)}${ui("» musobaqasida")} ${x.c} ${ui("ta to‘g‘ri javob (")}${x.t} ${ui("tadan) va")} ${fmtT(x.s * 1000)} ${ui("vaqt bilan")}`} <b>${PL[x.i ?? i][0]}${ui("ni")}</b> ${ui("egallagani uchun taqdirlanadi.")}</p>
           <div class="zk-cert-ft"><div><span>${date}</span><small>${ui("Sana")}</small></div><div><span>${esc(as.ownerName || '')}</span><small>${ui("O‘qituvchi")}</small></div></div>
         </div></section>`;
     const w = document.createElement('div'); w.className = 'zk-cert-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', ui("Maqtov yorliqlari"));
@@ -596,7 +597,7 @@
         }
       }
     } catch (e) { console.warn('bgGrade', e); }
-    wkPublish(false);
+    wkPublish(false); if (window.ZKCup) ZKCup.tick();
   }
 
   /* ================= SAVOL IMPORTI: saytdagi testlar va Excel/CSV ================= */
@@ -890,13 +891,14 @@
     if (hpre && hpre.subj) { st.tab = 'hw'; setTimeout(() => hwForm(hpre, app), 0); }
     const u = A().user;
     app.innerHTML = `<div class="page-h"><div class="wrap"><div class="crumbs"><a href="#home">${ui("Bosh sahifa")}</a> ${ui("/ Testlar")}</div><h1>${ui("📝 Testlar va uy vazifalari")}</h1><p class="sub">${ui("Test yarating, uy vazifasi bering, sinfga yuboring va natijalarni real vaqtda kuzating.")}</p></div></div>
-      <div class="wrap ex-wrap"><div class="seg ex-tabs" role="group" aria-label="${ui("Bo'limlar")}"><button data-t="tests" class="${st.tab === 'tests' ? 'on' : ''}">${ui("📚 Testlarim")}</button><button data-t="sent" class="${st.tab === 'sent' ? 'on' : ''}">${ui("📤 Yuborilganlar")}</button><button data-t="hw" class="${st.tab === 'hw' ? 'on' : ''}">${ui("🏠 Uy vazifalari")}</button><button data-t="wk" class="${st.tab === 'wk' ? 'on' : ''}">${ui("🏆 Haftalik reyting")}</button><button data-t="new" class="${st.tab === 'new' ? 'on' : ''}">${ui("➕ Yangi test")}</button></div><div id="exBody" class="ex-body"><div class="zk-lazy" role="status"><span class="zk-lazy-spin"></span>${ui("Yuklanmoqda…")}</div></div></div>`;
+      <div class="wrap ex-wrap"><div class="seg ex-tabs" role="group" aria-label="${ui("Bo'limlar")}"><button data-t="tests" class="${st.tab === 'tests' ? 'on' : ''}">${ui("📚 Testlarim")}</button><button data-t="sent" class="${st.tab === 'sent' ? 'on' : ''}">${ui("📤 Yuborilganlar")}</button><button data-t="hw" class="${st.tab === 'hw' ? 'on' : ''}">${ui("🏠 Uy vazifalari")}</button><button data-t="wk" class="${st.tab === 'wk' ? 'on' : ''}">${ui("🏆 Haftalik reyting")}</button><button data-t="cup" class="${st.tab === 'cup' ? 'on' : ''}">${ui("🏫 Sinflar bellashuvi")}</button><button data-t="new" class="${st.tab === 'new' ? 'on' : ''}">${ui("➕ Yangi test")}</button></div><div id="exBody" class="ex-body"><div class="zk-lazy" role="status"><span class="zk-lazy-spin"></span>${ui("Yuklanmoqda…")}</div></div></div>`;
     app.querySelectorAll('.ex-tabs button').forEach((b) => { b.onclick = () => { st.tab = b.dataset.t; if (st.tab === 'new') st.edit = null; teacherPage(app); }; });
     const body = app.querySelector('#exBody');
     if (st.tab === 'new') return editor(body, draft ? draft.t : st.edit, app, draft?.vi);
     if (st.tab === 'tests') return testList(body, app, u);
     if (st.tab === 'hw') return hwList(body, app, u);
     if (st.tab === 'wk') { wkPublish(true); return wkTeacher(body); }
+    if (st.tab === 'cup') return ZKLazy.cup().then(() => ZKCup.teacher(body)).catch((e) => { body.innerHTML = `<p class="ex-err">${ui("Yuklanmadi:")} ${esc((e && e.message) || '')}</p>`; });
     return sentList(body, app, u);
   }
   async function testList(body, app, u) {
@@ -1466,8 +1468,9 @@
     let el = document.getElementById('exBell');
     if (!el) { el = document.createElement('button'); el.id = 'exBell'; el.type = 'button'; el.className = 'ex-bell'; const uc = document.getElementById('uchip'); host.insertBefore(el, uc || host.querySelector('.lang') || null); el.onclick = openBell; }
     const fresh = S2.assigns.filter((as) => stateOf(as) === 'new');
-    const unseen = fresh.filter((as) => !S2.seen[as.id]).length;
-    el.innerHTML = `🔔${fresh.length ? `<span class="ex-badge ${unseen ? 'pulse' : ''}">${fresh.length}</span>` : ''}`;
+    const cup = window.ZKCup && ZKCup.notice(), cupN = cup && !S2.seen[cup.key] ? 1 : 0;
+    const unseen = fresh.filter((as) => !S2.seen[as.id]).length + cupN, nAll = fresh.length + cupN;
+    el.innerHTML = `🔔${nAll ? `<span class="ex-badge ${unseen ? 'pulse' : ''}">${nAll}</span>` : ''}`;
     el.setAttribute('aria-label', fresh.length ? `${ui("Yangi testlar:")} ${fresh.length}` : ui("Bildirishnomalar"));
     try { window.dispatchEvent(new Event('zk:exam')); } catch (e) { } // «Bugungi dars» kartasi yangilanadi
     // Jonli test ketayotgan bo'lsa — har sahifada «Qo'shilish» tasmasi
@@ -1478,8 +1481,9 @@
   }
   function openBell() {
     const fresh = S2.assigns.filter((as) => ['new', 'work'].includes(stateOf(as))).sort((a, b) => (b.created || 0) - (a.created || 0));
-    fresh.forEach((as) => { S2.seen[as.id] = 1; }); try { localStorage.setItem('zk_ex_seen', JSON.stringify(S2.seen)); } catch (e) { } bell();
-    modal(`<div class="ex-card-h"><h3>${ui("🔔 Bildirishnomalar")}</h3><button class="ex-x" data-x aria-label="${ui("Yopish")}">✕</button></div>${fresh.length ? fresh.map((as) => notifCard(as)).join('') : `<p class="ex-mut">${ui("Yangi test yo'q.")}</p>`}<p><a href="#exams" data-x>${ui("Barcha testlarim →")}</a></p>`, (w, close) => wireNotif(w, close));
+    const cup = window.ZKCup && ZKCup.notice();
+    fresh.forEach((as) => { S2.seen[as.id] = 1; }); if (cup) S2.seen[cup.key] = 1; try { localStorage.setItem('zk_ex_seen', JSON.stringify(S2.seen)); } catch (e) { } bell();
+    modal(`<div class="ex-card-h"><h3>${ui("🔔 Bildirishnomalar")}</h3><button class="ex-x" data-x aria-label="${ui("Yopish")}">✕</button></div>${cup ? cup.html : ''}${fresh.length ? fresh.map((as) => notifCard(as)).join('') : `<p class="ex-mut">${ui("Yangi test yo'q.")}</p>`}<p><a href="#exams" data-x>${ui("Barcha testlarim →")}</a></p>`, (w, close) => wireNotif(w, close));
   }
   function notifCard(as) {
     const s = stateOf(as);
@@ -1531,6 +1535,7 @@
       ${H.length ? `<h2 class="ex-h2" id="hwMine">${ui("🏠 Vazifalarim")} <small>${H.filter((x) => ['new', 'work', 'soon'].includes(x.s)).length}</small></h2><div class="ex-grid hw-grid">${H.map(hwCard).join('')}</div>` : ''}
 <div class="ex-cards"><div class="ex-kpi"><b>${grp(['new']).length}</b><span>${ui("Yangi")}</span></div><div class="ex-kpi on"><b>${grp(['work']).length}</b><span>${ui("Jarayonda")}</span></div><div class="ex-kpi ok"><b>${results.length}</b><span>${ui("Yakunlangan")}</span></div><div class="ex-kpi"><b>${pcts.length ? pctTag(avg) : '—'}</b><span>${ui("O'rtacha natija")}</span></div></div>
       ${Object.keys(bySubj).length ? `<div class="panel ex-subj"><h3>${ui("Fanlar bo'yicha o'zlashtirish")}</h3>${Object.entries(bySubj).map(([s, l]) => { const p = Math.round(l.reduce((a, c) => a + c, 0) / l.length * 10) / 10; return `<div class="ex-sr"><span>${esc(subjName(s))}</span>${bar(p)}${pctTag(p)}</div>`; }).join('')}</div>` : ''}
+      ${window.ZKCup ? ZKCup.student() : ''}
       ${wkStu}
       ${sec(ui("🆕 Yangi testlar"), grp(['new', 'soon']), ui("Yangi test yo'q."))}${sec(ui("⏳ Jarayonda"), grp(['work']), ui("Jarayondagi test yo'q."))}${sec(ui("✅ Yakunlangan"), grp(['done', 'grading']), ui("Hali yakunlangan test yo'q."))}
       ${wrongs.length ? `<h2 class="ex-h2">${ui("🧠 Xatolar ustida ishlash")}</h2><div class="ex-grid">${wrongs.map((r) => `<article class="ex-tc"><b>${esc(r.title)}</b><p class="ex-mut">${r.detail.filter((d) => !d.ok).length} ${ui("ta xato")}</p><button class="btn sec sm" data-res="${r.id}">${ui("Ko'rish")}</button></article>`).join('')}</div>` : ''}
@@ -1742,6 +1747,8 @@ html[data-theme=dark] .ex-g,body.dark .ex-g{background:rgba(22,163,74,.2);color:
     if (w) { const top = w.wk.top || [], i = top.findIndex((t) => t.u === uid); rank = { i: i >= 0 ? i + 1 : 0, c: i >= 0 ? top[i].c : 0, n: top.length, st: w.wk.st }; }
     return { todo, rank, ready: S2.stops.length > 0 };
   }
-  window.ZKExam = { render, boot, today, refreshLabels, _grade: gradeAttempt, _rng: rng, _fx: fx, _rows: rowsToQs, _csv: parseCsv, _toQ: toQ, _paras: parseTestParas, _pdf: readPdf };
+  // Sinflar bellashuvi tasmasi uchun joy (class-cup.js sahifadan keyin yuklanadi va o'zi to'ldiradi)
+  const cupSlot = () => { setTimeout(() => { if (window.ZKCup) ZKCup.fill(); }, 0); return '<div data-zk-cup></div>'; };
+  window.ZKExam = { kit: { A, B, S2, esc, l3, lang, srvNow, stageOf, fmtD, MEDAL, certSheets, refresh: () => { bell(); rerender(); } }, cupSlot, render, boot, today, refreshLabels, _grade: gradeAttempt, _rng: rng, _fx: fx, _rows: rowsToQs, _csv: parseCsv, _toQ: toQ, _paras: parseTestParas, _pdf: readPdf };
   boot();
 })();

@@ -245,6 +245,7 @@
       </div>
       ${homeGoal()}
     </div></section>
+    <div class="wrap">${window.ZKExam ? ZKExam.cupSlot() : ''}</div>
     <section class="blk zk-grades2"><div class="wrap">
       <div class="sec-h"><div><h2>${L3('Sinfingizni tanlang', 'Выберите свой класс', 'Choose your grade')}</h2></div><p class="zk-sec-note">${L3('Har bir sinf — o‘z darsligi asosida', 'Каждый класс — по своему учебнику', 'Each grade follows its own textbook')}</p></div>
       <div class="grades">${visG().filter((g) => B[g]).map(gradeCard).join('')}</div>
@@ -482,7 +483,7 @@
   }
   function homeRoute() {
     app.innerHTML = academyHero(true) + `
-    <section class="blk zk-sj-sec"><div class="wrap"><div class="sec-h"><h2>${L3('Zukko Akademiyasi fanlari', 'Предметы Zukko Akademiyasi', 'Zukko Academy subjects')}</h2><a href="#fanlar">${L3('Barchasi', 'Все', 'All')} →</a></div><div class="zk-sjgrid">${subjectCards()}</div></div></section>
+    <div class="wrap">${window.ZKExam ? ZKExam.cupSlot() : ''}</div>    <section class="blk zk-sj-sec"><div class="wrap"><div class="sec-h"><h2>${L3('Zukko Akademiyasi fanlari', 'Предметы Zukko Akademiyasi', 'Zukko Academy subjects')}</h2><a href="#fanlar">${L3('Barchasi', 'Все', 'All')} →</a></div><div class="zk-sjgrid">${subjectCards()}</div></div></section>
     <div class="wrap" style="padding-bottom:80px">${homeGoal()}</div>`;
   }
 
