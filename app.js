@@ -981,6 +981,9 @@
         if (!tw || ed) return `<div class="zk-word">${em}<b lang="${sp.slice(0, 2)}">${esc(w.w)}</b><span>${esc(tw)}</span>${say(w.w)}</div>`;
         return `<div class="zk-word zk-flip"><button type="button" class="zk-flipbtn" aria-pressed="false" aria-label="${esc(L3('Kartochkani aylantirish: ', 'Перевернуть карточку: ', 'Flip card: ') + w.w)}"></button><div class="zk-fin"><div class="zk-ff">${em}<b lang="${sp.slice(0, 2)}">${esc(w.w)}</b><small class="zk-fhint" aria-hidden="true">${L3('bosing — tarjimasi', 'нажми — перевод', 'tap to translate')} ↻</small>${say(w.w)}</div><div class="zk-fb" aria-hidden="true">${em}<span class="zk-ftr">${esc(tw)}</span><small lang="${sp.slice(0, 2)}">${esc(w.w)}</small></div></div></div>`; }).join('')}</div></div>`;
     const gw = ws.filter((w) => w && w.w && sjL(w) && sjL(w) !== w.w).map((w) => ({ w: w.w, tr: sjL(w), em: w.emoji || '' }));
+    // Talaffuz mashqi — faqat ingliz va rus tili fanlarida (zk-speak.js shu yerda kerak bo'lganda yuklanadi)
+    const spk = window.ZKLazy && ZKLazy.speak && (sj.id === 'eng' || sj.id === 'rus') ? ws.filter((w) => w && w.w).map((w) => ({ w: w.w, tr: sjL(w) === w.w ? '' : sjL(w), em: w.emoji || '' })) : [];
+    if (spk.length) h += `<div class="panel" id="sjSpeak" hidden></div>`;
     // Darslik mashqlari (Ls.ex) kiritilgan mavzuda «So'z o'yinlari» o'rnida shular chiqadi
     const hasEx = !!window.ZKEx && ZKEx.has(Ls.ex);
     if (hasEx) h += `<div class="panel" id="sjEx"></div>`; else if (gw.length >= 3) h += `<div class="panel zk-games" id="sjGames"></div>`;
@@ -1010,6 +1013,12 @@
     loadSjAudio(sj, b, n).then((c) => { clips = c; refresh(); });
     if (ed) host.querySelectorAll('.zk-rec').forEach((rb) => (rb.onclick = () => sjRecord(rb, sj, b, n, () => clips, (c) => { clips = c; refresh(); })));
     if (window.ZKFx) ZKFx.wireCards(host, key);
+    if (spk.length) { const sb = document.getElementById('sjSpeak'); ZKLazy.speak().then(() => sb.isConnected && ZKSpeak.mount(sb, key, spk, {
+      lang: sp,
+      say: (w) => { const c = clips[auKey(w)]; return c ? playClip(c) : sjSay(w, sp); },
+      canSay: (w) => !!clips[auKey(w)] || (!!window.speechSynthesis && hasVoice(sp) !== false),
+      hush: () => { try { if (window.speechSynthesis) speechSynthesis.cancel(); if (auPlayer) auPlayer.pause(); } catch (e) { } },
+    })).catch(() => sb.remove()); }
     if (hasEx) {
       const bid = `${sj.id}-${b.grade}-${b.part}`;
       ZKEx.mount(document.getElementById('sjEx'), key, Ls.ex, {

@@ -16,6 +16,10 @@
 | S4 | Firebase'ga bot so'rovlari | Faqat qoidalar | 2-bosqich: App Check (reCAPTCHA Enterprise) |
 | S5 | Administrator paroli chat suhbatida yuborilgan | `feature/admin-panel`: administrator panelida "Parolni o'zgartirish" (qayta autentifikatsiya bilan, kamida 8 belgi) | Loyiha egasi PR birlashtirilgach parolni darhol almashtirishi kerak |
 
+## Mikrofon (talaffuz mashqi)
+
+O'quvchi ovozi saytda va Firebase'da saqlanmaydi. `SpeechRecognition` ishlaganda ovozni matnga brauzer egasining xizmati (Google, Apple) aylantiradi — bu mashq oynasida yozilgan. Yozib solishtirish usulida ovoz faqat shu sahifa xotirasida turadi.
+
 ## Har PR'da
 
 - `tests/unit/no-secrets.test.mjs` — kalit/token/maxfiy kalit namunalarini qidiradi.

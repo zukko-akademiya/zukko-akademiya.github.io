@@ -3,7 +3,7 @@
   const KEY = 'zk_prog';
   const S = {
     uz: {
-      xp: 'XP', lvl: 'Daraja', streak: 'kun ketma-ket', today: 'Bugungi maqsad', lessons_w: 'dars', goal_done: '🎯 Kunlik maqsad bajarildi!', lvl_up: 'Yangi daraja!', game: 'So‘z o‘yini 🎮', ex: 'Kitobdagi mashq 📘',
+      xp: 'XP', lvl: 'Daraja', streak: 'kun ketma-ket', today: 'Bugungi maqsad', lessons_w: 'dars', goal_done: '🎯 Kunlik maqsad bajarildi!', lvl_up: 'Yangi daraja!', game: 'So‘z o‘yini 🎮', ex: 'Kitobdagi mashq 📘', speak: 'Talaffuz mashqi 🎙',
       visit: 'Darsni ochding', lab: 'Tajribani ko‘rib chiqding', quiz: 'Test natijasi', passed: 'Dars o‘zlashtirildi! ⭐', test: 'Test markazi',
       me: 'Mening yutuqlarim', me_p: 'XP to‘pla, darajangni oshir va nishonlarni qo‘lga kirit!', cont: 'Davom ettirish', start: 'Boshlash', your_path: 'Sening yo‘ling',
       next_lvl: 'keyingi darajagacha', done_l: 'o‘zlashtirilgan dars', labs_w: 'ko‘rilgan tajriba', best_streak: 'eng uzun seriya', total_xp: 'jami XP',
@@ -13,7 +13,7 @@
       ranks: ['Yangi zukko', 'Izlanuvchi', 'Bilimdon', 'Zukko', 'Donishmand', 'Ustoz', 'Akademik'], unlocked: 'Yangi nishon!', locked: 'Hali ochilmagan', prog_w: 'Natija',
     },
     en: {
-      xp: 'XP', lvl: 'Level', streak: 'day streak', today: 'Daily goal', lessons_w: 'lessons', goal_done: '🎯 Daily goal reached!', lvl_up: 'Level up!', game: 'Word game 🎮', ex: 'Textbook exercise 📘',
+      xp: 'XP', lvl: 'Level', streak: 'day streak', today: 'Daily goal', lessons_w: 'lessons', goal_done: '🎯 Daily goal reached!', lvl_up: 'Level up!', game: 'Word game 🎮', ex: 'Textbook exercise 📘', speak: 'Pronunciation practice 🎙',
       visit: 'Lesson opened', lab: 'Experiment watched', quiz: 'Quiz result', passed: 'Lesson mastered! ⭐', test: 'Test centre',
       me: 'My progress', me_p: 'Earn XP, level up and collect badges!', cont: 'Continue', start: 'Start', your_path: 'Your journey',
       next_lvl: 'to next level', done_l: 'lessons mastered', labs_w: 'experiments watched', best_streak: 'best streak', total_xp: 'total XP',
@@ -30,7 +30,7 @@
       lessons_w: "уроков",
       goal_done: "🎯 Цель на день выполнена!",
       lvl_up: "Новый уровень!",
-      game: "Игра в слова 🎮", ex: "Упражнение из учебника 📘",
+      game: "Игра в слова 🎮", ex: "Упражнение из учебника 📘", speak: "Произношение 🎙",
       visit: "Урок открыт",
       lab: "Опыт просмотрен",
       quiz: "Результат теста",
@@ -208,6 +208,12 @@
     x[id] = Math.max(Number(x[id]) || 0, Number(pct) || 0); save();
     if (first && scored) add(3, t('ex')); refresh();
   }
+  // Talaffuz mashqi (zk-speak.js): eng yaxshi foiz (pr); o'zi solishtirgan bo'lsa faqat «bajarildi» (pd). Birinchi marta +5 XP
+  function speak(key, pct) {
+    const k = String(key).slice(0, 60), g = (st.G[k] = st.G[k] || {}), first = g.pr == null && !g.pd;
+    if (pct == null) g.pd = 1; else g.pr = Math.max(Number(g.pr) || 0, Number(pct) || 0);
+    save(); if (first) add(5, t('speak')); refresh(); return first ? 5 : 0;
+  }
   function setAv(v) { st.av = String(v || '').slice(0, 8); save(); }
   function test(score) { add(score, t('test') + ` ✅`); }
   window.addEventListener('zk:labdone', (e) => lab(e.detail.id));
@@ -253,5 +259,5 @@
     document.getElementById('xpReset').onclick = () => { if (confirm(t('reset_q'))) { st = { xp: 0, L: {}, labs: {}, days: {}, goal: 2, ach: {}, goalDone: {}, S: {}, cards: {} }; save(); page(app, ctx); refresh(); } };
   }
 
-  window.XP = { t, add, visit, lab, quiz, sjQuiz, cards, setAv, setLast, game, exercise, streak, best, ACH, nSj, nCards, test, state, grade, homeCard, page, refresh, toast, confetti, level, rank, rankI, badge, get s() { return st; } };
+  window.XP = { t, add, visit, lab, quiz, sjQuiz, cards, setAv, setLast, game, exercise, speak, streak, best, ACH, nSj, nCards, test, state, grade, homeCard, page, refresh, toast, confetti, level, rank, rankI, badge, get s() { return st; } };
 })();

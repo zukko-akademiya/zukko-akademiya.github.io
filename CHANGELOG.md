@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Talaffuz mashqi: ingliz va rus tili (2026-12-29)
+- «Dars mazmuni»da yangi so'zlardan keyin «Talaffuz mashqi»: o'quvchi so'zni eshitadi (o'qituvchi yozuvi yoki qurilma ovozi), mikrofonga aytadi, sayt nima eshitilganini va to'g'ri-noto'g'riligini ko'rsatadi. Har so'zga 3 urinish, oxirida natija va qiyin so'zlarni takrorlash; birinchi marta +5 XP, eng yaxshi natija hisobga saqlanadi (`zk_prog.G[dars].pr`).
+- Brauzer nutqni aniqlay olmasa (masalan, Firefox), ovoz yozib olinadi va o'quvchi namuna bilan o'zi solishtiradi.
+- Ovoz saytda va Firebase'da saqlanmaydi; nutqni matnga brauzer xizmati (Google, Apple) aylantiradi. Firestore qoidalari o'zgarmagan.
+
 ### Fan va dars sahifalari: yuklanmagan darslik, ruscha obuna oynasi (2026-12-28)
 - Darslik (yoki uning qismi) hali yuklanmagan bo'lsa, fan sahifasida shu haqda izoh chiqadi; hech bir qismi tayyor bo'lmasa, «Boshlash» va testlar markazi tugmalari bo'sh darsga olib bormaydi. Yuklangach izoh o'zi yo'qoladi.
 - Mavzu sahifasida o'quvchiga «Admin panelidan yuklaydi» degan ko'rsatma o'rniga nima qilish mumkinligi yoziladi (tayyor bo'lsa darslikni yoki darsni ochish, bo'lmasa boshqa fanlar); administratorga yuklash sahifasiga tugma.
