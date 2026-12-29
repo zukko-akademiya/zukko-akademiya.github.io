@@ -14,6 +14,7 @@ Zukko Kimyo — build bosqichi yo'q statik sayt (oddiy HTML + JavaScript), GitHu
 | `lib/stats.js` | Administrator paneli statistikasi — sof funksiyalar (DOM'siz), `window.ZKStats`; Node'da unit testlanadi |
 | `teacher.js` | O'qituvchi paneli (`#teacher`): o'qituvchi uchun faqat natijalar (kuzatish); administrator uchun yana o'quvchi qo'shish, arizalar, sinf kodlari, obunalar, o'qituvchilar |
 | `app.js` | Asosiy SPA: marshrutlar (`#home`, `#g6`…`#g8-12`, `#tests`, `#lab`, `#ptable`, `#book-g7`, `#me`, `#teacher`), dars sahifalari, test markazi |
+| `xato.js` | «Xatolar ustida ishlash» (`#xatolar`): xato savollar 2 va 7 kundan keyin takrorlanadi. Holat `zk_prog.M` da |
 | `progress.js` | XP, darajalar, kunlik maqsad, yutuqlar. `localStorage['zk_prog']` ga yozadi va `zk:save` hodisasini chiqaradi |
 | `lib/chem-books.js` | Kimyo 6–8-sinf darslari (uz/en) — `window.BOOKS`. Matnlar ochiq repoda emas: kirgandan keyin Firestore `books/chem-g6…g8` dan olinadi (faqat kirgan foydalanuvchi). Sinov rejimida — `tests/fixtures/chem-sample.js` (namuna) |
 | `tests.js`, `tests-g8.js` | Test banki va generatorlari — `window.QB` |
