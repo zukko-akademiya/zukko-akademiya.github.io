@@ -10,6 +10,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 - Yangi `#xatolar` sahifasi; takrorlash vaqti kelganda bosh sahifa va fan sahifasida karta chiqadi, profilda doim turadi. O'zbek, rus va ingliz tillarida.
 - Ma'lumot o'quvchining natijalari bilan birga saqlanadi (boshqa qurilmada ham ko'rinadi); Firestore qoidalari o'zgarmagan. Rasmli savollar hozircha kirmaydi.
 
+### Ota-onalarga haftalik hisobot (2026-12-29)
+- Telegram bot ota-onaga har hafta bolaning natijasi, faolligi va bajarilmagan vazifalarini yuboradi.
+- Administrator paneli → «Ota-onalarga haftalik hisobot»: o'quvchi yoki butun sinf uchun bir martalik havola, hisobot namunasi, ota-onani uzish, hisobotni hozir yuborish.
+- Hisobot dushanba 12:00 dan keyin administrator yoki kimyo o'qituvchisi saytni ochganda ketadi. Firestore qoidalari o'zgarmagan ([ADR-0011](docs/adr/0011-parent-reports.md)).
+
 ### Fan va dars sahifalari: yuklanmagan darslik, ruscha obuna oynasi (2026-12-28)
 - Darslik (yoki uning qismi) hali yuklanmagan bo'lsa, fan sahifasida shu haqda izoh chiqadi; hech bir qismi tayyor bo'lmasa, «Boshlash» va testlar markazi tugmalari bo'sh darsga olib bormaydi. Yuklangach izoh o'zi yo'qoladi.
 - Mavzu sahifasida o'quvchiga «Admin panelidan yuklaydi» degan ko'rsatma o'rniga nima qilish mumkinligi yoziladi (tayyor bo'lsa darslikni yoki darsni ochish, bo'lmasa boshqa fanlar); administratorga yuklash sahifasiga tugma.
