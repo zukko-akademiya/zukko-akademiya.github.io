@@ -4,6 +4,12 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### O'qish tezligi mashqi (2026-12-29)
+- Yangi sahifa `#oqish-tezligi`: o'quvchi matnni o'qiydi, 3 ta savolga javob beradi va daqiqasiga nechta so'z o'qiganini ko'radi. 42 ta matn: o'zbekcha 18, ruscha 12, inglizcha 12; olti daraja (1-sinfdan 9–11-sinfgacha).
+- O'sish: oxirgi natija, rekord, birinchi natijaga nisbatan farq, grafik va ro'yxat — har til uchun alohida. Natijalar hisob bilan sinxronlanadi (`zk_prog.R`), Firestore qoidalari o'zgarmaydi.
+- Matn tushunilmasa (3 tadan 2 tadan kam to'g'ri javob) yoki tezlik haddan tashqari katta bo'lsa, natija hisobga olinmaydi. Boshqa oynaga o'tilganda vaqt to'xtab turadi.
+- Birinchi o'qilgan matn +10 XP, yangi rekord +5 XP. Havolalar: bosh sahifa, «Fanlar», Ona tili, O'qish savodxonligi, Rus va Ingliz tili sahifalari, profil.
+
 ### Ota-onalarga haftalik hisobot (2026-12-29)
 - Telegram bot ota-onaga har hafta bolaning natijasi, faolligi va bajarilmagan vazifalarini yuboradi.
 - Administrator paneli → «Ota-onalarga haftalik hisobot»: o'quvchi yoki butun sinf uchun bir martalik havola, hisobot namunasi, ota-onani uzish, hisobotni hozir yuborish.

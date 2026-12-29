@@ -309,7 +309,7 @@
   }
   function subjectsPage() {
     app.innerHTML = `<div class="page-h"><div class="wrap"><div class="crumbs"><a href="#home">${t('nav_home')}</a> / ${t('nav_subj')}</div><h1>${L3('Fanlar', 'Предметы', 'Subjects')}</h1><p>${L3('Zukko Akademiyasi: fanni tanlang.', 'Zukko Akademiyasi: выберите предмет.', 'Zukko Academy: choose a subject.')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></p></div></div>
-      <div class="wrap" style="padding-bottom:48px"><div class="zk-sjgrid">${subjectCards()}</div></div>`;
+      <div class="wrap" style="padding-bottom:48px"><div class="zk-sjgrid">${subjectCards()}</div>${readCard()}</div>`;
   }
   // "Fanlar" menyusi (header): har bir fan — o'z oynasi
   // ---------- Fan tanlash (ADR-0008, 4-bosqich) ----------
@@ -480,10 +480,13 @@
     const onR = () => { if (!document.body.contains(ring)) return removeEventListener('resize', onR); lay(); };
     addEventListener('resize', onR, { passive: true });
   }
+  // «O'qish tezligi» mashqiga havola (bosh sahifa, fanlar va til fanlari sahifasida)
+  const readCard = (l) => `<a class="zk-readcard" href="#oqish-tezligi${l ? '/' + l : ''}"><img src="assets/ikonkalar/book.webp" width="56" height="56" alt="" loading="lazy" decoding="async"><span><b>${L3('O‘qish tezligi', 'Скорость чтения', 'Reading speed')}</b><small>${L3('Bir daqiqada nechta so‘z o‘qiysiz? Matnni o‘qib, o‘sishingizni kuzating.', 'Сколько слов в минуту вы читаете? Прочитайте текст и следите за ростом.', 'How many words a minute can you read? Read a text and follow your progress.')}</small></span>${academyArrow}</a>`;
+  const READ_SJ = { ona: 'uz', oqish: 'uz', rus: 'ru', eng: 'en' };
   function homeRoute() {
     app.innerHTML = academyHero(true) + `
     <section class="blk zk-sj-sec"><div class="wrap"><div class="sec-h"><h2>${L3('Zukko Akademiyasi fanlari', 'Предметы Zukko Akademiyasi', 'Zukko Academy subjects')}</h2><a href="#fanlar">${L3('Barchasi', 'Все', 'All')} →</a></div><div class="zk-sjgrid">${subjectCards()}</div></div></section>
-    <div class="wrap" style="padding-bottom:80px">${homeGoal()}</div>`;
+    <div class="wrap" style="padding-bottom:80px">${readCard()}${homeGoal()}</div>`;
   }
 
   function availableGrades(sj) {
@@ -568,7 +571,7 @@
     const ringP = nAll ? `<div class="zk-sjring" role="img" aria-label="${L3(`${nDone} / ${nAll} mavzu tugatilgan`, `Пройдено тем: ${nDone} из ${nAll}`, `${nDone} of ${nAll} topics done`)}"><svg viewBox="0 0 190 190" aria-hidden="true"><circle class="tr" cx="95" cy="95" r="86"/><circle class="fg" cx="95" cy="95" r="86" style="stroke-dashoffset:${(540 * (1 - pct / 100)).toFixed(1)}"/></svg><div><b>${nDone}/${nAll}</b><small>${L3('mavzu tugatildi', 'тем пройдено', 'topics done')}</small></div></div>` : '';
     app.innerHTML = `<div class="page-h zk-sjhead" style="--sj:${sj.color}" data-kino-tint="${sj.color}"><div class="wrap"><div class="zk-sjhero"><div><div class="crumbs"><a href="#home">${t('nav_home')}</a> / ${SN(sj)}</div>
       <h1><span class="zk-sj-ic zk-sj-ic-line" aria-hidden="true">${SJI(sj.id, 1.8)}</span> ${SN(sj)} · <span class="zk-nw">${GL(sj, g)}</span></h1><p>${L3('Har bir mavzu: darslik sahifalari, dars mazmuni va test.', 'Каждая тема: страницы учебника, содержание урока и тест.', 'Each topic: textbook pages, the lesson and a quiz.')} <a class="zk-chg" href="#pick">⇄ ${t('b_pick')}</a></p><p class="zk-sjact">${curSet ? `<a class="btn pri zk-sjgo" href="${curSet}">${nDone ? L3('Davom ettirish', 'Продолжить', 'Continue') : L3('Boshlash', 'Начать', 'Start')}</a>` : ''}${bs.length ? `<a class="btn sm${curSet ? ' ghost' : ' pri'}" href="#s/${id}/${g}/test">✅ ${L3('Testlar markazi', 'Центр тестов', 'Test centre')}</a>` : ''}</p>${picker}</div>${ringP}</div></div></div>
-      <div class="wrap" id="sjSoon"></div>${todayH}<div class="wrap" style="padding-bottom:48px">${bs.length > 1 ? `<nav class="zk-sjparts" aria-label="${L3('Darslik qismlari', 'Части учебника', 'Textbook parts')}">${bs.map((b) => `<button type="button" data-part="${b.part}"><b>${b.part}-${L3('qism', 'часть', 'part')}</b><small>${gnum(b, 1)}–${gnum(b, b.topics.length)}</small></button>`).join('')}</nav>` : ''}${parts}</div>`;
+      <div class="wrap" id="sjSoon"></div>${todayH}${READ_SJ[id] ? `<div class="wrap">${readCard(READ_SJ[id])}</div>` : ''}<div class="wrap" style="padding-bottom:48px">${bs.length > 1 ? `<nav class="zk-sjparts" aria-label="${L3('Darslik qismlari', 'Части учебника', 'Textbook parts')}">${bs.map((b) => `<button type="button" data-part="${b.part}"><b>${b.part}-${L3('qism', 'часть', 'part')}</b><small>${gnum(b, 1)}–${gnum(b, b.topics.length)}</small></button>`).join('')}</nav>` : ''}${parts}</div>`;
     if (window.ZKFx) ZKFx.wireToday(app);
     if (bs.length) sjSoon(sj, bs);
     app.querySelectorAll('.zk-sjparts button').forEach((x) => (x.onclick = () => { const el = document.getElementById('zkbook-' + x.dataset.part); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }));
@@ -1901,7 +1904,7 @@
       const cur = sj && !sj.native ? sj : null;
       if (window.ZKFx) ZKFx.theme(cur ? cur.color : null);
       // umumiy sahifalar (fanlar ro'yxati, sinf, profil, kundalik, panellar): menyu bosh sahifadagidek — kimyo bo'limlari yo'qolib qolmaydi
-      const neutral = landing || /^(fanlar|sinf\/\d+|me|kundalik|certificate|teacher|admin|exams(\/.*)?|exam\/.+|live\/.+)$/.test(h);
+      const neutral = landing || /^(fanlar|sinf\/\d+|me|oqish-tezligi(\/.*)?|kundalik|certificate|teacher|admin|exams(\/.*)?|exam\/.+|live\/.+)$/.test(h);
       document.body.classList.toggle('zk-chemctx', chem || !!sj?.native || (neutral && pickable().includes('chem')));
       gradeMenuFor(chem ? SJ().get('chem') : sj);
       {
@@ -1928,6 +1931,7 @@
     else if (h === 'kundalik' && window.ZKAuth?.user && window.ZKDiary) {
       ZKDiary(app,lang); navKey='me';
     }
+    else if (/^oqish-tezligi(\/|$)/.test(h)) { if (window.ZKRead) ZKRead.render(app, h, lang); else { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('read', renderRoute); } navKey = 'me'; }
     else if (h === 'kimyo') home();
     else if ((m = h.match(/^s\/([a-z]+)\/(\d+)\/topics$/))) {
       subjectPage(m[1], +m[2]);
