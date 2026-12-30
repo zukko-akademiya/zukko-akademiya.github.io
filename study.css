@@ -1,0 +1,74 @@
+/* Study tools inherit the academy's day/night glass palette. */
+.zstud-nav,.zstudy{color:var(--zk-ink);--edge:1px solid var(--k-line);--wash:color-mix(in srgb,var(--k-acc) 10%,transparent)}
+#app .zstud-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-block:22px}
+#app .zstud-nav a,.zstudy .zs-pane{border:var(--edge);background:var(--k-glass);border-radius:24px;backdrop-filter:blur(18px);box-shadow:0 12px 36px -26px #05293166}
+#app .zstud-nav a{display:flex;align-items:center;justify-content:center;gap:14px;color:inherit;font:750 17px/1.2 var(--f);padding:12px;text-align:center}
+#app .zstud-nav a[aria-current],#app .zstud-nav a:hover{background:var(--wash);border-color:var(--k-acc)}
+.zstud-nav img{object-fit:contain;filter:drop-shadow(0 5px 6px #00242424)}
+#app .zstudy{max-width:1030px;padding-bottom:110px;margin-top:34px}
+.zstudy .zs-head,.zs-pager,.zs-prompts,.zs-tutor form{display:flex;align-items:center;gap:10px}
+.zstudy .zs-head{justify-content:space-between;flex-wrap:wrap;margin:0 0 24px}
+.zstudy .zs-head h1{font:780 clamp(30px,4vw,48px)/1.14 var(--fh,var(--f));letter-spacing:-.045em;color:inherit}
+#zs-tools{max-width:100%}
+.zstudy .zs-pane{padding:clamp(16px,3vw,34px);min-width:0;overflow-wrap:anywhere}
+.zstudy :is(select,input,button),.zstudy .zs-go{min-height:46px;background:var(--k-glass);color:inherit;border:var(--edge);border-radius:15px;padding:10px 16px;font:650 15px/1.35 var(--f);max-width:100%}
+.zstudy option{color:CanvasText;background:Canvas}
+.zstudy button:disabled{opacity:.4;cursor:default}
+.zstudy button:enabled:hover,.zstudy select:hover,.zstudy a:hover{border-color:var(--k-acc)}
+.zstudy .zs-go{display:inline-flex;justify-content:center;align-items:center;background:#00665e;color:white;font-weight:750;padding-inline:22px}
+[data-theme=dark] .zstudy .zs-go{background:#78f4d1;color:#073b39}
+.zstudy .zs-link{display:block;color:var(--k-acc);font-weight:700;margin-block:14px;text-decoration:underline;text-underline-offset:4px}
+.zstudy .zs-link span{display:inline-block}
+.zstudy h2{color:inherit;font-size:23px;line-height:1.22;letter-spacing:-.025em}
+.zstudy p{margin:10px 0 20px;color:var(--k-mut);line-height:1.55}
+.zs-columns{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;align-items:start;gap:20px}
+.zs-summary{text-align:center}
+.zs-progress{display:grid;place-items:center;width:124px;height:124px;margin:0 auto 14px;border-radius:50%;background:conic-gradient(var(--k-acc) var(--p),var(--wash) 0)}
+.zs-progress strong{background:var(--bg);color:var(--ink);border-radius:50%;width:106px;line-height:106px;font-size:30px}
+.zs-pager{margin-bottom:18px;font-size:14px}
+.zs-pager b{flex:1}
+.zs-pager span{white-space:nowrap}
+.zs-pager button{padding-inline:13px}
+.zstudy .zs-row{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:14px;min-height:68px;padding:9px 12px;border-radius:16px;border:1px solid transparent;color:inherit;position:relative;font-size:15px}
+.zs-row:not(:last-child):after{content:"";position:absolute;top:50%;left:32px;height:100%;border-left:2px dashed var(--k-line);z-index:-1}
+.zs-row .zs-node{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font-weight:800;border:var(--edge);background:var(--k-glass)}
+.zs-row small{font-weight:700;color:var(--k-mut)}
+.zs-row.focus,.zs-row.passed .zs-node,.zs-row:hover:not(.closed){background:var(--wash)}
+.zs-row.focus .zs-node{color:white;background:#007166;box-shadow:0 0 0 5px var(--wash)}
+.zs-row.closed{color:var(--k-mut)}
+.zs-tutor,.zs-duel{max-width:720px;margin:auto}
+.zs-tutor label{font-size:14px;font-weight:700}
+.zs-tutor select{display:block;width:100%;margin-top:6px}
+.zs-answer{margin:22px auto;padding:24px;background:var(--wash);border-radius:20px;white-space:pre-line}
+.zs-answer p{color:inherit}
+.zs-prompts{flex-wrap:wrap;margin-bottom:14px}
+.zs-prompts button{font-size:13px;min-height:40px;padding:8px 12px;border-radius:25px}
+.zs-tutor form input{flex:1;min-width:0;font-size:16px}
+.zs-tutor form .zs-go{font-size:21px;padding:6px 17px}
+.zstudy .zs-duel{max-width:560px;text-align:center;background:radial-gradient(ellipse at 50% 0%,var(--wash),transparent 75%),var(--k-glass)}
+.zs-duel .zs-go{display:flex;margin:18px auto;width:100%;max-width:320px}
+.zs-duel select{width:100%;max-width:320px}
+.zs-duel .zs-question{display:block;font:800 clamp(28px,5vw,48px)/1.2 var(--f);margin:22px auto}
+.zs-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.zs-options button{font-size:22px;padding:18px}
+.zs-duel table{width:100%;font-size:15px;border-collapse:collapse}
+.zs-duel td,.zs-duel th{border-bottom:var(--edge);padding:8px 2px}
+@media(max-width:720px){
+  #app .zstud-nav{gap:6px;margin-block:14px;padding-inline:12px}
+  #app .zstud-nav a{flex-direction:column;gap:5px;padding:10px 3px;font-size:12px;border-radius:16px;justify-content:start;overflow-wrap:anywhere}
+  .zstud-nav img{width:38px;height:38px}
+  .zs-columns{grid-template-columns:1fr;gap:14px}
+  .zs-progress{width:90px;height:90px}
+  .zs-progress strong{width:76px;line-height:76px;font-size:22px}
+  .zstudy .zs-row{gap:8px;padding-inline:2px;font-size:14px}
+  .zs-row:not(:last-child):after{left:22px}
+  .zs-pager{gap:6px}
+  .zs-answer{padding:16px}
+  .zs-duel table{font-size:13px}
+  #app .zstudy{margin-top:20px;padding-inline:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .zstud-nav img,.zs-options button{transition:transform .22s ease}
+  .zstud-nav a:hover img{transform:translateY(-3px) rotate(-7deg)}
+  .zs-options button:active{transform:scale(.96)}
+}

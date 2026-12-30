@@ -480,8 +480,17 @@
     const onR = () => { if (!document.body.contains(ring)) return removeEventListener('resize', onR); lay(); };
     addEventListener('resize', onR, { passive: true });
   }
+  function studyLinks() {
+    const items = [
+      ['xarita', 'yutuqlar/goal', L3('Bilim xaritasi', 'Карта знаний', 'Learning map')],
+      ['ustoz', 'yutuqlar/streak7', L3('AI ustoz', 'AI-помощник', 'AI tutor')],
+      ['arena', 'darajalar/r7', 'Zukko Arena'],
+    ];
+    return `<nav class="wrap zstud-nav" aria-label="${L3('Mashg‘ulotlar','Занятия','Study tools')}">${items.map(([key, pic, label]) =>
+      `<a href="#${key}"${location.hash.split('/')[0] === '#' + key ? ' aria-current="page"' : ''}><img src="assets/${pic}.webp" width="48" height="48" alt="">${label}</a>`).join('')}</nav>`;
+  }
   function homeRoute() {
-    app.innerHTML = academyHero(true) + `
+    app.innerHTML = academyHero(true) + studyLinks() + `
     <section class="blk zk-sj-sec"><div class="wrap"><div class="sec-h"><h2>${L3('Zukko Akademiyasi fanlari', 'Предметы Zukko Akademiyasi', 'Zukko Academy subjects')}</h2><a href="#fanlar">${L3('Barchasi', 'Все', 'All')} →</a></div><div class="zk-sjgrid">${subjectCards()}</div></div></section>
     <div class="wrap" style="padding-bottom:80px">${homeGoal()}</div>`;
   }
@@ -1896,6 +1905,7 @@
     }).observe(appEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   } catch (e) { }
   function renderRoute(reason) {
+    window.ZKStudy?.dispose();
     applyKids();
     const h = (location.hash || '#home').slice(1);
     const newPage = h !== lastRoute && !(h.match(/-\d+$/) && lastRoute === h);
@@ -1939,6 +1949,39 @@
     else if (h === 'home' || h === '') homeRoute();
     else if (h === 'kundalik' && window.ZKAuth?.user && window.ZKDiary) {
       ZKDiary(app,lang); navKey='me';
+    }
+    else if (/^(xarita|ustoz|arena)(\/\d+){0,2}$/.test(h)) {
+      if (!window.ZKStudy) { app.innerHTML = `<div class="wrap">${lazyBox()}</div>`; need('study', renderRoute); }
+      else {
+        const courses = visibleSj().flatMap(sj => availableGrades(sj).map(g => ({
+          id: sj.id, title: SN(sj), grade: GL(sj, g), g,
+          topics: () => {
+            if (sj.native) {
+              const k = 'g' + g;
+              return (B[k]?.lessons || []).map((l, i) => ({
+                title: tr(l.t), n: i + 1, href: '#' + k + '-' + (i + 1), open: lessonOk(i + 1),
+                score: XPok() ? XP.s.L?.[k + '-' + (i + 1)]?.best * 10 : null,
+                read: () => [...(l.pts || []), ...(l.intro || [])].map(tr),
+              }));
+            }
+            return SJ().books(sj.id, g).flatMap(b => b.topics.map((tp, i) => {
+              const n = i + 1, num = gnum(b, n);
+              return {
+                title: tp[lang] || tp.t, n: num, href: `#s/${sj.id}/${g}/${b.part}/${n}`,
+                open: !window.ZKAuth || ZKAuth.canPaid(sj.id) || ZKSub.lessonOpen(false, num, freeN()),
+                score: sjBest(`${sj.id}-${g}-${b.part}-${n}`),
+                read: async () => {
+                  const d = await fetchSjLesson(sj, b, n);
+                  if (!d) return [];
+                  return [...arr(d.words).map(w => w.w + ' — ' + sjL(w)),
+                    ...arr(d.summary?.[lang] || d.summary?.uz), ...arr(d.phrases).map(w => w.t + ' — ' + sjL(w)), sjL(d.goal)];
+                },
+              };
+            }));
+          },
+        })));
+        ZKStudy.render(app, { h, lang, t: L3, courses, nav: studyLinks() });
+      }
     }
     else if (h === 'kimyo') home();
     else if ((m = h.match(/^s\/([a-z]+)\/(\d+)\/topics$/))) {
