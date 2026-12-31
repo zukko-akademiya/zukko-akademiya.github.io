@@ -4,6 +4,11 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Darsliklarni birdan yuklash (2026-12-31)
+- Administrator paneli → «Darsliklar»: «Bir nechta PDF tanlash» tugmasi. Darslik fayl nomidan topiladi («6-sinf Rus tili 3-qism.pdf»), navbat bilan bittadan yuklanadi; yuklanib bo'lganlari o'tkazib yuboriladi, nomi tushunarsiz fayllar ro'yxati ko'rsatiladi.
+- Yarim qolgan yuklash to'xtagan sahifasidan davom etadi. Boshqa fayl tanlansa, boshidan yuklanadi.
+- Boshqa oynaga o'tilganda yuklash to'xtamaydi; tarmoq uzilsa, qayta uriniladi; yuklash paytida oynani yopishdan oldin brauzer ogohlantiradi.
+
 ### Xatolar ustida ishlash (2026-12-29)
 - Dars testlari, testlar markazi, «Tezkor so'zlar», kitob mashqlari va o'qituvchi testida (javoblari ochilgach) xato qilingan savol va so'zlar yig'iladi va 2 kundan keyin takrorlashga chiqadi. To'g'ri topilsa, bir haftadan keyin yana bir marta so'raladi va o'zlashtirilgan hisoblanadi; xato bo'lsa, boshidan.
 - Mashg'ulot ichida xato savol to'g'ri topilguncha qaytib chiqadi. Birinchi urinishdagi har bir to'g'ri javob +2 XP.

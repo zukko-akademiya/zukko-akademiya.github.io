@@ -121,11 +121,11 @@ table.ad td{padding:8px;border-bottom:1px solid var(--zk-hair,#e5ecea)}table.ad 
   const loadPdfjs = () => pdfjsP || (pdfjsP = import(PDFJS + 'pdf.min.mjs').then((m) => { m.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs'; return m; }).catch((e) => { pdfjsP = null; throw e; }));
   const BK = {
     uz: { les: 'Dars mazmuni', lpick: 'JSON tanlash', lnone: 'Yuklanmagan', ldone: '{n} ta dars · {d}', lbad: 'Bu fayl tanlangan darslikka mos kelmaydi.', lok: 'Yuklandi: {n} ta dars', lgo: '{i} / {n} dars…', ljson: 'Fayl o‘qilmadi (JSON emas).', h: '📚 Darsliklar (fanlar)', p: 'Darslik PDF faylini tanlang — sahifalar rasmga aylantirilib Firebase’ga yuklanadi. O‘quvchilar dastlabki bepul mavzularni va obunasi bor fanni ko‘radi. Yuklash bir necha daqiqa oladi, sahifani yopmang.',
-      book: 'Darslik', st: 'Holat', none: 'Yuklanmagan', done: '{n} sahifa · {d}', pick: 'PDF tanlash', bad: 'Bu fayl tanlangan darslikka mos kelmaydi: {n} sahifa bor, kamida {m} kerak.', go: '{i} / {n} sahifa…', ok: 'Yuklandi: {n} sahifa', again: 'Bu darslik avval yuklangan. Qayta yuklab, eskisini almashtirasizmi?', cdn: 'PDF o‘quvchi (pdf.js) yuklanmadi — internetni tekshiring.' },
+      book: 'Darslik', st: 'Holat', none: 'Yuklanmagan', done: '{n} sahifa · {d}', pick: 'PDF tanlash', bad: 'Bu fayl tanlangan darslikka mos kelmaydi: {n} sahifa bor, kamida {m} kerak.', go: '{i} / {n} sahifa…', ok: 'Yuklandi: {n} sahifa', many: 'Bir nechta PDF tanlash', manyp: 'Fayl nomida sinf, fan va qism bo‘lsin, masalan: «6-sinf Rus tili 3-qism.pdf». Yuklanib bo‘lgan darsliklar o‘tkazib yuboriladi, yarim qolgani to‘xtagan sahifasidan davom etadi.', wait: 'Navbatda', look: 'Yuklangan sahifalar tekshirilmoqda…', resume: '{k}-sahifadan davom etyapti', sum: 'Navbat: {i} / {n} — {t}', fin: 'Tugadi. Yuklandi: {k}, avval yuklangani: {o}, xato: {e}.', unk: 'Nomidan qaysi darslik ekani aniqlanmadi: {f}', again: 'Bu darslik avval yuklangan. Qayta yuklab, eskisini almashtirasizmi?', cdn: 'PDF o‘quvchi (pdf.js) yuklanmadi — internetni tekshiring.' },
     en: { les: 'Lesson content', lpick: 'Choose JSON', lnone: 'Not uploaded', ldone: '{n} lessons · {d}', lbad: 'This file does not match the chosen textbook.', lok: 'Uploaded: {n} lessons', lgo: '{i} / {n} lessons…', ljson: 'Could not read the file (not JSON).', h: '📚 Textbooks (subjects)', p: 'Choose the textbook PDF — pages are turned into images and uploaded to Firebase. Students see the free first topics and the subjects they subscribe to. Uploading takes a few minutes; keep this page open.',
-      book: 'Textbook', st: 'Status', none: 'Not uploaded', done: '{n} pages · {d}', pick: 'Choose PDF', bad: 'This file does not match the chosen textbook: it has {n} pages, at least {m} needed.', go: '{i} / {n} pages…', ok: 'Uploaded: {n} pages', again: 'This textbook was uploaded before. Upload again and replace it?', cdn: 'The PDF reader (pdf.js) did not load — check the internet.' },
+      book: 'Textbook', st: 'Status', none: 'Not uploaded', done: '{n} pages · {d}', pick: 'Choose PDF', bad: 'This file does not match the chosen textbook: it has {n} pages, at least {m} needed.', go: '{i} / {n} pages…', ok: 'Uploaded: {n} pages', many: 'Choose several PDFs', manyp: 'The file name must contain the grade, subject and part, for example: “Grade 6 Russian part 3.pdf”. Textbooks already uploaded are skipped; an unfinished one continues from the page where it stopped.', wait: 'In the queue', look: 'Checking uploaded pages…', resume: 'continuing from page {k}', sum: 'Queue: {i} / {n} — {t}', fin: 'Finished. Uploaded: {k}, already there: {o}, errors: {e}.', unk: 'Could not tell the textbook from the file name: {f}', again: 'This textbook was uploaded before. Upload again and replace it?', cdn: 'The PDF reader (pdf.js) did not load — check the internet.' },
     ru: { les: 'Содержание уроков', lpick: 'Выбрать JSON', lnone: 'Не загружено', ldone: '{n} уроков · {d}', lbad: 'Этот файл не подходит к выбранному учебнику.', lok: 'Загружено: {n} уроков', lgo: '{i} / {n} уроков…', ljson: 'Файл не прочитан (не JSON).', h: '📚 Учебники (предметы)', p: 'Выберите PDF-файл учебника — страницы будут преобразованы в изображения и загружены в Firebase. Ученики видят первые бесплатные темы и предметы, на которые оформлена подписка. Загрузка занимает несколько минут, не закрывайте страницу.',
-      book: 'Учебник', st: 'Статус', none: 'Не загружен', done: '{n} стр. · {d}', pick: 'Выбрать PDF', bad: 'Этот файл не подходит к выбранному учебнику: в нём {n} стр., нужно не менее {m}.', go: '{i} / {n} стр.…', ok: 'Загружено: {n} стр.', again: 'Этот учебник уже загружен. Загрузить заново и заменить старый?', cdn: 'Не удалось загрузить программу просмотра PDF (pdf.js) — проверьте подключение к интернету.' },
+      book: 'Учебник', st: 'Статус', none: 'Не загружен', done: '{n} стр. · {d}', pick: 'Выбрать PDF', bad: 'Этот файл не подходит к выбранному учебнику: в нём {n} стр., нужно не менее {m}.', go: '{i} / {n} стр.…', ok: 'Загружено: {n} стр.', many: 'Выбрать несколько PDF', manyp: 'В имени файла должны быть класс, предмет и часть, например: «6 класс Русский язык часть 3.pdf». Уже загруженные учебники пропускаются, а недогруженный продолжится со страницы, на которой остановился.', wait: 'В очереди', look: 'Проверяем загруженные страницы…', resume: 'продолжаем со страницы {k}', sum: 'Очередь: {i} / {n} — {t}', fin: 'Готово. Загружено: {k}, уже было: {o}, ошибок: {e}.', unk: 'По имени файла не удалось определить учебник: {f}', again: 'Этот учебник уже загружен. Загрузить заново и заменить старый?', cdn: 'Не удалось загрузить программу просмотра PDF (pdf.js) — проверьте подключение к интернету.' },
   };
   const bk = (k, o) => { let x = (BK[L] || BK.uz)[k]; if (o) Object.keys(o).forEach((q) => (x = x.replace('{' + q + '}', o[q]))); return x; };
   // Kimyo 6–8-sinf darslari (lib/chem-books.js): ochiq repoda emas, Firebase'da — faqat kirgan foydalanuvchi o'qiydi.
@@ -173,13 +173,31 @@ table.ad td{padding:8px;border-bottom:1px solid var(--zk-hair,#e5ecea)}table.ad 
     const lix = await Promise.all(rows.map((r) => ZKAuth.backend.get('lessonIndex', r.id).catch(() => null)));
     if (!host.isConnected) return;
     const fmt = (ms) => (window.ZKSub ? ZKSub.fmtDate(ms) : new Date(ms).toLocaleDateString());
-    host.innerHTML = `<h3>${bk('h')}</h3><div class="ad-sub">${bk('p')}</div><div class="ad-tw"><table class="ad ad-books"><thead><tr><th>${bk('book')}</th><th>${bk('st')}</th><th><span class="zk-sr">${bk('pick')}</span></th><th>${bk('les')}</th></tr></thead><tbody>
+    host.innerHTML = `<h3>${bk('h')}</h3><div class="ad-sub">${bk('p')}</div>
+      <label class="btn pri sm bk-pick">${bk('many')}<input type="file" id="adBkMany" accept="application/pdf,.pdf" multiple class="zk-sr" aria-describedby="adBkManyP"></label>
+      <div class="ad-sub" id="adBkManyP" style="margin:8px 0 12px">${bk('manyp')}</div><div class="ad-msg" id="adBkMsg" role="status" style="margin:0 0 12px">${esc(up.msg)}</div>
+      <div class="ad-tw"><table class="ad ad-books"><thead><tr><th>${bk('book')}</th><th>${bk('st')}</th><th><span class="zk-sr">${bk('pick')}</span></th><th>${bk('les')}</th></tr></thead><tbody>
       ${rows.map((r, i) => `<tr data-bk="${r.id}"><td><b>${esc(r.sj.name[L] || r.sj.name.uz)} · ${r.sj.glabels ? r.sj.glabels[r.b.grade] : r.b.grade + '-' + t('grade')}</b><div class="ad-mut">${esc(r.b.title)}</div></td>
-        <td class="bk-st" role="status">${idx[i] ? `<span class="ad-ok">✓ ${bk('done', { n: Number(idx[i].pages) || 0, d: fmt(idx[i].at) })}</span>` : `<span class="ad-mut">${bk('none')}</span>`}</td>
+        <td class="bk-st" role="status">${up.html[r.id] ? up.html[r.id] : idx[i] ? `<span class="ad-ok">✓ ${bk('done', { n: Number(idx[i].pages) || 0, d: fmt(idx[i].at) })}</span>` : `<span class="ad-mut">${bk('none')}</span>`}</td>
         <td><label class="btn sec sm bk-pick">${bk('pick')}<input type="file" accept="application/pdf,.pdf" data-i="${i}" class="zk-sr"></label></td>
         <td><div class="bk-ls" role="status">${lix[i] ? `<span class="ad-ok">✓ ${bk('ldone', { n: Number(lix[i].count) || 0, d: fmt(lix[i].at) })}</span>` : `<span class="ad-mut">${bk('lnone')}</span>`}</div><label class="btn sec sm bk-pick">${bk('lpick')}<input type="file" accept="application/json,.json" data-l="${i}" class="zk-sr"></label></td></tr>`).join('')}</tbody></table></div>`;
     host.querySelectorAll('input[data-l]').forEach((inp) => (inp.onchange = () => { const f = inp.files && inp.files[0]; const i = +inp.dataset.l; inp.value = ''; if (f) uploadLessons(rows[i], f, host.querySelector(`tr[data-bk="${rows[i].id}"] .bk-ls`), inp); }));
-    host.querySelectorAll('input[data-i]').forEach((inp) => (inp.onchange = () => { const f = inp.files && inp.files[0]; const i = +inp.dataset.i; inp.value = ''; if (f) uploadBook(rows[i], f, !!idx[i], host.querySelector(`tr[data-bk="${rows[i].id}"] .bk-st`), inp); }));
+    const had = (i) => !!idx[i] || up.ok.has(rows[i].id);
+    host.querySelectorAll('input[data-i]').forEach((inp) => (inp.onchange = () => {
+      const f = inp.files && inp.files[0], i = +inp.dataset.i; inp.value = ''; if (!f) return;
+      if (had(i) && !confirm(bk('again'))) return;
+      addBooks([{ row: rows[i], file: f, over: had(i) }]);
+    }));
+    const many = host.querySelector('#adBkMany');
+    many.onchange = () => {
+      const files = [...(many.files || [])], jobs = [], unk = []; many.value = ''; let old = 0;
+      files.forEach((file) => {
+        const m = ZKSubjects.fromFile(file.name), i = m ? rows.findIndex((r) => r.b === m.b) : -1;
+        if (i < 0) unk.push(file.name); else if (had(i)) old++; else jobs.push({ row: rows[i], file });
+      });
+      if (files.length) addBooks(jobs, old, unk);
+    };
+    lockPicks();
   }
   // Dars mazmuni: { book: "<fan>-<sinf>-<qism>", lessons: [{ n, title, goal, summary, words, phrases, tasks, quiz }] } → lessons/<book>-<n>
   async function uploadLessons(row, file, out, inp) {
@@ -200,20 +218,64 @@ table.ad td{padding:8px;border-bottom:1px solid var(--zk-hair,#e5ecea)}table.ad 
       say(`<span class="ad-err">⚠ ${esc((e && e.message) || ZKAuth.errMsg(e))}</span>`);
     } finally { lbl.classList.remove('busy'); inp.disabled = false; }
   }
-  async function uploadBook(row, file, had, out, inp) {
-    if (had && !confirm(bk('again'))) return;
+  // Yuklash navbati: darsliklar birma-bir yuklanadi. Holat modulda turadi — panel qayta chizilsa ham yo'qolmaydi.
+  const up = { q: [], cur: null, html: {}, ok: new Set(), msg: '', unk: [], i: 0, n: 0, k: 0, o: 0, e: 0 };
+  const upSay = (id, h) => { up.html[id] = h; const c = APP.querySelector(`#adBooks tr[data-bk="${id}"] .bk-st`); if (c) c.innerHTML = h; };
+  const upBusy = (id) => (up.cur && up.cur.row.id === id) || up.q.some((x) => x.row.id === id);
+  const lockPicks = () => APP.querySelectorAll('#adBooks tr[data-bk]').forEach((tr) => { const inp = tr.querySelector('input[data-i]'), b = upBusy(tr.dataset.bk); inp.disabled = b; inp.closest('label').classList.toggle('busy', b); });
+  const upMsg = () => { up.msg = [up.cur ? bk('sum', { i: up.i, n: up.n, t: up.cur.row.b.title }) : up.n || up.o ? bk('fin', { k: up.k, o: up.o, e: up.e }) : '', up.unk.length ? bk('unk', { f: up.unk.join(', ') }) : ''].filter(Boolean).join(' '); const m = APP.querySelector('#adBkMsg'); if (m) m.textContent = up.msg; };
+  const upLeave = (e) => { e.preventDefault(); e.returnValue = ''; };
+  function addBooks(jobs, old, unk) {
+    if (!up.cur) Object.assign(up, { i: 0, n: 0, k: 0, o: 0, e: 0, unk: [] });
+    jobs = jobs.filter((x, i) => !upBusy(x.row.id) && jobs.findIndex((y) => y.row.id === x.row.id) === i);
+    up.q.push(...jobs); up.n += jobs.length; up.o += old || 0; up.unk.push(...(unk || []));
+    jobs.forEach((x) => upSay(x.row.id, `<span class="ad-mut">${bk('wait')}</span>`));
+    if (!up.cur) runBooks(); else { lockPicks(); upMsg(); }
+  }
+  async function runBooks() {
+    let lock = null;
+    const wake = async () => { try { if (up.cur && navigator.wakeLock && !document.hidden) lock = await navigator.wakeLock.request('screen'); } catch (e) { lock = null; } };
+    addEventListener('beforeunload', upLeave); document.addEventListener('visibilitychange', wake);
+    while ((up.cur = up.q.shift())) {
+      up.i++; lockPicks(); upMsg(); if (!lock || lock.released) await wake();
+      const id = up.cur.row.id;
+      if (await uploadBook(up.cur.row, up.cur.file, up.cur.over)) { up.k++; up.ok.add(id); } else up.e++;
+    }
+    removeEventListener('beforeunload', upLeave); document.removeEventListener('visibilitychange', wake);
+    try { if (lock) await lock.release(); } catch (e) { }
+    lockPicks(); upMsg();
+  }
+  // Sahifalar tartib bilan yoziladi, shuning uchun yarim qolgan darslikda boshidan nechta sahifa borligini ikkiga bo'lib qidirish topadi
+  async function pagesDone(id, printed) {
+    let lo = 0, hi = printed.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (await ZKAuth.backend.get('content', `${id}-${printed[m]}`)) lo = m + 1; else hi = m; }
+    return lo;
+  }
+  // Tarmoq uzilsa, shu sahifa yana ikki marta uriniladi
+  async function setPage(id, d) {
+    for (let n = 0; ; n++) {
+      try { return await ZKAuth.backend.set('content', id, d); } catch (e) { if (n > 1 || !/unavailable|deadline|network|aborted/.test(String(e && e.code))) throw e; await new Promise((r) => setTimeout(r, 2000 * (n + 1))); }
+    }
+  }
+  async function uploadBook(row, file, over) {
     const B = ZKAuth.backend, { sj, b } = row, pageTopic = {};
     b.topics.forEach((tp, i) => tp.p.forEach((p) => { pageTopic[p] = (b.first || 1) + i; })); // n — kitobdagi mavzu raqami (bepul mavzular shu bo'yicha)
     const printed = Object.keys(pageTopic).map(Number).sort((x, y) => x - y);
-    const lbl = inp.closest('label'); lbl.classList.add('busy'); inp.disabled = true;
-    const say = (h) => { out.innerHTML = h; };
+    const say = (h) => upSay(row.id, h);
+    // Yarim qolgan yuklash boshqa fayldan bo'lsa, davom ettirilmaydi — aks holda ikki kitob aralashib qoladi
+    const mk = 'zk_up_' + row.id, sig = `${file.name}|${file.size}`, mark = (v) => { try { if (v) localStorage.setItem(mk, v); else localStorage.removeItem(mk); } catch (e) { } };
+    let old = null, pdf = null; try { old = localStorage.getItem(mk); } catch (e) { }
     try {
+      say(`<span class="ad-mut">${bk('look')}</span>`);
       let pdfjs; try { pdfjs = await loadPdfjs(); } catch (e) { throw new Error(bk('cdn')); }
-      const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+      pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
       const need = printed[printed.length - 1] - b.offset;
       if (pdf.numPages < need) throw new Error(bk('bad', { n: pdf.numPages, m: need }));
+      const from = over || (old && old !== sig) ? 0 : await pagesDone(row.id, printed);
+      mark(sig);
+      const note = from && from < printed.length ? ` <span class="ad-mut">(${bk('resume', { k: from + 1 })})</span>` : '';
       const cv = document.createElement('canvas'), cx = cv.getContext('2d');
-      for (let k = 0; k < printed.length; k++) {
+      for (let k = from; k < printed.length; k++) {
         const p = printed[k], page = await pdf.getPage(p - b.offset), v1 = page.getViewport({ scale: 1 });
         // Tiniqroq sahifa: avval 1500 px enlikda, sifat 0.8 dan; hujjat 950 KB dan oshsa — sifat, keyin o'lcham pasaytiriladi
         let img = '';
@@ -221,21 +283,26 @@ table.ad td{padding:8px;border-bottom:1px solid var(--zk-hair,#e5ecea)}table.ad 
           const vp = page.getViewport({ scale: W / v1.width });
           cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
           cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
-          await page.render({ canvasContext: cx, viewport: vp }).promise;
+          // intent: 'print' — pdf.js requestAnimationFrame'siz chizadi; aks holda boshqa oynaga o'tilganda yuklash to'xtab qoladi
+          await page.render({ canvasContext: cx, viewport: vp, intent: 'print' }).promise;
           let q = 0.8; img = cv.toDataURL('image/webp', q);
           const webp = img.startsWith('data:image/webp');
           if (!webp) { q = 0.82; img = cv.toDataURL('image/jpeg', q); } // Safari webp yoza olmaydi
           while (img.length > 950000 && q > (W === 900 ? 0.35 : 0.55)) { q -= 0.1; img = cv.toDataURL(webp ? 'image/webp' : 'image/jpeg', q); }
           if (img.length <= 950000) break;
         }
-        await B.set('content', `${row.id}-${p}`, { s: sj.id, g: b.grade, part: b.part, p, n: pageTopic[p], img, w: cv.width, h: cv.height, at: Date.now(), by: ZKAuth.user.uid });
-        say(`<span class="ad-mut">${bk('go', { i: k + 1, n: printed.length })}</span><progress max="${printed.length}" value="${k + 1}"></progress>`);
+        await setPage(`${row.id}-${p}`, { s: sj.id, g: b.grade, part: b.part, p, n: pageTopic[p], img, w: cv.width, h: cv.height, at: Date.now(), by: ZKAuth.user.uid });
+        page.cleanup();
+        say(`<span class="ad-mut">${bk('go', { i: k + 1, n: printed.length })}</span>${note}<progress max="${printed.length}" value="${k + 1}"></progress>`);
       }
       await B.set('contentIndex', row.id, { pages: printed.length, from: printed[0], to: printed[printed.length - 1], at: Date.now(), by: ZKAuth.user.uid, file: String(file.name || '').slice(0, 120) });
+      mark(null);
       say(`<span class="ad-ok">✓ ${bk('ok', { n: printed.length })}</span>`);
+      return true;
     } catch (e) {
       say(`<span class="ad-err">⚠ ${esc((e && e.message) || ZKAuth.errMsg(e))}</span>`);
-    } finally { lbl.classList.remove('busy'); inp.disabled = false; }
+      return false;
+    } finally { try { if (pdf) pdf.destroy(); } catch (e) { } }
   }
 
   async function load() {

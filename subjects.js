@@ -1302,8 +1302,22 @@
     ] },
   ];
   const byId = {}; LIST.forEach((s) => { byId[s.id] = s; });
+  // Fayl nomidan darslikni topadi: «6-sinf Rus tili 3-qism.pdf» → { sj, b }; aniq bo'lmasa null (admin paneli bir nechta PDF'ni birdan yuklaydi)
+  const plain = (x) => String(x || '').toLowerCase().normalize('NFC').replace(/[‘’ʻʼ'`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  function fromFile(name) {
+    const s = ` ${plain(String(name || '').replace(/\.pdf$/i, ''))} `;
+    const num = (...rs) => { for (const r of rs) { const m = s.match(r); if (m) return +m[1]; } return null; };
+    const grade = num(/ (\d{1,2}) ?(?:sinf|класс|grade) /, / grade (\d{1,2}) /), part = num(/ (\d{1,2}) ?(?:qism|часть|part) /, / (?:part|часть|qism) (\d{1,2}) /);
+    // «Jismoniy tarbiya» ichida «Tarbiya» ham bor — boshqa topilgan nom ichidagi qisqa nom hisobga olinmaydi
+    const hit = LIST.flatMap((x) => Object.values(x.name).map((n) => ({ x, n: ` ${plain(n)} ` }))).filter((h) => (h.x.books || []).length && s.includes(h.n));
+    const sjs = [...new Set(hit.filter((h) => !hit.some((o) => o.n !== h.n && o.n.includes(h.n))).map((h) => h.x))];
+    if (sjs.length !== 1 || grade == null) return null;
+    const bs = sjs[0].books.filter((b) => b.grade === grade && (part == null || b.part === part));
+    return bs.length === 1 && !sjs[0].glabels ? { sj: sjs[0], b: bs[0] } : null;
+  }
   const api = {
     list: LIST,
+    fromFile,
     get: (id) => byId[id] || null,
     // sinfdagi kitoblar (qismlar tartibida)
     books: (id, grade) => ((byId[id] && byId[id].books) || []).filter((b) => b.grade === grade).sort((a, b) => a.part - b.part),
