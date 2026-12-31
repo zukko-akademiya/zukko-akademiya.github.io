@@ -127,3 +127,12 @@ test('6-sinf: San’at, Texnologiya, Sport, Moliyaviy savodxonlik — 40 dars ×
     b.topics.forEach((t, i) => { assert.equal(t.p.length, 2); assert.ok(t.ru && t.en, `${id} #${i + 1}: tarjima`); });
   }
 });
+
+test('fromFile: PDF nomidan darslik topiladi, noaniq nom rad etiladi', () => {
+  const id = (n) => { const m = S.fromFile(n); return m && `${m.sj.id}-${m.b.grade}-${m.b.part}`; };
+  for (const [n, want] of [
+    ['6-sinf Ingliz tili 7-qism.pdf', 'eng-6-7'], ['6-sinf Rus tili 1-qism.PDF', 'rus-6-1'], ["6-sinf Tasviriy san'at.pdf", 'art-6-1'], ['6-sinf_Texnologiya.pdf', 'tech-6-1'],
+    ['6-sinf Jismoniy tarbiya.pdf', 'sport-6-1'], ['6-sinf Moliyaviy savodxonlik (1).pdf', 'fin-6-1'], ['Grade 6 Russian part 3.pdf', 'rus-6-3'], ['6 класс Русский язык часть 3.pdf', 'rus-6-3'],
+    ['6-sinf Rus tili.pdf', null], ['6-sinf Rus tili 9-qism.pdf', null], ['Rus tili 1-qism.pdf', null], ['6-sinf.pdf', null], ['', null],
+  ]) assert.equal(id(n), want, n);
+});
