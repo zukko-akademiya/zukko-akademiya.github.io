@@ -1801,25 +1801,39 @@
   // lesson-number query: "5", "5-dars", "dars 5", "lesson 5", "7-12", "7 12", "7-sinf 12", "g7 12", "6.5"
   function parseNum(s) {
     s = s.replace(/[’'`ʻʼ]/g, '').trim();
-    let m = s.match(/^(?:g)?([678])\s*(?:-?\s*sinf|-?\s*grade|-?\s*class)?\s*[-.,:/ ]\s*(?:dars|lesson|mavzu|topic|l)?\s*-?\s*(\d{1,2})(?:\s*-?\s*(?:dars|lesson|mavzu))?$/i);
+    let m = s.match(/^(?:g)?([678])\s*(?:-?\s*sinf|-?\s*класс|-?\s*grade|-?\s*class)?\s*[-.,:/ ]\s*(?:dars|lesson|урок|тема|mavzu|topic|l)?\s*-?\s*(\d{1,2})(?:\s*-?\s*(?:dars|lesson|урок|тема|mavzu))?$/i);
     if (m) return { g: 'g' + m[1], n: +m[2] };
-    m = s.match(/^(?:dars|lesson|mavzu|topic|№|#|l)?\s*-?\s*(\d{1,2})\s*-?\s*(?:dars|lesson|mavzu|topic)?$/i);
+    m = s.match(/^(?:dars|lesson|урок|тема|mavzu|topic|№|#|l)?\s*-?\s*(\d{1,2})\s*-?\s*(?:dars|lesson|урок|тема|mavzu|topic)?$/i);
     if (m) return { g: null, n: +m[1] };
     return null;
   }
   const hit = (g, n, L, cls) => `<a href="#${g}-${n}" class="${cls || ''}"><span class="snum ${g}">${n}</span><span class="stx">${esc(tr(L.t))}<small>${GN[g]}-${t('grade')} • ${t('lesson')} ${n}</small></span></a>`;
+  const normalizeSearch = (s) => s.toLowerCase().replace(/[’‘'`ʻʼ]/g, '').replace(/\s+/g, ' ').trim();
+  const searchText = (fields) => normalizeSearch(fields.flatMap((v) =>
+    typeof v === 'string' ? [v] : [v?.uz, v?.ru, v?.en]).join(' '));
+  function closeSearch() {
+    clearTimeout(srchSay._t);
+    sres.classList.remove('on');
+    q.setAttribute('aria-expanded', 'false');
+    q.removeAttribute('aria-activedescendant');
+    sIdx = -1;
+  }
   q.oninput = () => {
-    const raw = q.value.trim(), s = raw.toLowerCase(); sIdx = -1;
+    const s = normalizeSearch(q.value); sIdx = -1;
     const num = parseNum(s);
-    if (!num && s.length < 2) { clearTimeout(srchSay._t); sres.classList.remove('on'); q.setAttribute('aria-expanded', 'false'); return; }
+    if (!num && s.length < 2) { closeSearch(); return; }
     const out = [], seen = new Set();
     if (num) {
       visG().forEach((g) => { if (num.g && num.g !== g) return; const L = B[g].lessons[num.n - 1]; if (L) { out.push(hit(g, num.n, L, 'top')); seen.add(g + num.n); } });
       if (!out.length) out.push(`<a class="muted" role="option" aria-disabled="true">${t('no_lesson_n').replace('{n}', num.n)}</a>`);
     }
     if (s.length >= 2) {
-      visG().forEach((g) => B[g].lessons.forEach((L, i) => { if (seen.has(g + (i + 1))) return; const hay = [L.t.uz, L.t.en, ...(L.pts || []).flatMap((p) => [p.uz, p.en]), ...(L.terms || []).flatMap((x) => [x[0].uz, x[0].en])].join(' ').toLowerCase(); if (hay.includes(s)) out.push(hit(g, i + 1, L)); }));
-      Lab.list.forEach((e) => { if ((e.title.uz + e.title.en + e.desc.uz + e.desc.en).toLowerCase().includes(s)) out.push(`<a href="#lab-${e.id}"><span class="snum lab">${e.icon}</span><span class="stx">${esc(tr(e.title))}<small>3D ${t('exp_word')}</small></span></a>`); });
+      visG().forEach((g) => B[g].lessons.forEach((L, i) => {
+        if (seen.has(g + (i + 1))) return;
+        const hay = searchText([L.t, ...(L.pts || []), ...(L.terms || []).map((x) => x[0])]);
+        if (hay.includes(s)) out.push(hit(g, i + 1, L));
+      }));
+      Lab.list.forEach((e) => { if (searchText([e.title, e.desc]).includes(s)) out.push(`<a href="#lab-${e.id}"><span class="snum lab">${e.icon}</span><span class="stx">${esc(tr(e.title))}<small>3D ${t('exp_word')}</small></span></a>`); });
     }
     sres.innerHTML = out.slice(0, 14).join('') || `<a class="muted" role="option" aria-disabled="true">${t('nores')}</a>`; sres.classList.add('on');
     links().forEach((a, i) => { a.id = 'sr' + i; a.tabIndex = -1; a.setAttribute('role', 'option'); a.setAttribute('aria-selected', 'false'); });
@@ -1830,15 +1844,18 @@
   const links = () => [...sres.querySelectorAll('a[href]')]; const srchSay = {};
   function mark() { links().forEach((a, i) => { a.classList.toggle('sel', i === sIdx); a.setAttribute('aria-selected', String(i === sIdx)); }); const a = links()[sIdx]; if (a) { a.scrollIntoView({ block: 'nearest' }); q.setAttribute('aria-activedescendant', a.id); } }
   q.onkeydown = (e) => {
-    const L = links(); if (!sres.classList.contains('on') || !L.length) return;
+    if (e.isComposing || !sres.classList.contains('on')) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeSearch(); q.blur(); return; }
+    const L = links();
+    if (!L.length) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); sIdx = (sIdx + 1) % L.length; mark(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); sIdx = (sIdx - 1 + L.length) % L.length; mark(); }
-    else if (e.key === 'Enter') { e.preventDefault(); clearTimeout(srchSay._t); const a = L[Math.max(0, sIdx)]; location.hash = a.getAttribute('href'); q.value = ''; q.blur(); sres.classList.remove('on'); }
-    else if (e.key === 'Escape') { e.preventDefault(); clearTimeout(srchSay._t); sres.classList.remove('on'); q.setAttribute('aria-expanded', 'false'); q.blur(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sIdx = sIdx <= 0 ? L.length - 1 : sIdx - 1; mark(); }
+    else if (e.key === 'Enter') { e.preventDefault(); const a = L[Math.max(0, sIdx)]; location.hash = a.getAttribute('href'); q.value = ''; closeSearch(); q.blur(); }
   };
-  q.onfocus = () => { if (q.value.trim()) q.oninput(); };
-  q.onblur = () => setTimeout(() => { clearTimeout(srchSay._t); sres.classList.remove('on'); q.setAttribute('aria-expanded', 'false'); }, 200);
-  sres.onclick = () => { q.value = ''; sres.classList.remove('on'); };
+  let blurTimer;
+  q.onfocus = () => { clearTimeout(blurTimer); if (q.value.trim()) q.oninput(); };
+  q.onblur = () => { blurTimer = setTimeout(closeSearch, 200); };
+  sres.onclick = (e) => { if (e.target.closest('a[href]')) { q.value = ''; closeSearch(); } };
 
   // «Xatolar ustida ishlash» (xato.js) uchun: mavzu nomi va tinglash savollarining ovozi (o'qituvchi yozuvi darsdan qayta olinadi)
   const mistCtx = {
