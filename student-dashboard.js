@@ -71,6 +71,124 @@
   const IK = (n) => '<img class="zk-ik" src="assets/ikonkalar/' + n + '.webp" width="44" height="44" alt="" loading="lazy" decoding="async">';
   const localDate = (d) => d.toLocaleDateString('sv');
   const safeNum = (x) => Math.max(0, Number(x) || 0);
+  // Only a quiz attempt (including zero), a positive best, or a pass counts.
+  function study(ctx, state) {
+    const say = (uz, ru, en) => ctx.lang === 'ru' ? ru : ctx.lang === 'en' ? en : uz;
+    const attempts = new Set(Object.values(state.days || {}).flatMap(d => d?.quizAttempts || []));
+    const lessons = [];
+    for (const grade of ctx.grades || []) {
+      (ctx.B[grade]?.lessons || []).forEach((lesson, i) => {
+        if (!ctx.lessonOk(i + 1)) return;
+        const id = grade + '-' + (i + 1), record = state.L?.[id];
+        const score = record?.best;
+        const tested = Number.isFinite(score) && score >= 0 && score <= 10 &&
+          (attempts.has(id) || score > 0 || record.done);
+        lessons.push({ id, title: ctx.tr(lesson.t), lesson, tested, score, passed: !!record?.done });
+      });
+    }
+    if (!lessons.length) return '';
+    const results = lessons.filter(r => r.tested).sort((a,b) => a.score - b.score);
+    const passed = results.filter(r => r.passed).length;
+    const avg = results.length ? Math.round(results.reduce((n,r) => n + r.score, 0) * 10 / results.length) : null;
+    const medals = [[1, say('Bronza','Бронза','Bronze')], [5, say('Kumush','Серебро','Silver')], [10, say('Oltin','Золото','Gold')]];
+    const earned = medals.filter(([n]) => passed >= n);
+    const next = medals[earned.length];
+    const review = results.filter(r => !r.passed).slice(0,3);
+    const target = lessons.find(r => !r.tested);
+    const link = r => '<a href="#' + r.id + '">' + esc(r.title) + '</a>';
+    const hint = say('Mavzu yoki savol yozing','Введите тему или вопрос','Enter a topic or question');
+    const answer = say('Darslikdan','Из учебника','From the textbook');
+    const ask = say('So‘rash','Спросить','Ask');
+    const words = s => s.toLowerCase().replace(/[’‘'ʻʼ]/g,'').match(/[\p{L}\p{N}]{2,}/gu) || [];
+    const clean = v => ctx.tr(v).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+    let index;
+    function lookup(query) {
+      if (!index) index = lessons.flatMap(r => {
+        const lines = [...(r.lesson.terms || []).map(pair => pair.map(clean).join(' — ')),
+          ...(r.lesson.pts || []).map(clean)];
+        return lines.filter(Boolean).map(line => ({ r, line, tokens: words(line), title: words(r.title) }));
+      });
+      const keys = [...new Set(words(query))].filter(w => !['nima','qanday','uchun','what','is','the','что','такое','это'].includes(w));
+      let best = 0, match;
+      for (const row of index) {
+        let score = 0;
+        for (const w of keys) {
+          if (row.tokens.includes(w)) score += 3;
+          else if (w.length >= 4 && row.tokens.some(t => t.startsWith(w))) score++;
+          if (row.title.includes(w)) score += 2;
+        }
+        if (score > best) { best = score; match = row; }
+      }
+      return match;
+    }
+    bindTutor = form => {
+      const output = form.querySelector('output'), btn = form.querySelector('button');
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (btn.disabled) return;
+        const question = form.querySelector('input').value.trim();
+        const match = lookup(question);
+        if (!match) {
+          output.textContent = say('Mos izoh topilmadi. Boshqa atamani sinang.', 'Попробуйте другой термин.', 'Try another term.');
+          return;
+        }
+        output.innerHTML = '<b>' + answer + '</b> · ' + link(match.r) + '<p>' + esc(match.line) + '</p>';
+        const model = window.LanguageModel;
+        if (!model) return;
+        const lang = ctx.lang || 'uz';
+        const options = { expectedInputs: [{type:'text', languages:[lang]}], expectedOutputs: [{type:'text', languages:[lang]}] };
+        let session;
+        btn.disabled = true;
+        try {
+          if (await model.availability(options) !== 'available') return;
+          btn.textContent = '…';
+          session = await model.create(options);
+          const reply = await session.prompt('Tutor a school student in ' + lang +
+            '. Use only the excerpt. Explain briefly and ask one practice question. If unrelated return NONE. Excerpt: ' +
+            match.line + '\nQuestion: ' + question, {signal: AbortSignal.timeout(20000)});
+          if (reply.trim() && !reply.includes('NONE')) {
+            const note = document.createElement('p');
+            note.textContent = say('AI · Darslik bilan tekshiring','ИИ · Сверьте с учебником','AI · Check against the textbook') + ' — ' + reply;
+            output.append(note);
+          }
+        } catch { /* Unsupported language or device: keep the cited excerpt. */ }
+        finally { btn.disabled = false; btn.textContent = ask; session?.destroy(); }
+      };
+    };
+    return `<style>
+    .zk-study{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0;overflow-wrap:anywhere}
+    .zk-study article{padding:clamp(16px,2vw,26px);border:1px solid var(--line);border-radius:20px;background:var(--card,#fff);min-width:0}
+    .zk-study article:first-child{background:linear-gradient(125deg,#063d45,#006860);color:white}
+    .zk-study article:first-child :is(a,h3,p){color:inherit}
+    .zk-study h3,.zk-study p{margin:0 0 10px;line-height:1.45}
+    .zk-study strong{font-size:32px;display:block}
+    .zk-study progress{display:block;width:100%;accent-color:#f5b644;margin:10px 0}
+    .zk-study a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+    .zk-study form{display:grid;gap:10px}
+    .zk-study input,.zk-study button{font:inherit;min-width:0;width:100%;min-height:46px;border-radius:12px;padding:10px 14px}
+    .zk-study input{background:transparent;color:inherit;border:1px solid currentColor;font-size:16px}
+    .zk-study button{border:0;background:#00645d;color:white;font-weight:700;cursor:pointer}
+    .zk-study output{white-space:pre-line}
+    @media(max-width:720px){.zk-study,.zk-dash .zk-dash-body{grid-template-columns:minmax(0,1fr)}.zk-dash .zk-dash-head{flex-wrap:wrap}.zk-dash .zk-dash-continue{max-width:100%;white-space:normal;overflow-wrap:anywhere}}
+    </style><div class="zk-study">
+    <article><h3>${say('Kimyo · Shaxsiy liga','Химия · Личная лига','Chemistry · Personal league')} · ${earned.length ? earned.at(-1)[1] : say('Start','Старт','Start')}</h3>
+    <strong>${avg === null ? '—' : avg + '%'}</strong>
+    <p>${say('Eng yaxshi ballar o‘rtachasi','Среднее лучших баллов','Average of best scores')} · ${results.length}/${lessons.length} ${say('dars','уроков','lessons')}</p>
+    <small>${say('Testdan o‘tilgan darslar','Пройденные тесты','Lessons passed')} · ${passed} ${next ? "/ " + next[0] : ""} ${next ? '→ ' + next[1] : '✓'}</small>
+    <progress aria-label="${say('Liga','Лига','League')}" max="${next?.[0] || 10}" value="${Math.min(10,passed)}"></progress>
+    <small>${medals.map(([n,name]) => (passed >= n ? '✓ ' : '') + name + ' ' + n).join(' · ')}</small>
+    ${review.length ? '<h4>' + say('Takrorlash','Повторить','Review') + '</h4>' + review.map(r => '<div>' + r.score + '/10 · ' + link(r) + '</div>').join('') : target ? '<div>' + say('Keyingi dars','Далее','Next lesson') + ' · ' + link(target) + '</div>' : ''}
+    </article><article><h3>${say('Kimyo yordamchisi','Помощник по химии','Chemistry tutor')}</h3>
+    <p>${say('Darslikdan izoh toping. Mos mahalliy AI modeli mavjud bo‘lsa, qo‘shimcha tushuntirish va mashq olasiz.','Найдите пояснение в учебнике. Совместимая локальная модель ИИ добавит объяснение и упражнение.','Find a textbook explanation. A compatible local AI model can add guidance and a practice question.')}</p>
+    <zk-study-tutor><form><input required maxlength="180" autocomplete="off" placeholder="${hint}" aria-label="${hint}"><button>${ask}</button><output aria-live="polite"></output></form></zk-study-tutor>
+    </article></div>`;
+  }
+  let bindTutor;
+  if (window.customElements && !customElements.get('zk-study-tutor')) {
+    customElements.define('zk-study-tutor', class extends HTMLElement {
+      connectedCallback() { bindTutor?.(this.querySelector('form')); }
+    });
+  }
   function render(ctx) {
     const xp = window.XP;
     if (!xp || !ctx || !ctx.B) return '';
@@ -118,6 +236,7 @@
         <div class="zk-dash-kpis">
           ${[[ IK('bolt'), state.xp || 0, L.xp ], [ IK('star'), done, L.done ], [ IK('flask'), labs, L.labs ], [ IK('trophy'), state.ach && typeof state.ach === 'object' ? Object.keys(state.ach).length : 0, L.badges ]].map(([ic,v,title]) => `<div class="zk-dash-kpi"><span class="zk-dash-icon">${ic}</span><strong data-count="${safeNum(v)}">${safeNum(v)}</strong><small>${esc(title)}</small></div>`).join('')}
         </div>
+        ${study(ctx, state)}
         <div class="zk-dash-body">
           <section class="zk-dash-panel zk-dash-week"><div class="zk-dash-label"><div><h3>📊 ${esc(L.week)}</h3><p>${esc(L.weekSub)}</p></div><b>+${totalWeek} XP</b></div>
             ${totalWeek === 0 && safeNum(state.xp) === 0 ? `<div class="zk-dash-new"><b>${esc(L.newH)}</b><p>${esc(L.newP)}</p><ol>
