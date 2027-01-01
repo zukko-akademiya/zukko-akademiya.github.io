@@ -4,6 +4,9 @@ Format: har bir birlashtirilgan PR uchun qisqa yozuv. Eng yangisi tepada.
 
 ## [Chiqarilmagan]
 
+### Dars yo'lakchasida qism yozuvi (2027-01-01)
+- Ruscha va inglizcha rejimda dars sahifasi tepasidagi yo'lakcha «7-часть» / «7-part» o'rniga «Часть 7» / «Part 7» deb yozadi; o'zbekcha «7-qism» o'zgarmagan.
+
 ### Xatolar ustida ishlash (2026-12-29)
 - Dars testlari, testlar markazi, «Tezkor so'zlar», kitob mashqlari va o'qituvchi testida (javoblari ochilgach) xato qilingan savol va so'zlar yig'iladi va 2 kundan keyin takrorlashga chiqadi. To'g'ri topilsa, bir haftadan keyin yana bir marta so'raladi va o'zlashtirilgan hisoblanadi; xato bo'lsa, boshidan.
 - Mashg'ulot ichida xato savol to'g'ri topilguncha qaytib chiqadi. Birinchi urinishdagi har bir to'g'ri javob +2 XP.
