@@ -879,7 +879,7 @@
     const navl = b.topics.map((x, i) => { const lk = window.ZKAuth && !ZKAuth.canPaid(id) && !ZKSub.lessonOpen(false, gnum(b, i + 1), freeN()); return `<a href="${base}${i + 1}" class="${i + 1 === n ? 'on' : ''}"><i>${gnum(b, i + 1)}</i>${esc(x.t)}${lk ? lockIc : ''}</a>`; }).join('');
     const col = sj.color, ucv = `--uc:${col};--uc-on:${onCol(col)};--sj:${col}`;
     app.innerHTML = `<div class="lesson-top zk-sjlesson" style="${ucv}" data-kino-tint="${col}"><div class="wrap">
-        <div class="crumbs" style="color:var(--muted)"><a href="#home">${t('nav_home')}</a> / <a href="#s/${id}/${g}">${SN(sj)} · ${GL(sj, g)}</a>${SJ().books(id, g).length > 1 ? ` / ${b.part}-${L3('qism', 'часть', 'part')}` : ''} / ${gn}</div>
+        <div class="crumbs" style="color:var(--muted)"><a href="#home">${t('nav_home')}</a> / <a href="#s/${id}/${g}">${SN(sj)} · ${GL(sj, g)}</a>${SJ().books(id, g).length > 1 ? ` / ${L3(`${b.part}-qism`, `Часть ${b.part}`, `Part ${b.part}`)}` : ''} / ${gn}</div>
         <div class="lhead"><h1><span class="zk-sr">${L3(gn + '-mavzu: ', 'Тема ' + gn + ': ', 'Topic ' + gn + ': ')}</span><span class="lnum" aria-hidden="true" style="background:${col};color:${onCol(col)}">${gn}</span>${esc(tp.t)}${best >= 70 ? ' <span class="zk-sjstar" title="' + L3('Test topshirildi', 'Тест пройден', 'Quiz passed') + '">⭐</span>' : ''}</h1>
           <div class="lnav">${prev ? `<a class="lnb" href="${base}${n - 1}" aria-label="${t('prev')}">‹</a>` : '<span class="lnb off">‹</span>'}<span class="lpos"><b>${gn}</b> / ${gnum(b, nT)}</span>${next ? `<a class="lnb" href="${base}${n + 1}" aria-label="${t('next')}">›</a>` : '<span class="lnb off">›</span>'}</div></div>
         ${sub(tp) ? `<p class="zk-sjsub">${esc(sub(tp))}</p>` : ''}
